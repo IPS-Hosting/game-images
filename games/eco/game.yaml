@@ -23,7 +23,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-eco:v2
+  image: ipshosting/game-eco:v2@sha256:6bb12fd3947582113c301be2d1145e154e421840638c2023242a3a9f1e6d6f71
   dataPath: /home/ips-hosting
   # Production binds a writable per-server /tmp into the container.
   tmpfs: [/tmp]

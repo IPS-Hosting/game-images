@@ -15,7 +15,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/game-satisfactory:v3
+  image: ipshosting/game-satisfactory:v3@sha256:87829819e09404c80d5d385e67028682c6431cd786709aa9a30dfa7cee5d979c
   dataPath: /home/ips-hosting
   workingDir: Engine/Binaries/Linux
   env:

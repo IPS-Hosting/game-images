@@ -16,7 +16,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-palworld:v2
+  image: ipshosting/game-palworld:v2@sha256:f8ec21efd077794067827f3f99dfd16bea275157bdf88340f6d018b0554ef352
   dataPath: /home/ips-hosting
   exec:
     - ./Pal/Binaries/Linux/PalServer-Linux-Shipping

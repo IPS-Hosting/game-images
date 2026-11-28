@@ -14,11 +14,11 @@ import (
 var imageReferencePattern = regexp.MustCompile(`^(?:[a-z0-9.-]+(?::[0-9]+)?/)?[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?(?:@sha256:[a-f0-9]{64})?$`)
 
 // OwnImagePrefixes are the platform's own repositories (including mirrors of external
-// images). Their images may be referenced by tag; the release process keeps tags immutable.
+// images). Their tags are CalVer build tags (YYYY.MM.DD[.N]) plus the moving major tag vN.
 var OwnImagePrefixes = []string{"docker.io/ipshosting/", "ghcr.io/ips-hosting/"}
 
-// AllowedImagePrefixes are the external repositories definitions may use. External images
-// must be pinned by digest (renovate keeps the digests current).
+// AllowedImagePrefixes are the external repositories definitions may use. Like own images, they must be pinned
+// by tag and digest; Renovate keeps both current.
 var AllowedImagePrefixes = []string{
 	"ghcr.io/pelican-eggs/",
 	"ghcr.io/parkervcp/",
@@ -84,23 +84,22 @@ func CheckImage(reference string) error {
 		return fmt.Errorf("%q is not a valid image reference", reference)
 	}
 	normalized := NormalizeImage(reference)
-	for _, prefix := range OwnImagePrefixes {
+	for _, prefix := range append(slices.Clone(OwnImagePrefixes), AllowedImagePrefixes...) {
 		if strings.HasPrefix(normalized, prefix) {
-			if !strings.Contains(reference, ":") {
-				return fmt.Errorf("image %q must specify a tag", reference)
-			}
-			return nil
-		}
-	}
-	for _, prefix := range AllowedImagePrefixes {
-		if strings.HasPrefix(normalized, prefix) {
-			if !strings.Contains(reference, "@sha256:") {
-				return fmt.Errorf("external image %q must be pinned by digest (image:tag@sha256:...)", reference)
-			}
-			return nil
+			return checkPinned(reference)
 		}
 	}
 	return fmt.Errorf("image %q is not from an allowed registry (%s)", reference, strings.Join(append(slices.Clone(OwnImagePrefixes), AllowedImagePrefixes...), ", "))
+}
+
+// checkPinned requires a tag and a digest: every image, also our own, is pinned, so that a new image build reaches
+// game servers only through a new definition revision (and its canary rollout).
+func checkPinned(reference string) error {
+	name, _, _ := strings.Cut(reference, "@")
+	if !strings.Contains(path.Base(name), ":") || !strings.Contains(reference, "@sha256:") {
+		return fmt.Errorf("image %q must be pinned by tag and digest (image:tag@sha256:...)", reference)
+	}
+	return nil
 }
 
 // CheckRelativePath rejects absolute paths and paths that escape the data directory. It

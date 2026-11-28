@@ -8,7 +8,9 @@ import (
 	"strings"
 )
 
-// DefaultInstallerImage runs steamcmd, script and download stages.
+// DefaultInstallerImage runs steamcmd, script and download stages. Like every image of a definition it is pinned by a
+// CalVer build tag and digest, so a new installer build reaches the game hosts only with an ipsd release. Until the
+// first CalVer build is published (after the merge of the installer), it is the major tag v1.
 const DefaultInstallerImage = "ipshosting/installer:v1"
 
 // SteamcmdRunscriptPath is where the engine places the generated steamcmd runscript inside

@@ -82,9 +82,11 @@ repository's `THIRD_PARTY_NOTICES.md`, one section per upstream repository.
 | `exec` / `shell` | Start command (§4). |
 | `console`, `stop`, `ready` | §6. |
 
-**Images.** Own repositories (`OwnImagePrefixes`: `ipshosting/*`, `ghcr.io/ips-hosting/*`, including mirrors)
-are referenced by tag. External images must come from `AllowedImagePrefixes` (pelican/parkervcp yolks, itzg,
-docker library) and be pinned by digest (`name:tag@sha256:…`). Renovate keeps digests current. The container
+**Images.** Images come from the own repositories (`OwnImagePrefixes`: `ipshosting/*`, `ghcr.io/ips-hosting/*`,
+including mirrors) or from `AllowedImagePrefixes` (pelican/parkervcp yolks, itzg, docker library). Every image, own
+images included, is pinned by tag and digest (`name:tag@sha256:…`), so a new image build reaches game servers only
+through a new definition revision and its canary rollout. Own images use CalVer build tags (`YYYY.MM.DD[.N]`);
+Renovate keeps tags and digests current. The container
 runs unprivileged with hardened defaults (read-only root, dropped capabilities, no-new-privileges).
 
 **Paths.** All definition paths are relative to the data directory. `ips-init` resolves them inside the
@@ -96,7 +98,7 @@ container, confined to the data directory with `os.Root`, so neither `..` nor sy
 
 ### 3.2 `install`: ordered stages
 
-Each stage runs as its own short-lived container (default image `ipshosting/installer:v1`; the stage command
+Each stage runs as its own short-lived container (default image `DefaultInstallerImage`, `ipshosting/installer`; the stage command
 replaces the image entrypoint, so any image can host a stage) with the data
 directory mounted at `dataPath`, unprivileged and with network access. Each stage has an optional `when`
 condition (§5.3). Install, update and validate run the same stages; validate adds `validate` to steamcmd.

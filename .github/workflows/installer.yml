@@ -1,9 +1,12 @@
 name: "Build installer"
 
 on:
-  schedule:
-    - cron: 0 0 * * 0
+  # Manual builds, e.g. the first CalVer build of an image.
+  workflow_dispatch:
 
+  # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
+  # image). Every build gets a new CalVer tag; gamedef pins it by digest (DefaultInstallerImage), so it reaches the
+  # game hosts only with an ipsd release.
   push:
     branches:
       - main
@@ -14,9 +17,10 @@ on:
 permissions:
   contents: read
 
+# Builds run one after another, so two builds never compute the same CalVer tag.
 concurrency:
   group: installer
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   IMAGE: ipshosting/installer
@@ -31,9 +35,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
+      - name: Compute CalVer tag
+        id: calver
+        run: echo "tag=$(.github/scripts/calver-tag.sh "$IMAGE")" >> "$GITHUB_OUTPUT"
+
       # Not BuildKit: the steamcmd bootstrapper fails every download under BuildKit (see Dockerfile).
       - name: Build
-        run: podman build -t "docker.io/$IMAGE:v$VERSION" -t "docker.io/$IMAGE:latest" installer/
+        run: podman build -t "docker.io/$IMAGE:${{ steps.calver.outputs.tag }}" -t "docker.io/$IMAGE:v$VERSION" -t "docker.io/$IMAGE:latest" installer/
 
       - name: Check the image contract
         run: |
@@ -49,6 +57,7 @@ jobs:
           DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
         run: |
           printf '%s' "$DOCKER_HUB_PASSWORD" | podman login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          podman push "docker.io/$IMAGE:${{ steps.calver.outputs.tag }}"
           podman push "docker.io/$IMAGE:v$VERSION"
           podman push "docker.io/$IMAGE:latest"
 

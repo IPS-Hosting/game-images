@@ -45,7 +45,7 @@ apiVersion: 1
 short: test
 name: Test
 run:
-  image: ipshosting/runtime-test:v1
+  image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000
   tmpfs: [/tmp]
   exec:
     - ./server
@@ -67,13 +67,13 @@ func TestSchemaAndParseAgree(t *testing.T) {
 	cases := map[string]bool{
 		valid:                      true,
 		valid + "futureField: 1\n": false,
-		strings.Replace(valid, "path: /status", "path: /status, url: 'http://x'", 1):                           false,
-		strings.Replace(valid, "{ setting: a, truthy: true }", "{ setting: a, truthy: true, equals: '1' }", 1): false,
-		strings.Replace(valid, "{ setting: a, truthy: true }", "'{{ .Setting \"a\" }}'", 1):                    false,
-		strings.Replace(valid, "category: gameplay", "category: Allgemein", 1):                                 false,
-		strings.Replace(valid, "readOnly: true", "hidden: false", 1):                                           false,
-		strings.Replace(valid, "image: ipshosting/runtime-test:v1", "image: '{{ .Setting \"a\" }}'", 1):        false,
-		strings.Replace(valid, "format: xml", "format: template", 1):                                           false,
+		strings.Replace(valid, "path: /status", "path: /status, url: 'http://x'", 1):                                                                                            false,
+		strings.Replace(valid, "{ setting: a, truthy: true }", "{ setting: a, truthy: true, equals: '1' }", 1):                                                                  false,
+		strings.Replace(valid, "{ setting: a, truthy: true }", "'{{ .Setting \"a\" }}'", 1):                                                                                     false,
+		strings.Replace(valid, "category: gameplay", "category: Allgemein", 1):                                                                                                  false,
+		strings.Replace(valid, "readOnly: true", "hidden: false", 1):                                                                                                            false,
+		strings.Replace(valid, "image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "image: '{{ .Setting \"a\" }}'", 1): false,
+		strings.Replace(valid, "format: xml", "format: template", 1):                                                                                                            false,
 	}
 	for doc, ok := range cases {
 		schemaErr := ValidateSchema([]byte(doc))
@@ -113,7 +113,7 @@ name: Test
 steamAppId: 5
 requirements: { minRam: 1024, minCpuThreads: 2 }
 run:
-  image: ipshosting/runtime-test:v1
+  image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000
   machineId: true
   tmpfs: [/tmp]
   env: { LD_LIBRARY_PATH: ./lib, MODE: '{{ .Setting "a" }}' }
@@ -169,7 +169,8 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		{"name: A,", "name: 1,", false},
 		{"tmpfs: [/tmp]", "tmpfs: [/tmp, /tmp]", false},
 		{"tmpfs: [/tmp]", "tmpfs: tmp", false},
-		{"image: ipshosting/runtime-test:v1", "image: 7", false},
+		{"image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "image: 7", false},
+		{"image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "image: ipshosting/runtime-test:v1", false},
 		{"apiVersion: 1", "apiVersion: '1'", false},
 		{"protocol: UDP", "protocol: udp", false},
 		{"type: NUMBER", "type: FLOAT", false},

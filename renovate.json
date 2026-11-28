@@ -2,5 +2,34 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>IPS-Hosting/renovate-config"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Images of game definitions, pinned by tag and digest (gamedef SPEC §3.1)",
+      "managerFilePatterns": ["/^games/[^/]+/game\\.yaml$/"],
+      "matchStrings": [
+        "(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Installer image of the install stages (gamedef DefaultInstallerImage)",
+      "managerFilePatterns": ["/^gamedef/install\\.go$/"],
+      "matchStrings": [
+        "DefaultInstallerImage = \"(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Own images have CalVer build tags (YYYY.MM.DD[.N]). A new build reaches game servers only through a new definition revision and its canary rollout, so there is no minimum release age. References that still use the moving major tag vN are left alone until they are switched to a CalVer tag.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ipshosting/**"],
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})(?:\\.(?<build>\\d+))?$",
+      "minimumReleaseAge": "0 days"
+    }
   ]
 }

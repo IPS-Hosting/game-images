@@ -17,7 +17,7 @@ sources:
 run:
   # Production image (lib32gcc for the bundled steamcmd). Its entrypoint is not used: it runs
   # steamcmd on every start without a command.
-  image: ipshosting/game-ark:v3
+  image: ipshosting/game-ark:v3@sha256:e33320bddf9efb65d68ac806a4f76c2993b44d358ee4781344afbd944a80a159
   dataPath: /home/ips-hosting
   workingDir: ShooterGame/Binaries/Linux
   # -automanagedmods runs steamcmd inside the game container; it needs a writable /tmp.

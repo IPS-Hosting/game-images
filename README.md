@@ -46,13 +46,12 @@ All the images, expect the given user input (e.g. command line arguments and env
 
 ## Building and Versioning
 
-On every push to the main branch, all images that were changed are automatically rebuilt and deployed to Docker Hub using the following tags:
+Images are built only when they change: on a push to the main branch that touches the image directory (including Renovate updates of the base image, which is pinned by digest), or manually (`workflow_dispatch`). There is no scheduled rebuild. Every build is pushed with these tags:
 
-- The image version (e.g. v1, v2, ...)
-- latest
+- a CalVer build tag `YYYY.MM.DD` (UTC; `YYYY.MM.DD.N` for further builds on the same day). Build tags are never overwritten.
+- the major tag `vN` (configured as `VERSION` in the workflow of the image): it moves with every build and is only used by the legacy ipsd engine until all game servers run on game definitions. Raise it for breaking changes.
+- `latest`
 
-In addition, each image is rebuilt and deployed weekly at Sunday 00:00 to keep up with latest security patches.
-
-The image version is configured as an env variable in the workflow file of the game in the `.github/workflows/` directory and should be raised whenever a breaking change is introduced to a game image.
+Game definitions pin every image by tag and digest (`ipshosting/game-valheim:2026.11.30@sha256:…`). Renovate opens the pull request for a new build; after the merge, the API syncs a new definition revision and rolls it out as canary first. A bad build therefore never reaches all servers at once, and a rollback is a revert of the digest. The installer image is pinned the same way in `gamedef` (`DefaultInstallerImage`) and reaches the game hosts with an ipsd release.
 
 PRs are welcome!

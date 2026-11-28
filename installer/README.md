@@ -16,7 +16,10 @@ The image contains:
 - `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
 - a non-root user (uid 1000); the engine runs stages with the uid of the game server
 
-The image is rebuilt every week, so that steamcmd and the Debian packages stay current.
+Every build gets a CalVer tag (`YYYY.MM.DD[.N]`) besides `v1` and `latest`. The engine uses the build that
+`gamedef` pins by digest (`DefaultInstallerImage`), so a new build reaches the game hosts only with an ipsd release.
+Builds follow changes of this directory, including Renovate updates of the pinned Debian base image. steamcmd
+updates itself at runtime.
 
 ## Example
 

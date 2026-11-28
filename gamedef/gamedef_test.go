@@ -24,7 +24,7 @@ settings:
 // withRun appends a run section with the test image and the given extra lines (indented
 // by two spaces).
 func withRun(doc string, run string) string {
-	return doc + "run:\n  image: ipshosting/runtime-test:v1\n" + run
+	return doc + "run:\n  image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000\n" + run
 }
 
 func mustParse(t *testing.T, doc string) *Definition {
@@ -176,7 +176,7 @@ func TestStrictParseRejectsUnknownFields(t *testing.T) {
 		"condition":       withRun(base, "  exec: [{ arg: -x, when: { setting: name, equalz: y } }]\n"),
 		"removed field":   withRun(base, "") + "requires: { engine: 1 }\n",
 		"http query url":  withRun(base, "") + "query: { protocol: http, port: game, path: /, url: 'http://x' }\n",
-		"container stage": withRun(base, "") + "install: [{ kind: container, image: 'ipshosting/x:v1', args: [a] }]\n",
+		"container stage": withRun(base, "") + "install: [{ kind: container, image: 'ipshosting/x:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000', args: [a] }]\n",
 	}
 	for name, doc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -215,7 +215,7 @@ func TestTemplateChecks(t *testing.T) {
 func TestTemplatesOnlyInValueFields(t *testing.T) {
 	expectError(t, withRun(base, "")+"config: [{ path: '{{ .Setting \"name\" }}.cfg', format: kv, values: { a: b } }]\n", "templates are not allowed")
 	expectError(t, withRun(base, "  workingDir: '{{ .Setting \"name\" }}'\n"), "templates are not allowed")
-	expectError(t, strings.Replace(withRun(base, ""), "ipshosting/runtime-test:v1", `'{{ .Setting "name" }}'`, 1), "/run/image")
+	expectError(t, strings.Replace(withRun(base, ""), "ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", `'{{ .Setting "name" }}'`, 1), "/run/image")
 }
 
 // --- paths, config ------------------------------------------------------------------------
@@ -598,13 +598,14 @@ const digest = "@sha256:c851b055fa784608244b9e494ada4af421f78001e42e71bf5aa73ded
 
 func TestImageAllowlist(t *testing.T) {
 	cases := map[string]bool{
-		"ipshosting/runtime-steam:v1":              true,
-		"ghcr.io/ips-hosting/mirror/games:valheim": true,
-		"ipshosting/runtime-steam":                 false, // own images need a tag
-		"ghcr.io/parkervcp/games:valheim" + digest: true,
-		"ghcr.io/parkervcp/games:valheim":          false, // external images need a digest
-		"evil.example.com/miner:latest":            false,
-		"ubuntu:24.04" + digest:                    true,
+		"ipshosting/runtime-steam:2026.11.30" + digest:      true,
+		"ghcr.io/ips-hosting/mirror/games:valheim" + digest: true,
+		"ipshosting/runtime-steam:v1":                       false, // own images need a digest too
+		"ipshosting/runtime-steam" + digest:                 false, // and a tag
+		"ghcr.io/parkervcp/games:valheim" + digest:          true,
+		"ghcr.io/parkervcp/games:valheim":                   false, // external images need a digest
+		"evil.example.com/miner:latest":                     false,
+		"ubuntu:24.04" + digest:                             true,
 	}
 	for image, ok := range cases {
 		if err := CheckImage(image); (err == nil) != ok {
@@ -615,21 +616,21 @@ func TestImageAllowlist(t *testing.T) {
 
 func TestImageVariants(t *testing.T) {
 	enum := base + "  - { key: java, name: Java, type: STRINGENUM, default: '21', values: [{ value: '17' }, { value: '21' }] }\n"
-	variants := "run:\n  imageVariants:\n    setting: java\n    images:\n      '17': ipshosting/java:17\n      '21': ghcr.io/parkervcp/yolks:java_21" + digest + "\n"
+	variants := "run:\n  imageVariants:\n    setting: java\n    images:\n      '17': ipshosting/java:17" + digest + "\n      '21': ghcr.io/parkervcp/yolks:java_21" + digest + "\n"
 	d := mustParse(t, enum+variants)
 	if got := render(t, d, nil).Image; got != "ghcr.io/parkervcp/yolks:java_21"+digest {
 		t.Fatalf("default variant: got %s", got)
 	}
-	if got := render(t, d, map[string]string{"java": "17"}).Image; got != "ipshosting/java:17" {
+	if got := render(t, d, map[string]string{"java": "17"}).Image; got != "ipshosting/java:17"+digest {
 		t.Fatalf("variant 17: got %s", got)
 	}
 	if got := d.Images(); len(got) != 2 {
 		t.Fatalf("Images: %v", got)
 	}
 	expectError(t, enum+strings.Replace(variants, "'17'", "'11'", 1), "must equal the values")
-	expectError(t, enum+strings.Replace(variants, "ipshosting/java:17", "ghcr.io/parkervcp/yolks:java_17", 1), "pinned by digest")
+	expectError(t, enum+strings.Replace(variants, "ipshosting/java:17"+digest, "ghcr.io/parkervcp/yolks:java_17", 1), "must be pinned")
 	expectError(t, enum+strings.Replace(variants, "setting: java", "setting: name", 1), "must be of type STRINGENUM")
-	expectError(t, enum+strings.Replace(variants, "run:\n", "run:\n  image: ipshosting/x:v1\n", 1), "mutually exclusive")
+	expectError(t, enum+strings.Replace(variants, "run:\n", "run:\n  image: ipshosting/x:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000\n", 1), "mutually exclusive")
 	expectError(t, base+"  - { key: java, name: Java, type: STRINGENUM, valuesSource: javaVersions }\n"+variants, "no valuesSource")
 }
 

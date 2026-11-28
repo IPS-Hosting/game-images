@@ -1,17 +1,29 @@
 name: "Build Garry's Mod"
 
 on:
-  schedule:
-    - cron: 0 0 * * 0
+  # Manual builds, e.g. the first CalVer build of an image.
+  workflow_dispatch:
 
+  # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
+  # image). Every build gets a new CalVer tag; definitions pin it by digest, so it reaches game servers only
+  # through a new definition revision (canary rollout).
   push:
     branches:
       - main
     paths:
       - "gmod/**"
 
+permissions:
+  contents: read
+
+# Builds of one image run one after another, so two builds never compute the same CalVer tag.
+concurrency:
+  group: image-${{ github.workflow }}
+  cancel-in-progress: false
+
 env:
   GAME: gmod
+  # Moving major tag v<VERSION>: only the legacy ipsd engine uses it, until the migration to game definitions.
   VERSION: 3
   DOCKER_HUB_DESCRIPTION: "Garry's Mod game server"
 
@@ -22,6 +34,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Compute CalVer tag
+        id: calver
+        run: echo "tag=$(.github/scripts/calver-tag.sh "ipshosting/game-$GAME")" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
@@ -38,6 +54,7 @@ jobs:
           context: ./${{ env.GAME }}
           push: true
           tags: >-
+            ipshosting/game-${{ env.GAME }}:${{ steps.calver.outputs.tag }},
             ipshosting/game-${{ env.GAME }}:latest,
             ipshosting/game-${{ env.GAME }}:v${{ env.VERSION }}
 

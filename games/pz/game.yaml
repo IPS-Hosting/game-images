@@ -14,7 +14,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-pz:v2
+  image: ipshosting/game-pz:v2@sha256:93f3c8042cffd267336bd2af5a2818198103e424246df3157b5abf02c638cc13
   dataPath: /home/ips-hosting
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

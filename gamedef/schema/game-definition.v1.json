@@ -90,8 +90,8 @@
     "image": {
       "type": "string",
       "maxLength": 512,
-      "pattern": "^[a-z0-9./:_@-]+$",
-      "description": "Literal image reference: own images by tag, external images pinned by digest (SPEC §3.1)."
+      "pattern": "^[a-z0-9./:_-]+:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}@sha256:[a-f0-9]{64}$",
+      "description": "Literal image reference pinned by tag and digest (name:tag@sha256:…), own images included (SPEC §3.1)."
     },
     "settingKey": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$" },
     "portIdentifier": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
