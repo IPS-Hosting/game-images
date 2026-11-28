@@ -55,7 +55,7 @@ hooks:
     - replace:
         path: ProjectZomboid64.json
         pattern: '-Xmx.*'
-        replacement: '-Xmx{{ sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240)) }}m",'
+        replacement: '-Xmx{{ max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}m",'
 
 query:
   protocol: a2s

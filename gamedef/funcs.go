@@ -491,7 +491,22 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 		for j < len(format) && strings.ContainsRune("-+ #0", rune(format[j])) {
 			j++
 		}
+		// Explicit argument indexes ([n], one-based) select the argument of the next * or verb.
+		index := func() {
+			if j >= len(format) || format[j] != '[' {
+				return
+			}
+			end := strings.IndexByte(format[j:], ']')
+			if end < 0 {
+				return
+			}
+			if n, err := strconv.Atoi(format[j+1 : j+end]); err == nil && n > 0 {
+				argIndex = n - 1
+			}
+			j += end + 1
+		}
 		// Width.
+		index()
 		for j < len(format) && format[j] >= '0' && format[j] <= '9' {
 			j++
 		}
@@ -502,6 +517,7 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 		// Precision.
 		if j < len(format) && format[j] == '.' {
 			j++
+			index()
 			for j < len(format) && format[j] >= '0' && format[j] <= '9' {
 				j++
 			}
@@ -510,6 +526,7 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 				j++
 			}
 		}
+		index()
 		if j >= len(format) {
 			break
 		}

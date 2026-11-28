@@ -11,6 +11,9 @@ on:
       - "installer/**"
       - ".github/workflows/installer.yml"
 
+permissions:
+  contents: read
+
 concurrency:
   group: installer
   cancel-in-progress: true

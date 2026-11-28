@@ -182,7 +182,7 @@ config:
   # Default admin list of the write directory; /promote in game updates the same file.
   - path: server-adminlist.json
     format: template
-    when: { setting: adminList, notEquals: '[]' }
+    when: { not: { setting: adminList, in: ['', '[]'] } }
     template: '{{ .Setting "adminList" }}'
 
 preconditions:

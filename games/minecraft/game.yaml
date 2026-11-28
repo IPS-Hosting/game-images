@@ -49,11 +49,11 @@ run:
   env:
     VERSION: '{{ .Setting "minecraftVersion" }}'
 
-    # Memory: 1 GB (2 GB from 10 GB RAM) stays with the system and the JVM, the rest is heap.
+    # Memory: 1 GB (2 GB from 10 GB RAM) stays with the system and the JVM, the rest is heap (at least 512 MB).
     # The initial heap is initHeapMemoryPercentage (default 33.33 %) of the maximum heap.
-    MAX_MEMORY: '{{ sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240)) }}M'
+    MAX_MEMORY: '{{ max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}M'
     INIT_MEMORY: >-
-      {{ $max := sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240)) }}{{ $pct := .Setting "initHeapMemoryPercentage" }}{{ if eq $pct "" }}{{ $pct = "33.33" }}{{ end }}{{ min $max (max 0 (int (mul (intf $max) (div (intf $pct) 100.0)))) }}M
+      {{ $max := max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}{{ $pct := .Setting "initHeapMemoryPercentage" }}{{ if eq $pct "" }}{{ $pct = "33.33" }}{{ end }}{{ min $max (max 0 (int (mul (intf $max) (div (intf $pct) 100.0)))) }}M
     USE_AIKAR_FLAGS: '{{ if .Setting "useAikarFlag" }}{{ .SettingBool "useAikarFlag" }}{{ end }}'
     USE_MEOWICE_FLAGS: '{{ if .Setting "useMeowiceFlags" }}{{ .SettingBool "useMeowiceFlags" }}{{ end }}'
 
