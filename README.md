@@ -2,10 +2,8 @@
 
 Game server docker images for the following games:
 
-- [alt:V](altv/README.md)
 - [ARK: Survival Evolved](ark/README.md)
 - [ARMA III](arma3/README.md)
-- [Counter Strike: Global Offensive](csgo/README.md)
 - [Eco](eco/README.md)
 - [Garry's Mod](gmod/README.md)
 - [Hytale](hytale/README.md)
