@@ -163,3 +163,7 @@ requirements:
   minCpuThreads: 2
   minRam: 4096
   minDiskspace: 60
+
+# Standalone image ipshosting/cs2 (SPEC §10).
+build:
+  base: ghcr.io/parkervcp/steamcmd:sniper@sha256:99d436be50b2c57e94e922597adca0f327a8fcc29204520be929c26efb1f4810

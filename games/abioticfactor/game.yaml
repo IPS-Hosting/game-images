@@ -4,7 +4,7 @@
 # GE-Proton comes from the pelican steamcmd:proton yolk. Start arguments, ports and ready line
 # follow the pelican egg; further launch parameters follow the official server documentation
 # (DFJacob/AbioticFactorDedicatedServer wiki). Sandbox settings stay per world (game default).
-# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/README.md.
+# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
 short: abioticfactor
@@ -175,3 +175,7 @@ requirements:
   minCpuThreads: 2
   minRam: 4096
   minDiskspace: 10
+
+# Standalone image ipshosting/abioticfactor (SPEC §10).
+build:
+  base: ghcr.io/pelican-eggs/steamcmd:proton@sha256:099a9eba9b0e623c124680fd011948d09b2f5b24f49b0776b5821ff35e5b2530

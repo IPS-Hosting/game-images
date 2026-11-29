@@ -150,3 +150,7 @@ requirements:
   minCpuThreads: 1
   minRam: 2048
   minDiskspace: 4
+
+# Standalone image ipshosting/valheim (SPEC §10): built from the legacy image directory.
+build:
+  context: valheim

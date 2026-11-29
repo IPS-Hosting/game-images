@@ -168,3 +168,7 @@ requirements:
   minCpuThreads: 1
   minRam: 2048
   minDiskspace: 8
+
+# Standalone image ipshosting/unturned (SPEC §10).
+build:
+  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8

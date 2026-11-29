@@ -6,7 +6,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Images of game definitions, pinned by tag and digest (gamedef SPEC §3.1)",
+      "description": "Images of game definitions, pinned by tag and digest (cartridge SPEC §3.1)",
       "managerFilePatterns": ["/^games/[^/]+/game\\.yaml$/"],
       "matchStrings": [
         "(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
@@ -15,8 +15,8 @@
     },
     {
       "customType": "regex",
-      "description": "Installer image of the install stages (gamedef DefaultInstallerImage)",
-      "managerFilePatterns": ["/^gamedef/install\\.go$/"],
+      "description": "Installer image of the install stages (cartridge DefaultInstallerImage)",
+      "managerFilePatterns": ["/^cartridge/install\\.go$/"],
       "matchStrings": [
         "DefaultInstallerImage = \"(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\""
       ],

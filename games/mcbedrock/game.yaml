@@ -188,3 +188,7 @@ requirements:
   minCpuThreads: 1
   minRam: 1024
   minDiskspace: 3
+
+# Standalone image ipshosting/mcbedrock (SPEC §10).
+build:
+  base: docker.io/itzg/minecraft-bedrock-server:latest@sha256:dbae8bd80befcf1b289de59834cecfbe33303cd64f2b58e1dafba6addb1db3a5

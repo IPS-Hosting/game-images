@@ -146,3 +146,7 @@ requirements:
   minCpuThreads: 2
   minRam: 8192
   minDiskspace: 10
+
+# Standalone image ipshosting/palworld (SPEC §10): built from the legacy image directory.
+build:
+  context: palworld

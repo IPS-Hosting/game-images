@@ -1,0 +1,6 @@
+# Build context of the standalone images (cartridge/image/Dockerfile, built from the repository root). The legacy
+# image directories are build contexts of their own.
+*
+!cartridge/
+!games/*/game.yaml
+!.build/

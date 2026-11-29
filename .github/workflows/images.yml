@@ -1,0 +1,112 @@
+name: "Standalone images"
+
+# One image ipshosting/<short> per game (cartridge SPEC §10), built from its definition. The plan job compares the
+# fingerprint of every image (definition, base, build context, ips-init sources) with the published fingerprint tags
+# and builds only what changed, so Renovate updates of a base image rebuild exactly the affected games, and the
+# Renovate update of a reference to the image itself rebuilds nothing.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated game shorts (default: every game)"
+        required: false
+        default: ""
+      all:
+        description: "Rebuild even when the fingerprint is already published"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Builds run one after another, so two runs never compute the same CalVer tag.
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cartridge/go.mod
+          cache-dependency-path: cartridge/go.sum
+
+      - name: Plan the builds
+        id: plan
+        working-directory: cartridge
+        env:
+          ONLY: ${{ inputs.only }}
+          ALL: ${{ inputs.all && '-all' || '' }}
+        run: |
+          matrix=$(go run ./cmd/cartridge images plan -root .. $ALL ${ONLY:+-only "$ONLY"})
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq -r '.[] | "\(.image):\(.tags[0])"'
+
+  build:
+    name: ${{ matrix.image }} ${{ matrix.variant }}
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        env:
+          ENTRY: ${{ toJSON(matrix) }}
+        run: |
+          printf '%s' "$ENTRY" > "$RUNNER_TEMP/entry.json"
+          .github/scripts/build-image.sh "$RUNNER_TEMP/entry.json"
+
+      - name: Check the image contract
+        env:
+          IMAGE: docker.io/${{ matrix.image }}:${{ matrix.tags[0] }}
+        run: |
+          podman run --rm --entrypoint /bin/sh "$IMAGE" -ec '
+            test -x /usr/local/bin/ips-init
+            test -f /cartridge/game.yaml -a -f /cartridge/image-env.json -a -f /cartridge/base-command.json
+            for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null; done'
+          test "$(podman image inspect "$IMAGE" --format '{{ index .Config.Labels "io.ips-hosting.cartridge.fingerprint" }}')" = "${{ matrix.fingerprint }}"
+
+      - name: Push
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          ENTRY: ${{ toJSON(matrix) }}
+        run: |
+          printf '%s' "$DOCKER_HUB_PASSWORD" | podman login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # The fingerprint tag goes last: it marks the build as complete for the next plan.
+          for tag in $(printf '%s' "$ENTRY" | jq -r '.tags[]'); do
+            podman push "docker.io/${{ matrix.image }}:$tag"
+          done
+
+      - name: Update the Docker Hub description
+        if: contains(matrix.tags, 'latest')
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          repository: ${{ matrix.image }}
+          short-description: ${{ matrix.description }}
+          readme-filepath: ${{ matrix.readme }}

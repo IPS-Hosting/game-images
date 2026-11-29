@@ -124,3 +124,7 @@ requirements:
   minCpuThreads: 2
   minRam: 4096
   minDiskspace: 8
+
+# Standalone image ipshosting/vrising (SPEC §10): built from the legacy image directory.
+build:
+  context: vrising

@@ -130,3 +130,7 @@ requirements:
   minCpuThreads: 2
   minRam: 4096
   minDiskspace: 10
+
+# Standalone image ipshosting/pz (SPEC §10): built from the legacy image directory.
+build:
+  context: pz

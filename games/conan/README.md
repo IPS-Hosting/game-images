@@ -1,0 +1,80 @@
+<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->
+# Conan Exiles dedicated server
+
+Docker image `ipshosting/conan`: the game server installs itself on the first start, keeps its data in one volume and is configured with environment variables. It is built from the [game definition](https://github.com/IPS-Hosting/game-images/blob/main/games/conan/game.yaml) that [IPS Hosting](https://www.ips-hosting.com/) uses for its game servers.
+
+## Quick start
+
+```sh
+docker run -d -it --name conan \
+  -p 7777:7777/udp \
+  -p 7778:7778/udp \
+  -p 27015:27015/udp \
+  -p 25575:25575/tcp \
+  -v conan-data:/home/container \
+  -e RCON_PASSWORD="..." \
+  --stop-timeout 125 \
+  ipshosting/conan
+```
+
+`docker stop` stops the server gracefully (the image sends SIGINT to the server). Follow the log with `docker logs -f conan`; `docker attach conan` opens the server console (detach with Ctrl+P Ctrl+Q).
+
+## Docker Compose
+
+```yaml
+services:
+  conan:
+    image: ipshosting/conan
+    restart: unless-stopped
+    stop_grace_period: 125s
+    stdin_open: true
+    tty: true
+    ports:
+      - "7777:7777/udp"
+      - "7778:7778/udp"
+      - "27015:27015/udp"
+      - "25575:25575/tcp"
+    volumes:
+      - data:/home/container
+    environment:
+      RCON_PASSWORD: "..."
+volumes:
+  data:
+```
+
+Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to update on your own schedule.
+
+## Settings
+
+| Variable | Default | Setting |
+|---|---|---|
+| `NAME` | `Mein Conan Exiles Server` | Server name |
+| `PASSWORD` |  | Server password |
+| `ADMIN_PASSWORD` | *generated* | Admin password |
+| `MAX_PLAYERS` | `40` | Max players (1–70) |
+| `PVP` | `0` | PvP: `1` or `0` |
+| `RCON_PASSWORD` | *generated* | RCON password |
+| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_PASSWORD` |  | Beta password |
+
+## Ports
+
+| Port | Protocol | Variable | Port |
+|---|---|---|---|
+| 7777 | UDP | `CARTRIDGE_PORT_GAME` | game |
+| 7778 | UDP | `CARTRIDGE_PORT_RAW` | raw |
+| 27015 | UDP | `CARTRIDGE_PORT_QUERY` | query |
+| 25575 | TCP | `CARTRIDGE_PORT_RCON` | rcon |
+
+To use another port, set its variable and publish the same port (`-e CARTRIDGE_PORT_GAME=7877 -p 7877:7877/udp`).
+
+## Good to know
+
+- Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
+- Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/container/.cartridge/generated-settings.json`.
+- The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
+- Needs at least 6144 MB RAM, 2 CPU thread(s), 35 GB disk space.
+
+## Hosted
+
+No server at hand? [IPS Hosting](https://www.ips-hosting.com/) runs this game server for you, with a web panel, backups, a file manager and one-click updates.

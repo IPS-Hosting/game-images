@@ -4,7 +4,7 @@
 # Runs under the pelican wine_latest yolk. Start arguments, ports and ready line follow the pelican
 # egg; the config file path and keys follow the official server documentation
 # (RocketWerkz/IcarusDedicatedServer wiki).
-# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/README.md.
+# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
 short: icarus
@@ -176,3 +176,7 @@ requirements:
   minCpuThreads: 2
   minRam: 8192
   minDiskspace: 20
+
+# Standalone image ipshosting/icarus (SPEC §10).
+build:
+  base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

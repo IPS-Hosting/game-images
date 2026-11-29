@@ -654,3 +654,18 @@ requirements:
   minCpuThreads: 1
   minRam: 2048
   minDiskspace: 5
+
+# Standalone images ipshosting/minecraft:<tag> (SPEC §10), one per Java version.
+build:
+  variants:
+    '8': { base: itzg/minecraft-server:java8@sha256:0c2235209b6774892af89430f1f40479dcd8c2d04cf3d47b7df8922d0574cdb2, tag: java8 }
+    '11': { base: itzg/minecraft-server:java11@sha256:06a16407ac39d1021c02be9b0ca814cd7ccbb4683565553b92d99aca27bd4951, tag: java11 }
+    '16': { base: itzg/minecraft-server:java16@sha256:30c6fdca52226d2cbd4fef624da3ce1d59cde81f6f225ea623ae528be2076270, tag: java16 }
+    '17': { base: itzg/minecraft-server:java17@sha256:9423e4239cc249da06f1aba8ee87d5a299b6f633491b9b58236d2f1526e97727, tag: java17 }
+    '17-graalvm': { base: itzg/minecraft-server:java17-graalvm@sha256:0eeffda2c4cb51d3624faf48f183f6c593ea2b52eb6d5d927a2f72f727841a2a, tag: java17-graalvm }
+    '21': { base: itzg/minecraft-server:java21@sha256:52a82bdbc7732ec9c6a406f86f76a7e52e2f2aa7c7a46b0322915646759be053, tag: java21 }
+    '21-graalvm': { base: itzg/minecraft-server:java21-graalvm@sha256:abc99cba3492fbe29be643f6b2ecf4cb77d869624793b952b60165e68c49c66d, tag: java21-graalvm }
+    '25': { base: itzg/minecraft-server:java25@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3, tag: java25 }
+    '25-graalvm': { base: itzg/minecraft-server:java25-graalvm@sha256:8e92db0dae7a44e3707f86a6c386020bebe1b2b8d7effd4ca72c3b9bdbd61cb7, tag: java25-graalvm }
+    'STABLE': { base: itzg/minecraft-server:stable@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2, tag: stable }
+    'LATEST': { base: itzg/minecraft-server:latest@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3, tag: java-latest }

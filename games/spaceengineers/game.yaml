@@ -6,7 +6,7 @@
 # the winetricks list and the starter world follow the pelican egg (space_engineers/default). The
 # egg's world and config template are downloaded from the pinned egg commit and copied into place
 # only when missing, so updates never touch a running world.
-# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/README.md.
+# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
 short: spaceengineers
@@ -281,3 +281,7 @@ requirements:
   minCpuThreads: 2
   minRam: 6144
   minDiskspace: 12
+
+# Standalone image ipshosting/spaceengineers (SPEC §10).
+build:
+  base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

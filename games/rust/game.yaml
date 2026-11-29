@@ -299,3 +299,7 @@ requirements:
   minCpuThreads: 2
   minRam: 8192
   minDiskspace: 25
+
+# Standalone image ipshosting/rust (SPEC §10): built from the legacy image directory.
+build:
+  context: rust

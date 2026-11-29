@@ -4,7 +4,7 @@
 #
 # Runs under the pelican wine_latest yolk. Start arguments, ports, ready line and the config file
 # follow the pelican egg; the winetricks setup of the yolk entrypoint runs once as an install stage.
-# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/README.md.
+# Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
 short: sotf
@@ -248,3 +248,7 @@ requirements:
   minCpuThreads: 2
   minRam: 8192
   minDiskspace: 15
+
+# Standalone image ipshosting/sotf (SPEC §10).
+build:
+  base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

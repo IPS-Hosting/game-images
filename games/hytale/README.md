@@ -1,0 +1,76 @@
+<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->
+# Hytale dedicated server
+
+Docker image `ipshosting/hytale`: the game server installs itself on the first start, keeps its data in one volume and is configured with environment variables. It is built from the [game definition](https://github.com/IPS-Hosting/game-images/blob/main/games/hytale/game.yaml) that [IPS Hosting](https://www.ips-hosting.com/) uses for its game servers.
+
+## Quick start
+
+```sh
+docker run -d -it --name hytale \
+  -p 5520:5520/udp \
+  -p 5523:5523/tcp \
+  -v hytale-data:/home/ips-hosting \
+  -e OWNER_NAME="..." \
+  --stop-timeout 15 \
+  ipshosting/hytale
+```
+
+`docker stop` stops the server gracefully (the image sends `/stop` to the server console). Follow the log with `docker logs -f hytale`; `docker attach hytale` opens the server console (detach with Ctrl+P Ctrl+Q).
+
+## Docker Compose
+
+```yaml
+services:
+  hytale:
+    image: ipshosting/hytale
+    restart: unless-stopped
+    stop_grace_period: 15s
+    stdin_open: true
+    tty: true
+    ports:
+      - "5520:5520/udp"
+      - "5523:5523/tcp"
+    volumes:
+      - data:/home/ips-hosting
+    environment:
+      OWNER_NAME: "..."
+volumes:
+  data:
+```
+
+Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to update on your own schedule.
+
+## Settings
+
+| Variable | Default | Setting |
+|---|---|---|
+| `PATCHLINE` | `release` | Patchline: `release`, `pre-release` |
+| `OWNER_NAME` |  | Owner name |
+| `OWNER_UUID` |  | Owner UUID |
+| `ALLOW_OP` | `0` | Allow OP: `1` or `0` |
+| `BACKUP` | `0` | Automatic backups: `1` or `0` |
+| `BACKUP_DIR` |  | Backup directory |
+| `BACKUP_FREQUENCY` |  | Backup interval (minutes) (1–) |
+| `BACKUP_MAX_COUNT` |  | Maximum number of backups (1–) |
+| `CF_MODS` |  | CurseForge-Mods (JSON list, e.g. ["a","b"]) |
+
+## Ports
+
+| Port | Protocol | Variable | Port |
+|---|---|---|---|
+| 5520 | UDP | `CARTRIDGE_PORT_GAME` | game |
+| 5523 | TCP | `CARTRIDGE_PORT_WEB` | web |
+
+To use another port, set its variable and publish the same port (`-e CARTRIDGE_PORT_GAME=5620 -p 5620:5620/udp`).
+
+## Good to know
+
+- The game is installed on the first start and again after an update of the image. `CARTRIDGE_UPDATE=true` reinstalls it on every start.
+- The server binds its login to the machine id: mount a fixed one, e.g. `-v ./machine-id:/etc/machine-id:ro` (create it once with `uuidgen | tr -d - > machine-id`).
+- The server sizes its memory from the memory limit of the container: set one (`--memory 4g`, compose `mem_limit`), else it plans with the memory of the whole host.
+- The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
+- Needs at least 4096 MB RAM, 2 CPU thread(s), 10 GB disk space.
+
+## Hosted
+
+No server at hand? [IPS Hosting](https://www.ips-hosting.com/) runs this game server for you, with a web panel, backups, a file manager and one-click updates.

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
   # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
-  # image). Every build gets a new CalVer tag; gamedef pins it by digest (DefaultInstallerImage), so it reaches the
+  # image). Every build gets a new CalVer tag; cartridge pins it by digest (DefaultInstallerImage), so it reaches the
   # game hosts only with an ipsd release.
   push:
     branches:

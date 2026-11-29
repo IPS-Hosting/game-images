@@ -252,3 +252,7 @@ requirements:
   minCpuThreads: 1
   minRam: 2048
   minDiskspace: 15
+
+# Standalone image ipshosting/gmod (SPEC §10): built from the legacy image directory.
+build:
+  context: gmod

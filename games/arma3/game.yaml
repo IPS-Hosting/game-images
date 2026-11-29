@@ -185,3 +185,7 @@ requirements:
   minCpuThreads: 2
   minRam: 4096
   minDiskspace: 20
+
+# Standalone image ipshosting/arma3 (SPEC §10): built from the legacy image directory.
+build:
+  context: arma3
