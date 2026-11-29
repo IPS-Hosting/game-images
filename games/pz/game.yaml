@@ -2,7 +2,7 @@
 # Legacy sources: ipsd game/pz.go, pz/entrypoint.sh. Setting keys, port identifiers, the heap size
 # rule and the data layout (cache dir Zomboid/) match the production game so that existing servers
 # keep their values and saves.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 apiVersion: 1
 
 short: pz

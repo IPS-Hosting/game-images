@@ -1,5 +1,5 @@
 # nanos world — new game without a Pelican egg, written from the official server manual (docs.nanos-world.com).
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 # NOTE: hosting terms to confirm with the publisher
 #
 # The server rewrites Config.toml at every start, so all managed options are passed on the command

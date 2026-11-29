@@ -1,7 +1,7 @@
 # Palworld — migration target for the existing platform game.
 # Legacy sources: ipsd game/palworld.go, palworld/entrypoint.sh. Setting keys, port identifiers and
 # the data layout match the production game.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
 # touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON

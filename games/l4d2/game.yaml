@@ -1,5 +1,5 @@
 # Left 4 Dead 2 — new game, derived from the Pelican egg (games-steamcmd left4dead_2).
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 apiVersion: 1
 
 short: l4d2

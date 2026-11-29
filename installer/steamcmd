@@ -18,7 +18,7 @@ if [ ! -x "$rt/steamcmd.sh" ]; then
 	cp -R --preserve=mode,timestamps "$STEAMCMD_DIR/." "$rt/"
 fi
 # Fresh-HOME steamcmd runs fail at random with "ERROR! Failed to install app 'N' (Missing
-# configuration)" (exit code 8; seen on de-fra-game2 for most anonymous apps, about every second run).
+# configuration)" (exit code 8; seen for most anonymous apps, about every second run).
 # A second run in the same HOME succeeds, so the wrapper retries exit code 8 up to two times.
 # IPS_STEAMCMD_NO_RETRY=1 disables it.
 attempt=1

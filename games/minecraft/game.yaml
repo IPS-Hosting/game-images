@@ -4,7 +4,7 @@
 #     EULA check, FTB IGNORE_OFFLINE pre-start fix, GameSpy4 query with server list ping fallback)
 #   - api prisma/seed GameSetting.ts / GameSettingValue.ts / GamePort.ts (names, descriptions, ports)
 #   - frontend pages/gsi/[id]/settings.vue (which settings are shown per server type)
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The itzg image installs and updates the server itself at every start (no install stages).
 # Setting keys, enum values and port identifiers follow ipsd, which wins over the stale seeds.

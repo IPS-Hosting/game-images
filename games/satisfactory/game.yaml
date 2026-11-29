@@ -1,7 +1,7 @@
 # Satisfactory — migration target for the existing platform game.
 # Legacy sources: ipsd game/satisfactory.go, satisfactory/entrypoint.sh. Ports and setting keys
 # follow the production game; the production port rows are verified before the switch (M4).
-# STATUS: boot-tested (2026-11-28, game2) with the own image ipshosting/game-satisfactory:v3
+# STATUS: boot-tested (2026-11-28) with the own image ipshosting/game-satisfactory:v3
 apiVersion: 1
 
 short: satisfactory
@@ -50,7 +50,7 @@ hooks:
     - symlink: { target: .config/Epic/FactoryGame/Saved/SaveGames, link: SaveGames }
 
 # Satisfactory 1.0 dropped the separate A2S query port 15777 that production still queries: the boot
-# test (2026-11-27, game2) found nothing listening there. The 1.0 server state is only available over
+# test (2026-11-27) found nothing listening there. The 1.0 server state is only available over
 # the HTTPS API (POST /api/v1 on the api port) or the custom UDP protocol on the game port, which no
 # cartridge query protocol covers, so the query is "none".
 # TODO(M4): drop the query port row with the migration; query the HTTPS API once the engine can.

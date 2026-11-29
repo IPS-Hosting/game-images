@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
 
   # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
-  # image). Every build gets a new CalVer tag; cartridge pins it by digest (DefaultInstallerImage), so it reaches the
-  # game hosts only with an ipsd release.
+  # image). Every build gets a new CalVer tag. Until cartridge pins it by digest (DefaultInstallerImage, still the
+  # moving tag v1), a push of v1 reaches the game hosts on their next install.
   push:
     branches:
       - main
@@ -28,37 +28,82 @@ env:
   DOCKER_HUB_DESCRIPTION: "Install stages (steamcmd, scripts) of IPS Hosting game definitions"
 
 jobs:
-  build-and-deploy:
-    name: Build and push Docker image
+  build:
+    name: Build the Docker image
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.calver.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Compute CalVer tag
         id: calver
         run: echo "tag=$(.github/scripts/calver-tag.sh "$IMAGE")" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: podman build -t "docker.io/$IMAGE:${{ steps.calver.outputs.tag }}" -t "docker.io/$IMAGE:v$VERSION" -t "docker.io/$IMAGE:latest" installer/
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
+        run: podman build -t "docker.io/$IMAGE:$TAG" installer/
 
       - name: Check the image contract
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
         run: |
-          podman run --rm --read-only --user 1000:1000 "docker.io/$IMAGE:v$VERSION" sh -ec '
+          podman run --rm --read-only --user 1000:1000 "docker.io/$IMAGE:$TAG" sh -ec '
             test -f "$STEAMCMD_DIR/linux32/steamclient.so"
             test -f "$STEAMCMD_DIR/linux64/steamclient.so"
             for tool in steamcmd curl jq unzip tar xz; do command -v "$tool" >/dev/null; done
             HOME=/tmp/check steamcmd +login anonymous +quit'
 
+      - name: Save the image
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
+        run: podman save --format oci-archive -o "$RUNNER_TEMP/image.tar" "docker.io/$IMAGE:$TAG"
+
+      - name: Upload the image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-image
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+          compression-level: 0
+
+  # Pushes in a job of its own that runs no code of the repository, so the build (third-party base image RUN steps)
+  # never sees the Docker Hub credentials.
+  push:
+    name: Push the Docker image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: docker-hub
+    steps:
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer-image
+          path: ${{ runner.temp }}/image
+
       - name: Push
         env:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
-          printf '%s' "$DOCKER_HUB_PASSWORD" | podman login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
-          podman push "docker.io/$IMAGE:${{ steps.calver.outputs.tag }}"
-          podman push "docker.io/$IMAGE:v$VERSION"
-          podman push "docker.io/$IMAGE:latest"
+          printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          for tag in "$TAG" "v$VERSION" latest; do
+            skopeo copy --retry-times 3 "oci-archive:$RUNNER_TEMP/image/image.tar" "docker://docker.io/$IMAGE:$tag"
+          done
+          skopeo logout docker.io
+
+      - name: Checkout the README
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: installer
+          persist-credentials: false
 
       - name: Update DockerHub description
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0

@@ -1,5 +1,5 @@
 # Enshrouded — new game, Windows-only dedicated server under Proton, written from the official docs.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # GE-Proton comes from the pelican steamcmd:proton yolk. Ports, start command, ready line and
 # config keys follow the official server documentation and the pelican egg

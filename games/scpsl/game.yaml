@@ -2,7 +2,7 @@
 # Legacy sources: ipsd game/scpsl.go (env, stop command), scpsl/entrypoint.sh (start command, log
 # symlinks) and the api seeds (settings, ports, files). Ports, setting keys and the data layout
 # (.config/SCP Secret Laboratory/... per game port) match production.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The server listing (SCP:SL provider API) stays a platform integration in the api.
 #

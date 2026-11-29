@@ -1,5 +1,5 @@
 # Minecraft Bedrock Edition — new game (Bedrock Dedicated Server in the itzg image).
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # Runs the itzg/minecraft-bedrock-server image (MIT, github.com/itzg/docker-minecraft-bedrock-server
 # @e5838a09dc04b01c6d36aec6dcba3fae75e627e5). Its entrypoint downloads the Bedrock Dedicated Server

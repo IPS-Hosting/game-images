@@ -1,5 +1,5 @@
 # tModLoader — new game (Terraria mod loader, MIT), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # steamcmd app 1281930 is not available to anonymous logins (the install finishes without
 # files), so the server is the pinned tModLoader.zip from the GitHub releases. Updates are a

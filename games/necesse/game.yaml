@@ -1,5 +1,5 @@
 # Necesse — new game (dedicated server with bundled Java runtime), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # Server options are passed on the command line, which overrides cfg/server.cfg.
 apiVersion: 1

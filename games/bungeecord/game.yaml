@@ -3,7 +3,7 @@
 #   - ipsd game/bungeecord.go (itzg/bungeecord image per javaVersion, environment, JVM heap from
 #     box RAM, server list ping query on the query port, data mounted at /server)
 #   - api prisma/seed GameSetting.ts / GameSettingValue.ts (keys, names, descriptions, values)
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The image downloads the selected proxy at every start (no install stages).
 #

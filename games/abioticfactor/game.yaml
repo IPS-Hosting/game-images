@@ -1,5 +1,5 @@
 # Abiotic Factor — new game, Windows-only dedicated server under Proton, based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # GE-Proton comes from the pelican steamcmd:proton yolk. Start arguments, ports and ready line
 # follow the pelican egg; further launch parameters follow the official server documentation

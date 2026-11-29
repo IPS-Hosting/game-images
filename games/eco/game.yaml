@@ -4,7 +4,7 @@
 #     the web server's /info endpoint)
 #   - game-images eco/Dockerfile + eco/entrypoint.sh (steamcmd app 739590 into the data
 #     directory, start ./EcoServer in the data directory)
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The steamcmd part of the entrypoint is replaced by a steamcmd stage; the server binary runs
 # in the production image.

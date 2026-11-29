@@ -1,5 +1,5 @@
 # Factorio — new game (headless server), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The headless build is a pinned download from factorio.com; updates are a reviewed version bump
 # of the install stage (url, checksum). Space Age content is available to players who own it.

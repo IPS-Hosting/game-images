@@ -1,5 +1,5 @@
 # Terraria — new game (vanilla dedicated server), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # The server is a pinned download from terraria.org; updates are a reviewed version bump of the
 # install stage (url, checksum) and of the version directory in run.shell.

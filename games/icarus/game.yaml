@@ -1,5 +1,5 @@
 # Icarus — new game, Windows-only dedicated server under Wine, based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27, game2)
+# STATUS: boot-tested (2026-11-27)
 #
 # Runs under the pelican wine_latest yolk. Start arguments, ports and ready line follow the pelican
 # egg; the config file path and keys follow the official server documentation

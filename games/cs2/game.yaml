@@ -1,5 +1,5 @@
 # Counter-Strike 2 — new game, derived from the Pelican egg (games-steamcmd counter_strike_2).
-# STATUS: boot-tested (2026-11-28, game2)
+# STATUS: boot-tested (2026-11-28)
 #
 # Replaces the discontinued CS:GO game (no production data); existing CS:GO servers move over by
 # switching the game.

@@ -1,5 +1,5 @@
 # Arma Reforger — new game, derived from the Pelican egg (games-steamcmd arma/arma_reforger).
-# STATUS: boot-tested (2026-11-28, game2); the stop after a restored session ends with a kill (see stop)
+# STATUS: boot-tested (2026-11-28); the stop after a restored session ends with a kill (see stop)
 #
 # The egg writes config.json once at install; here a default file is placed at install and copied
 # to config.json only if it is missing, so values the customer edits (mods, admins, game
