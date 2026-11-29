@@ -143,22 +143,24 @@ func TestRenderedArgsAndSecretsStayVerbatim(t *testing.T) {
 }
 
 func TestMachineIDAndTmpfs(t *testing.T) {
-	d := mustParse(t, withRun(base, "  machineId: true\n  tmpfs: [/tmp, /var/run/wine]\n"))
+	d := mustParse(t, withRun(base, "  machineId: true\n  tmpfs: [/tmp, /run/wine]\n"))
 	plan := render(t, d, nil)
-	if !plan.MachineID || !reflect.DeepEqual(plan.Tmpfs, []string{"/tmp", "/var/run/wine"}) {
+	if !plan.MachineID || !reflect.DeepEqual(plan.Tmpfs, []string{"/tmp", "/run/wine"}) {
 		t.Fatalf("unexpected plan: machineId=%v tmpfs=%v", plan.MachineID, plan.Tmpfs)
 	}
 	for tmpfs, fragment := range map[string]string{
-		"[/]":                                  "must not be /",
-		"[/ips]":                               "must not overlap /ips",
-		"[/ips/cache]":                         "must not overlap /ips",
-		"[/home/ips-hosting/cache]":            "data path",
-		"[/home]":                              "data path",
+		"[/]":                                  "must be /tmp",
+		"[/ips]":                               "must be /tmp",
+		"[/home/ips-hosting/cache]":            "must be /tmp",
+		"[/usr]":                               "must be /tmp",
+		"[/lib]":                               "must be /tmp",
+		"[/runner]":                            "must be /tmp",
+		"[/tmpx]":                              "must be /tmp",
 		"[tmp]":                                "clean absolute path",
 		"[/tmp/../etc]":                        "clean absolute path",
 		"[/tmp, /tmp]":                         "duplicate",
-		"[/dev/shm]":                           "/etc/machine-id",
-		"[/etc]":                               "/etc/machine-id",
+		"[/dev/shm]":                           "must be /tmp",
+		"[/etc]":                               "must be /tmp",
 		"[/a, /b, /c, /d, /e, /f, /g, /h, /i]": "at most 8",
 	} {
 		expectError(t, withRun(base, "  tmpfs: "+tmpfs+"\n"), "/run/tmpfs", fragment)
@@ -579,6 +581,23 @@ func TestLoginHostExcludesScripts(t *testing.T) {
 	expectError(t, withRun(base, "")+"install:\n  - { kind: steamcmd, appId: 1, login: host }\n"+script, "login: host")
 	expectError(t, withRun(base+"  - { key: mods, name: Mods, type: STRINGLIST }\n", "")+"workshop: { settings: [mods], login: host }\ninstall:\n"+script, "login: host")
 	mustParse(t, withRun(base, "")+"install:\n  - { kind: steamcmd, appId: 1 }\n"+script)
+
+	// A download could place a preloaded library or a replaced binary that steamcmd then runs with the credentials.
+	download := "  - { kind: download, url: 'https://example.com/a.so', checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000 }\n"
+	expectError(t, withRun(base, "")+"install:\n"+download+"  - { kind: steamcmd, appId: 1, login: host }\n", "login: host")
+	mustParse(t, withRun(base, "")+"install:\n"+download+"  - { kind: steamcmd, appId: 1 }\n")
+}
+
+func TestDataPathAndPortsStayOutOfSystemPlaces(t *testing.T) {
+	for _, dataPath := range []string{"/home/container", "/home/ips-hosting", "/data", "/data/x", "/server", "/srv/game"} {
+		mustParse(t, withRun(base, "  dataPath: "+dataPath+"\n"))
+	}
+	for _, dataPath := range []string{"/", "/ips", "/etc", "/usr", "/usr/local/bin", "/opt/steamcmd", "/home", "/srv", "/root", "/tmp", "/lib", "/dataset", "/home/../etc"} {
+		expectError(t, withRun(base, "  dataPath: "+dataPath+"\n"), "/run/dataPath")
+	}
+	for _, port := range []string{"22", "53", "443", "1023"} {
+		expectError(t, strings.Replace(base, "default: 2456", "default: "+port, 1), "/ports/0/default", "1024")
+	}
 }
 
 func TestDownloadStage(t *testing.T) {
@@ -764,6 +783,35 @@ func TestRenderLimits(t *testing.T) {
 	if _, err := Render(d, values); err == nil {
 		t.Fatalf("oversized field accepted")
 	}
+
+	// The customer sizes the range: the output is cut off while rendering.
+	d = mustParse(t, withRun(doc, "  exec: [./server]\n")+"config: [{ path: a.txt, format: template, template: '{{ range .SettingList \"list\" }}{{ $.Setting \"name\" }}{{ end }}' }]\n")
+	values = DefaultValues(d)
+	values.Settings["name"] = strings.Repeat("n", 60<<10)
+	values.Settings["list"] = `[` + strings.TrimSuffix(strings.Repeat(`"a",`, MaxSettingListItems), ",") + `]`
+	if _, err := Render(d, values); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("expected the render limit, got %v", err)
+	}
+
+	list := Setting{Key: "list", Type: SettingStringList}
+	if err := ValidateValue(list, `[`+strings.TrimSuffix(strings.Repeat(`"a",`, MaxSettingListItems+1), ",")+`]`); err == nil {
+		t.Fatal("oversized list accepted")
+	}
+	if err := ValidateValue(Setting{Key: "s", Type: SettingString}, strings.Repeat("x", MaxSettingValue+1)); err == nil {
+		t.Fatal("oversized value accepted")
+	}
+}
+
+func TestRangeCannotMultiplyWork(t *testing.T) {
+	doc := base + "  - { key: list, name: List, type: STRINGLIST }\n" + "  - { key: pw, name: PW, type: HIDDENSTRING, default: secret }\n"
+	config := func(template string) string {
+		return withRun(doc, "  exec: [./server]\n") + "config: [{ path: a.txt, format: template, template: '" + template + "' }]\n"
+	}
+	mustParse(t, config(`{{ .Setting "pw" | bcrypt }}`))
+	expectError(t, config(`{{ range .SettingList "list" }}{{ . | bcrypt }}{{ end }}`), "bcrypt is not allowed inside range")
+	expectError(t, config(`{{ range .SettingList "list" }}{{ bcrypt . }}{{ end }}`), "bcrypt is not allowed inside range")
+	expectError(t, config(`{{ range .SettingList "list" }}{{ range $.SettingList "list" }}x{{ end }}{{ end }}`), "nested range")
+	mustParse(t, config(`{{ range .SettingList "list" }}{{ . }}{{ end }}{{ range .SettingList "list" }}{{ . }}{{ end }}{{ .Setting "pw" | bcrypt }}`))
 }
 
 func TestInstallEnvRules(t *testing.T) {

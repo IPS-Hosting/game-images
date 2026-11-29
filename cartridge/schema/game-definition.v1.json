@@ -202,11 +202,11 @@
             "images": { "type": "object", "minProperties": 1, "maxProperties": 32, "additionalProperties": { "$ref": "#/$defs/image" } }
           }
         },
-        "dataPath": { "$ref": "#/$defs/absolutePath", "default": "/home/ips-hosting" },
+        "dataPath": { "allOf": [{ "$ref": "#/$defs/absolutePath" }], "pattern": "^(/home/[^/]|/srv/[^/]|/data(/|$)|/server(/|$))", "default": "/home/ips-hosting", "description": "Below /home/ or /srv/, or /data or /server (or below them): never a system directory." },
         "workingDir": { "$ref": "#/$defs/relativePath" },
         "env": { "$ref": "#/$defs/envMap" },
         "machineId": { "type": "boolean", "default": false, "description": "Stable random /etc/machine-id (read-only)." },
-        "tmpfs": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/absolutePath" } },
+        "tmpfs": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "allOf": [{ "$ref": "#/$defs/absolutePath" }], "pattern": "^/(tmp|var/tmp|run)(/|$)" } },
         "exec": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/argItem" } },
         "shell": { "type": "string", "minLength": 1, "maxLength": 16384, "description": "POSIX sh command line, run via sh -c. Not a template: values come in via env." },
         "console": { "$ref": "#/$defs/console" },
@@ -383,7 +383,7 @@
         "identifier": { "$ref": "#/$defs/portIdentifier" },
         "name": { "$ref": "#/$defs/i18n" },
         "protocol": { "enum": ["TCP", "UDP"] },
-        "default": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "default": { "type": "integer", "minimum": 1024, "maximum": 65535 },
         "group": { "type": "integer", "minimum": 0, "maximum": 255, "default": 0 },
         "static": { "type": "boolean", "default": false }
       }

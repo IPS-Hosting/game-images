@@ -49,10 +49,20 @@ func isCategory(id string) bool {
 	return false
 }
 
+const (
+	// MaxSettingValue limits a setting value; templates and config writers process it on the host.
+	MaxSettingValue = 64 << 10
+	// MaxSettingListItems limits the items of a STRINGLIST value (range over .SettingList).
+	MaxSettingListItems = 1000
+)
+
 // ValidateValue checks a setting value against the setting type, its enum values and its
 // validation rules (SPEC §7.2). An empty value is valid unless validation.required is set;
 // the other rules apply to non-empty values only.
 func ValidateValue(setting Setting, value string) error {
+	if len(value) > MaxSettingValue {
+		return fmt.Errorf("must be at most %d bytes", MaxSettingValue)
+	}
 	if !utf8.ValidString(value) || strings.ContainsRune(value, 0) {
 		return errors.New("must be valid UTF-8 without NUL bytes")
 	}
@@ -82,6 +92,9 @@ func ValidateValue(setting Setting, value string) error {
 		var list []string
 		if err := json.Unmarshal([]byte(value), &list); err != nil {
 			return errors.New("must be a JSON array of strings")
+		}
+		if len(list) > MaxSettingListItems {
+			return fmt.Errorf("must have at most %d items", MaxSettingListItems)
 		}
 	}
 	if setting.IsEnum() && setting.ValuesSource == "" {

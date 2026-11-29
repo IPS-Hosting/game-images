@@ -180,7 +180,7 @@ func ensureStashed(ctx context.Context, client *http.Client, root *os.Root, file
 	if len(file.SHA1) != 40 {
 		return errors.New("the file has no SHA-1 checksum")
 	}
-	if ok, _ := sha1Matches(root, stashed, file.SHA1); ok {
+	if ok, _ := sha1Matches(ctx, root, stashed, file.SHA1, file.Size); ok {
 		return nil
 	}
 	parsed, err := url.Parse(file.DownloadURL)
@@ -194,18 +194,19 @@ func ensureStashed(ctx context.Context, client *http.Client, root *os.Root, file
 	return fetch.File(ctx, client, root, file.DownloadURL, "sha1:"+file.SHA1, stashed, limit)
 }
 
-func sha1Matches(root *os.Root, name string, expected string) (bool, error) {
-	f, err := root.Open(name)
+// sha1Matches checks a stashed file. The stash lies in the game-writable data directory: the file may be a FIFO or
+// a huge sparse file, so it must be a regular file of the published size, and hashing stops with ctx.
+func sha1Matches(ctx context.Context, root *os.Root, name string, expected string, size int64) (bool, error) {
+	f, info, err := fetch.OpenRegular(root, name)
 	if err != nil {
 		return false, err
 	}
 	defer f.Close()
-	info, err := f.Stat()
-	if err != nil || !info.Mode().IsRegular() {
-		return false, err
+	if size > 0 && info.Size() != size {
+		return false, nil
 	}
 	hash := sha1.New() // #nosec G401 -- integrity check against the published checksum
-	if _, err := io.Copy(hash, f); err != nil {
+	if _, err := io.Copy(hash, ctxReader{ctx, io.LimitReader(f, info.Size())}); err != nil {
 		return false, err
 	}
 	return strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), expected), nil
@@ -284,4 +285,17 @@ func pruneStash(root *os.Root, stash string, keep map[string]bool) error {
 		_ = root.Remove(dirs[i])
 	}
 	return nil
+}
+
+// ctxReader stops a long copy when ctx ends.
+type ctxReader struct {
+	ctx context.Context
+	r   io.Reader
+}
+
+func (c ctxReader) Read(p []byte) (int, error) {
+	if err := c.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return c.r.Read(p)
 }

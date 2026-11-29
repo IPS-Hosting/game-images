@@ -156,3 +156,28 @@ func TestChildEnvDropsSteamCredentials(t *testing.T) {
 		}
 	}
 }
+
+func TestChownTreeStaysInsideTheTree(t *testing.T) {
+	dir, outside := t.TempDir(), t.TempDir()
+	for _, sub := range []string{"a/b", "c"} {
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a/b/f"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Symlinks to the outside are changed themselves (lchown), never followed.
+	if err := os.Symlink(outside, filepath.Join(dir, "c/out")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/etc/passwd", filepath.Join(dir, "passwd")); err != nil {
+		t.Fatal(err)
+	}
+	if err := chownTree(dir, os.Getuid(), os.Getgid()); err != nil {
+		t.Fatal(err)
+	}
+	if err := chownTree(filepath.Join(dir, "missing"), os.Getuid(), os.Getgid()); err == nil {
+		t.Fatal("a missing tree must fail")
+	}
+}

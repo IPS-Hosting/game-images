@@ -59,8 +59,8 @@ func CheckRedirect(req *http.Request, via []*http.Request) error {
 	return nil
 }
 
-// DefaultClient downloads with the default transport and CheckRedirect.
-var DefaultClient = &http.Client{Timeout: Timeout, CheckRedirect: CheckRedirect}
+// DefaultClient downloads through PublicTransport with CheckRedirect.
+var DefaultClient = &http.Client{Timeout: Timeout, CheckRedirect: CheckRedirect, Transport: PublicTransport()}
 
 // Download runs a download stage inside root. The download and the extracted files together may use at most limit
 // bytes.
@@ -226,6 +226,9 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 		if entries > maxArchiveEntries {
 			return fmt.Errorf("the archive has more than %d entries", maxArchiveEntries)
 		}
+		if total += entryOverhead; total > limit {
+			return ErrTooLarge
+		}
 		name, ok, err := entryPath(entry.name, strip)
 		if err != nil || !ok {
 			return err
@@ -307,6 +310,13 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 		if err != nil {
 			return err
 		}
+		count, err := zipEntryCount(f, info.Size())
+		if err != nil {
+			return err
+		}
+		if count > maxArchiveEntries {
+			return fmt.Errorf("the archive has more than %d entries", maxArchiveEntries)
+		}
 		reader, err := zip.NewReader(f, info.Size())
 		if err != nil {
 			return err
@@ -336,6 +346,13 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 			defer gz.Close()
 			r = gz
 		case "tar.xz":
+			info, err := f.Stat()
+			if err != nil {
+				return err
+			}
+			if err := checkXZ(f, info.Size()); err != nil {
+				return err
+			}
 			xzReader, err := xz.NewReader(f)
 			if err != nil {
 				return err

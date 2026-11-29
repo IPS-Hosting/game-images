@@ -181,17 +181,42 @@ func (c *TemplateContext) render(name string, text string, cache templateCache) 
 		}
 		cache[text] = tmpl
 	}
-	var out strings.Builder
+	out := limitedBuilder{limit: MaxRenderedField}
 	if err := tmpl.Execute(&out, c); err != nil {
 		return "", fmt.Errorf("render: %w", err)
 	}
 	return out.String(), nil
 }
 
+// limitedBuilder stops a template as soon as its output exceeds the limit, instead of checking the size after a
+// customer-sized range has run to the end.
+type limitedBuilder struct {
+	strings.Builder
+	limit int
+}
+
+var errRenderedTooLarge = fmt.Errorf("rendered value exceeds %d bytes", MaxRenderedField)
+
+func (b *limitedBuilder) Write(p []byte) (int, error) {
+	if b.Len()+len(p) > b.limit {
+		return 0, errRenderedTooLarge
+	}
+	return b.Builder.Write(p)
+}
+
+func (b *limitedBuilder) WriteString(s string) (int, error) {
+	if b.Len()+len(s) > b.limit {
+		return 0, errRenderedTooLarge
+	}
+	return b.Builder.WriteString(s)
+}
+
 // templateRefs holds the settings and ports referenced by one template.
 type templateRefs struct {
 	settings map[string]struct{}
 	ports    map[string]struct{}
+	// inRange is set inside a range body: the customer controls the number of iterations there.
+	inRange bool
 }
 
 // walkNode walks the template tree and enforces the function whitelist and the restricted
@@ -224,6 +249,11 @@ func walkNode(node parse.Node, rootDot bool, refs *templateRefs) error {
 		if !rangesOverSettingList(n.Pipe, rootDot) {
 			return fmt.Errorf("range is only allowed over .SettingList")
 		}
+		if refs.inRange {
+			return fmt.Errorf("nested range is not allowed")
+		}
+		refs.inRange = true
+		defer func() { refs.inRange = false }()
 		return walkScopeNode(&n.BranchNode, rootDot, refs)
 	case *parse.WithNode:
 		return walkScopeNode(&n.BranchNode, rootDot, refs)
@@ -303,6 +333,9 @@ func walkCommand(command *parse.CommandNode, rootDot bool, refs *templateRefs) e
 	case *parse.IdentifierNode:
 		if _, allowed := functionWhitelist[first.Ident]; !allowed {
 			return fmt.Errorf("template function %q is not allowed", first.Ident)
+		}
+		if first.Ident == "bcrypt" && refs.inRange {
+			return fmt.Errorf("bcrypt is not allowed inside range")
 		}
 	case *parse.FieldNode:
 		if err := checkFieldNode(first, rootDot); err != nil {

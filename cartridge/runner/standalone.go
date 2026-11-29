@@ -16,7 +16,6 @@ import (
 	"os"
 	"os/signal"
 	"path"
-	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
@@ -209,13 +208,19 @@ func prepareAsRoot(d *cartridge.Definition, uid int, gid int, log *slog.Logger) 
 	return nil
 }
 
-// chownTree changes the owner of a directory tree without following symlinks.
+// chownTree changes the owner of a directory tree without following symlinks. It walks through an os.Root, so a
+// directory that the game swaps for a symlink while the walk runs (e.g. to /etc) can never lead outside the tree.
 func chownTree(dir string, uid int, gid int) error {
-	return filepath.WalkDir(dir, func(name string, _ fs.DirEntry, err error) error {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return fs.WalkDir(root.FS(), ".", func(name string, _ fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		return os.Lchown(name, uid, gid)
+		return root.Lchown(name, uid, gid)
 	})
 }
 

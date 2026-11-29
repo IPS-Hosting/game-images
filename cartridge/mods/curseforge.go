@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/fetch"
 )
 
 // File is one mod file to install.
@@ -46,10 +47,22 @@ const (
 	curseForgeMaxBodyBytes = 8 << 20
 )
 
+var curseForgeTransport = fetch.PublicTransport()
+
+// defaultCurseForgeClient connects only to public addresses and follows no redirects: Go would forward the x-api-key
+// header to the redirect target.
+func defaultCurseForgeClient() *http.Client {
+	return &http.Client{
+		Timeout:       curseForgeTimeout,
+		Transport:     curseForgeTransport,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+}
+
 // CurseForge resolves mods with the CurseForge API (https://docs.curseforge.com/rest-api/).
 type CurseForge struct {
 	APIKey  string
-	Client  *http.Client // nil: a client with a 30 s timeout
+	Client  *http.Client // nil: a client with a 30 s timeout, public addresses only and no redirects
 	BaseURL string       // empty: https://api.curseforge.com
 }
 
@@ -252,7 +265,7 @@ func (c *CurseForge) get(ctx context.Context, path string, data any) error {
 	req.Header.Set("x-api-key", c.APIKey)
 	client := c.Client
 	if client == nil {
-		client = &http.Client{Timeout: curseForgeTimeout}
+		client = defaultCurseForgeClient()
 	}
 	res, err := client.Do(req)
 	if err != nil {

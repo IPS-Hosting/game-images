@@ -87,11 +87,11 @@ repository's `THIRD_PARTY_NOTICES.md`, one section per upstream repository.
 |---|---|
 | `image` | Literal image reference. Exactly one of `image` and `imageVariants`. |
 | `imageVariants` | `{setting, images: {value: image}}`. `setting` is a STRINGENUM with declared `values` (no `valuesSource`); the map keys equal its values exactly. |
-| `dataPath` | Mount point of the data volume, default `/home/ips-hosting` (egg-based definitions: `/home/container`). Clean, absolute, not `/`, outside `/ips`. |
+| `dataPath` | Mount point of the data volume, default `/home/ips-hosting` (egg-based definitions: `/home/container`). Clean, absolute, below `/home/` or `/srv/`, or `/data` or `/server` (or below them): the data directory is customer-writable and must never shadow system directories. |
 | `workingDir` | Literal, relative to `dataPath` (default `dataPath`). |
 | `env` | Name → template. `TZ`, `HOME` and `IPS_*` are reserved; loader variables (`LD_*`, `DYLD_*`) must be literals (also in script stages). |
 | `machineId` | `true`: the engine creates a stable random id once in the server's private directory and binds it read-only to `/etc/machine-id`. Definitions cannot bind-mount anything else. |
-| `tmpfs` | Up to 8 unique, clean absolute paths that get a fresh tmpfs per start (the root filesystem is read-only; Wine/Xvfb need e.g. `/tmp`). Not `/`, not overlapping `/ips`, `dataPath`, `/etc/machine-id`, `/etc/passwd`, `/etc/group`, `/proc`, `/sys` or `/dev`. Mounted `exec,nosuid,nodev` (games load native libraries from `/tmp`), at most 512 MiB each, counted against the memory limit. Without a tmpfs, `/tmp` is a private, persistent directory of the server. |
+| `tmpfs` | Up to 8 unique, clean absolute paths that get a fresh tmpfs per start (the root filesystem is read-only; Wine/Xvfb need e.g. `/tmp`). Only `/tmp`, `/var/tmp`, `/run` or below them. Mounted `exec,nosuid,nodev` (games load native libraries from `/tmp`), at most 512 MiB each, counted against the memory limit. Without a tmpfs, `/tmp` is a private, persistent directory of the server. |
 | `exec` / `shell` | Start command (§4). |
 | `console`, `stop`, `ready` | §6. |
 
@@ -137,7 +137,8 @@ steamcmd options:
   (Steam config and token cache), deleted after the stage.
 
 **Host login isolation.** A definition with a `login: host` steamcmd stage or `workshop.login: host` must not
-have `script` stages, so customer-influenced files never run next to the host's Steam credentials.
+have `script` or `download` stages, so files chosen by the definition or the customer never run next to the host's
+Steam credentials. The engine mounts the data directory of install stages at a fixed path, not at `dataPath`.
 
 ## 4. Start
 
@@ -170,7 +171,7 @@ Go `text/template` with a restricted context and function whitelist.
   `bcrypt` (bcrypt hash with cost 10 and a new salt per render, for password files of plugins; empty
   values and values over 72 bytes are errors).
 
-Variables and `if`/`range`/`with` are allowed; `range` only over `.SettingList "key"`. Inside `with`/`range` dot is the pipeline value and the
+Variables and `if`/`range`/`with` are allowed; `range` only over `.SettingList "key"`, not nested, and without `bcrypt` in its body (the customer sizes the list). Inside `with`/`range` dot is the pipeline value and the
 context is reachable through `$`. `define`, `block` and `template`, other functions, fields outside the
 context and undeclared settings or ports are validation errors.
 
@@ -178,8 +179,9 @@ context and undeclared settings or ports are validation errors.
 
 - `Render`/`RenderInstall` reject undeclared settings and run `ValidateValue` (§7.2) on every supplied value.
 - Rendered values must not contain NUL bytes and are used verbatim (paths and branches are trimmed).
-- Limits: one rendered field at most 64 KiB (`MaxRenderedField`), all rendered text of a plan at most 1 MiB
-  (`MaxRenderedPlan`).
+- Limits: one rendered field at most 64 KiB (`MaxRenderedField`, enforced while rendering), all rendered text of a
+  plan at most 1 MiB (`MaxRenderedPlan`); a setting value at most 64 KiB (`MaxSettingValue`), a STRINGLIST at most
+  1000 items.
 - Config values must not contain line breaks (no injected keys).
 - Rendered paths must be relative and must not escape the data directory.
 
@@ -272,7 +274,7 @@ operation has an optional `when` and exactly one of: `copyIfMissing {from, to}`,
 
 ### 7.1 Ports
 
-`identifier` (`^[a-z][a-z0-9_]{0,31}$`, unique), `protocol` (`TCP`/`UDP`), `default`, `group`, `static`.
+`identifier` (`^[a-z][a-z0-9_]{0,31}$`, unique), `protocol` (`TCP`/`UDP`), `default` (1024–65535: privileged ports belong to host services), `group`, `static`.
 Ports of one group keep their spacing during allocation. `default`+`protocol` must be unique, and the
 generated environment names must be unique (`game` and `game_exposed` cannot both exist).
 

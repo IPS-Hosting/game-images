@@ -47,6 +47,30 @@ const EnginePath = "/ips"
 // overlap (besides /, EnginePath and the data path).
 var reservedTmpfsTargets = []string{"/etc/machine-id", "/etc/passwd", "/etc/group", "/proc", "/sys", "/dev"}
 
+// dataPathRoots are the only places for run.dataPath: the data directory is customer-writable, so it must never
+// shadow system directories (binaries, libraries, /etc) of the image or the installer.
+var dataPathRoots = []string{"/home/", "/srv/", "/data", "/server"}
+
+// tmpfsRoots are the only places for run.tmpfs entries, for the same reason.
+var tmpfsRoots = []string{"/tmp", "/var/tmp", "/run"}
+
+// MinExposedPort is the lowest port a definition may expose: privileged ports belong to host services (SSH, DNS).
+const MinExposedPort = 1024
+
+// underRoot reports whether p is one of the roots ending without "/" or below one of them.
+func underRoot(p string, roots []string) bool {
+	for _, root := range roots {
+		if strings.HasSuffix(root, "/") {
+			if strings.HasPrefix(p, root) && len(p) > len(root) {
+				return true
+			}
+		} else if p == root || strings.HasPrefix(p, root+"/") {
+			return true
+		}
+	}
+	return false
+}
+
 // ReservedTmpfsTargets returns a copy of the engine and kernel mounts a run.tmpfs entry must
 // not overlap (besides /, EnginePath and the data path).
 func ReservedTmpfsTargets() []string {
@@ -275,8 +299,8 @@ func (v *validator) checkPorts() {
 			v.add(at+"/identifier", "must match %s", portIDPattern)
 		}
 		v.oneOf(at+"/protocol", port.Protocol, "TCP", "UDP")
-		if port.Default < 1 || port.Default > 65535 {
-			v.add(at+"/default", "must be a port number")
+		if port.Default < MinExposedPort || port.Default > 65535 {
+			v.add(at+"/default", "must be a port number from %d to 65535", MinExposedPort)
 		}
 		if _, ok := identifiers[port.Identifier]; ok {
 			v.add(at, "duplicate port identifier %q", port.Identifier)
@@ -328,8 +352,8 @@ func (v *validator) checkRun() {
 		v.checkImageVariants(*run.ImageVariants)
 	}
 
-	if !path.IsAbs(run.DataPath) || path.Clean(run.DataPath) != run.DataPath || run.DataPath == "/" || overlaps(run.DataPath, EnginePath) {
-		v.add("/run/dataPath", "must be a clean absolute path other than / and outside %s", EnginePath)
+	if !path.IsAbs(run.DataPath) || path.Clean(run.DataPath) != run.DataPath || strings.ContainsRune(run.DataPath, 0) || !underRoot(run.DataPath, dataPathRoots) {
+		v.add("/run/dataPath", "must be a clean absolute path below /home/ or /srv/, or /data or /server (or below them)")
 	}
 	v.relPath("/run/workingDir", run.WorkingDir)
 	v.checkEnv("/run/env", run.Env)
@@ -343,8 +367,8 @@ func (v *validator) checkRun() {
 		switch {
 		case !path.IsAbs(dir) || path.Clean(dir) != dir || strings.ContainsRune(dir, 0):
 			v.add(at, "must be a clean absolute path")
-		case dir == "/":
-			v.add(at, "must not be /")
+		case !underRoot(dir, tmpfsRoots):
+			v.add(at, "must be /tmp, /var/tmp or /run, or below them")
 		case overlaps(dir, EnginePath):
 			v.add(at, "must not overlap %s", EnginePath)
 		case overlaps(dir, run.DataPath):
@@ -447,7 +471,7 @@ func (v *validator) pattern(at string, pattern string, required bool) {
 func (v *validator) checkInstall() {
 	d := v.definition
 	hostLogin := d.Workshop != nil && d.Workshop.Login == LoginHost
-	hasScript := false
+	hasScript, hasDownload := false, false
 	for i, stage := range d.Install {
 		at := fmt.Sprintf("/install/%d", i)
 		if stage.When != nil {
@@ -464,6 +488,7 @@ func (v *validator) checkInstall() {
 			hostLogin = hostLogin || stage.Login == LoginHost
 			v.checkSteamcmd(at, stage)
 		case StageDownload:
+			hasDownload = true
 			if !strings.HasPrefix(stage.URL, "https://") || strings.ContainsAny(stage.URL, " \t\r\n{}") {
 				v.add(at+"/url", "must be a literal https URL")
 			}
@@ -502,8 +527,10 @@ func (v *validator) checkInstall() {
 		}
 	}
 	// Host Steam credentials must never share an install with customer-controlled scripts.
-	if hostLogin && hasScript {
-		v.add("/install", "script stages are not allowed when a steamcmd stage or the workshop uses login: host")
+	// Downloads count too: a download could place a preloaded library or a replaced binary that the steamcmd stage
+	// then runs with the credentials.
+	if hostLogin && (hasScript || hasDownload) {
+		v.add("/install", "script and download stages are not allowed when a steamcmd stage or the workshop uses login: host")
 	}
 }
 

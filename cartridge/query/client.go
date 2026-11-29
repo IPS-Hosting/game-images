@@ -43,9 +43,13 @@ var (
 
 // Run queries the server at host (an IP address) with the rendered query of a start plan. The ports are the exposed
 // ports of the plan.
-func Run(ctx context.Context, host string, q *cartridge.PlanQuery) (Result, error) {
-	var result Result
-	var err error
+func Run(ctx context.Context, host string, q *cartridge.PlanQuery) (result Result, err error) {
+	// The protocol libraries parse what the game server sends; a malformed answer must never take down ipsd.
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			result, err = Result{}, fmt.Errorf("invalid %s response: %v", q.Protocol, recovered)
+		}
+	}()
 	switch q.Protocol {
 	case cartridge.QueryNone, "":
 		return result, ErrNoQuery

@@ -52,7 +52,7 @@ run:
     - arg: -x
       when: { all: [{ setting: a, truthy: true }, { not: { setting: a, in: ['2'] } }] }
 ports:
-  - { identifier: game, protocol: UDP, default: 1 }
+  - { identifier: game, protocol: UDP, default: 27015 }
 query: { protocol: http, port: game, path: /status }
 settings:
   - { key: a, name: A, type: NUMBER, default: '1', validation: { min: 0, integer: true }, category: gameplay }
@@ -125,7 +125,7 @@ install:
   - { kind: steamcmd, appId: 5 }
   - { kind: script, shell: 'true', env: { A: b } }
 ports:
-  - { identifier: game, protocol: UDP, default: 1, group: 1 }
+  - { identifier: game, protocol: UDP, default: 27015, group: 1 }
 query: { protocol: http, port: game, path: /status }
 settings:
   - { key: a, name: A, type: NUMBER, default: '1', category: gameplay }
@@ -152,7 +152,11 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		{"minCpuThreads: 2", "minCpuThreads: 0", false},
 		{"steamAppId: 5", "steamAppId: -5", false},
 		{"group: 1", "group: 9999", false},
-		{"default: 1, group", "default: 70000, group", false},
+		{"default: 27015, group", "default: 70000, group", false},
+		{"default: 27015, group", "default: 22, group", false},
+		{"  machineId: true\n", "  machineId: true\n  dataPath: /etc\n", false},
+		{"  machineId: true\n", "  machineId: true\n  dataPath: /srv/game\n", true},
+		{"tmpfs: [/tmp]", "tmpfs: [/usr]", false},
 		{"machineId: true", "machineId: yes", false},
 		{"machineId: true", "machineId: 'true'", false},
 		{"when: { setting: a, in: ['1'] }", "when: null", false},

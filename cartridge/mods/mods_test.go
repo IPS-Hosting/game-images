@@ -13,7 +13,9 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/ips-hosting/game-images/cartridge"
 )
@@ -86,7 +88,7 @@ func curseForgeAPI(t *testing.T) *httptest.Server {
 func TestResolveAddsDependenciesAndHonoursPins(t *testing.T) {
 	server := curseForgeAPI(t)
 	defer server.Close()
-	cf := &CurseForge{APIKey: "key", BaseURL: server.URL}
+	cf := &CurseForge{APIKey: "key", BaseURL: server.URL, Client: loopbackClient()}
 	ctx := context.Background()
 
 	files, failed, err := cf.Resolve(ctx, cartridge.PlanMods{GameID: 70216, Mods: []cartridge.ModRef{{ModID: 1}}})
@@ -117,7 +119,7 @@ func TestResolveAddsDependenciesAndHonoursPins(t *testing.T) {
 			t.Errorf("mod %d: %v, want %q", problem.ModID, problem, want[problem.ModID])
 		}
 	}
-	if _, _, err := (&CurseForge{APIKey: "wrong", BaseURL: server.URL}).Resolve(ctx, cartridge.PlanMods{Mods: []cartridge.ModRef{{ModID: 1}}}); err == nil || !strings.Contains(err.Error(), "rejected") {
+	if _, _, err := (&CurseForge{APIKey: "wrong", BaseURL: server.URL, Client: loopbackClient()}).Resolve(ctx, cartridge.PlanMods{Mods: []cartridge.ModRef{{ModID: 1}}}); err == nil || !strings.Contains(err.Error(), "rejected") {
 		t.Errorf("wrong key: %v", err)
 	}
 	if _, _, err := (&CurseForge{}).Resolve(ctx, cartridge.PlanMods{}); err == nil {
@@ -239,4 +241,70 @@ func must(t *testing.T, err error) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestSHA1MatchesRefusesSpecialAndResizedFiles(t *testing.T) {
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	if err := os.WriteFile(filepath.Join(dir, "ok"), []byte("mod"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := sha1Matches(context.Background(), root, "ok", sum("mod"), 3); !ok || err != nil {
+		t.Fatalf("got %v, %v", ok, err)
+	}
+	// A file of another size is never hashed (a sparse 1 TB file would take hours).
+	if ok, _ := sha1Matches(context.Background(), root, "ok", sum("mod"), 4); ok {
+		t.Fatal("size mismatch accepted")
+	}
+	// The game can put a FIFO into the stash: opening it must not block.
+	if err := syscall.Mkfifo(filepath.Join(dir, "fifo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan bool)
+	go func() {
+		ok, _ := sha1Matches(context.Background(), root, "fifo", sum(""), 0)
+		done <- ok
+	}()
+	select {
+	case ok := <-done:
+		if ok {
+			t.Fatal("FIFO accepted")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("sha1Matches blocked on a FIFO")
+	}
+}
+
+func TestCurseForgeDoesNotFollowRedirects(t *testing.T) {
+	leaked := make(chan string, 1)
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		leaked <- r.Header.Get("x-api-key")
+	}))
+	defer target.Close()
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL+"/steal", http.StatusFound)
+	}))
+	defer api.Close()
+	// The test servers listen on loopback, which the default transport refuses; the redirect rule is what is tested.
+	cf := &CurseForge{APIKey: "secret", BaseURL: api.URL, Client: defaultCurseForgeClient()}
+	cf.Client.Transport = nil
+	if _, err := cf.file(context.Background(), 1, 2); err == nil {
+		t.Fatal("expected an error for the redirect")
+	}
+	select {
+	case key := <-leaked:
+		t.Fatalf("the API key reached the redirect target: %q", key)
+	default:
+	}
+}
+
+// loopbackClient reaches the httptest servers, which the default transport refuses as non-public.
+func loopbackClient() *http.Client {
+	client := defaultCurseForgeClient()
+	client.Transport = nil
+	return client
 }

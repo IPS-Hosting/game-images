@@ -16,6 +16,7 @@ import (
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/ips-hosting/game-images/cartridge/configfile"
+	"github.com/ips-hosting/game-images/cartridge/fetch"
 )
 
 // maxManagedFileSize limits the files that are read into memory (config files, replace hooks). Larger files are
@@ -141,18 +142,11 @@ func parseMode(value string) (os.FileMode, error) {
 
 // readFileLimited reads a regular file and returns its content and permission bits.
 func readFileLimited(root *os.Root, name string) ([]byte, os.FileMode, error) {
-	f, err := root.Open(name)
+	f, info, err := fetch.OpenRegular(root, name)
 	if err != nil {
 		return nil, 0, err
 	}
 	defer f.Close()
-	info, err := f.Stat()
-	if err != nil {
-		return nil, 0, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, 0, fmt.Errorf("%s is not a regular file", name)
-	}
 	content, err := io.ReadAll(io.LimitReader(f, maxManagedFileSize+1))
 	if err != nil {
 		return nil, 0, err

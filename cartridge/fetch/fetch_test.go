@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -257,5 +258,91 @@ func TestFetchVerifiesChecksumAndSize(t *testing.T) {
 	}).ReadDir(downloadDir)
 	if len(entries) != 0 {
 		t.Fatalf("partial downloads left behind: %v", entries)
+	}
+}
+
+func TestExtractRejectsHugeXZDictionaries(t *testing.T) {
+	plain := tarArchive(t, []archiveFile{{name: "a", body: "x"}})
+	compress := func(dict int) []byte {
+		var buf bytes.Buffer
+		w, err := xz.WriterConfig{DictCap: dict}.NewWriter(&buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Write(plain)
+		w.Close()
+		return buf.Bytes()
+	}
+	small := compress(1 << 20)
+	if _, err := extractArchive(t, "tar.xz", small, 0, 1<<20); err != nil {
+		t.Fatalf("small dictionary: %v", err)
+	}
+	// Concatenated streams with padding are valid xz; every stream is checked.
+	multi := append(append(append([]byte{}, small...), 0, 0, 0, 0), compress(128<<20)...)
+	if err := checkXZ(bytes.NewReader(multi), int64(len(multi))); err == nil || !strings.Contains(err.Error(), "dictionary") {
+		t.Fatalf("expected a dictionary error for the second stream, got %v", err)
+	}
+	if _, err := extractArchive(t, "tar.xz", compress(128<<20), 0, 1<<20); err == nil || !strings.Contains(err.Error(), "dictionary") {
+		t.Fatalf("expected a dictionary error, got %v", err)
+	}
+	if err := checkXZ(bytes.NewReader(plain), int64(len(plain))); err == nil {
+		t.Fatal("a tar must not pass as xz")
+	}
+}
+
+func TestExtractChargesEntries(t *testing.T) {
+	// Empty files cost inodes: 100 of them do not fit into 100 KiB.
+	var files []archiveFile
+	for i := range 100 {
+		files = append(files, archiveFile{name: fmt.Sprintf("f%d", i)})
+	}
+	if _, err := extractArchive(t, "tar", tarArchive(t, files), 0, 100<<10); !errors.Is(err, ErrTooLarge) {
+		t.Fatalf("expected ErrTooLarge, got %v", err)
+	}
+	if _, err := extractArchive(t, "tar", tarArchive(t, files), 0, 1<<20); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestZipEntryCount(t *testing.T) {
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for i := range 3 {
+		w, _ := zw.Create(fmt.Sprintf("f%d", i))
+		w.Write([]byte("x"))
+	}
+	zw.SetComment("comment with PK")
+	zw.Close()
+	if count, err := zipEntryCount(bytes.NewReader(buf.Bytes()), int64(buf.Len())); err != nil || count != 3 {
+		t.Fatalf("got %d, %v", count, err)
+	}
+	// A forged count is rejected before archive/zip reads the directory.
+	forged := bytes.Clone(buf.Bytes())
+	at := bytes.LastIndex(forged, []byte("PK\x05\x06"))
+	forged[at+10], forged[at+11] = 0xFE, 0xFF
+	if count, _ := zipEntryCount(bytes.NewReader(forged), int64(len(forged))); count != 0xFFFE {
+		t.Fatalf("got %d", count)
+	}
+	if _, err := zipEntryCount(bytes.NewReader([]byte("not a zip")), 9); err == nil {
+		t.Fatal("expected an error")
+	}
+}
+
+func TestPublicOnly(t *testing.T) {
+	for address, public := range map[string]bool{
+		"1.1.1.1:443": true, "[2606:4700::1111]:443": true,
+		"127.0.0.1:80": false, "10.0.0.1:80": false, "172.16.0.1:80": false, "192.168.1.1:80": false,
+		"169.254.169.254:80": false, "100.64.0.1:80": false, "0.0.0.0:80": false, "[::1]:80": false,
+		"[fe80::1]:80": false, "[fd00::1]:80": false, "[::ffff:127.0.0.1]:80": false, "224.0.0.1:80": false,
+	} {
+		if err := PublicOnly("tcp", address, nil); (err == nil) != public {
+			t.Errorf("%s: got %v, want public=%v", address, err, public)
+		}
+	}
+	// The default client refuses a server on loopback.
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer server.Close()
+	if _, err := DefaultClient.Get(server.URL); err == nil || !strings.Contains(err.Error(), "non-public") {
+		t.Fatalf("expected a refusal, got %v", err)
 	}
 }
