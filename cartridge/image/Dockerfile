@@ -1,5 +1,5 @@
 # Standalone image ipshosting/<short> of a game definition (cartridge SPEC §10): the base image of the game plus
-# ips-init, the definition and, for steamcmd games, steamcmd. Entrypoint: ips-init standalone. The platform engine
+# the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform engine
 # (ipsd) runs the same image with its own start plan.
 #
 # Built by .github/workflows/images.yml from the repository root, e.g.
@@ -21,16 +21,16 @@ ARG BASE
 ARG INSTALLER=docker.io/ipshosting/installer:v1
 ARG STEAMCMD=0
 
-FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS ips-init
+FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS cartridge
 WORKDIR /src
 COPY cartridge/go.mod cartridge/go.sum ./
 RUN go mod download
 COPY cartridge/ ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ips-init ./cmd/ips-init
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/cartridge ./cmd/cartridge
 
 # steamcmd only for steamcmd games: STEAMCMD selects the stage.
 FROM ${INSTALLER} AS steamcmd-1
-FROM ips-init AS steamcmd-0
+FROM cartridge AS steamcmd-0
 RUN mkdir -p /opt/steamcmd /usr/local/bin && touch /usr/local/bin/steamcmd
 FROM steamcmd-${STEAMCMD} AS steamcmd
 
@@ -60,23 +60,23 @@ RUN set -eu; \
 		fi; \
 	fi
 
-# steamcmd in a directory of its own: files of the base image stay untouched (ips-init sets STEAMCMD_DIR and PATH for
+# steamcmd in a directory of its own: files of the base image stay untouched (the cartridge runner sets STEAMCMD_DIR and PATH for
 # the install stages).
 COPY --from=steamcmd /opt/steamcmd /opt/cartridge/steamcmd
 COPY --from=steamcmd /usr/local/bin/steamcmd /opt/cartridge/bin/steamcmd
-COPY --from=ips-init /out/ips-init /usr/local/bin/ips-init
+COPY --from=cartridge /out/cartridge /usr/local/bin/cartridge
 COPY games/${SHORT}/game.yaml /cartridge/game.yaml
 COPY .build/base-command.json /cartridge/base-command.json
 RUN if [ "$STEAMCMD" != 1 ]; then rm -rf /opt/cartridge/steamcmd /opt/cartridge/bin; fi
 
 ENV CARTRIDGE_VARIANT=${VARIANT}
 # Variables of the base image (incl. the one above) are not settings, unless the user changes them.
-RUN ["/usr/local/bin/ips-init", "snapshot-env", "/cartridge/image-env.json"]
+RUN ["/usr/local/bin/cartridge", "snapshot-env", "/cartridge/image-env.json"]
 
 LABEL org.opencontainers.image.source="https://github.com/IPS-Hosting/game-images" \
 	org.opencontainers.image.url="https://github.com/IPS-Hosting/game-images/tree/main/games/${SHORT}" \
 	io.ips-hosting.cartridge.fingerprint="${FINGERPRINT}" \
 	io.ips-hosting.cartridge.base-command="${BASE_COMMAND}"
 
-ENTRYPOINT ["/usr/local/bin/ips-init", "standalone"]
+ENTRYPOINT ["/usr/local/bin/cartridge", "run"]
 CMD []

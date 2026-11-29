@@ -107,7 +107,7 @@ stop: { via: signal, signal: SIGINT, timeoutSeconds: 60 }   # Space Engineers: 1
 console: { via: none }
 ```
 
-ips-init forwards the stop signal to its direct child only, so the start command must make sure the
+The runner forwards the stop signal to its direct child only, so the start command must make sure the
 server process itself gets SIGINT:
 
 - **Server logs to stdout** (`sotf`, `spaceengineers`): `wine ./Server.exe ... &` stays in the
@@ -150,7 +150,7 @@ while [ -n "$(game_pids)" ]; do sleep 1; done
 exit "$status"
 ```
 
-The trap only works because the shell is the direct child of ips-init: a shell started in the
+The trap only works because the shell is the direct child of the cartridge runner: a shell started in the
 background ignores SIGINT and cannot trap it. If the server does not stop within `timeoutSeconds`,
 the engine kills the container.
 

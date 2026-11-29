@@ -22,7 +22,7 @@ else
 	podman pull -q "$base" >/dev/null
 fi
 
-# The entrypoint of the standalone image is ips-init; definitions without a command run the command of the base.
+# The entrypoint of the standalone image is the cartridge runner; definitions without a command run the command of the base.
 mkdir -p .build
 podman image inspect "$base" | jq -c '.[0].Config | ((.Entrypoint // []) + (.Cmd // []))' > .build/base-command.json
 

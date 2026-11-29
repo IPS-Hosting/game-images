@@ -35,7 +35,7 @@
     "flags": { "$ref": "#/$defs/flags" },
     "requirements": { "$ref": "#/$defs/requirements" },
     "build": { "$ref": "#/$defs/build" },
-    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the engine installs before every start (SPEC §7.4). Engine 2." }
+    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the engine installs before every start (SPEC §7.4)." }
   },
   "$defs": {
     "mods": {
@@ -353,7 +353,7 @@
         "path": { "type": "string", "maxLength": 512, "pattern": "^/[^\\s#{}]*$", "description": "http: URL path; host is always the server's own IPv4." },
         "scheme": { "enum": ["http", "https"], "default": "http" },
         "insecure": { "type": "boolean", "default": false },
-        "user": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^:\\s{}]+$", "description": "http: user for HTTP basic auth; the password comes from passwordSetting. Engine 2." },
+        "user": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^:\\s{}]+$", "description": "http: user for HTTP basic auth; the password comes from passwordSetting." },
         "paths": {
           "type": "object",
           "additionalProperties": false,
@@ -362,8 +362,8 @@
             "map": { "type": "string", "minLength": 1 },
             "players": { "type": "string", "minLength": 1 },
             "maxPlayers": { "type": "string", "minLength": 1 },
-            "version": { "type": "string", "minLength": 1, "description": "Engine 2." },
-            "playerList": { "type": "string", "minLength": 1, "description": "Dot path to an array of players. Engine 2." },
+            "version": { "type": "string", "minLength": 1 },
+            "playerList": { "type": "string", "minLength": 1, "description": "Dot path to an array of players." },
             "playerName": { "type": "string", "minLength": 1, "description": "Dot path relative to a player list entry." },
             "playerId": { "type": "string", "minLength": 1, "description": "Dot path relative to a player list entry (UUID, Steam ID)." }
           }

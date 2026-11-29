@@ -1,4 +1,4 @@
-package ipsinit
+package runner
 
 import (
 	"crypto/rand"
@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/configfile"
 )
 
 // maxManagedFileSize limits the files that are read into memory (config files, replace hooks). Larger files are
@@ -61,7 +62,7 @@ func applyConfigFile(root *os.Root, file cartridge.PlanConfigFile) error {
 		return err
 	}
 
-	content, err := cartridge.ApplyConfig(file, existing)
+	content, err := configfile.Apply(file, existing)
 	if err != nil {
 		return err
 	}
@@ -160,7 +161,7 @@ func writeFileAtomic(root *os.Root, name string, content []byte, mode os.FileMod
 	if _, err := rand.Read(suffix); err != nil {
 		return err
 	}
-	tmp := path.Join(dir, "."+path.Base(name)+".ips-init-"+hex.EncodeToString(suffix))
+	tmp := path.Join(dir, "."+path.Base(name)+".cartridge-"+hex.EncodeToString(suffix))
 	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err

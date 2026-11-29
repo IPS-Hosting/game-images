@@ -6,10 +6,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
 // StartPlan is the fully rendered start of one game server. ipsd creates the container from
-// it and hands it to ips-init, which applies the file operations inside the container and
+// it and hands it to the cartridge runner, which applies the file operations inside the container and
 // execs the command. Nothing in a plan is a template anymore.
 type StartPlan struct {
 	Short      string            `json:"short"`
@@ -443,7 +445,7 @@ func checkConfigValue(file ConfigFile, key string, value string) error {
 			}
 		}
 	case FormatXML:
-		return checkXMLText(value)
+		return configkey.CheckXMLText(value)
 	}
 	return nil
 }
@@ -453,7 +455,7 @@ func checkConfigValue(file ConfigFile, key string, value string) error {
 // hint (SPEC §5.4).
 func (r *renderer) valueType(text string) string {
 	if !strings.Contains(text, "{{") {
-		if kind := literalKind(text); kind != "" {
+		if kind := configkey.LiteralKind(text); kind != "" {
 			return kind
 		}
 		return TypeString

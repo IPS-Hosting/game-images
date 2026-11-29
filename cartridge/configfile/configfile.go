@@ -1,4 +1,7 @@
-package cartridge
+// Package configfile applies the managed config files of a start plan (SPEC §5.4): it computes
+// the new content of a file from its current content and the rendered values, keeping
+// unmanaged keys, comments and order.
+package configfile
 
 import (
 	"bytes"
@@ -10,34 +13,37 @@ import (
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 	"go.yaml.in/yaml/v3"
+
+	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
-// ApplyConfig computes the new content of a managed config file (SPEC §5.4). existing is
+// Apply computes the new content of a managed config file (SPEC §5.4). existing is
 // the current content (nil when the file does not exist). Unmanaged content (other keys,
 // comments, order) is preserved; every occurrence of a managed key is set, duplicates of a
 // managed key after the first occurrence are removed, and missing keys are appended.
 // The function is pure: writing (atomic, inside the container) is the caller's job.
-func ApplyConfig(file PlanConfigFile, existing []byte) ([]byte, error) {
+func Apply(file cartridge.PlanConfigFile, existing []byte) ([]byte, error) {
 	switch file.Format {
-	case FormatTemplate:
+	case cartridge.FormatTemplate:
 		return []byte(file.Content), nil
-	case FormatProperties:
+	case cartridge.FormatProperties:
 		return applyLines(existing, escapePropertiesValues(file.Values), "=", true), nil
-	case FormatKV:
+	case cartridge.FormatKV:
 		delimiter := file.Delimiter
 		if delimiter == "" {
 			delimiter = "="
 		}
 		return applyLines(existing, file.Values, delimiter, false), nil
-	case FormatINI:
+	case cartridge.FormatINI:
 		return applyINI(existing, file.Values), nil
-	case FormatJSON:
+	case cartridge.FormatJSON:
 		return applyJSON(existing, file.Values, file.Types)
-	case FormatYAML:
+	case cartridge.FormatYAML:
 		return applyYAML(existing, file.Values, file.Types)
-	case FormatLines:
+	case cartridge.FormatLines:
 		return applyPrefixLines(existing, file.Values), nil
-	case FormatXML:
+	case cartridge.FormatXML:
 		return applyXML(existing, file.Values)
 	}
 	return nil, fmt.Errorf("unsupported config format %q", file.Format)
@@ -224,29 +230,10 @@ func applyINI(existing []byte, values map[string]string) []byte {
 	return joinLines(out, newline)
 }
 
-// Value types of json and yaml config values (PlanConfigFile.Types).
-const (
-	TypeString = "string"
-	TypeNumber = "number"
-	TypeBool   = "bool"
-)
-
-// literalKind returns the type a rendered value can be written as: bool for true/false,
-// number for the decimal number syntax, otherwise "".
-func literalKind(value string) string {
-	switch {
-	case value == "true" || value == "false":
-		return TypeBool
-	case numberPattern.MatchString(value):
-		return TypeNumber
-	}
-	return ""
-}
-
 // emitLiteral decides whether a value is written as a number/bool literal: the type hint
 // decides when present, otherwise the type of the existing value (SPEC §5.4).
 func emitLiteral(value string, hint string, existing string) bool {
-	kind := literalKind(value)
+	kind := configkey.LiteralKind(value)
 	if kind == "" {
 		return false
 	}
@@ -254,25 +241,6 @@ func emitLiteral(value string, hint string, existing string) bool {
 		return hint == kind
 	}
 	return existing == kind
-}
-
-// splitKeyPath splits a json/yaml key at unescaped dots; "\." is a literal dot.
-func splitKeyPath(key string) []string {
-	var segments []string
-	var current strings.Builder
-	for i := 0; i < len(key); i++ {
-		switch {
-		case key[i] == '\\' && i+1 < len(key) && key[i+1] == '.':
-			current.WriteByte('.')
-			i++
-		case key[i] == '.':
-			segments = append(segments, current.String())
-			current.Reset()
-		default:
-			current.WriteByte(key[i])
-		}
-	}
-	return append(segments, current.String())
 }
 
 func applyJSON(existing []byte, values map[string]string, types map[string]string) ([]byte, error) {
@@ -286,13 +254,13 @@ func applyJSON(existing []byte, values map[string]string, types map[string]strin
 	var err error
 	for _, key := range sortedKeys(values) {
 		value := values[key]
-		document = dedupJSON(document, splitKeyPath(key))
+		document = dedupJSON(document, configkey.SplitPath(key))
 		existingKind := ""
 		switch gjson.GetBytes(document, key).Type {
 		case gjson.Number:
-			existingKind = TypeNumber
+			existingKind = configkey.Number
 		case gjson.True, gjson.False:
-			existingKind = TypeBool
+			existingKind = configkey.Bool
 		}
 		if emitLiteral(value, types[key], existingKind) {
 			document, err = sjson.SetRawBytes(document, key, []byte(value))
@@ -380,7 +348,7 @@ func applyYAML(existing []byte, values map[string]string, types map[string]strin
 		return nil, fmt.Errorf("existing YAML file must contain a mapping")
 	}
 	for _, key := range sortedKeys(values) {
-		if err := setYAMLPath(root.Content[0], splitKeyPath(key), values[key], types[key]); err != nil {
+		if err := setYAMLPath(root.Content[0], configkey.SplitPath(key), values[key], types[key]); err != nil {
 			return nil, fmt.Errorf("set %q: %w", key, err)
 		}
 	}
@@ -453,14 +421,14 @@ func setYAMLScalar(node *yaml.Node, value string, hint string) {
 	if node.Kind == yaml.ScalarNode {
 		switch node.Tag {
 		case "!!int", "!!float":
-			existing = TypeNumber
+			existing = configkey.Number
 		case "!!bool":
-			existing = TypeBool
+			existing = configkey.Bool
 		}
 	}
 	*node = yaml.Node{Kind: yaml.ScalarNode, Value: value, Style: node.Style, HeadComment: node.HeadComment, LineComment: node.LineComment, FootComment: node.FootComment}
 	if emitLiteral(value, hint, existing) {
-		node.Tag = map[string]string{TypeBool: "!!bool", TypeNumber: "!!int"}[literalKind(value)]
+		node.Tag = map[string]string{configkey.Bool: "!!bool", configkey.Number: "!!int"}[configkey.LiteralKind(value)]
 		if node.Tag == "!!int" && strings.ContainsAny(value, ".eE") {
 			node.Tag = "!!float"
 		}
@@ -469,7 +437,7 @@ func setYAMLScalar(node *yaml.Node, value string, hint string) {
 	}
 	node.Tag = "!!str"
 	if node.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle|yaml.LiteralStyle|yaml.FoldedStyle) == 0 &&
-		(value == "" || literalKind(value) != "" || yaml11Words.MatchString(value)) {
+		(value == "" || configkey.LiteralKind(value) != "" || yaml11Words.MatchString(value)) {
 		node.Style = yaml.DoubleQuotedStyle
 	}
 }

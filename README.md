@@ -65,7 +65,7 @@ provider. Feel free to use them for your own servers. PRs are welcome!
 Every game is one file, `games/<short>/game.yaml`, in the **Cartridge** format: image, install stages, start command,
 config files, ports, settings, query and requirements. Adding a game means adding one definition, without changes to
 the platform. The format is specified in [cartridge/SPEC.md](cartridge/SPEC.md); the Go module in
-[cartridge/](cartridge/) validates and renders definitions and contains `ips-init`, the init process of the images:
+[cartridge/](cartridge/) validates and renders definitions and contains `cartridge`, the command line tool and init process of the images:
 
 ```sh
 cd cartridge
@@ -77,14 +77,14 @@ go run ./cmd/cartridge readme -root ..      # regenerate the READMEs after a cha
 
 Definitions imported from other catalogs (e.g. Pelican eggs, MIT) record their origin in `source`.
 
-The image of a game is its base image (`build` in the definition) plus `ips-init`, the definition and the install
+The image of a game is its base image (`build` in the definition) plus the runner (`cartridge`), the definition and the install
 tools ([cartridge/image/Dockerfile](cartridge/image/Dockerfile)). The IPS Hosting platform runs the same images with
 its own start plan. Install stages of the platform run in [ipshosting/installer](installer/README.md).
 
 ## Building and versioning
 
 The [images workflow](.github/workflows/images.yml) runs after every merge. It computes a fingerprint of every image
-(definition, base image, build context, ips-init) and builds only the images whose fingerprint is not published yet.
+(definition, base image, build context, the cartridge runner) and builds only the images whose fingerprint is not published yet.
 Every build is pushed with these tags:
 
 - a CalVer build tag `YYYY.MM.DD` (UTC; `YYYY.MM.DD.N` for further builds on the same day; `<variant>-YYYY.MM.DD`

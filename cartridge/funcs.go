@@ -57,7 +57,6 @@ var functionWhitelist = map[string]struct{}{
 	"replace": {},
 	"printf":  {},
 
-	// Engine 2.
 	"bcrypt": {},
 }
 

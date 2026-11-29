@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
 // imageReferencePattern matches docker image references with optional registry, tag and
@@ -38,7 +40,7 @@ var Tags = []string{
 // reservedEnv are always set by the engine and must not be overridden.
 var reservedEnv = map[string]struct{}{"TZ": {}, "HOME": {}}
 
-// EnginePath is the container directory reserved for the engine (ips-init, private files).
+// EnginePath is the container directory reserved for the engine (the cartridge runner, private files).
 const EnginePath = "/ips"
 
 // reservedTmpfsTargets are the engine and kernel mounts a run.tmpfs entry must not
@@ -61,7 +63,6 @@ var (
 	sha256Pattern       = regexp.MustCompile(`^[a-f0-9]{64}$`)
 	converterPattern    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*@[0-9A-Za-z][0-9A-Za-z.+-]*$`)
 	modePattern         = regexp.MustCompile(`^0[0-7]{3}$`)
-	xmlNamePattern      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_:-]*$`)
 	valuesSourcePattern = regexp.MustCompile(`^[a-z][a-zA-Z0-9]{0,63}$`)
 )
 
@@ -103,7 +104,7 @@ func checkPinned(reference string) error {
 }
 
 // CheckRelativePath rejects absolute paths and paths that escape the data directory. It
-// returns the cleaned path. Symlinks are resolved by ips-init inside the container.
+// returns the cleaned path. Symlinks are resolved by the cartridge runner inside the container.
 func CheckRelativePath(value string) (string, error) {
 	if value == "" {
 		return "", fmt.Errorf("path must not be empty")
@@ -643,11 +644,11 @@ func checkConfigKey(format string, key string) error {
 	}
 	switch format {
 	case FormatXML:
-		_, _, err := parseXMLKey(key)
+		_, _, err := configkey.ParseXML(key)
 		return err
 	case FormatJSON, FormatYAML:
 		// Path syntax: dots separate keys, "\." is a literal dot; query characters are reserved.
-		if strings.ContainsAny(key, "*?#|") || slices.Contains(splitKeyPath(key), "") {
+		if strings.ContainsAny(key, "*?#|") || slices.Contains(configkey.SplitPath(key), "") {
 			return fmt.Errorf("invalid key path %q", key)
 		}
 	}

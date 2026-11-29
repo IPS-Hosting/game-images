@@ -6,7 +6,7 @@ Normative specification of the IPS Hosting game definition (`games/<short>/game.
 - Generated tables: [`schema/engine-features.v1.json`](schema/engine-features.v1.json) (§1.1),
   [`schema/categories.v1.json`](schema/categories.v1.json) (§7.2). Written by `go generate`; a test fails when they are stale.
 - Reference implementation: this Go module (`github.com/ips-hosting/game-images/cartridge`), used by the catalog CI,
-  the game daemon and `ips-init`. The platform API re-implements only conditions (§5.3), value validation (§7.2),
+  the game daemon and the runner (`cartridge`). The platform API re-implements only conditions (§5.3), value validation (§7.2),
   the engine table (§1.1) and flag derivation (§8) and must follow this document exactly.
 - CLI: `go run ./cmd/cartridge validate -root ..` · `render [-set key=value] [-install] [-validate] <file>` ·
   `images -root ..` (digest-pinned image references of the catalog) · `images plan -root ..` (build matrix of the
@@ -19,7 +19,7 @@ file to this repository: no daemon, API or frontend release.
 
 - **Data, not code.** Game-specific logic that cannot be declared runs as a `script` stage (§3.2) or a hook
   (§5.5) in a container, never as code in the daemon.
-- **One engine.** The daemon renders a *start plan* (§4) and hands it to `ips-init` (`cmd/ips-init` of this module), a small static binary
+- **One engine.** The daemon renders a *start plan* (§4) and hands it to `cartridge init` (the runner of this module, `cmd/cartridge`), a small static binary
   mounted read-only into every game container. It applies the file operations inside the container and
   execs the game.
 - **Templates only for values.** Go templates (§5.1) appear only in value fields: `run.exec`, every `env`,
@@ -42,11 +42,13 @@ file to this repository: no daemon, API or frontend release.
   the source document only; for a `Definition` built in code (not from `Parse`) it returns `EngineVersion`.
 - Adding a field within apiVersion 1 adds a table entry with the next engine version. The platform stores
   the result per revision and serves a revision only to daemons with `EngineVersion >= engine`.
-- Template functions can need an engine too (`templateFunctionEngines`, today `bcrypt`: 2); `MinEngine`
-  looks for them in every string of the document.
-- Engine 2: `mods` (§7.4), `query.user`, `query.paths.version`, `query.paths.playerList` (§6) and `bcrypt`
-  (§5.1). `cartridge.EngineVersion` is the version of this module; an engine that does not implement every
-  feature of it reports its own, lower version.
+- Why both: `apiVersion` changes only with breaking changes, and `Parse` rejects other versions. Additive
+  fields stay within apiVersion 1, but strict parsing makes an older daemon reject a revision that uses
+  them; the engine version lets the platform keep serving such a daemon the last revision it can run
+  (for example during a canary rollout of ipsd). Definitions never declare it: it is computed.
+- Everything of the first release of apiVersion 1 is engine 1 (`EngineBaseline`), so the table is empty.
+  `cartridge.EngineVersion` is the version this module implements; a daemon reports the version it
+  implements completely.
 
 ## 2. Identity and catalog
 
@@ -96,7 +98,7 @@ through a new definition revision and its canary rollout. Own images use CalVer 
 Renovate keeps tags and digests current. The container
 runs unprivileged with hardened defaults (read-only root, dropped capabilities, no-new-privileges).
 
-**Paths.** All definition paths are relative to the data directory. `ips-init` resolves them inside the
+**Paths.** All definition paths are relative to the data directory. The runner (`cartridge`) resolves them inside the
 container, confined to the data directory with `os.Root`, so neither `..` nor symlinks can escape.
 
 **Engine environment** of every game and install container: `TZ`, `HOME` (= `dataPath`; steamcmd stages
@@ -121,7 +123,7 @@ steamcmd options:
 - `beta: {branchSetting, passwordSetting?}`: the branch is the trimmed value of `branchSetting` (STRING or
   STRINGENUM) unless it is empty or `public` (case-insensitive); the password (HIDDENSTRING) is used only
   with a branch. Mutually exclusive with `branch`.
-- `steamSdk: true`: after the install, `ips-init` links `<dir>/linux64/steamclient.so` to
+- `steamSdk: true`: after the install, the runner (`cartridge`) links `<dir>/linux64/steamclient.so` to
   `.steam/sdk64/steamclient.so` and `<dir>/steamclient.so` (Steam app directories keep the 32-bit library
   at the top level) to `.steam/sdk32/steamclient.so`. The install plan carries these as generated
   `ensureDir` + `symlink` post-install operations, before the definition's own `hooks.postInstall`.
@@ -161,7 +163,7 @@ Go `text/template` with a restricted context and function whitelist.
   `.Server.CpuThreads`, `.Server.RamMB`, `.Server.DiskGB`; `.Timezone`.
 - **Functions:** `and or not len eq ne lt le gt ge` · `default bool boolInt ternary int intf` ·
   `add sub mul div max min` · `lower upper trim quote replace printf contains hasPrefix hasSuffix` ·
-  `bcrypt` (engine 2: bcrypt hash with cost 10 and a new salt per render, for password files of plugins; empty
+  `bcrypt` (bcrypt hash with cost 10 and a new salt per render, for password files of plugins; empty
   values and values over 72 bytes are errors).
 
 Variables and `if`/`range`/`with` are allowed; `range` only over `.SettingList "key"`. Inside `with`/`range` dot is the pipeline value and the
@@ -200,7 +202,7 @@ A condition is an object with **exactly one operator**:
 
 ### 5.4 `config`: managed config files
 
-Applied by `ips-init` inside the container before every start (`cartridge.ApplyConfig`), written atomically.
+Applied by the runner (`cartridge`) inside the container before every start (`configfile.Apply`), written atomically.
 `path` and `createFrom` are literals.
 
 | Format | Keys | Semantics |
@@ -227,7 +229,7 @@ a single `.Setting` of a STRING, HIDDENSTRING, STRINGENUM or STRINGLIST setting 
 expressions, mixed text) the type of the existing value is kept; a new value is a string. A rendered value
 without the syntax of its type (e.g. an empty number) is written as a string.
 
-**Order before every start:** `ips-init` applies the `preStart` hooks first, then the config files (both in
+**Order before every start:** the runner (`cartridge`) applies the `preStart` hooks first, then the config files (both in
 list order), so hooks can create directories and default files that config then manages. Missing parent directories of
 config files are created.
 
@@ -253,11 +255,11 @@ operation has an optional `when` and exactly one of: `copyIfMissing {from, to}`,
     JSON dot `paths` (`name`, `map`, `version`, `players`, `maxPlayers`, `playerList`; `playerName` and
     `playerId` are relative to an entry of `playerList` and need it). The engine builds
     `scheme://<server IPv4>:<exposed port><path>`; the host is never configurable. `user` + `passwordSetting`
-    (both or neither, https only, engine 2) send HTTP basic auth. A count path that resolves to an array
+    (both or neither, https only) send HTTP basic auth. A count path that resolves to an array
     counts its entries; without `players`, the length of `playerList` is the player count; a `playerList` of
-    plain strings is a list of names (`cartridge.ParseHTTPQuery`).
+    plain strings is a list of names (`query.ParseHTTP`).
   - `none` (default)
-- **Query result** (`cartridge.QueryResult`): `name`, `map`, `version`, `players`, `maxPlayers` and
+- **Query result** (`query.Result`): `name`, `map`, `version`, `players`, `maxPlayers` and
   `playerList` (`[{name, id}]`, `id` = UUID, Steam ID or another stable id). Engines fill what the protocol
   provides (a2s: name, map, version, player names; minecraft: name, version, the player sample; rcon: the
   named groups; http: the paths) and apply `Clamp` (at most 256 players, strings trimmed to 128 bytes).
@@ -302,7 +304,7 @@ generated environment names must be unique (`game` and `game_exposed` cannot bot
 - **`preconditions`**: `check` (condition), `message`, `severity` (`error` blocks the start, `warning` is
   shown in the panel). `StartPlan.Blocking()` returns the failed errors.
 
-### 7.4 Mods (engine 2)
+### 7.4 Mods
 
 `mods: [{provider, setting, dir, curseforge: {gameId}}]` (at most 4, unique `dir`): the engine installs the
 mods listed in a STRINGLIST `setting` into `dir` (relative to `dataPath`) before the `preStart` hooks of every
@@ -369,13 +371,13 @@ Every catalog game has one image `ipshosting/<short>` that runs without the plat
   `run.imageVariants` declare `build.variants`: one entry per variant with `base`/`context` and `tag`; each
   variant is its own image tag (`ipshosting/minecraft:java21`), the default variant also gets `latest`.
   With `build`, a script stage `image` must be the game image: the standalone image runs the stages itself.
-- **Image contents** (`cartridge/image/Dockerfile`): the base, `ips-init` (`/usr/local/bin/ips-init`), the
+- **Image contents** (`cartridge/image/Dockerfile`): the base, the runner (`/usr/local/bin/cartridge`), the
   definition (`/cartridge/game.yaml`), curl, jq, unzip, tar and xz for script stages, steamcmd of the installer
   image (`/opt/cartridge`) for games with steamcmd stages, the JSON argv of the base image (`/cartridge/base-command.json` and the
   label `io.ips-hosting.cartridge.base-command`; engines use it for definitions without `run.exec` and
   `run.shell`) and the environment of the image at build time (`/cartridge/image-env.json`). Entrypoint:
-  `ips-init standalone`.
-- **`ips-init standalone`**:
+  `cartridge run`.
+- **`cartridge run`**:
   1. As root, it creates the data directory and the `run.tmpfs` targets, hands them to `PUID`:`PGID` (default
      1000; the data directory only when its owner differs) and drops the privileges.
   2. Settings come from environment variables: the key in UPPER_SNAKE_CASE (`serverName` → `SERVER_NAME`,
@@ -397,7 +399,7 @@ Every catalog game has one image `ipshosting/<short>` that runs without the plat
      pipe), else `stop.signal`. `run.machineId` is not supported standalone.
 - **Builds** (`.github/workflows/images.yml`, `.github/scripts/build-image.sh`, podman): `cartridge images plan`
   computes a fingerprint per image over the definition (with references to the image itself blanked), the base
-  or build context, the ips-init sources and the Dockerfile, and plans only images whose fingerprint tag
+  or build context, the runner sources and the Dockerfile, and plans only images whose fingerprint tag
   (`fp-<16 hex>`, `<tag>-fp-<16 hex>`) is not published; the fingerprint is also the label
   `io.ips-hosting.cartridge.fingerprint`. Every build gets a new CalVer tag (`YYYY.MM.DD[.N]`,
   `<tag>-YYYY.MM.DD[.N]`), the moving tag and, last, the fingerprint tag. A Renovate update of a base image thus

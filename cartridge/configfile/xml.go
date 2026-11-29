@@ -1,4 +1,4 @@
-package cartridge
+package configfile
 
 import (
 	"bytes"
@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"regexp"
 	"strings"
-	"unicode/utf8"
+
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
 // xmlNode is a minimal XML tree that keeps comments, processing instructions, directives,
@@ -23,49 +23,6 @@ type xmlNode struct {
 }
 
 func (n *xmlNode) isElement() bool { return n.token == nil }
-
-// xmlSegment is one element step of an xml key: a name and an optional attribute predicate.
-type xmlSegment struct {
-	name, attr, value string
-}
-
-var xmlSegmentPattern = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_:-]*)(?:\[([A-Za-z_][A-Za-z0-9_:-]*)=([^\]\r\n\x00]*)\])?$`)
-
-// parseXMLKey splits "A.B[attr=value].C" or "A.B@attr" into element steps and the target
-// attribute. Predicate values may contain "." and "@" but not "]".
-func parseXMLKey(key string) ([]xmlSegment, string, error) {
-	var parts []string
-	attr, start, inPredicate, hasAttr := "", 0, false, false
-	for i := 0; i < len(key) && !hasAttr; i++ {
-		switch {
-		case key[i] == '[' && !inPredicate:
-			inPredicate = true
-		case key[i] == ']' && inPredicate:
-			inPredicate = false
-		case (key[i] == '.' || key[i] == '@') && !inPredicate:
-			parts = append(parts, key[start:i])
-			start = i + 1
-			if key[i] == '@' {
-				attr, hasAttr = key[i+1:], true
-			}
-		}
-	}
-	if !hasAttr {
-		parts = append(parts, key[start:])
-	}
-	if hasAttr && !xmlNamePattern.MatchString(attr) {
-		return nil, "", fmt.Errorf("invalid attribute name in key %q", key)
-	}
-	segments := make([]xmlSegment, 0, len(parts))
-	for _, part := range parts {
-		match := xmlSegmentPattern.FindStringSubmatch(part)
-		if match == nil {
-			return nil, "", fmt.Errorf("invalid element path in key %q (A.B.C, A.B[attr=value] or A.B@attr; predicate values must not contain ])", key)
-		}
-		segments = append(segments, xmlSegment{name: match[1], attr: match[2], value: match[3]})
-	}
-	return segments, attr, nil
-}
 
 func xmlName(name xml.Name) string {
 	if name.Space != "" {
@@ -118,9 +75,9 @@ func parseXML(data []byte) (*xmlNode, error) {
 }
 
 // child returns the first child element matching the segment (name and predicate).
-func (n *xmlNode) child(segment xmlSegment) *xmlNode {
+func (n *xmlNode) child(segment configkey.Segment) *xmlNode {
 	for _, child := range n.children {
-		if child.isElement() && child.name == segment.name && (segment.attr == "" || child.hasAttr(segment.attr, segment.value)) {
+		if child.isElement() && child.name == segment.Name && (segment.Attr == "" || child.hasAttr(segment.Attr, segment.Value)) {
 			return child
 		}
 	}
@@ -129,10 +86,10 @@ func (n *xmlNode) child(segment xmlSegment) *xmlNode {
 
 // addChild appends a new element (with the predicate attribute set), copying the indentation of existing children when the
 // parent is indented.
-func (n *xmlNode) addChild(segment xmlSegment) *xmlNode {
-	child := &xmlNode{name: segment.name, selfClosing: segment.attr != ""}
-	if segment.attr != "" {
-		child.setAttr(segment.attr, segment.value)
+func (n *xmlNode) addChild(segment configkey.Segment) *xmlNode {
+	child := &xmlNode{name: segment.Name, selfClosing: segment.Attr != ""}
+	if segment.Attr != "" {
+		child.setAttr(segment.Attr, segment.Value)
 	}
 	n.selfClosing = false
 	var indent, closing *xmlNode
@@ -165,11 +122,11 @@ func applyXML(existing []byte, values map[string]string) ([]byte, error) {
 		}
 	}
 	for _, key := range sortedKeys(values) {
-		segments, attr, err := parseXMLKey(key)
+		segments, attr, err := configkey.ParseXML(key)
 		if err != nil {
 			return nil, err
 		}
-		if err := checkXMLText(values[key]); err != nil {
+		if err := configkey.CheckXMLText(values[key]); err != nil {
 			return nil, fmt.Errorf("key %q: %w", key, err)
 		}
 		node := document.child(segments[0])
@@ -286,17 +243,3 @@ var (
 	xmlTextEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 	xmlAttrEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "\t", "&#x9;", "\n", "&#xA;", "\r", "&#xD;")
 )
-
-// checkXMLText rejects values that cannot appear in an XML 1.0 document: invalid UTF-8
-// and characters outside the XML Char production.
-func checkXMLText(value string) error {
-	if !utf8.ValidString(value) {
-		return fmt.Errorf("value is not valid UTF-8")
-	}
-	for _, r := range value {
-		if !(r == 0x9 || r == 0xA || r == 0xD || (r >= 0x20 && r <= 0xD7FF) || (r >= 0xE000 && r <= 0xFFFD) || (r >= 0x10000 && r <= 0x10FFFF)) {
-			return fmt.Errorf("value contains the character %U, which XML 1.0 does not allow", r)
-		}
-	}
-	return nil
-}

@@ -1,6 +1,6 @@
 //go:build linux
 
-package ipsinit
+package runner
 
 import (
 	"context"
@@ -63,7 +63,8 @@ const (
 // defaultID is the user and group the game runs as when the container starts as root.
 const defaultID = 1000
 
-// Standalone runs the game of a standalone image ipshosting/<short> without the platform (SPEC §10):
+// Run is `cartridge run`, the entrypoint of the standalone image ipshosting/<short>: it runs the
+// game without an engine (SPEC §10):
 //  1. as root: create the data directory, hand it to PUID:PGID (default 1000) and drop the privileges;
 //  2. read the settings from the environment (SERVER_NAME=... for the setting serverName) and generate the
 //     values of generated settings once (stored in the data directory);
@@ -72,16 +73,9 @@ const defaultID = 1000
 //  4. render the start plan, install its mods (with the user's own CurseForge API key, CURSEFORGE_API_KEY), apply
 //     the config files and hooks and run the game as PID 1. docker stop is translated into the stop of the
 //     definition (stop command on stdin or stop signal).
-func Standalone(log *slog.Logger) int {
-	code, err := standalone(log)
-	if err != nil {
-		log.Error("cartridge: " + err.Error())
-		return 1
-	}
-	return code
-}
-
-func standalone(log *slog.Logger) (int, error) {
+//
+// It returns the exit code of the game.
+func Run(log *slog.Logger) (int, error) {
 	// docker stop before the game runs (chown, downloads, between install stages): PID 1 has no default handler, so
 	// without this the signal is dropped and the container is killed after the stop timeout.
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
@@ -242,8 +236,9 @@ func dropPrivileges(uid int, gid int) error {
 	return nil
 }
 
-// snapshotEnv records the current environment as JSON (build step of the standalone image).
-func snapshotEnv(file string) error {
+// SnapshotEnv is `cartridge snapshot-env <file>`: it records the current environment as JSON
+// (build step of the standalone image).
+func SnapshotEnv(file string) error {
 	env := map[string]string{}
 	for _, entry := range os.Environ() {
 		name, value, _ := strings.Cut(entry, "=")
@@ -387,7 +382,7 @@ func randomValue(length int, charset string) (string, error) {
 	return string(out), nil
 }
 
-// install runs the install stages and the post-install hooks when needed (see Standalone).
+// install runs the install stages and the post-install hooks when needed (see Run).
 func install(ctx context.Context, d *cartridge.Definition, values cartridge.Values, root *os.Root, log *slog.Logger) error {
 	plan, err := cartridge.RenderInstall(d, values, cartridge.InstallOptions{})
 	if err != nil {

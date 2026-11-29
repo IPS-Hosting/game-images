@@ -19,7 +19,7 @@ const (
 	// LabelFingerprint holds the build fingerprint (see the cartridge CLI, `images plan`).
 	LabelFingerprint = "io.ips-hosting.cartridge.fingerprint"
 	// LabelBaseCommand holds the JSON argv (entrypoint + cmd) of the base image. Engines use it for definitions
-	// without run.exec and run.shell, because the entrypoint of the standalone image is ips-init.
+	// without run.exec and run.shell, because the entrypoint of the standalone image is the cartridge runner.
 	LabelBaseCommand = "io.ips-hosting.cartridge.base-command"
 )
 

@@ -153,7 +153,7 @@ settings:
     validation: { required: true, minLength: 4, maxLength: 64 }
     category: admin
 
-# The server writes the complete file on first start; until then ips-init creates it from the
+# The server writes the complete file on first start; until then the cartridge runner creates it from the
 # default below, so the user groups exist before the passwords are set. Group order is fixed:
 # 0 = Admin, 1 = Friend, 2 = Guest.
 config:

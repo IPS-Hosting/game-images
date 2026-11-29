@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
 // Category is one setting category of the controlled vocabulary.
@@ -72,7 +74,7 @@ func ValidateValue(setting Setting, value string) error {
 		}
 	case SettingNumber, SettingNumberEnum:
 		parsed, err := strconv.ParseFloat(value, 64)
-		if !numberPattern.MatchString(value) || err != nil {
+		if !configkey.IsNumber(value) || err != nil {
 			return errors.New("must be a decimal number")
 		}
 		number = parsed
@@ -126,7 +128,6 @@ func ValidateValue(setting Setting, value string) error {
 
 // Number syntax of NUMBER and NUMBERENUM values (SPEC §7.2).
 var (
-	numberPattern  = regexp.MustCompile(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$`)
 	integerPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
 )
 
@@ -233,7 +234,7 @@ func (v *validator) checkSettings() {
 			}
 			seen[value.Value] = true
 			if setting.Type == SettingNumberEnum {
-				if !numberPattern.MatchString(value.Value) {
+				if !configkey.IsNumber(value.Value) {
 					v.add(fmt.Sprintf("%s/values/%d", at, j), "%q is not a number", value.Value)
 				}
 			}

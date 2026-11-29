@@ -1,6 +1,6 @@
 //go:build linux
 
-package ipsinit
+package runner
 
 import (
 	"encoding/json"
@@ -210,7 +210,7 @@ func TestRunAsInitForwardsSignals(t *testing.T) {
 	dir := t.TempDir()
 	ready := filepath.Join(dir, "ready")
 	go func() {
-		// Wait until the trap is installed, then send SIGTERM to ips-init (this process), like docker stop does.
+		// Wait until the trap is installed, then send SIGTERM to the runner (this process), like docker stop does.
 		for range 100 {
 			if _, err := os.Stat(ready); err == nil {
 				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)

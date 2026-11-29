@@ -1,6 +1,6 @@
 //go:build linux
 
-package ipsinit
+package runner
 
 import (
 	"errors"
@@ -17,48 +17,35 @@ import (
 	"github.com/ips-hosting/game-images/cartridge"
 )
 
-// Main is the entry point of the ips-init binary. It returns the exit code of the process.
-//
-//	ips-init start <plan>          apply config files and pre-start hooks, then run the game process as PID 1
-//	ips-init hooks <plan>          apply the file operations only (post-install hooks)
-//	ips-init standalone            run the game of the standalone image (install, settings from env, start)
-//	ips-init snapshot-env <file>   record the environment of the image (build step of the standalone image)
-func Main(args []string) int {
-	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{})).With(slog.String("component", "ips-init"))
-	switch {
-	case len(args) == 1 && args[0] == "standalone":
-		return Standalone(log)
-	case len(args) == 2 && args[0] == "snapshot-env":
-		if err := snapshotEnv(args[1]); err != nil {
-			log.Error("failed to record the image environment", slog.Any("error", err))
-			return 1
-		}
-		return 0
-	case len(args) == 2 && (args[0] == "start" || args[0] == "hooks"):
-	default:
-		log.Error("usage: ips-init start|hooks <plan> | standalone | snapshot-env <file>")
-		return 2
-	}
-
-	plan, err := ReadPlan(args[1])
+// Init is `cartridge init <plan>`, the entrypoint of game containers of an engine: it applies
+// the config files and pre-start hooks of the plan file, then runs the game process as PID 1
+// and returns its exit code.
+func Init(planFile string, log *slog.Logger) (int, error) {
+	plan, err := ReadPlan(planFile)
 	if err != nil {
-		log.Error("failed to read the plan", slog.Any("error", err))
-		return 1
+		return 0, fmt.Errorf("failed to read the plan: %w", err)
 	}
 	if err := prepare(plan, log); err != nil {
-		log.Error("failed to prepare the data directory", slog.Any("error", err))
-		return 1
+		return 0, fmt.Errorf("failed to prepare the data directory: %w", err)
 	}
-	if args[0] == "hooks" {
-		return 0
-	}
-
 	code, err := runAsInit(plan)
 	if err != nil {
-		log.Error("failed to run the game process", slog.Any("error", err))
-		return 1
+		return 0, fmt.Errorf("failed to run the game process: %w", err)
 	}
-	return code
+	return code, nil
+}
+
+// Hooks is `cartridge hooks <plan>`: it applies the file operations of the plan file only
+// (post-install hooks in a container of the runtime image).
+func Hooks(planFile string, log *slog.Logger) error {
+	plan, err := ReadPlan(planFile)
+	if err != nil {
+		return fmt.Errorf("failed to read the plan: %w", err)
+	}
+	if err := prepare(plan, log); err != nil {
+		return fmt.Errorf("failed to prepare the data directory: %w", err)
+	}
+	return nil
 }
 
 // prepare applies the file operations of the plan and creates the working directory.
@@ -85,7 +72,7 @@ func runAsInit(plan *Plan) (int, error) {
 	return supervise(process{Command: plan.Command, Dir: plan.WorkingDir, Env: os.Environ()})
 }
 
-// process is a child process of ips-init.
+// process is a child process of the runner.
 type process struct {
 	Command []string
 	Dir     string
@@ -102,7 +89,7 @@ var stopSignals = map[string]syscall.Signal{
 }
 
 // supervise starts the process and waits for it while acting as PID 1:
-//   - every signal ips-init receives (docker stop, docker kill, window size changes) is forwarded to the process,
+//   - every signal the runner receives (docker stop, docker kill, window size changes) is forwarded to the process,
 //     the first SIGTERM/SIGINT translated by p.Stop;
 //   - orphaned processes are reaped, so that zombies do not exhaust the PID limit of the container;
 //   - the exit code of the process becomes the exit code (128+n for signal n).
@@ -141,7 +128,7 @@ func supervise(p process) (int, error) {
 		return 0, fmt.Errorf("failed to start %s: %w", p.Command[0], err)
 	}
 
-	// A full signal channel drops signals. The ticker makes sure that a lost SIGCHLD never leaves ips-init waiting for a
+	// A full signal channel drops signals. The ticker makes sure that a lost SIGCHLD never leaves the runner waiting for a
 	// process that already exited.
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()

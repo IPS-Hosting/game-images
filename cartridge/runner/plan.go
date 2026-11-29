@@ -1,15 +1,21 @@
-// Package ipsinit implements ips-init, the init process of game containers that run with the generic game engine
-// (game definitions, cartridge v1).
+// Package runner runs a game inside its container: it is the init process of every game
+// container, started as `cartridge init` by an engine or as `cartridge run` in a standalone
+// image.
 //
-// ipsd renders the start plan of a game server on the host (cartridge.Render) and hands the parts that touch the data
-// directory to ips-init as a JSON file. ips-init runs inside the container as the unprivileged container user:
-//   - it applies the managed config files and the file hooks inside the data directory, confined by os.Root, so that
-//     symlinks created by the game server can never redirect a write to the host;
-//   - it starts the game process and acts as PID 1: it forwards signals, reaps zombies and exits with the exit code of
-//     the game process.
+// With an engine (ipsd), the engine renders the start plan on the host (cartridge.Render) and
+// hands the parts that touch the data directory to the runner as a JSON file (Plan). The
+// runner runs inside the container as the unprivileged container user:
+//   - it applies the managed config files and the file hooks inside the data directory,
+//     confined by os.Root, so that symlinks created by the game server can never redirect a
+//     write to the host;
+//   - it starts the game process and acts as PID 1: it forwards signals, reaps zombies and
+//     exits with the exit code of the game process.
+//
+// In a standalone image (Run), the runner is the engine itself: it reads the settings from the
+// environment, installs the game and its mods, renders the plan and runs it (SPEC §10).
 //
 // The images stay dumb: no image needs its own entrypoint logic.
-package ipsinit
+package runner
 
 import (
 	"encoding/json"
@@ -21,11 +27,11 @@ import (
 	"github.com/ips-hosting/game-images/cartridge"
 )
 
-// MountDir is the directory inside the container where ipsd mounts the ips-init binary and the plan.
+// MountDir is the directory inside the container where the engine mounts the cartridge binary and the plan.
 const MountDir = "/ips"
 
-// BinaryPath is the path of the ips-init binary inside the container.
-const BinaryPath = MountDir + "/ips-init"
+// BinaryPath is the path of the cartridge binary inside the container.
+const BinaryPath = MountDir + "/cartridge"
 
 // PlanPath is the path of the plan inside the container.
 const PlanPath = MountDir + "/plan.json"
@@ -33,7 +39,7 @@ const PlanPath = MountDir + "/plan.json"
 // maxPlanSize limits the plan file. Plans are small; the limit only guards against a broken file.
 const maxPlanSize = 8 << 20
 
-// Plan is the part of a start or install plan that ips-init executes.
+// Plan is the part of a start or install plan that the runner executes.
 type Plan struct {
 	// DataPath is the absolute path of the data directory inside the container. All file operations are relative to it.
 	DataPath string `json:"dataPath"`

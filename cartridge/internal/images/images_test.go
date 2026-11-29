@@ -1,7 +1,6 @@
-package main
+package images
 
 import (
-	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -65,34 +64,49 @@ func TestNextCalver(t *testing.T) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer server.Close()
-	hub := &hubClient{client: server.Client(), base: server.URL}
+	hub := &Hub{client: server.Client(), base: server.URL}
 	now := time.Date(2026, 11, 29, 23, 0, 0, 0, time.UTC)
 	for prefix, want := range map[string]string{"": "2026.11.29.2", "java21-": "java21-2026.11.29.1", "java17-": "java17-2026.11.29"} {
-		got, err := hub.nextCalver(context.Background(), "ipshosting/demo", prefix, now)
+		got, err := hub.NextCalVer(context.Background(), "ipshosting/demo", prefix, now)
 		if err != nil || got != want {
 			t.Errorf("prefix %q: got %q %v, want %q", prefix, got, err, want)
 		}
 	}
 }
 
-// The READMEs of the catalog are generated; CI runs `cartridge readme -check` too.
-func TestCatalogReadmesAreCurrent(t *testing.T) {
-	files, err := catalog("../../..")
+func TestSourcesHashCoversOnlyTheRuntime(t *testing.T) {
+	dir := t.TempDir()
+	write := func(rel, content string) {
+		t.Helper()
+		name := filepath.Join(dir, rel)
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, rel := range []string{"types.go", "runner/run.go", "cmd/cartridge/main.go", "cmd/cartridge/dev.go", "internal/readme/readme.go", "image/Dockerfile"} {
+		write(rel, "a")
+	}
+	base, err := sourcesHash(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, file := range files {
-		data, err := os.ReadFile(file)
+	for rel, wantChange := range map[string]bool{
+		"cmd/cartridge/dev.go": false, "internal/readme/readme.go": false, "internal/registry/registry.go": false,
+		"runner/run_test.go": false, "SPEC.md": false, "configfile/testdata/x.xml": false,
+		"types.go": true, "runner/run.go": true, "cmd/cartridge/main.go": true, "image/Dockerfile": true,
+		"internal/configkey/configkey.go": true,
+	} {
+		write(rel, "b")
+		got, err := sourcesHash(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		d, err := cartridge.Parse(data)
-		if err != nil {
-			t.Fatal(err)
+		if changed := got != base; changed != wantChange {
+			t.Errorf("%s: fingerprint changed = %v, want %v", rel, changed, wantChange)
 		}
-		existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))
-		if !bytes.Equal(existing, gameReadme(d)) {
-			t.Errorf("%s: README not current, run: go run ./cmd/cartridge readme -root ..", d.Short)
-		}
+		base = got
 	}
 }

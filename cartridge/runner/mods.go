@@ -1,6 +1,6 @@
 //go:build linux
 
-package ipsinit
+package runner
 
 import (
 	"context"

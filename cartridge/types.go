@@ -1,7 +1,7 @@
 // Package cartridge parses, validates and renders IPS Hosting game definitions (apiVersion 1).
 //
 // The same package is used by the game-images CI (cmd/cartridge), by ipsd (engine) and by
-// ips-init (in-container start). Specification: SPEC.md. The JSON schema check lives in the
+// the cartridge runner (in-container start). Specification: SPEC.md. The JSON schema check lives in the
 // subpackage schema so that engines do not link the schema library.
 package cartridge
 
@@ -11,6 +11,8 @@ import (
 	"fmt"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
 // APIVersion is the definition format version handled by this package.
@@ -19,7 +21,7 @@ const APIVersion = 1
 // EngineVersion is the engine feature level implemented by this package. The platform serves
 // a definition only to engines with EngineVersion >= MinEngine(definition). An engine that does
 // not implement every feature of this version yet reports its own, lower version.
-const EngineVersion = 2
+const EngineVersion = 1
 
 // DefaultDataPath is the default mount point of the persistent data volume.
 const DefaultDataPath = "/home/ips-hosting"
@@ -403,6 +405,13 @@ const (
 	FormatLines      = "lines"
 	FormatXML        = "xml"
 	FormatTemplate   = "template"
+)
+
+// Value types of json and yaml config values (ConfigFile.Types).
+const (
+	TypeString = configkey.String
+	TypeNumber = configkey.Number
+	TypeBool   = configkey.Bool
 )
 
 // ConfigFile is one managed config file.

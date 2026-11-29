@@ -1,7 +1,7 @@
 name: "Standalone images"
 
 # One image ipshosting/<short> per game (cartridge SPEC §10), built from its definition. The plan job compares the
-# fingerprint of every image (definition, base, build context, ips-init sources) with the published fingerprint tags
+# fingerprint of every image (definition, base, build context, runner sources) with the published fingerprint tags
 # and builds only what changed, so Renovate updates of a base image rebuild exactly the affected games, and the
 # Renovate update of a reference to the image itself rebuilds nothing.
 on:
@@ -84,7 +84,7 @@ jobs:
           IMAGE: docker.io/${{ matrix.image }}:${{ matrix.tags[0] }}
         run: |
           podman run --rm --entrypoint /bin/sh "$IMAGE" -ec '
-            test -x /usr/local/bin/ips-init
+            test -x /usr/local/bin/cartridge
             test -f /cartridge/game.yaml -a -f /cartridge/image-env.json -a -f /cartridge/base-command.json
             for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null; done'
           test "$(podman image inspect "$IMAGE" --format '{{ index .Config.Labels "io.ips-hosting.cartridge.fingerprint" }}')" = "${{ matrix.fingerprint }}"

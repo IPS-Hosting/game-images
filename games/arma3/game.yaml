@@ -70,7 +70,7 @@ install:
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
   # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32 like the
   # production post_update (which copied the steamcmd client libraries). Existing servers keep
-  # their copied files (ips-init never replaces a regular file).
+  # their copied files (the cartridge runner never replaces a regular file).
   - kind: steamcmd
     appId: 1007
     dir: steamworks

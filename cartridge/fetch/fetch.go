@@ -2,7 +2,7 @@
 // data directory, its checksum is verified and it is extracted into the destination. All file operations go through
 // os.Root, so that symlinks in the data directory or in the archive can never lead outside of it.
 //
-// ipsd runs it on the host, ips-init runs it inside standalone containers.
+// ipsd runs it on the host, the cartridge runner runs it inside standalone containers.
 package fetch
 
 import (

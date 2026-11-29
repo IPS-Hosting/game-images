@@ -8,10 +8,10 @@
 # STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
 # production needs the M3 installer
 #
-# Mods (engine 2): the CurseForge mods of the setting cfMods are installed before every start
+# Mods: the CurseForge mods of the setting cfMods are installed before every start
 #   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
 #   are the Nitrado WebServer and Query plugins, which the query needs.
-# Query (engine 2): the Nitrado Query plugin over HTTPS (self-signed) with HTTP basic auth.
+# Query: the Nitrado Query plugin over HTTPS (self-signed) with HTTP basic auth.
 #   preStart writes the service account the former ipsd wrote (same file and name, so no stale
 #   account stays) with a bcrypt hash of the generated setting queryPassword.
 # TODO(M4): check the production default of cfMods (the panel may have added the plugins).

@@ -1,4 +1,6 @@
-package main
+// Package registry checks image references against the registries (registry v2 API and
+// Docker Hub) without pulling.
+package registry
 
 import (
 	"context"
@@ -31,19 +33,19 @@ func isIndex(mediaType string) bool {
 
 // Check outcomes.
 const (
-	statusOK   = "ok"
-	statusWarn = "warn"
-	statusFail = "fail"
+	StatusOK   = "ok"
+	StatusWarn = "warn"
+	StatusFail = "fail"
 )
 
-type imageResult struct {
+type Result struct {
 	Ref    string
 	Status string
 	Detail string
 }
 
-// registryChecker checks image references against the registry v2 API without pulling.
-type registryChecker struct {
+// Checker checks image references against the registry v2 API without pulling.
+type Checker struct {
 	client  *http.Client
 	timeout time.Duration
 	// endpoint maps a registry host to its API base URL.
@@ -54,8 +56,8 @@ type registryChecker struct {
 	hub string
 }
 
-func newRegistryChecker() *registryChecker {
-	return &registryChecker{
+func NewChecker() *Checker {
+	return &Checker{
 		client:  &http.Client{},
 		timeout: 20 * time.Second,
 		endpoint: func(host string) string {
@@ -68,9 +70,9 @@ func newRegistryChecker() *registryChecker {
 	}
 }
 
-// checkAll checks the references with at most 8 checks in flight, in input order.
-func (c *registryChecker) checkAll(ctx context.Context, refs []string) []imageResult {
-	results := make([]imageResult, len(refs))
+// CheckAll checks the references with at most 8 checks in flight, in input order.
+func (c *Checker) CheckAll(ctx context.Context, refs []string) []Result {
+	results := make([]Result, len(refs))
 	limit := make(chan struct{}, 8)
 	var wg sync.WaitGroup
 	for i, ref := range refs {
@@ -108,8 +110,8 @@ func splitRef(ref string) (imageRef, bool) {
 
 // check verifies that a digest (or, for own images, a tag) exists and that an index
 // contains linux/amd64. A missing tag of an own image is a warning only.
-func (c *registryChecker) check(ctx context.Context, ref string) imageResult {
-	result := imageResult{Ref: ref, Status: statusFail}
+func (c *Checker) check(ctx context.Context, ref string) Result {
+	result := Result{Ref: ref, Status: StatusFail}
 	r, ok := splitRef(ref)
 	if !ok {
 		result.Detail = "no tag or digest"
@@ -139,7 +141,7 @@ func (c *registryChecker) check(ctx context.Context, ref string) imageResult {
 		return result
 	// Docker Hub answers 401 for a repository that does not exist.
 	case own && !pinned && (response.StatusCode == http.StatusNotFound || response.StatusCode == http.StatusUnauthorized):
-		result.Status, result.Detail = statusWarn, "own tag not published yet (warning only, not a failure)"
+		result.Status, result.Detail = StatusWarn, "own tag not published yet (warning only, not a failure)"
 		return result
 	case response.StatusCode == http.StatusNotFound:
 		result.Detail = "manifest not found"
@@ -160,7 +162,7 @@ func (c *registryChecker) check(ctx context.Context, ref string) imageResult {
 		}
 	}
 	if body == nil && platforms == nil {
-		result.Status, result.Detail = statusOK, "single-platform manifest"
+		result.Status, result.Detail = StatusOK, "single-platform manifest"
 		return result
 	}
 	if platforms == nil {
@@ -173,7 +175,7 @@ func (c *registryChecker) check(ctx context.Context, ref string) imageResult {
 		result.Detail = "index has no linux/amd64"
 		return result
 	}
-	result.Status, result.Detail = statusOK, "index, linux/arm64: no"
+	result.Status, result.Detail = StatusOK, "index, linux/arm64: no"
 	if platforms["linux/arm64"] {
 		result.Detail = "index, linux/arm64: yes"
 	}
@@ -201,7 +203,7 @@ func indexPlatforms(body []byte) (map[string]bool, error) {
 
 // hubPlatforms reads the platforms of a Docker Hub tag from the Hub API when the tag still
 // points at digest; nil means unknown (the caller falls back to the registry).
-func (c *registryChecker) hubPlatforms(ctx context.Context, r imageRef, digest string) map[string]bool {
+func (c *Checker) hubPlatforms(ctx context.Context, r imageRef, digest string) map[string]bool {
 	namespace, name, ok := strings.Cut(r.repository, "/")
 	if !ok || digest == "" {
 		return nil
@@ -228,7 +230,7 @@ func (c *registryChecker) hubPlatforms(ctx context.Context, r imageRef, digest s
 }
 
 // get performs one manifest request, answering a bearer challenge with an anonymous token.
-func (c *registryChecker) get(ctx context.Context, method, target, repository string) (*http.Response, []byte, error) {
+func (c *Checker) get(ctx context.Context, method, target, repository string) (*http.Response, []byte, error) {
 	response, body, err := c.do(ctx, method, target, "")
 	if err != nil || response.StatusCode != http.StatusUnauthorized {
 		return response, body, err
@@ -242,7 +244,7 @@ func (c *registryChecker) get(ctx context.Context, method, target, repository st
 
 // do performs one request with the per-request timeout and reads the body of a successful
 // GET (at most 4 MiB).
-func (c *registryChecker) do(ctx context.Context, method, target, token string) (*http.Response, []byte, error) {
+func (c *Checker) do(ctx context.Context, method, target, token string) (*http.Response, []byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, method, target, nil)
@@ -269,7 +271,7 @@ func (c *registryChecker) do(ctx context.Context, method, target, token string) 
 
 // token fetches an anonymous pull token for a Bearer challenge
 // (realm="...",service="...",scope="...").
-func (c *registryChecker) token(ctx context.Context, challenge, repository string) (string, error) {
+func (c *Checker) token(ctx context.Context, challenge, repository string) (string, error) {
 	scheme, params, _ := strings.Cut(challenge, " ")
 	if !strings.EqualFold(scheme, "Bearer") {
 		return "", fmt.Errorf("unsupported registry challenge %q", challenge)
