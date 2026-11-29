@@ -247,7 +247,24 @@ func gameReadme(d *cartridge.Definition) []byte {
 		fmt.Fprintf(&b, "- Needs at least %s.\n", requirements(r))
 	}
 	b.WriteString("\n## Hosted\n\nNo server at hand? [IPS Hosting](https://www.ips-hosting.com/) runs this game server for you, with a web panel, backups, a file manager and one-click updates.\n")
+	b.WriteString("\n" + legalNotice(name, steamcmd))
 	return []byte(b.String())
+}
+
+// legalNotice is the disclaimer of every game README (also the Docker Hub description): no
+// affiliation, trademarks of their owners, no game files in the image, the user's own license.
+func legalNotice(name string, steamcmd bool) string {
+	thirdParty := "Third-party software in the image and its base image"
+	if steamcmd {
+		thirdParty = "Third-party software in the image, such as SteamCMD of Valve Corporation, and its base image"
+	}
+	return "## Legal notice\n\n" +
+		"This is an unofficial image. IPS Hosting is not affiliated with, endorsed, sponsored or approved by the developers or publishers of " + name + ". " +
+		name + " and all related names, logos and trademarks are the property of their respective owners and are used here only to identify the game this image is meant for.\n\n" +
+		"The image does not contain " + name + " or its dedicated server files. It only contains tooling that downloads the dedicated server from the official sources of the game on your own machine when the server is installed or updated, and runs it; the tooling of IPS Hosting is MIT licensed. " +
+		thirdParty + " are subject to their own licenses.\n\n" +
+		"You are responsible for complying with the end user license agreement and the terms of the game and of its dedicated server. Depending on the game, you need to own a legitimate copy of it, accept the publisher's terms or hold a separate license to run a server, and some uses (for example commercial hosting) may be restricted. " +
+		"The image grants no rights to the game. The tooling is provided \"as is\", without warranty of any kind ([LICENSE](https://github.com/IPS-Hosting/game-images/blob/main/LICENSE)).\n"
 }
 
 func settingDefault(setting cartridge.Setting, value string) string {

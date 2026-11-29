@@ -110,3 +110,19 @@ are not used by the new engine. Their workflows build them on changes with a Cal
 
 The legacy images expect the given user input (e.g. command line arguments and environment variables) to be safe and
 already sanitized. Game definitions validate setting values themselves (cartridge SPEC §7.2).
+
+## Legal notice
+
+IPS Hosting is not affiliated with, endorsed, sponsored or approved by the developers or publishers of the games in
+this repository. All game names, logos and trademarks are the property of their respective owners and are used only to
+identify the games the images are meant for.
+
+This repository and its images do not contain any game or dedicated server files. They only contain tooling (of IPS Hosting
+under the MIT license, see [LICENSE](LICENSE), and of the base images) that downloads the dedicated servers from the
+official sources of each game on the user's own machine and runs them. Third-party software in the images, such as SteamCMD of Valve Corporation, and
+the base images are subject to their own licenses; see also [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Users are responsible for complying with the end user license agreements and terms of the games and their dedicated
+servers. Depending on the game, they need to own a legitimate copy of it, accept the publisher's terms or hold a
+separate license to run a server, and some uses (for example commercial hosting) may be restricted. The images grant
+no rights to the games. The tooling is provided "as is", without warranty of any kind.
