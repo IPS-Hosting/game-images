@@ -34,9 +34,28 @@
     "workshop": { "$ref": "#/$defs/workshop" },
     "flags": { "$ref": "#/$defs/flags" },
     "requirements": { "$ref": "#/$defs/requirements" },
-    "build": { "$ref": "#/$defs/build" }
+    "build": { "$ref": "#/$defs/build" },
+    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the engine installs before every start (SPEC §7.4). Engine 2." }
   },
   "$defs": {
+    "mods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "setting", "dir"],
+      "properties": {
+        "provider": { "enum": ["curseforge"] },
+        "setting": { "$ref": "#/$defs/settingKey", "description": "STRINGLIST setting, entries <modId> (newest file) or <modId>:<fileId> (pinned)." },
+        "dir": { "$ref": "#/$defs/relativePath", "description": "Directory of the mod files, relative to run.dataPath." },
+        "curseforge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gameId"],
+          "properties": { "gameId": { "type": "integer", "minimum": 1, "description": "CurseForge game id; mods of other games are refused." } }
+        }
+      },
+      "if": { "properties": { "provider": { "const": "curseforge" } } },
+      "then": { "required": ["curseforge"] }
+    },
     "build": {
       "type": "object",
       "additionalProperties": false,
@@ -328,12 +347,13 @@
         "fallbackPort": { "$ref": "#/$defs/portIdentifier" },
         "passwordSetting": { "$ref": "#/$defs/settingKey" },
         "command": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "pattern": { "$ref": "#/$defs/regex", "description": "Optional named groups name, map, players, maxPlayers." },
+        "pattern": { "$ref": "#/$defs/regex", "description": "Optional named groups name, map, players, maxPlayers, version." },
         "countLinesCommand": { "type": "string", "minLength": 1, "maxLength": 256 },
         "countLinesSkip": { "type": "integer", "minimum": 0, "maximum": 8, "default": 0 },
         "path": { "type": "string", "maxLength": 512, "pattern": "^/[^\\s#{}]*$", "description": "http: URL path; host is always the server's own IPv4." },
         "scheme": { "enum": ["http", "https"], "default": "http" },
         "insecure": { "type": "boolean", "default": false },
+        "user": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^:\\s{}]+$", "description": "http: user for HTTP basic auth; the password comes from passwordSetting. Engine 2." },
         "paths": {
           "type": "object",
           "additionalProperties": false,
@@ -341,7 +361,11 @@
             "name": { "type": "string", "minLength": 1 },
             "map": { "type": "string", "minLength": 1 },
             "players": { "type": "string", "minLength": 1 },
-            "maxPlayers": { "type": "string", "minLength": 1 }
+            "maxPlayers": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1, "description": "Engine 2." },
+            "playerList": { "type": "string", "minLength": 1, "description": "Dot path to an array of players. Engine 2." },
+            "playerName": { "type": "string", "minLength": 1, "description": "Dot path relative to a player list entry." },
+            "playerId": { "type": "string", "minLength": 1, "description": "Dot path relative to a player list entry (UUID, Steam ID)." }
           }
         }
       },

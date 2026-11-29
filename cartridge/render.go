@@ -32,6 +32,8 @@ type StartPlan struct {
 	Query         PlanQuery          `json:"query"`
 	Preconditions []PlanPrecondition `json:"preconditions,omitempty"`
 	BackupIgnore  []string           `json:"backupIgnore,omitempty"`
+	// Mods are installed by the engine before the preStart hooks.
+	Mods []PlanMods `json:"mods,omitempty"`
 }
 
 // PlanConfigFile is a rendered config file operation.
@@ -78,6 +80,7 @@ type PlanQuery struct {
 	Path              string      `json:"path,omitempty"`
 	Scheme            string      `json:"scheme,omitempty"`
 	Insecure          bool        `json:"insecure,omitempty"`
+	User              string      `json:"user,omitempty"` // http basic auth user; Password is its password
 	Paths             *QueryPaths `json:"paths,omitempty"`
 }
 
@@ -321,7 +324,10 @@ func Render(d *Definition, values Values) (*StartPlan, error) {
 	plan.Query = PlanQuery{
 		Protocol: q.Protocol, Password: r.settings[q.PasswordSetting],
 		Command: q.Command, Pattern: q.Pattern, CountLinesCommand: q.CountLinesCommand, CountLinesSkip: q.CountLinesSkip,
-		Path: q.Path, Scheme: q.Scheme, Insecure: q.Insecure, Paths: q.Paths,
+		Path: q.Path, Scheme: q.Scheme, Insecure: q.Insecure, User: q.User, Paths: q.Paths,
+	}
+	if plan.Mods, err = renderMods(d, r.settings); err != nil {
+		return nil, err
 	}
 	if plan.Query.Port, err = r.port(q.Port); err != nil {
 		return nil, fmt.Errorf("/query/port: %w", err)

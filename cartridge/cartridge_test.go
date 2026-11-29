@@ -1076,3 +1076,74 @@ func TestXMLDropsWhitespaceBeforeDeclaration(t *testing.T) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
+
+// --- engine 2: mods, rich query, bcrypt ------------------------------------------------------
+
+const modsBase = base + "  - { key: mods, name: Mods, type: STRINGLIST, default: '[\"12\",\"34:56\",\"12:99\"]' }\n"
+
+func TestMods(t *testing.T) {
+	d := mustParse(t, withRun(modsBase, "")+"mods: [{ provider: curseforge, setting: mods, dir: mods, curseforge: { gameId: 70216 } }]\n")
+	plan := render(t, d, nil)
+	want := []PlanMods{{Provider: "curseforge", Dir: "mods", GameID: 70216, Mods: []ModRef{{ModID: 12}, {ModID: 34, FileID: 56}}}}
+	if !reflect.DeepEqual(plan.Mods, want) {
+		t.Fatalf("mods %+v", plan.Mods)
+	}
+	if got := MinEngine(d); got != 2 {
+		t.Fatalf("min engine %d", got)
+	}
+	if _, err := Render(d, Values{Settings: map[string]string{"mods": `["x"]`}}); err == nil || !strings.Contains(err.Error(), "numeric id") {
+		t.Fatalf("invalid entry: %v", err)
+	}
+	for _, value := range []string{"0", "-1", "1:", ":1", "1:2:3", "12345678901"} {
+		if _, err := ParseModRef(value); err == nil {
+			t.Errorf("%q accepted", value)
+		}
+	}
+	if ref, err := ParseModRef(" 7:8 "); err != nil || ref.String() != "7:8" {
+		t.Errorf("ref %v %v", ref, err)
+	}
+	doc := withRun(modsBase, "")
+	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: mods }]\n", "/mods/0/curseforge")
+	expectError(t, doc+"mods: [{ provider: curseforge, setting: name, dir: mods, curseforge: { gameId: 1 } }]\n", "/mods/0/setting")
+	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: ../mods, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
+	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: .cartridge/x, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
+	expectError(t, doc+"mods: [{ provider: modrinth, setting: mods, dir: mods }]\n", "/mods/0/provider")
+	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: a, curseforge: { gameId: 1 } }, { provider: curseforge, setting: mods, dir: a, curseforge: { gameId: 1 } }]\n", "another mods entry")
+}
+
+func TestHTTPQueryAuthAndPlayers(t *testing.T) {
+	q := "query: { protocol: http, port: game, path: /q, scheme: https, user: svc, passwordSetting: password, paths: { version: v, playerList: list, playerName: n, playerId: id } }\n"
+	d := mustParse(t, withRun(base, "")+q)
+	plan := render(t, d, map[string]string{"password": "secret"}).Query
+	if plan.User != "svc" || plan.Password != "secret" || plan.Paths.PlayerList != "list" || plan.Paths.PlayerID != "id" {
+		t.Fatalf("query %+v", plan)
+	}
+	if got := MinEngine(d); got != 2 {
+		t.Fatalf("min engine %d", got)
+	}
+	doc := withRun(base, "")
+	expectError(t, doc+"query: { protocol: http, port: game, path: /, scheme: https, user: svc }\n", "passwordSetting")
+	expectError(t, doc+"query: { protocol: http, port: game, path: /, user: svc, passwordSetting: password }\n", "https")
+	expectError(t, doc+"query: { protocol: http, port: game, path: /, paths: { playerName: n } }\n", "playerList")
+}
+
+func TestBcryptOnGeneratedSetting(t *testing.T) {
+	doc := withRun(base+"  - { key: secret, name: Secret, type: HIDDENSTRING, generate: { length: 16 } }\n", "") +
+		"hooks:\n  preStart:\n    - writeFile: { path: account.json, content: '{{ .Setting \"secret\" | bcrypt }}' }\n"
+	d := mustParse(t, doc) // validation renders with a placeholder for the generated value
+	if got := MinEngine(d); got != 2 {
+		t.Fatalf("min engine %d", got)
+	}
+	plan := render(t, d, map[string]string{"secret": "s3cret"})
+	hash := plan.PreStart[0].WriteFile.Content
+	if !strings.HasPrefix(hash, "$2a$10$") || len(hash) != 60 {
+		t.Fatalf("hash %q", hash)
+	}
+}
+
+func TestMinEngineIgnoresFunctionNamesInText(t *testing.T) {
+	doc := withRun(base, "") + "hooks:\n  preStart:\n    - writeFile: { path: a.txt, content: '{{ .Setting \"name\" }} uses bcrypt' }\n"
+	if got := MinEngine(mustParse(t, doc)); got != EngineBaseline {
+		t.Fatalf("min engine %d", got)
+	}
+}

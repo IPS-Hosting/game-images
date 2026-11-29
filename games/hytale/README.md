@@ -11,6 +11,7 @@ docker run -d -it --name hytale \
   -p 5523:5523/tcp \
   -v hytale-data:/home/ips-hosting \
   -e OWNER_NAME="..." \
+  -e CURSEFORGE_API_KEY=... \
   --stop-timeout 15 \
   ipshosting/hytale
 ```
@@ -34,6 +35,7 @@ services:
       - data:/home/ips-hosting
     environment:
       OWNER_NAME: "..."
+      CURSEFORGE_API_KEY: "..."
 volumes:
   data:
 ```
@@ -52,7 +54,8 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `BACKUP_DIR` |  | Backup directory |
 | `BACKUP_FREQUENCY` |  | Backup interval (minutes) (1–) |
 | `BACKUP_MAX_COUNT` |  | Maximum number of backups (1–) |
-| `CF_MODS` |  | CurseForge mods (JSON list, e.g. ["a","b"]) |
+| `CF_MODS` | `["1430881","1430875"]` | CurseForge mods (JSON list, e.g. ["a","b"]) |
+| `QUERY_PASSWORD` | *generated* | Query password |
 
 ## Ports
 
@@ -66,8 +69,10 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 ## Good to know
 
 - The game is installed on the first start and again after an update of the image. `CARTRIDGE_UPDATE=true` reinstalls it on every start.
+- Mods from CurseForge: list the mod ids in `CF_MODS` (JSON array, e.g. `["123456", "234567:5012345"]`); `<modId>:<fileId>` pins a file, otherwise every start installs the newest version together with its required dependencies into `mods/`. This needs your own CurseForge API key in `CURSEFORGE_API_KEY` (create one at https://console.curseforge.com; without it the mods are skipped with a warning); the key never reaches the game server. Your own files in `mods/` are kept.
 - The server binds its login to the machine id: mount a fixed one, e.g. `-v ./machine-id:/etc/machine-id:ro` (create it once with `uuidgen | tr -d - > machine-id`).
 - The server sizes its memory from the memory limit of the container: set one (`--memory 4g`, compose `mem_limit`), else it plans with the memory of the whole host.
+- Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/ips-hosting/.cartridge/generated-settings.json`.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 4096 MB RAM, 2 CPU thread(s), 10 GB disk space.
 

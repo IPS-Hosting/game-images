@@ -208,11 +208,18 @@ func (d *Definition) validate() []Error {
 	v.checkMisc()
 	v.checkTemplates()
 	v.checkBuild()
+	v.checkMods()
 
 	// A definition that passes all static checks must also render with the declared
 	// defaults: this catches runtime-only errors (type conversions, rendered path escapes).
 	if len(v.errors) == 0 {
 		values := DefaultValues(d)
+		// Engines generate these values before the first render.
+		for _, setting := range d.Settings {
+			if setting.Generate != nil && (setting.Default == nil || *setting.Default == "") {
+				values.Settings[setting.Key] = strings.Repeat("x", max(setting.Generate.Length, 1))
+			}
+		}
 		if _, err := Render(d, values); err != nil {
 			v.add("", "does not render with default values: %v", err)
 		}
@@ -546,7 +553,19 @@ func (v *validator) checkQuery() {
 			v.add("/query", "rcon query needs command or countLinesCommand")
 		}
 	case QueryHTTP:
-		allowed = map[string]bool{"port": true, "path": true, "scheme": true, "insecure": true, "paths": true}
+		allowed = map[string]bool{"port": true, "path": true, "scheme": true, "insecure": true, "paths": true, "user": true, "passwordSetting": true}
+		if (q.User == "") != (q.PasswordSetting == "") {
+			v.add("/query/user", "basic auth needs user and passwordSetting")
+		}
+		if strings.ContainsAny(q.User, ": \t\r\n{}") {
+			v.add("/query/user", "must be a literal without colon or whitespace")
+		}
+		if q.User != "" && q.Scheme != "https" {
+			v.add("/query/user", "basic auth needs scheme https")
+		}
+		if p := q.Paths; p != nil && (p.PlayerName != "" || p.PlayerID != "") && p.PlayerList == "" {
+			v.add("/query/paths/playerList", "required for playerName and playerId")
+		}
 		if !strings.HasPrefix(q.Path, "/") || strings.ContainsAny(q.Path, " \t\r\n#{}") {
 			v.add("/query/path", "must be a literal absolute URL path")
 		}
@@ -563,7 +582,7 @@ func (v *validator) checkQuery() {
 		"port": q.Port != "", "fallbackPort": q.FallbackPort != "", "passwordSetting": q.PasswordSetting != "",
 		"command": q.Command != "", "pattern": q.Pattern != "", "countLinesCommand": q.CountLinesCommand != "",
 		"countLinesSkip": q.CountLinesSkip != 0, "path": q.Path != "", "insecure": q.Insecure, "paths": q.Paths != nil,
-		"scheme": q.Scheme != "",
+		"scheme": q.Scheme != "", "user": q.User != "",
 	}
 	for _, field := range sortedKeys(set) {
 		if set[field] && !allowed[field] {

@@ -32,6 +32,22 @@
     {
       "path": "/hooks/*/*/writeFile/ifMissing",
       "engine": 1
+    },
+    {
+      "path": "/mods",
+      "engine": 2
+    },
+    {
+      "path": "/query/user",
+      "engine": 2
+    },
+    {
+      "path": "/query/paths/version",
+      "engine": 2
+    },
+    {
+      "path": "/query/paths/playerList",
+      "engine": 2
     }
   ]
 }

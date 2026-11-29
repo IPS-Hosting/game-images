@@ -119,7 +119,7 @@ func PortEnvName(identifier string) string {
 // standaloneEnv are variables of the container runtime, the shell and the standalone image.
 var standaloneEnv = map[string]struct{}{
 	"PATH": {}, "HOME": {}, "USER": {}, "SHELL": {}, "TZ": {}, "LANG": {}, "TERM": {}, "HOSTNAME": {}, "PWD": {},
-	"SHLVL": {}, "PUID": {}, "PGID": {}, "STEAM_USERNAME": {}, "STEAM_PASSWORD": {}, "JAVA_HOME": {}, "DISPLAY": {},
+	"SHLVL": {}, "PUID": {}, "PGID": {}, "STEAM_USERNAME": {}, "STEAM_PASSWORD": {}, "CURSEFORGE_API_KEY": {}, "JAVA_HOME": {}, "DISPLAY": {},
 	"WINEPREFIX": {}, "WINEARCH": {}, "WINEDEBUG": {}, "STARTUP": {},
 }
 

@@ -42,6 +42,11 @@ file to this repository: no daemon, API or frontend release.
   the source document only; for a `Definition` built in code (not from `Parse`) it returns `EngineVersion`.
 - Adding a field within apiVersion 1 adds a table entry with the next engine version. The platform stores
   the result per revision and serves a revision only to daemons with `EngineVersion >= engine`.
+- Template functions can need an engine too (`templateFunctionEngines`, today `bcrypt`: 2); `MinEngine`
+  looks for them in every string of the document.
+- Engine 2: `mods` (§7.4), `query.user`, `query.paths.version`, `query.paths.playerList` (§6) and `bcrypt`
+  (§5.1). `cartridge.EngineVersion` is the version of this module; an engine that does not implement every
+  feature of it reports its own, lower version.
 
 ## 2. Identity and catalog
 
@@ -155,7 +160,9 @@ Go `text/template` with a restricted context and function whitelist.
   `.SettingList`; `(.Port "id").Container` / `.Exposed` / `.Protocol`; `.Server.ID`, `.Server.IPv4`,
   `.Server.CpuThreads`, `.Server.RamMB`, `.Server.DiskGB`; `.Timezone`.
 - **Functions:** `and or not len eq ne lt le gt ge` · `default bool boolInt ternary int intf` ·
-  `add sub mul div max min` · `lower upper trim quote replace printf contains hasPrefix hasSuffix`.
+  `add sub mul div max min` · `lower upper trim quote replace printf contains hasPrefix hasSuffix` ·
+  `bcrypt` (engine 2: bcrypt hash with cost 10 and a new salt per render, for password files of plugins; empty
+  values and values over 72 bytes are errors).
 
 Variables and `if`/`range`/`with` are allowed; `range` only over `.SettingList "key"`. Inside `with`/`range` dot is the pipeline value and the
 context is reachable through `$`. `define`, `block` and `template`, other functions, fields outside the
@@ -240,12 +247,20 @@ operation has an optional `when` and exactly one of: `copyIfMissing {from, to}`,
 - **`players.joinPattern` / `leavePattern`**: player counting from console lines.
 - **`query.protocol`** (every protocol except `none` needs `port`; fields of other protocols are errors):
   - `a2s`; `minecraft` (optional `fallbackPort`)
-  - `rcon`: `passwordSetting`, `command` + `pattern` (named groups `name`, `map`, `players`, `maxPlayers`) or
-    `countLinesCommand` + `countLinesSkip`
+  - `rcon`: `passwordSetting`, `command` + `pattern` (named groups `name`, `map`, `players`, `maxPlayers`,
+    `version`) or `countLinesCommand` + `countLinesSkip`
   - `http`: `path` (literal, starts with `/`), `scheme` (`http` default, `https`), `insecure` (https only),
-    JSON dot `paths` (`name`, `map`, `players`, `maxPlayers`). The engine builds
-    `scheme://<server IPv4>:<exposed port><path>`; the host is never configurable.
+    JSON dot `paths` (`name`, `map`, `version`, `players`, `maxPlayers`, `playerList`; `playerName` and
+    `playerId` are relative to an entry of `playerList` and need it). The engine builds
+    `scheme://<server IPv4>:<exposed port><path>`; the host is never configurable. `user` + `passwordSetting`
+    (both or neither, https only, engine 2) send HTTP basic auth. A count path that resolves to an array
+    counts its entries; without `players`, the length of `playerList` is the player count; a `playerList` of
+    plain strings is a list of names (`cartridge.ParseHTTPQuery`).
   - `none` (default)
+- **Query result** (`cartridge.QueryResult`): `name`, `map`, `version`, `players`, `maxPlayers` and
+  `playerList` (`[{name, id}]`, `id` = UUID, Steam ID or another stable id). Engines fill what the protocol
+  provides (a2s: name, map, version, player names; minecraft: name, version, the player sample; rcon: the
+  named groups; http: the paths) and apply `Clamp` (at most 256 players, strings trimmed to 128 bytes).
 
 ## 7. Ports, settings, files, preconditions
 
@@ -286,6 +301,31 @@ generated environment names must be unique (`game` and `game_exposed` cannot bot
 - **`backupIgnore`**: globs excluded from backups.
 - **`preconditions`**: `check` (condition), `message`, `severity` (`error` blocks the start, `warning` is
   shown in the panel). `StartPlan.Blocking()` returns the failed errors.
+
+### 7.4 Mods (engine 2)
+
+`mods: [{provider, setting, dir, curseforge: {gameId}}]` (at most 4, unique `dir`): the engine installs the
+mods listed in a STRINGLIST `setting` into `dir` (relative to `dataPath`) before the `preStart` hooks of every
+start. `provider` is `curseforge` (the only one); `curseforge.gameId` is required and mods of another game are
+refused.
+
+- **Entries**: `<modId>` (the newest file) or `<modId>:<fileId>` (pinned), at most 256; the first entry of a
+  mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
+- **Resolution** (`cartridge/mods.CurseForge.Resolve`): the newest available release, else beta, else any
+  file; required dependencies are added recursively (once per mod; a listed mod wins over the same mod as a
+  dependency); at most 512 files. Files without a download URL (the author forbids third-party downloads) or
+  without SHA-1 make the mod unusable.
+- **Installation** (`cartridge/mods.Install`): verified downloads (SHA-1, https from `edge.forgecdn.net` or
+  `mediafilez.forgecdn.net`, size limit) into `<dataPath>/.cartridge/mods/<provider>/<modId>/<fileId>/<file>`,
+  relative symlinks `<dir>/<file>`. Managed links of mods that are no longer listed are removed and the stash is
+  pruned; other files in `dir` (the user's own mods) are never touched, and a listed file whose name is taken
+  by such a file is skipped. Links into the former ipsd stash `.ips-hosting/curseforge/mods` count as managed.
+- **Errors**: an unusable mod (not found, another game, no download, no checksum) and a file that cannot be
+  installed are skipped with a warning, and the installed files of that mod stay (`Install`, `retain`); when CurseForge cannot be reached or rejects the key, all
+  installed mods stay as they are; the same holds for listed mods without an API key (a warning, the server
+  starts).
+- **Keys**: the platform uses its own CurseForge key; standalone images need the user's key in
+  `CURSEFORGE_API_KEY` (https://console.curseforge.com), which never reaches the game process.
 
 ## 8. Workshop, flags, requirements
 
@@ -351,8 +391,8 @@ Every catalog game has one image `ipshosting/<short>` that runs without the plat
      `CARTRIDGE_UPDATE=true` (default for definitions with steamcmd stages: every start updates the game) and with
      `CARTRIDGE_VALIDATE=true`. steamcmd uses `<dataPath>/.cartridge/steam` as HOME; `login: host` takes
      `STEAM_USERNAME` and `STEAM_PASSWORD`, which never reach a script stage or the game process.
-  4. It renders the start plan, fails on error preconditions, applies config files and `preStart` hooks (§5.4,
-     §5.5) and runs the game as PID 1 (§4). The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of
+  4. It renders the start plan, fails on error preconditions, installs the mods (§7.4, `CURSEFORGE_API_KEY`),
+     applies config files and `preStart` hooks (§5.4, §5.5) and runs the game as PID 1 (§4). The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of
      the definition (§6): `stop.command` on the stdin of the game (the container console is copied into the same
      pipe), else `stop.signal`. `run.machineId` is not supported standalone.
 - **Builds** (`.github/workflows/images.yml`, `.github/scripts/build-image.sh`, podman): `cartridge images plan`

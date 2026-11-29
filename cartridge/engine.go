@@ -31,6 +31,10 @@ var EngineFeatures = []EngineFeature{
 	{Path: "/settings/*/generate", Engine: 1},
 	{Path: "/protectedFiles", Engine: 1},
 	{Path: "/hooks/*/*/writeFile/ifMissing", Engine: 1},
+	{Path: "/mods", Engine: 2},
+	{Path: "/query/user", Engine: 2},
+	{Path: "/query/paths/version", Engine: 2},
+	{Path: "/query/paths/playerList", Engine: 2},
 }
 
 // EngineFeaturesJSON returns the content of schema/engine-features.v1.json.
@@ -54,7 +58,48 @@ func MinEngine(d *Definition) int {
 			}
 		}
 	})
+	walkStrings(d.raw, func(value string) {
+		if !strings.Contains(value, "{{") {
+			return
+		}
+		for function, version := range templateFunctionEngines {
+			if version > engine && templateFunctionCall(function).MatchString(value) {
+				engine = version
+			}
+		}
+	})
 	return engine
+}
+
+// templateFunctionEngines lists template functions that need a newer engine than the baseline.
+var templateFunctionEngines = map[string]int{"bcrypt": 2}
+
+// templateFunctionCalls match a call of a function in a template action: after {{, a pipe or a
+// parenthesis (plain text that mentions the name does not count).
+var templateFunctionCalls = func() map[string]*regexp.Regexp {
+	out := map[string]*regexp.Regexp{}
+	for function := range templateFunctionEngines {
+		out[function] = regexp.MustCompile(`(\{\{-?|\||\()\s*` + regexp.QuoteMeta(function) + `\b`)
+	}
+	return out
+}()
+
+func templateFunctionCall(function string) *regexp.Regexp { return templateFunctionCalls[function] }
+
+// walkStrings calls visit with every string value of the document.
+func walkStrings(value any, visit func(string)) {
+	switch node := value.(type) {
+	case string:
+		visit(node)
+	case map[string]any:
+		for _, child := range node {
+			walkStrings(child, visit)
+		}
+	case []any:
+		for _, child := range node {
+			walkStrings(child, visit)
+		}
+	}
 }
 
 // walkPointers calls visit with the pointer segments of every non-null value below the

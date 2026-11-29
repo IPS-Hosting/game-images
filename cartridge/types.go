@@ -17,8 +17,9 @@ import (
 const APIVersion = 1
 
 // EngineVersion is the engine feature level implemented by this package. The platform serves
-// a definition only to engines with EngineVersion >= MinEngine(definition).
-const EngineVersion = 1
+// a definition only to engines with EngineVersion >= MinEngine(definition). An engine that does
+// not implement every feature of this version yet reports its own, lower version.
+const EngineVersion = 2
 
 // DefaultDataPath is the default mount point of the persistent data volume.
 const DefaultDataPath = "/home/ips-hosting"
@@ -48,6 +49,7 @@ type Definition struct {
 	Flags          Flags           `yaml:"flags,omitempty" json:"flags"`
 	Requirements   Requirements    `yaml:"requirements,omitempty" json:"requirements"`
 	Build          *Build          `yaml:"build,omitempty" json:"build,omitempty"`
+	Mods           []Mods          `yaml:"mods,omitempty" json:"mods,omitempty"`
 
 	// raw is the decoded source document, used by MinEngine.
 	raw any
@@ -268,18 +270,20 @@ const (
 
 // Query describes how player counts and server names are queried.
 type Query struct {
-	Protocol          string      `yaml:"protocol,omitempty" json:"protocol"`
-	Port              string      `yaml:"port,omitempty" json:"port,omitempty"`
-	FallbackPort      string      `yaml:"fallbackPort,omitempty" json:"fallbackPort,omitempty"`
-	PasswordSetting   string      `yaml:"passwordSetting,omitempty" json:"passwordSetting,omitempty"`
-	Command           string      `yaml:"command,omitempty" json:"command,omitempty"`
-	Pattern           string      `yaml:"pattern,omitempty" json:"pattern,omitempty"`
-	CountLinesCommand string      `yaml:"countLinesCommand,omitempty" json:"countLinesCommand,omitempty"`
-	CountLinesSkip    int         `yaml:"countLinesSkip,omitempty" json:"countLinesSkip,omitempty"`
-	Path              string      `yaml:"path,omitempty" json:"path,omitempty"`
-	Scheme            string      `yaml:"scheme,omitempty" json:"scheme,omitempty"`
-	Insecure          bool        `yaml:"insecure,omitempty" json:"insecure,omitempty"`
-	Paths             *QueryPaths `yaml:"paths,omitempty" json:"paths,omitempty"`
+	Protocol          string `yaml:"protocol,omitempty" json:"protocol"`
+	Port              string `yaml:"port,omitempty" json:"port,omitempty"`
+	FallbackPort      string `yaml:"fallbackPort,omitempty" json:"fallbackPort,omitempty"`
+	PasswordSetting   string `yaml:"passwordSetting,omitempty" json:"passwordSetting,omitempty"`
+	Command           string `yaml:"command,omitempty" json:"command,omitempty"`
+	Pattern           string `yaml:"pattern,omitempty" json:"pattern,omitempty"`
+	CountLinesCommand string `yaml:"countLinesCommand,omitempty" json:"countLinesCommand,omitempty"`
+	CountLinesSkip    int    `yaml:"countLinesSkip,omitempty" json:"countLinesSkip,omitempty"`
+	Path              string `yaml:"path,omitempty" json:"path,omitempty"`
+	Scheme            string `yaml:"scheme,omitempty" json:"scheme,omitempty"`
+	Insecure          bool   `yaml:"insecure,omitempty" json:"insecure,omitempty"`
+	// User is the HTTP basic auth user of an http query; the password comes from PasswordSetting.
+	User  string      `yaml:"user,omitempty" json:"user,omitempty"`
+	Paths *QueryPaths `yaml:"paths,omitempty" json:"paths,omitempty"`
 }
 
 // QueryPaths are dot-paths into a JSON query response.
@@ -288,6 +292,28 @@ type QueryPaths struct {
 	Map        string `yaml:"map,omitempty" json:"map,omitempty"`
 	Players    string `yaml:"players,omitempty" json:"players,omitempty"`
 	MaxPlayers string `yaml:"maxPlayers,omitempty" json:"maxPlayers,omitempty"`
+	Version    string `yaml:"version,omitempty" json:"version,omitempty"`
+	// PlayerList is the path of an array of players; PlayerName and PlayerID are relative to one entry.
+	PlayerList string `yaml:"playerList,omitempty" json:"playerList,omitempty"`
+	PlayerName string `yaml:"playerName,omitempty" json:"playerName,omitempty"`
+	PlayerID   string `yaml:"playerId,omitempty" json:"playerId,omitempty"`
+}
+
+// Mod providers.
+const ModProviderCurseForge = "curseforge"
+
+// Mods declares mods that the engine installs from a mod platform before every start (SPEC §7.4).
+type Mods struct {
+	Provider string `yaml:"provider" json:"provider"`
+	// Setting is a STRINGLIST setting with one entry per mod: "<modId>" (newest file) or "<modId>:<fileId>".
+	Setting    string          `yaml:"setting" json:"setting"`
+	Dir        string          `yaml:"dir" json:"dir"`
+	CurseForge *CurseForgeMods `yaml:"curseforge,omitempty" json:"curseforge,omitempty"`
+}
+
+// CurseForgeMods configures the CurseForge provider.
+type CurseForgeMods struct {
+	GameID int `yaml:"gameId" json:"gameId"`
 }
 
 // Port is one allocated port (maps to GamePort).

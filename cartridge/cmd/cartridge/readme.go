@@ -90,6 +90,7 @@ func gameReadme(d *cartridge.Definition) []byte {
 	steamcmd := slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd })
 	hostLogin := slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Login == cartridge.LoginHost })
 	stopTimeout := d.Run.Stop.TimeoutSeconds + 5
+	curseForge := slices.ContainsFunc(d.Mods, func(m cartridge.Mods) bool { return m.Provider == cartridge.ModProviderCurseForge })
 
 	fmt.Fprintf(&b, "<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->\n# %s dedicated server\n\n", name)
 	if d.Description != nil {
@@ -142,6 +143,9 @@ func gameReadme(d *cartridge.Definition) []byte {
 	if hostLogin {
 		b.WriteString("  -e STEAM_USERNAME=... -e STEAM_PASSWORD=... \\\n")
 	}
+	if curseForge {
+		b.WriteString("  -e CURSEFORGE_API_KEY=... \\\n")
+	}
 	fmt.Fprintf(&b, "  --stop-timeout %d \\\n  %s\n```\n\n", stopTimeout, image)
 
 	b.WriteString("`docker stop` stops the server gracefully")
@@ -161,13 +165,16 @@ func gameReadme(d *cartridge.Definition) []byte {
 		}
 	}
 	fmt.Fprintf(&b, "    volumes:\n      - data:%s\n", d.Run.DataPath)
-	if len(example) > 0 || hostLogin {
+	if len(example) > 0 || hostLogin || curseForge {
 		b.WriteString("    environment:\n")
 		for _, setting := range example {
 			fmt.Fprintf(&b, "      %s: \"%s\"\n", cartridge.EnvName(setting.Key), exampleValue(setting))
 		}
 		if hostLogin {
 			b.WriteString("      STEAM_USERNAME: \"...\"\n      STEAM_PASSWORD: \"...\"\n")
+		}
+		if curseForge {
+			b.WriteString("      CURSEFORGE_API_KEY: \"...\"\n")
 		}
 	}
 	b.WriteString("volumes:\n  data:\n```\n\n")
@@ -221,6 +228,12 @@ func gameReadme(d *cartridge.Definition) []byte {
 	}
 	if hostLogin {
 		b.WriteString("- The dedicated server needs a Steam login: `STEAM_USERNAME` and `STEAM_PASSWORD` of an account that owns the game and does not ask for a Steam Guard code. They are only used for steamcmd and never reach the game server.\n")
+	}
+	for _, mods := range d.Mods {
+		if mods.Provider != cartridge.ModProviderCurseForge {
+			continue
+		}
+		fmt.Fprintf(&b, "- Mods from CurseForge: list the mod ids in `%s` (JSON array, e.g. `[\"123456\", \"234567:5012345\"]`); `<modId>:<fileId>` pins a file, otherwise every start installs the newest version together with its required dependencies into `%s/`. This needs your own CurseForge API key in `CURSEFORGE_API_KEY` (create one at https://console.curseforge.com; without it the mods are skipped with a warning); the key never reaches the game server. Your own files in `%s/` are kept.\n", cartridge.EnvName(mods.Setting), mods.Dir, mods.Dir)
 	}
 	if d.Run.MachineID {
 		b.WriteString("- The server binds its login to the machine id: mount a fixed one, e.g. `-v ./machine-id:/etc/machine-id:ro` (create it once with `uuidgen | tr -d - > machine-id`).\n")

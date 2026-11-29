@@ -11,10 +11,12 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/rand"
+	"crypto/sha1" // #nosec G505 -- CurseForge checksums
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"io/fs"
 	"net/http"
@@ -67,6 +69,9 @@ func Download(ctx context.Context, client *http.Client, root *os.Root, stage car
 	defer cancel()
 	if limit <= 0 {
 		return ErrTooLarge
+	}
+	if !strings.HasPrefix(stage.Checksum, "sha256:") {
+		return fmt.Errorf("download stages need a sha256 checksum, got %q", stage.Checksum)
 	}
 
 	partial, err := fetchToRoot(ctx, client, root, stage, limit)
@@ -128,7 +133,17 @@ func fetchToRoot(ctx context.Context, client *http.Client, root *os.Root, stage 
 	if err != nil {
 		return "", err
 	}
-	hash := sha256.New()
+	algorithm, expected, _ := strings.Cut(stage.Checksum, ":")
+	var hash hash.Hash
+	switch algorithm {
+	case "sha256":
+		hash = sha256.New()
+	case "sha1":
+		// Only for mod files: CurseForge publishes SHA-1, not SHA-256.
+		hash = sha1.New()
+	default:
+		hash = sha256.New()
+	}
 	written, err := io.Copy(io.MultiWriter(f, hash), io.LimitReader(res.Body, limit+1))
 	closeErr := f.Close()
 	if err == nil {
@@ -142,11 +157,10 @@ func fetchToRoot(ctx context.Context, client *http.Client, root *os.Root, stage 
 		err = errors.New("the download has no checksum")
 	}
 	if err == nil {
-		expected, ok := strings.CutPrefix(stage.Checksum, "sha256:")
-		if !ok {
+		if algorithm != "sha256" && algorithm != "sha1" {
 			err = fmt.Errorf("unsupported checksum %q", stage.Checksum)
 		} else if actual := hex.EncodeToString(hash.Sum(nil)); !strings.EqualFold(actual, expected) {
-			err = fmt.Errorf("checksum mismatch: expected sha256:%s, got sha256:%s", expected, actual)
+			err = fmt.Errorf("checksum mismatch: expected %s:%s, got %s:%s", algorithm, expected, algorithm, actual)
 		}
 	}
 	if err != nil {
@@ -362,4 +376,22 @@ func readZipLink(file *zip.File) (string, error) {
 	defer r.Close()
 	link, err := io.ReadAll(io.LimitReader(r, 4096))
 	return string(link), err
+}
+
+// File downloads one file to dest (relative to root): https only, verified against checksum
+// ("sha256:<hex>" or "sha1:<hex>"), at most limit bytes. The file replaces dest atomically.
+func File(ctx context.Context, client *http.Client, root *os.Root, url string, checksum string, dest string, limit int64) error {
+	partial, err := fetchToRoot(ctx, client, root, cartridge.DownloadStage{URL: url, Checksum: checksum}, limit)
+	if err != nil {
+		return err
+	}
+	if err := root.MkdirAll(path.Dir(dest), 0o755); err != nil {
+		_ = root.Remove(partial)
+		return err
+	}
+	if err := root.Rename(partial, dest); err != nil {
+		_ = root.Remove(partial)
+		return err
+	}
+	return root.Chmod(dest, 0o644)
 }

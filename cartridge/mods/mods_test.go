@@ -1,0 +1,242 @@
+package mods
+
+import (
+	"context"
+	"crypto/sha1" // #nosec G505 -- test checksums
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/ips-hosting/game-images/cartridge"
+)
+
+func sum(content string) string {
+	h := sha1.Sum([]byte(content)) // #nosec G401 -- test checksums
+	return hex.EncodeToString(h[:])
+}
+
+func TestSelectFilePrefersTheNewestRelease(t *testing.T) {
+	files := []CurseForgeFile{
+		{ID: 5, ReleaseType: releaseTypeBeta, IsAvailable: true},
+		{ID: 3, ReleaseType: releaseTypeRelease, IsAvailable: true},
+		{ID: 4, ReleaseType: releaseTypeRelease, IsAvailable: true},
+		{ID: 9, ReleaseType: releaseTypeRelease, IsAvailable: false},
+	}
+	if got := SelectFile(files); got.ID != 4 {
+		t.Fatalf("selected %d, want 4", got.ID)
+	}
+	if got := SelectFile(files[:1]); got.ID != 5 {
+		t.Fatalf("beta fallback: %d", got.ID)
+	}
+	if SelectFile(nil) != nil {
+		t.Fatal("empty list")
+	}
+}
+
+// curseForgeAPI serves mods 1 (depends on 2), 2 (depends on 1: a cycle), 3 (another game) and
+// 4 (no third-party downloads).
+func curseForgeAPI(t *testing.T) *httptest.Server {
+	file := func(id, mod, game int, deps ...int) map[string]any {
+		var dependencies []map[string]int
+		for _, dep := range deps {
+			dependencies = append(dependencies, map[string]int{"modId": dep, "relationType": relationRequired})
+		}
+		dependencies = append(dependencies, map[string]int{"modId": 99, "relationType": 2}) // optional: ignored
+		return map[string]any{
+			"id": id, "modId": mod, "gameId": game, "isAvailable": true, "releaseType": releaseTypeRelease,
+			"displayName": fmt.Sprintf("file %d", id), "fileName": fmt.Sprintf("mod%d-%d.jar", mod, id),
+			"downloadUrl": fmt.Sprintf("https://edge.forgecdn.net/files/%d", id), "fileLength": 10,
+			"hashes":       []map[string]any{{"value": "md5", "algo": 2}, {"value": strings.Repeat("a", 40), "algo": hashAlgorithmSHA1}},
+			"dependencies": dependencies,
+		}
+	}
+	mods := map[string]any{
+		"/v1/mods/1": map[string]any{"id": 1, "gameId": 70216, "name": "One", "latestFiles": []any{file(11, 1, 70216, 2)}},
+		"/v1/mods/2": map[string]any{"id": 2, "gameId": 70216, "name": "Two", "latestFiles": []any{file(21, 2, 70216, 1)}},
+		"/v1/mods/3": map[string]any{"id": 3, "gameId": 432, "name": "Other", "latestFiles": []any{file(31, 3, 432)}},
+		"/v1/mods/4": map[string]any{"id": 4, "gameId": 70216, "name": "Closed", "latestFiles": []any{func() map[string]any {
+			f := file(41, 4, 70216)
+			f["downloadUrl"] = nil
+			return f
+		}()}},
+		"/v1/mods/2/files/20": file(20, 2, 70216),
+	}
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("x-api-key") != "key" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		data, ok := mods[r.URL.Path]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": data})
+	}))
+}
+
+func TestResolveAddsDependenciesAndHonoursPins(t *testing.T) {
+	server := curseForgeAPI(t)
+	defer server.Close()
+	cf := &CurseForge{APIKey: "key", BaseURL: server.URL}
+	ctx := context.Background()
+
+	files, failed, err := cf.Resolve(ctx, cartridge.PlanMods{GameID: 70216, Mods: []cartridge.ModRef{{ModID: 1}}})
+	if err != nil || len(failed) != 0 {
+		t.Fatal(err, failed)
+	}
+	if len(files) != 2 || files[0].FileID != 11 || files[1].FileID != 21 || !files[1].Dependency || files[0].SHA1 != strings.Repeat("a", 40) {
+		t.Fatalf("files %+v", files)
+	}
+
+	// A pinned mod wins over the same mod as a dependency.
+	files, _, err = cf.Resolve(ctx, cartridge.PlanMods{GameID: 70216, Mods: []cartridge.ModRef{{ModID: 1}, {ModID: 2, FileID: 20}}})
+	if err != nil || len(files) != 2 || files[1].FileID != 20 || files[1].Dependency {
+		t.Fatalf("pinned: %+v %v", files, err)
+	}
+
+	// Unusable mods are skipped and reported; the others are resolved anyway.
+	files, failed, err = cf.Resolve(ctx, cartridge.PlanMods{GameID: 70216, Mods: []cartridge.ModRef{{ModID: 3}, {ModID: 4}, {ModID: 5}, {ModID: 2, FileID: 77}, {ModID: 1}}})
+	if err != nil || len(files) != 1 || files[0].ModID != 1 {
+		t.Fatalf("partial: %+v %v", files, err)
+	}
+	want := map[int]string{3: "another game", 4: "third-party", 5: "not found", 2: "not found"}
+	if len(failed) != len(want) {
+		t.Fatalf("failed %v", failed)
+	}
+	for _, problem := range failed {
+		if !strings.Contains(problem.Error(), want[problem.ModID]) {
+			t.Errorf("mod %d: %v, want %q", problem.ModID, problem, want[problem.ModID])
+		}
+	}
+	if _, _, err := (&CurseForge{APIKey: "wrong", BaseURL: server.URL}).Resolve(ctx, cartridge.PlanMods{Mods: []cartridge.ModRef{{ModID: 1}}}); err == nil || !strings.Contains(err.Error(), "rejected") {
+		t.Errorf("wrong key: %v", err)
+	}
+	if _, _, err := (&CurseForge{}).Resolve(ctx, cartridge.PlanMods{}); err == nil {
+		t.Error("missing key")
+	}
+}
+
+func TestInstallLinksRemovesAndKeepsOwnFiles(t *testing.T) {
+	content := map[string]string{"/a": "mod a", "/b": "mod b", "/c": "mod c"}
+	cdn := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(content[r.URL.Path]))
+	}))
+	defer cdn.Close()
+	host, _ := url.Parse(cdn.URL)
+	downloadHosts[host.Hostname()] = true
+	defer delete(downloadHosts, host.Hostname())
+
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	file := func(mod int, name, path string) File {
+		return File{ModID: mod, FileID: mod * 10, FileName: name, DownloadURL: cdn.URL + path, SHA1: sum(content[path]), Size: 5}
+	}
+	ctx := context.Background()
+	client := cdn.Client()
+
+	// The user's own mod and a link of the former Hytale implementation.
+	must(t, os.MkdirAll(filepath.Join(dir, "mods"), 0o755))
+	must(t, os.WriteFile(filepath.Join(dir, "mods", "own.jar"), []byte("own"), 0o644))
+	must(t, os.WriteFile(filepath.Join(dir, "mods", "b.jar"), []byte("own b"), 0o644))
+	must(t, os.MkdirAll(filepath.Join(dir, ".ips-hosting/curseforge/mods/7"), 0o755))
+	must(t, os.WriteFile(filepath.Join(dir, ".ips-hosting/curseforge/mods/7/old.jar"), []byte("old"), 0o644))
+	must(t, os.Symlink("../.ips-hosting/curseforge/mods/7/old.jar", filepath.Join(dir, "mods", "old.jar")))
+
+	result, err := Install(ctx, client, root, "curseforge", "mods", []File{file(1, "a.jar", "/a"), file(2, "b.jar", "/b")}, nil, 1<<20, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Installed) != 1 || len(result.Errors) != 1 || !strings.Contains(result.Errors[0].Error(), "not managed") {
+		t.Fatalf("result %+v", result)
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "mods", "a.jar")); err != nil || string(data) != "mod a" {
+		t.Fatalf("a.jar: %q %v", data, err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(dir, "mods", "b.jar")); string(data) != "own b" {
+		t.Fatalf("own b.jar replaced: %q", data)
+	}
+	if _, err := os.Lstat(filepath.Join(dir, "mods", "old.jar")); !os.IsNotExist(err) {
+		t.Fatalf("legacy link kept: %v", err)
+	}
+
+	// Next start: a is replaced by c, the legacy stash is gone, the own file stays.
+	must(t, os.Remove(filepath.Join(dir, "mods", "b.jar")))
+	result, err = Install(ctx, client, root, "curseforge", "mods", []File{file(3, "c.jar", "/c"), file(2, "b.jar", "/b")}, nil, 1<<20, nil)
+	if err != nil || len(result.Errors) != 0 {
+		t.Fatalf("second run: %+v %v", result, err)
+	}
+	names := listDir(t, filepath.Join(dir, "mods"))
+	if strings.Join(names, ",") != "b.jar,c.jar,own.jar" {
+		t.Fatalf("mods dir %v", names)
+	}
+	if _, err := os.Stat(filepath.Join(dir, StashDir, "curseforge", "1")); err == nil {
+		t.Fatal("stash of a removed mod kept")
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".ips-hosting/curseforge")); !os.IsNotExist(err) {
+		t.Fatalf("legacy stash kept: %v", err)
+	}
+
+	// A mod that could not be resolved (retained) keeps its link and stash file.
+	result, err = Install(ctx, client, root, "curseforge", "mods", []File{file(3, "c.jar", "/c")}, map[int]bool{2: true}, 1<<20, nil)
+	if err != nil || len(result.Removed) != 0 {
+		t.Fatalf("retain: %+v %v", result, err)
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "mods", "b.jar")); err != nil || string(data) != "mod b" {
+		t.Fatalf("retained b.jar: %q %v", data, err)
+	}
+
+	// A failed update keeps the installed file of the mod.
+	update := file(3, "c2.jar", "/c")
+	update.FileID, update.SHA1 = 31, strings.Repeat("0", 40)
+	result, _ = Install(ctx, client, root, "curseforge", "mods", []File{update}, map[int]bool{2: true}, 1<<20, nil)
+	if len(result.Errors) != 1 || strings.Join(listDir(t, filepath.Join(dir, "mods")), ",") != "b.jar,c.jar,own.jar" {
+		t.Fatalf("failed update: %+v %v", result, listDir(t, filepath.Join(dir, "mods")))
+	}
+
+	// A corrupt download and a foreign host are refused, path tricks too.
+	bad := file(5, "d.jar", "/a")
+	bad.SHA1 = strings.Repeat("0", 40)
+	foreign := file(6, "e.jar", "/a")
+	foreign.DownloadURL = "https://example.com/e.jar"
+	escape := file(8, "../x.jar", "/a")
+	result, _ = Install(ctx, client, root, "curseforge", "mods", []File{bad, foreign, escape}, nil, 1<<20, nil)
+	if len(result.Errors) != 3 {
+		t.Fatalf("errors %v", result.Errors)
+	}
+	if _, err := Install(ctx, client, root, "curseforge", "../outside", nil, nil, 1<<20, nil); err == nil {
+		t.Fatal("escaping mods dir accepted")
+	}
+}
+
+func listDir(t *testing.T, dir string) []string {
+	entries, err := os.ReadDir(dir)
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, entry := range entries {
+		names = append(names, entry.Name())
+	}
+	sort.Strings(names)
+	return names
+}
+
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}

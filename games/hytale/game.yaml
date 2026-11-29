@@ -8,15 +8,13 @@
 # STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
 # production needs the M3 installer
 #
-# TODO(M4): CurseForge mods need an engine feature; hytale stays on the legacy implementation
-#   until then. ipsd installs the mods enabled in the panel (setting cfMods, managed on the
-#   panel's CurseForge page) before every start: verified downloads into a stash, symlinks in
-#   mods/, removal of mods that were disabled.
-# TODO(M4): the query needs HTTP basic auth: ipsd writes a service account
-#   (mods/Nitrado_WebServer/provisioning/ipsd-query.serviceaccount.json, bcrypt hash of
-#   sha256(<server id>:<daemon secret>)) before every start and queries
-#   https://<ip>:<web>/Nitrado/Query with it (insecure, self-signed). The http query protocol
-#   has no credentials, so the query is "none" here.
+# Mods (engine 2): the CurseForge mods of the setting cfMods are installed before every start
+#   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
+#   are the Nitrado WebServer and Query plugins, which the query needs.
+# Query (engine 2): the Nitrado Query plugin over HTTPS (self-signed) with HTTP basic auth.
+#   preStart writes the service account the former ipsd wrote (same file and name, so no stale
+#   account stays) with a bcrypt hash of the generated setting queryPassword.
+# TODO(M4): check the production default of cfMods (the panel may have added the plugins).
 # TODO(M4): ipsd keeps the machine id in .machine-id in the data directory (part of backups).
 #   run.machineId creates a new id in the private directory, which changes the hardware UUID
 #   Hytale sees (encrypted auth persistence may need a new /auth login). The migration has to
@@ -94,7 +92,47 @@ install:
       exec /bin/bash /ips-hosting/entrypoint.sh install_update_game
 
 query:
-  protocol: none
+  protocol: http
+  port: web
+  scheme: https
+  insecure: true
+  path: /Nitrado/Query
+  user: serviceaccount.ipsd
+  passwordSetting: queryPassword
+  paths:
+    name: Server.Name
+    version: Server.Version
+    map: Universe.DefaultWorld
+    players: Universe.CurrentPlayers
+    maxPlayers: Server.MaxPlayers
+    playerList: Players
+    playerName: Name
+    playerId: UUID
+
+mods:
+  - provider: curseforge
+    setting: cfMods
+    dir: mods
+    curseforge: { gameId: 70216 }
+
+hooks:
+  preStart:
+    - ensureDir: { path: mods/Nitrado_WebServer/provisioning }
+    - writeFile:
+        path: mods/Nitrado_WebServer/provisioning/ipsd-query.serviceaccount.json
+        content: |
+          {
+            "Enabled": true,
+            "Name": "serviceaccount.ipsd",
+            "PasswordHash": "{{ .Setting "queryPassword" | bcrypt }}",
+            "Groups": [],
+            "Permissions": [
+              "nitrado.query.web.read.basic",
+              "nitrado.query.web.read.server",
+              "nitrado.query.web.read.universe",
+              "nitrado.query.web.read.players"
+            ]
+          }
 
 ports:
   - { identifier: game, protocol: UDP, default: 5520, group: 0 }
@@ -164,12 +202,29 @@ settings:
     category: world
     visibleWhen: { setting: backup, truthy: true }
     validation: { integer: true, min: 1 }
-  # TODO(M4): CurseForge mods need an engine feature; hytale stays on the legacy implementation
-  #   until then. Declared so that existing values survive; edited on the panel's mods page.
+  # Edited on the panel's mods page.
   - key: cfMods
     name: { de: CurseForge-Mods, en: CurseForge mods }
+    description:
+      de: >-
+        Mod-IDs von CurseForge, optional mit fester Datei als `<modId>:<fileId>`. Ohne feste Datei
+        installiert jeder Start die neueste Version; benötigte Abhängigkeiten kommen automatisch dazu.
+      en: >-
+        CurseForge mod ids, optionally pinned to a file as `<modId>:<fileId>`. Without a pin, every
+        start installs the newest version; required dependencies are added automatically.
     type: STRINGLIST
+    # Nitrado Query and Nitrado WebServer: needed for the server status.
+    default: '["1430881","1430875"]'
     category: mods
+    userEditable: false
+  - key: queryPassword
+    name: { de: Abfrage-Passwort, en: Query password }
+    description:
+      de: Internes Passwort für die Statusabfrage über das Nitrado-Query-Plugin.
+      en: Internal password for the status query through the Nitrado Query plugin.
+    type: HIDDENSTRING
+    category: advanced
+    generate: { length: 24 }
     userEditable: false
 
 protectedFiles:

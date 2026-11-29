@@ -7,6 +7,8 @@ import (
 	"strings"
 	texttemplate "text/template"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"errors"
 )
 
@@ -54,11 +56,15 @@ var functionWhitelist = map[string]struct{}{
 	"quote":   {},
 	"replace": {},
 	"printf":  {},
+
+	// Engine 2.
+	"bcrypt": {},
 }
 
 // funcMap is the restricted function whitelist for manifest templates (SPEC §4.2). No
 // sprig, no OS access. Builtins are shadowed only where the behavior needs to deviate.
 var funcMap = texttemplate.FuncMap{
+	"bcrypt":  bcryptFunc,
 	"default": defaultFunc,
 	"bool":    boolFunc,
 	"boolInt": boolIntFunc,
@@ -558,4 +564,22 @@ func hasPrefixFunc(prefix any, value any) bool {
 
 func hasSuffixFunc(suffix any, value any) bool {
 	return strings.HasSuffix(toString(value), toString(suffix))
+}
+
+// bcryptFunc returns a bcrypt hash (cost 10) of the value, for password files of game servers
+// (e.g. web server service accounts). The hash has a random salt, so the output differs on
+// every render.
+func bcryptFunc(value any) (string, error) {
+	password := toString(value)
+	if password == "" {
+		return "", errors.New("bcrypt: empty value")
+	}
+	if len(password) > 72 {
+		return "", errors.New("bcrypt: value longer than 72 bytes")
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), 10)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
 }

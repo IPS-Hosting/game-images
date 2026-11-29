@@ -57,6 +57,7 @@ const (
 	envGID        = "PGID"
 	envSteamUser  = "STEAM_USERNAME"
 	envSteamPass  = "STEAM_PASSWORD"
+	envCurseForge = "CURSEFORGE_API_KEY"
 )
 
 // defaultID is the user and group the game runs as when the container starts as root.
@@ -68,8 +69,9 @@ const defaultID = 1000
 //     values of generated settings once (stored in the data directory);
 //  3. run the install stages on the first start, after a change of the definition, and with CARTRIDGE_UPDATE=1
 //     (default for steamcmd games: every start updates the game);
-//  4. render the start plan, apply the config files and hooks and run the game as PID 1. docker stop is translated
-//     into the stop of the definition (stop command on stdin or stop signal).
+//  4. render the start plan, install its mods (with the user's own CurseForge API key, CURSEFORGE_API_KEY), apply
+//     the config files and hooks and run the game as PID 1. docker stop is translated into the stop of the
+//     definition (stop command on stdin or stop signal).
 func Standalone(log *slog.Logger) int {
 	code, err := standalone(log)
 	if err != nil {
@@ -151,6 +153,12 @@ func standalone(log *slog.Logger) (int, error) {
 		if command, err = readBaseCommand(); err != nil {
 			return 0, err
 		}
+	}
+	if err := installMods(ctx, plan.Mods, root, dataPath, log); err != nil {
+		if ctx.Err() != nil {
+			return stoppedCode, nil
+		}
+		return 0, err
 	}
 	initPlan := &Plan{DataPath: dataPath, WorkingDir: plan.WorkingDir, Command: command, Config: plan.Config, Hooks: plan.PreStart}
 	if err := prepare(initPlan, log); err != nil {
@@ -485,7 +493,7 @@ func childEnv(rendered map[string]string) []string {
 	env := map[string]string{}
 	for _, entry := range os.Environ() {
 		name, value, _ := strings.Cut(entry, "=")
-		if name != envSteamUser && name != envSteamPass {
+		if name != envSteamUser && name != envSteamPass && name != envCurseForge {
 			env[name] = value
 		}
 	}
