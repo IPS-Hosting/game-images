@@ -149,6 +149,11 @@ func TestHooks(t *testing.T) {
 	if got := readFile(t, filepath.Join(dir, "links/sub/a.txt")); got != "hello W${1}LD" {
 		t.Fatalf("symlink does not resolve: %q", got)
 	}
+	// The second apply replaces the link instead of following it into the directory
+	// (`ln -sf` without -n created Mods/Mods in the legacy ARK image, game-images#82).
+	if _, err := os.Lstat(filepath.Join(dir, "config/sub/sub")); !os.IsNotExist(err) {
+		t.Fatalf("symlink created inside the target directory: %v", err)
+	}
 	if info, err := os.Stat(filepath.Join(dir, "run.sh")); err != nil || info.Mode().Perm() != 0o755 {
 		t.Fatalf("writeFile mode: %v %v", info, err)
 	}

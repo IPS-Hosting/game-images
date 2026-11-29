@@ -17,10 +17,14 @@ function post_update() {
 	
 	# Required for -automanagedmods to work (https://steamcommunity.com/app/346110/discussions/0/2523653167135099429/)
 	ensure_steamcmd_ark
-	ln -svf ../../../../../Steam/steamapps /home/ips-hosting/Engine/Binaries/ThirdParty/SteamCMD/Linux/steamapps
+	# -n replaces an existing link instead of following it into the directory (game-images#82).
+	ln -svfn ../../../../../Steam/steamapps /home/ips-hosting/Engine/Binaries/ThirdParty/SteamCMD/Linux/steamapps
 
 	# Setup useful symlinks
-	ln -svf ShooterGame/Content/Mods /home/ips-hosting/Mods
+	ln -svfn ShooterGame/Content/Mods /home/ips-hosting/Mods
+	# Remove the stray links that earlier versions created inside the directories.
+	if [ "$(readlink /home/ips-hosting/ShooterGame/Content/Mods/Mods)" = ShooterGame/Content/Mods ]; then rm -v /home/ips-hosting/ShooterGame/Content/Mods/Mods; fi
+	if [ "$(readlink /home/ips-hosting/Steam/steamapps/steamapps)" = ../../../../../Steam/steamapps ]; then rm -v /home/ips-hosting/Steam/steamapps/steamapps; fi
 	ln -svf ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini /home/ips-hosting/GameUserSettings.ini
 	ln -svf ShooterGame/Saved/Config/LinuxServer/Game.ini /home/ips-hosting/Game.ini
 }
