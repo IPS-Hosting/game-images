@@ -3,4 +3,3 @@
 *
 !cartridge/
 !games/*/game.yaml
-!.build/

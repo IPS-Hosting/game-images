@@ -114,16 +114,10 @@ func (e *Engine) Build(ctx context.Context, root string, spec Spec) error {
 	}
 
 	// The entrypoint of the standalone image is `cartridge run`; definitions without a command run the command of the
-	// base, recorded in a file and a label.
+	// base, which the Dockerfile records in a file and a label. It goes in as a build argument, not as a file of the
+	// shared context, so that builds of several games can run at the same time.
 	command, err := e.baseCommand(ctx, base)
 	if err != nil {
-		return err
-	}
-	dir := filepath.Join(root, ".build")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, "base-command.json"), command, 0o644); err != nil {
 		return err
 	}
 

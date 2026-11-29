@@ -31,9 +31,10 @@ func runCheck(args []string) error {
 	if err != nil {
 		return err
 	}
-	root, _ := catalog.Root(".")
 	failed := 0
 	for _, file := range files {
+		// The repository of the definition, not of the working directory ("" outside of a repository).
+		root, _ := catalog.Root(filepath.Dir(file))
 		if err := checkFile(root, file); err != nil {
 			failed++
 			for _, line := range strings.Split(err.Error(), "\n") {

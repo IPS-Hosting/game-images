@@ -48,7 +48,9 @@ type archiveFile struct {
 	name string
 	body string
 	link string
-	mode int64
+	// hardlink makes the entry a tar hard link to this archive path.
+	hardlink string
+	mode     int64
 }
 
 func tarArchive(t *testing.T, files []archiveFile) []byte {
@@ -65,10 +67,15 @@ func tarArchive(t *testing.T, files []archiveFile) []byte {
 			header.Linkname = f.link
 			header.Size = 0
 		}
+		if f.hardlink != "" {
+			header.Typeflag = tar.TypeLink
+			header.Linkname = f.hardlink
+			header.Size = 0
+		}
 		if err := tw.WriteHeader(header); err != nil {
 			t.Fatal(err)
 		}
-		if f.link == "" {
+		if f.link == "" && f.hardlink == "" {
 			if _, err := tw.Write([]byte(f.body)); err != nil {
 				t.Fatal(err)
 			}
@@ -147,6 +154,30 @@ func TestExtractArchives(t *testing.T) {
 		}
 		if content, err := os.ReadFile(filepath.Join(dir, "dest/lib/libgame.so")); err != nil || string(content) != "lib" {
 			t.Fatalf("%s: symlink not extracted: %q %v", format, content, err)
+		}
+	}
+}
+
+func TestExtractTarHardLinks(t *testing.T) {
+	// GNU tar stores a second name of the same file as a hard link without content.
+	archive := tarArchive(t, []archiveFile{
+		{name: "pkg/bin/server", body: "binary", mode: 0o755},
+		{name: "pkg/bin/server-copy", hardlink: "pkg/bin/server"},
+	})
+	dir, err := extractArchive(t, "tar", archive, 1, 1<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if content, err := os.ReadFile(filepath.Join(dir, "dest/bin/server-copy")); err != nil || string(content) != "binary" {
+		t.Fatalf("hard link extracted as %q, %v", content, err)
+	}
+
+	for name, files := range map[string][]archiveFile{
+		"escaping hard link": {{name: "pkg/a", hardlink: "../outside"}},
+		"stripped target":    {{name: "top", body: "x"}, {name: "pkg/a", hardlink: "top"}},
+	} {
+		if _, err := extractArchive(t, "tar", tarArchive(t, files), 1, 1<<20); !errors.Is(err, ErrUnsafeEntry) {
+			t.Fatalf("%s: expected ErrUnsafeEntry, got %v", name, err)
 		}
 	}
 }

@@ -102,7 +102,21 @@ func applyHook(root *os.Root, hook cartridge.PlanHookOp, log *slog.Logger) error
 			log.Warn("copyIfMissing: source does not exist", slog.String("from", hook.CopyIfMissing.From))
 			return nil
 		}
-		return copyTree(root, hook.CopyIfMissing.From, hook.CopyIfMissing.To)
+		// Copied next to the target and renamed into place: a copy that fails halfway (disk quota, stop) must not
+		// count as existing on the next start.
+		tmp, err := tempName(hook.CopyIfMissing.To)
+		if err != nil {
+			return err
+		}
+		if err := copyTree(root, hook.CopyIfMissing.From, tmp); err != nil {
+			_ = root.RemoveAll(tmp)
+			return err
+		}
+		if err := root.Rename(tmp, hook.CopyIfMissing.To); err != nil {
+			_ = root.RemoveAll(tmp)
+			return err
+		}
+		return nil
 
 	case hook.Symlink != nil:
 		return ensureSymlink(root, hook.Symlink.Target, hook.Symlink.Link, log)
@@ -157,11 +171,10 @@ func writeFileAtomic(root *os.Root, name string, content []byte, mode os.FileMod
 	if err := root.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	suffix := make([]byte, 6)
-	if _, err := rand.Read(suffix); err != nil {
+	tmp, err := tempName(name)
+	if err != nil {
 		return err
 	}
-	tmp := path.Join(dir, "."+path.Base(name)+".cartridge-"+hex.EncodeToString(suffix))
 	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err
@@ -184,6 +197,15 @@ func writeFileAtomic(root *os.Root, name string, content []byte, mode os.FileMod
 		return err
 	}
 	return nil
+}
+
+// tempName returns a hidden temporary name next to name.
+func tempName(name string) (string, error) {
+	suffix := make([]byte, 6)
+	if _, err := rand.Read(suffix); err != nil {
+		return "", err
+	}
+	return path.Join(path.Dir(name), "."+path.Base(name)+".cartridge-"+hex.EncodeToString(suffix)), nil
 }
 
 // ensureSymlink makes link point to target (both relative to the data directory). An existing symlink is replaced.

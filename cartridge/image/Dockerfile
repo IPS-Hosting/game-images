@@ -12,7 +12,7 @@
 #   STEAMCMD      1: copy steamcmd of the installer image (/opt/cartridge) and install its 32-bit libraries
 #   INSTALLER     installer image (cartridge.DefaultInstallerImage)
 #   FINGERPRINT   build fingerprint (label, see `cartridge catalog plan`)
-#   BASE_COMMAND  JSON argv of the base image (label; also in .build/base-command.json)
+#   BASE_COMMAND  JSON argv of the base image (label and /cartridge/base-command.json)
 ARG BASE
 ARG INSTALLER=docker.io/ipshosting/installer:v1
 ARG STEAMCMD=0
@@ -62,8 +62,8 @@ COPY --from=steamcmd /opt/steamcmd /opt/cartridge/steamcmd
 COPY --from=steamcmd /usr/local/bin/steamcmd /opt/cartridge/bin/steamcmd
 COPY --from=cartridge /out/cartridge /usr/local/bin/cartridge
 COPY games/${SHORT}/game.yaml /cartridge/game.yaml
-COPY .build/base-command.json /cartridge/base-command.json
-RUN if [ "$STEAMCMD" != 1 ]; then rm -rf /opt/cartridge/steamcmd /opt/cartridge/bin; fi
+RUN printf '%s' "$BASE_COMMAND" > /cartridge/base-command.json; \
+	if [ "$STEAMCMD" != 1 ]; then rm -rf /opt/cartridge/steamcmd /opt/cartridge/bin; fi
 
 ENV CARTRIDGE_VARIANT=${VARIANT}
 # Variables of the base image (incl. the one above) are not settings, unless the user changes them.

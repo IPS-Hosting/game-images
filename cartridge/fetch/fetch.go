@@ -202,6 +202,8 @@ type archiveEntry struct {
 	name     string
 	mode     fs.FileMode
 	linkname string
+	// hardlink is the archive path of the file that a hard link entry (tar) refers to.
+	hardlink string
 	open     func() (io.ReadCloser, error)
 }
 
@@ -231,6 +233,20 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 		target := path.Join(dest, name)
 
 		switch {
+		case entry.hardlink != "":
+			// The target is an earlier entry of the same archive, so it is confined like every entry name.
+			linked, ok, err := entryPath(entry.hardlink, strip)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return fmt.Errorf("%w: %s links to the stripped entry %s", ErrUnsafeEntry, entry.name, entry.hardlink)
+			}
+			if err := root.MkdirAll(path.Dir(target), 0o755); err != nil {
+				return err
+			}
+			_ = root.Remove(target)
+			return root.Link(path.Join(dest, linked), target)
 		case entry.mode.IsDir():
 			return root.MkdirAll(target, 0o755)
 		case entry.mode&fs.ModeSymlink != 0:
@@ -281,7 +297,7 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 				return ErrTooLarge
 			}
 		}
-		// Other entry types (devices, FIFOs, hard links) are skipped.
+		// Other entry types (devices, FIFOs) are skipped.
 		return nil
 	}
 
@@ -340,6 +356,10 @@ func extract(ctx context.Context, root *os.Root, archive string, format string, 
 				mode:     header.FileInfo().Mode(),
 				linkname: header.Linkname,
 				open:     func() (io.ReadCloser, error) { return io.NopCloser(tr), nil },
+			}
+			if header.Typeflag == tar.TypeLink {
+				// FileInfo reports hard links as regular files: their content is the target.
+				entry.hardlink, entry.linkname = header.Linkname, ""
 			}
 			if err := handle(entry); err != nil {
 				return err

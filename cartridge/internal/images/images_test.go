@@ -151,3 +151,18 @@ func TestFingerprintOfAContextInTheGameDirectory(t *testing.T) {
 		t.Fatal("a new Dockerfile kept the fingerprint")
 	}
 }
+
+func TestPlanRejectsUnknownGames(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	builds, err := Plan(root, "terraria, valheim")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(builds) != 2 || builds[0].Short != "terraria" || builds[1].Short != "valheim" {
+		t.Fatalf("unexpected builds %+v", builds)
+	}
+	// A typo in the only input of the workflow must fail instead of planning nothing.
+	if _, err := Plan(root, "terraria,valhiem"); err == nil || !strings.Contains(err.Error(), "valhiem") {
+		t.Fatalf("expected an error for the unknown game, got %v", err)
+	}
+}

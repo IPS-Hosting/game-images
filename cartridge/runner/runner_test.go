@@ -162,6 +162,42 @@ func TestHooks(t *testing.T) {
 	}
 }
 
+func TestCopyIfMissingRetriesAFailedCopy(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root reads unreadable files")
+	}
+	root, dir := openRoot(t)
+	if err := os.MkdirAll(filepath.Join(dir, "defaults"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.txt", "b.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, "defaults", name), []byte(name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	unreadable := filepath.Join(dir, "defaults", "b.txt")
+	if err := os.Chmod(unreadable, 0); err != nil {
+		t.Fatal(err)
+	}
+	plan := &Plan{DataPath: "/data", Hooks: []cartridge.PlanHookOp{{CopyIfMissing: &cartridge.CopyIfMissing{From: "defaults", To: "config"}}}}
+	if err := Apply(root, plan, discard); err == nil {
+		t.Fatal("copy of an unreadable file succeeded")
+	}
+	// Neither a half-copied target nor the temporary copy is left behind.
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Fatalf("left behind: %v", entries)
+	}
+	if err := os.Chmod(unreadable, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Apply(root, plan, discard); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFile(t, filepath.Join(dir, "config/b.txt")); got != "b.txt" {
+		t.Fatalf("second copy: %q", got)
+	}
+}
+
 func TestParseModeRejectsSpecialBits(t *testing.T) {
 	for _, mode := range []string{"4755", "1777", "abc", "0800"} {
 		if _, err := parseMode(mode); err == nil {

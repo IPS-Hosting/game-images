@@ -45,7 +45,7 @@ func CalVerPrefix(b Build) string {
 	return b.Tags[0] + "-"
 }
 
-// Plan returns the builds of all definitions, without CalVer tags.
+// Plan returns the builds of all definitions (only: comma-separated game shorts), without CalVer tags.
 func Plan(root string, only string) ([]Build, error) {
 	files, err := catalog.Files(root)
 	if err != nil {
@@ -57,9 +57,12 @@ func Plan(root string, only string) ([]Build, error) {
 	}
 	var selected []string
 	if only != "" {
-		selected = strings.Split(only, ",")
+		for _, short := range strings.Split(only, ",") {
+			selected = append(selected, strings.TrimSpace(short))
+		}
 	}
 	var builds []Build
+	found := map[string]bool{}
 	for _, file := range files {
 		data, err := os.ReadFile(file)
 		if err != nil {
@@ -72,6 +75,7 @@ func Plan(root string, only string) ([]Build, error) {
 		if selected != nil && !slices.Contains(selected, d.Short) {
 			continue
 		}
+		found[d.Short] = true
 		if d.Build == nil {
 			return nil, fmt.Errorf("%s: no build block", file)
 		}
@@ -99,6 +103,11 @@ func Plan(root string, only string) ([]Build, error) {
 				entry.Tags = append(entry.Tags, target.Tag+"-fp-"+short)
 			}
 			builds = append(builds, entry)
+		}
+	}
+	for _, short := range selected {
+		if !found[short] {
+			return nil, fmt.Errorf("no game %q (games/%s/game.yaml)", short, short)
 		}
 	}
 	return builds, nil
