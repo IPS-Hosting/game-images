@@ -5,7 +5,8 @@
 #   (cd cartridge && go run ./cmd/cartridge images plan -root .. -all -only terraria) | jq -c '.[0]' > /tmp/entry.json
 #   .github/scripts/build-image.sh /tmp/entry.json
 #
-# podman, not BuildKit: like the installer, bases built from a build context may bootstrap steamcmd at build time.
+# podman like the installer workflow. Only the installer image needs it (BuildKit breaks its steamcmd bootstrap);
+# the standalone images copy steamcmd from the installer, so docker build works for them too.
 set -eu
 entry=$(cat "$1")
 field() { printf '%s' "$entry" | jq -r ".$1"; }
