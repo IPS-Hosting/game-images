@@ -81,7 +81,7 @@ type PlanMods struct {
 	AppID int      `json:"appId,omitempty"`
 	Mods  []ModRef `json:"mods"`
 	// Stage downloads the Steam Workshop items. Engines run it like a steamcmd install stage, again with
-	// Steamcmd.WorkshopItems reduced to the missing items for at most WorkshopAttempts runs.
+	// Steamcmd.WorkshopItems reduced to mods.RetryWorkshopItems, at most WorkshopAttempts runs in total.
 	Stage *PlanStage `json:"stage,omitempty"`
 }
 
@@ -102,11 +102,12 @@ func renderMods(d *Definition, values Values, settings map[string]string) ([]Pla
 			}
 			for _, entry := range entries {
 				ref, err := ParseModRef(mods.Provider, entry)
+				// Other entries of a workshop setting are folders of the user's own mods. Only the exact id counts: the
+				// game gets the entry as written, so " 12 " or "012" would be linked under another name than it loads.
+				if workshop && (err != nil || ref.String() != entry) {
+					continue
+				}
 				if err != nil {
-					// Other entries of a workshop setting are folders of the user's own mods.
-					if workshop {
-						continue
-					}
 					return nil, fmt.Errorf("/mods/%d: setting %s: %w", i, key, err)
 				}
 				if !seen[ref.ModID] {
@@ -149,6 +150,7 @@ func workshopStage(d *Definition, values Values, workshop *SteamWorkshopMods, mo
 func (v *validator) checkMods() {
 	dirs := map[string]bool{}
 	settings := map[string]bool{}
+	workshopApps := map[int]bool{}
 	for i, mods := range v.definition.Mods {
 		at := fmt.Sprintf("/mods/%d", i)
 		v.oneOf(at+"/provider", mods.Provider, ModProviderCurseForge, ModProviderSteamWorkshop)
@@ -166,6 +168,11 @@ func (v *validator) checkMods() {
 				v.add(at+"/steamworkshop/appId", "required for provider steamworkshop")
 			} else {
 				v.oneOf(at+"/steamworkshop/login", mods.SteamWorkshop.Login, LoginAnonymous, LoginHost)
+				// The downloads of an app are shared: a second entry would remove the items of the first one.
+				if workshopApps[mods.SteamWorkshop.AppID] {
+					v.add(at+"/steamworkshop/appId", "used by another mods entry")
+				}
+				workshopApps[mods.SteamWorkshop.AppID] = true
 			}
 			// The items are downloaded with steamcmd, which only images of steamcmd games contain.
 			if !slices.ContainsFunc(v.definition.Install, func(s InstallStage) bool { return s.Kind == StageSteamcmd }) {

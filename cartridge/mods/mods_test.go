@@ -400,3 +400,42 @@ func TestLinkWorkshop(t *testing.T) {
 		t.Fatal("mods directory inside .cartridge accepted")
 	}
 }
+
+func TestWorkshopRetryAndPlantedLinks(t *testing.T) {
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	plan := cartridge.PlanMods{Provider: cartridge.ModProviderSteamWorkshop, Dir: "mods", AppID: 7, Mods: []cartridge.ModRef{{ModID: 1}, {ModID: 2}, {ModID: 3}}}
+	stash := filepath.Join(dir, cartridge.WorkshopStashDir, "steamapps", "workshop")
+	// 1 is downloaded, 2 timed out (partial download), 3 was refused.
+	for _, sub := range []string{"content/7/1", "downloads/7/2"} {
+		if err := os.MkdirAll(filepath.Join(stash, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if retry := RetryWorkshopItems(root, plan); !reflect.DeepEqual(retry, []int{2}) {
+		t.Fatalf("retry %v", retry)
+	}
+
+	// A game server replaces the content directory with a link to the data directory: the cleanup must not run there.
+	if err := os.MkdirAll(filepath.Join(dir, "saves"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(stash, "content", "7")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("../../../../../..", filepath.Join(stash, "content", "7")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LinkWorkshop(root, cartridge.PlanMods{Provider: cartridge.ModProviderSteamWorkshop, Dir: "mods", AppID: 7}, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, kept := range []string{"saves", "mods", ".cartridge"} {
+		if _, err := os.Stat(filepath.Join(dir, kept)); err != nil {
+			t.Fatalf("%s was removed through the planted link: %v", kept, err)
+		}
+	}
+}

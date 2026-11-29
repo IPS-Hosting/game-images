@@ -3,6 +3,7 @@ package cartridge
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -1013,4 +1014,26 @@ func TestSteamWorkshopMods(t *testing.T) {
 	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: a, steamworkshop: { appId: 1 } }, { provider: steamworkshop, settings: [mods], dir: b, steamworkshop: { appId: 1 } }]\n", "/mods/1/settings/0")
 	// steamcmd is only part of images of steamcmd games.
 	expectError(t, withRun(modsBase, "")+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods, steamworkshop: { appId: 1 } }]\n", "steamcmd install stage")
+}
+
+func TestSteamWorkshopReviewRules(t *testing.T) {
+	doc := withRun(modsBase+"  - { key: serverMods, name: Server mods, type: STRINGLIST }\n", "") + "install:\n  - { kind: steamcmd, appId: 233780 }\n"
+	// The downloads of an app are shared, so two entries of one app would remove each other's items.
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: a, steamworkshop: { appId: 1 } }, { provider: steamworkshop, settings: [serverMods], dir: b, steamworkshop: { appId: 1 } }]\n", "/mods/1/steamworkshop/appId")
+	// A directory that only starts like the private directory is allowed, as at runtime.
+	d := mustParse(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: .cartridge-mods, steamworkshop: { appId: 1 } }]\n")
+	// The game gets the entries as written: only exact ids are items.
+	plan, err := Render(d, Values{Settings: map[string]string{"mods": `["0123"," 456 ","789"]`}})
+	if err != nil || !reflect.DeepEqual(plan.Mods[0].Mods, []ModRef{{ModID: 789}}) {
+		t.Fatalf("mods %+v %v", plan.Mods, err)
+	}
+	// Parse alone (engines) enforces the limit of the schema.
+	entry := "{ provider: curseforge, settings: [mods], dir: d%d, curseforge: { gameId: 1 } }"
+	var entries []string
+	for i := range 5 {
+		entries = append(entries, fmt.Sprintf(entry, i))
+	}
+	if _, err := Parse([]byte(withRun(modsBase, "") + "mods: [" + strings.Join(entries, ", ") + "]\n")); err == nil || !strings.Contains(err.Error(), "/mods") {
+		t.Fatalf("5 mods entries: %v", err)
+	}
 }

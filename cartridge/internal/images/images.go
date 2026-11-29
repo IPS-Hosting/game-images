@@ -143,7 +143,11 @@ func fingerprint(root string, d *cartridge.Definition, definition []byte, target
 		// The definition is hashed above (without self references) and the README is generated from it: hashing them
 		// again as part of a context in the game directory would bring back the build loop. The cover and the file
 		// schemas are for the platform only (catalog.InImage).
-		contextHash, err := treeHash(filepath.Join(root, dir), catalog.InImage)
+		inImage := func(string) bool { return true }
+		if target.Context == "." {
+			inImage = catalog.InImage
+		}
+		contextHash, err := treeHash(filepath.Join(root, dir), inImage)
 		if err != nil {
 			return "", fmt.Errorf("build context %s: %w", dir, err)
 		}

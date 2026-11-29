@@ -327,7 +327,7 @@ enum value and a new object: existing definitions stay valid.
 | `provider` | Options | Entries |
 |---|---|---|
 | `curseforge` | `curseforge: {gameId}`; mods of another game are refused | `<modId>` (the newest file) or `<modId>:<fileId>` (pinned) |
-| `steamworkshop` | `steamworkshop: {appId, login}`; `login` is `anonymous` (default) or `host` (§3.2); needs a steamcmd install stage | `<itemId>`; other entries are folders of the user and are ignored |
+| `steamworkshop` | `steamworkshop: {appId, login}`; `login` is `anonymous` (default) or `host` (§3.2); needs a steamcmd install stage; one entry per `appId` | `<itemId>` exactly (no spaces or leading zeros); other entries are folders of the user and are ignored |
 
 At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
 
@@ -354,8 +354,9 @@ At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `ca
 - **Download**: `StartPlan.Mods[].stage` is a steamcmd stage (§3.2, absent when no item is listed) whose runscript
   downloads every item (`workshop_download_item <appId> <itemId>`) into
   `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`. A failed item does not stop
-  the others; the engine runs the stage again for the items that are still missing, at most 5 times
-  (`WorkshopAttempts`: steamcmd times out on big items and continues where it stopped).
+  the others. The engine runs the stage again for the missing items that have a partial download
+  (`mods.RetryWorkshopItems`: steamcmd times out on big items and continues where it stopped), at most 5 runs in total
+  (`WorkshopAttempts`). An item without a partial download was refused and is not tried again in this start.
 - **Links** (`cartridge/mods.LinkWorkshop`, run by the runner inside the container): relative symlinks
   `<dir>/<itemId>`. Managed links and downloads of items that are no longer listed are removed; other entries of
   `dir` are never touched, and an item whose name is taken by such an entry is skipped. Links into the former
@@ -457,7 +458,7 @@ plan and mounts the runner). The images are generated from the definitions;
      pipe), else `stop.signal`. `run.machineId` is not supported standalone.
 - **Builds** (`.github/workflows/images.yml`, `internal/build`; docker or podman): `cartridge catalog plan`
   computes a fingerprint per image over the definition (with references to the image itself blanked), the base
-  or build context (without the definition and the README in it), the runner and build sources and the Dockerfile, and plans only images whose fingerprint tag
+  or build context (a context that is the game directory without the definition, the README, the cover and the file schemas), the runner and build sources and the Dockerfile, and plans only images whose fingerprint tag
   (`fp-<16 hex>`, `<tag>-fp-<16 hex>`) is not published; the fingerprint is also the label
   `com.ips-hosting.cartridge.fingerprint`. Every build gets a new CalVer tag (`YYYY.MM.DD[.N]`,
   `<tag>-YYYY.MM.DD[.N]`), the moving tag and, last, the fingerprint tag. A Renovate update of a base image thus

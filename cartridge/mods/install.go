@@ -49,7 +49,7 @@ func Install(ctx context.Context, client *http.Client, root *os.Root, provider s
 		logf = func(string, ...any) {}
 	}
 	dir = path.Clean(dir)
-	if !fs.ValidPath(dir) || dir == "." || strings.HasPrefix(dir, ".cartridge") {
+	if !fs.ValidPath(dir) || dir == "." || dir == ".cartridge" || strings.HasPrefix(dir, ".cartridge/") {
 		return result, fmt.Errorf("invalid mods directory %q", dir)
 	}
 	if provider == "" || strings.ContainsAny(provider, "/.") {

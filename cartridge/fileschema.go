@@ -7,8 +7,10 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"reflect"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -73,6 +75,16 @@ func FileBooleans(format string) (string, string) {
 
 // ParseFileSchema decodes a file schema strictly (unknown fields are rejected) and checks it.
 func ParseFileSchema(data []byte) (*FileSchema, error) {
+	var root yaml.Node
+	if err := yaml.Unmarshal(data, &root); err != nil || len(root.Content) == 0 || root.Content[0].Kind != yaml.MappingNode {
+		return nil, invalid("", "invalid file schema: must be a YAML mapping")
+	}
+	// JSON types as in the schema: no number for a string, no null.
+	var typeErrs []Error
+	checkNodeTypes(root.Content[0], reflect.TypeFor[FileSchema](), "", &typeErrs)
+	if len(typeErrs) > 0 {
+		return nil, &ValidationError{Errors: typeErrs}
+	}
 	var schema FileSchema
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
 	decoder.KnownFields(true)
@@ -96,14 +108,14 @@ func (s *FileSchema) validate() []Error {
 	}
 	text := func(at string, value *I18n, required bool) {
 		switch {
-		case value == nil || (value.De == "" && value.En == ""):
+		case value == nil || (strings.TrimSpace(value.De) == "" && strings.TrimSpace(value.En) == ""):
 			if required {
 				add(at, "required")
 			}
-		case value.De == "" || value.En == "":
+		case strings.TrimSpace(value.De) == "" || strings.TrimSpace(value.En) == "":
 			add(at, "needs de and en")
-		case len(value.De) > 4096 || len(value.En) > 4096:
-			add(at, "at most 4096 bytes")
+		case utf8.RuneCountInString(value.De) > 4096 || utf8.RuneCountInString(value.En) > 4096:
+			add(at, "at most 4096 characters")
 		}
 	}
 	if s.APIVersion != APIVersion {
@@ -168,7 +180,7 @@ func (f FileSchemaField) validate(format string) []Error {
 		add("/type", "must be one of STRING, HIDDENSTRING, NUMBER, BOOLEAN, STRINGENUM")
 		return errs
 	}
-	if (f.Type == SettingStringEnum) != (len(f.Values) > 0) {
+	if (f.Type == SettingStringEnum) != (len(f.Values) > 0) || (f.Type != SettingStringEnum && f.Values != nil) {
 		add("/values", "required for STRINGENUM, not allowed for other types")
 	}
 	if len(f.Values) > 512 {
@@ -177,8 +189,8 @@ func (f FileSchemaField) validate(format string) []Error {
 	seen := map[string]bool{}
 	for i, value := range f.Values {
 		at := fmt.Sprintf("/values/%d", i)
-		if len(value.Value) > 256 || strings.ContainsAny(value.Value, "\r\n\x00") {
-			add(at+"/value", "at most 256 bytes on one line")
+		if utf8.RuneCountInString(value.Value) > 256 || strings.ContainsAny(value.Value, "\r\n\x00") {
+			add(at+"/value", "at most 256 characters on one line")
 		}
 		if seen[value.Value] {
 			add(at+"/value", "duplicate value")
@@ -191,6 +203,12 @@ func (f FileSchemaField) validate(format string) []Error {
 	if v := f.Validation; v != nil {
 		numeric := f.Type == SettingNumber
 		text := f.Type == SettingString || f.Type == SettingHiddenString
+		if *v == (Validation{}) {
+			add("/validation", "must not be empty")
+		}
+		if v.MinLength != nil && v.MaxLength != nil && *v.MinLength > *v.MaxLength {
+			add("/validation", "minLength is greater than maxLength")
+		}
 		if v.Required {
 			add("/validation/required", "keys of a file are never required")
 		}
@@ -219,8 +237,8 @@ func (f FileSchemaField) validate(format string) []Error {
 		} else if err := ValidateValue(setting, value); err != nil {
 			add("/default", "%v", err)
 		}
-		if len(value) > 2048 {
-			add("/default", "at most 2048 bytes")
+		if utf8.RuneCountInString(value) > 2048 {
+			add("/default", "at most 2048 characters")
 		}
 	}
 	return errs

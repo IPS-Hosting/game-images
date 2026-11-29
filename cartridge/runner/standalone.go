@@ -389,6 +389,8 @@ func randomValue(length int, charset string) (string, error) {
 
 // install runs the install stages and the post-install hooks when needed (see Run).
 func install(ctx context.Context, d *cartridge.Definition, values cartridge.Values, root *os.Root, log *slog.Logger) error {
+	// A killed steamcmd stage leaves its runscript (with the Steam password of a host login) behind.
+	_ = root.Remove(runscriptFile)
 	plan, err := cartridge.RenderInstall(d, values, cartridge.InstallOptions{})
 	if err != nil {
 		return err
@@ -458,6 +460,16 @@ func runStage(ctx context.Context, d *cartridge.Definition, stage cartridge.Plan
 			return err
 		}
 		defer root.Remove(runscriptFile)
+		if stage.Steamcmd.Login == cartridge.LoginHost {
+			// The game process has the uid of the runner and can write the data directory: steamcmd of a host login must
+			// not run from a copy that an earlier game process could have replaced, and its token cache must not stay.
+			for _, dir := range []string{steamcmdDir, steamHomeDir} {
+				if err := root.RemoveAll(dir); err != nil {
+					return err
+				}
+				defer root.RemoveAll(dir)
+			}
+		}
 		env := stage.Env
 		env["HOME"] = path.Join(d.Run.DataPath, steamHomeDir)
 		// The steamcmd wrapper of the image runs steamcmd from a writable copy; it is kept in the data directory.

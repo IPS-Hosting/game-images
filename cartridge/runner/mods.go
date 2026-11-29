@@ -88,11 +88,8 @@ func installWorkshop(ctx context.Context, d *cartridge.Definition, plan cartridg
 					return ctx.Err()
 				}
 				log.Warn("cartridge: Steam Workshop download: " + err.Error())
-				if steamcmd.Login == cartridge.LoginHost && os.Getenv(envSteamUser) == "" {
-					break
-				}
 			}
-			steamcmd.WorkshopItems = mods.MissingWorkshopItems(root, plan)
+			steamcmd.WorkshopItems = mods.RetryWorkshopItems(root, plan)
 		}
 	}
 	return linkWorkshop(root, plan, log)

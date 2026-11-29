@@ -27,6 +27,33 @@ func MissingWorkshopItems(root *os.Root, plan cartridge.PlanMods) []int {
 	return missing
 }
 
+// RetryWorkshopItems returns the missing items of a plan that are worth another run of the download stage: those with
+// a partial download (steamcmd timed out on a big item and continues where it stopped). An item without one was
+// refused (removed from the workshop, no access, failed login), and another login would not change that.
+func RetryWorkshopItems(root *os.Root, plan cartridge.PlanMods) []int {
+	var retry []int
+	for _, id := range MissingWorkshopItems(root, plan) {
+		partial := path.Join(cartridge.WorkshopStashDir, "steamapps", "workshop", "downloads", strconv.Itoa(plan.AppID), strconv.Itoa(id))
+		if info, err := root.Stat(partial); err == nil && info.IsDir() {
+			retry = append(retry, id)
+		}
+	}
+	return retry
+}
+
+// realDir reports whether every component of a path inside the data directory is a real directory. The stash lies in
+// the game-writable data directory: a symlink in its place would turn the cleanup against other data of the server.
+func realDir(root *os.Root, name string) bool {
+	current := ""
+	for _, part := range strings.Split(name, "/") {
+		current = path.Join(current, part)
+		if info, err := root.Lstat(current); err != nil || !info.IsDir() {
+			return false
+		}
+	}
+	return true
+}
+
 // LinkWorkshop links the downloaded Steam Workshop items of a plan as <dir>/<itemId> and removes the managed links and
 // the downloads of items that are no longer listed. Entries of dir that are not managed links (the user's own mods)
 // are never touched; a listed item whose name is taken by such an entry is skipped with an error. Items that are not
@@ -37,7 +64,7 @@ func LinkWorkshop(root *os.Root, plan cartridge.PlanMods, logf func(format strin
 		logf = func(string, ...any) {}
 	}
 	dir := path.Clean(plan.Dir)
-	if !fs.ValidPath(dir) || dir == "." || strings.HasPrefix(dir, ".cartridge") {
+	if !fs.ValidPath(dir) || dir == "." || dir == ".cartridge" || strings.HasPrefix(dir, ".cartridge/") {
 		return result, fmt.Errorf("invalid mods directory %q", dir)
 	}
 	if plan.AppID <= 0 {
@@ -114,8 +141,11 @@ func LinkWorkshop(root *os.Root, plan cartridge.PlanMods, logf func(format strin
 	// Remove the downloads of items that are no longer listed. steamcmd downloads an item again when it is listed
 	// again, although its workshop manifest still knows it.
 	content := path.Dir(cartridge.WorkshopItemDir(plan.AppID, 1))
+	if !realDir(root, content) {
+		return result, nil
+	}
 	items, err := readDir(root, content)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err != nil {
 		result.Errors = append(result.Errors, err)
 	}
 	for _, item := range items {

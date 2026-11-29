@@ -63,3 +63,22 @@ func TestParseFileSchema(t *testing.T) {
 		}
 	}
 }
+
+func TestParseFileSchemaMatchesTheJSONSchemaTypes(t *testing.T) {
+	for name, change := range map[string][2]string{
+		"number as default":  {"default: '0' }", "default: 0 }"},
+		"number as key":      {"key: sv_lan", "key: 123"},
+		"blank name":         {"name: server.cfg", "name: '  '"},
+		"empty validation":   {"validation: { maxLength: 64 }", "validation: {}"},
+		"values of a string": {"type: HIDDENSTRING", "type: HIDDENSTRING, values: []"},
+		"length range":       {"validation: { maxLength: 64 }", "validation: { minLength: 9, maxLength: 3 }"},
+	} {
+		doc := strings.Replace(fileSchemaDoc, change[0], change[1], 1)
+		if doc == fileSchemaDoc {
+			t.Fatalf("%s: nothing replaced", name)
+		}
+		if _, err := ParseFileSchema([]byte(doc)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
