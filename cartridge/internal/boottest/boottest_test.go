@@ -1,6 +1,7 @@
 package boottest
 
 import (
+	"bufio"
 	"strings"
 	"testing"
 
@@ -69,5 +70,16 @@ func TestSettingsFillWhatTheStartNeeds(t *testing.T) {
 
 	if _, err := testSettings(d, Options{Settings: map[string]string{"nope": "1"}}); err == nil || !strings.Contains(err.Error(), "nope") {
 		t.Fatalf("expected an error for an unknown setting, got %v", err)
+	}
+}
+
+func TestReadLineTruncatesAndContinues(t *testing.T) {
+	r := bufio.NewReaderSize(strings.NewReader(strings.Repeat("x", 100)+"\nready\n"), 16)
+	line, err := readLine(r, 10)
+	if err != nil || line != strings.Repeat("x", 10) {
+		t.Fatalf("got %q, %v", line, err)
+	}
+	if line, err := readLine(r, 10); err != nil || line != "ready" {
+		t.Fatalf("got %q, %v", line, err)
 	}
 }

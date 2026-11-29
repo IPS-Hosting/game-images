@@ -107,6 +107,7 @@ type Result struct {
 
 var (
 	shortInvalid = regexp.MustCompile(`[^a-z0-9]+`)
+	validShort   = regexp.MustCompile(`^[a-z][a-z0-9]{0,31}$`)
 	placeholder  = regexp.MustCompile(`\{\{\s*([A-Za-z0-9_.]+)\s*\}\}`)
 	appUpdate    = regexp.MustCompile(`app_update\s+(\$\{?[A-Z_]+\}?|\d+)`)
 	shellSyntax  = regexp.MustCompile("[$;&|<>`()'\"\\\\*?]")
@@ -134,7 +135,7 @@ func ConvertEgg(egg *Egg, opts Options) (*Result, error) {
 			c.short = c.short[:32]
 		}
 	}
-	if c.short == "" || !unicode.IsLetter(rune(c.short[0])) {
+	if !validShort.MatchString(c.short) {
 		return nil, fmt.Errorf("cannot derive a short from %q, pass -short", egg.Name)
 	}
 	license := opts.License

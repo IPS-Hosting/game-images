@@ -406,15 +406,37 @@ func (t *test) follow(since time.Time) *console {
 	}()
 	go func() {
 		defer close(c.done)
-		scanner := bufio.NewScanner(reader)
-		scanner.Buffer(make([]byte, 64<<10), 1<<20)
-		for scanner.Scan() {
-			line := scanner.Text()
-			fmt.Fprintf(t.opts.Log, "  | %s\n", line)
-			c.add(line)
+		// Read on after overlong lines (truncated), so the pipe never stalls the followed console.
+		lines := bufio.NewReaderSize(reader, 64<<10)
+		for {
+			line, err := readLine(lines, maxLineLength)
+			if line != "" || err == nil {
+				fmt.Fprintf(t.opts.Log, "  | %s\n", line)
+				c.add(line)
+			}
+			if err != nil {
+				return
+			}
 		}
 	}()
 	return c
+}
+
+// maxLineLength truncates console lines.
+const maxLineLength = 1 << 20
+
+// readLine reads one line without the line break; the part beyond limit is discarded.
+func readLine(r *bufio.Reader, limit int) (string, error) {
+	var line []byte
+	for {
+		chunk, isPrefix, err := r.ReadLine()
+		if len(line) < limit {
+			line = append(line, chunk[:min(len(chunk), limit-len(line))]...)
+		}
+		if err != nil || !isPrefix {
+			return string(line), err
+		}
+	}
 }
 
 // console is the followed console of the container.

@@ -16,6 +16,9 @@ const maxXZDictionary = 64 << 20
 // cannot exhaust the inodes of the host within the byte limit.
 const entryOverhead = 4096
 
+// maxXZIndex limits the index of one xz stream (a few bytes per block).
+const maxXZIndex = 32 << 20
+
 var errInvalidXZ = errors.New("invalid xz archive")
 
 // checkXZ walks the streams of an xz file backwards through their indexes and rejects block headers whose LZMA2
@@ -51,7 +54,7 @@ func checkXZ(r io.ReaderAt, size int64) error {
 		}
 		indexSize := (int64(binary.LittleEndian.Uint32(footer[4:8])) + 1) * 4
 		indexStart := end - 12 - indexSize
-		if indexStart < 12 {
+		if indexStart < 12 || indexSize > maxXZIndex {
 			return errInvalidXZ
 		}
 		index := make([]byte, indexSize)
@@ -188,8 +191,16 @@ func zipEntryCount(r io.ReaderAt, size int64) (uint64, error) {
 	if _, err := r.ReadAt(buf, size-tail); err != nil {
 		return 0, err
 	}
-	at := bytes.LastIndex(buf, []byte("PK\x05\x06"))
-	if at < 0 || len(buf)-at < eocdLen {
+	// The same rule as archive/zip: the last signature whose comment reaches to the end of the file, so that a fake
+	// record inside the comment cannot hide the real count.
+	at := -1
+	for i := len(buf) - eocdLen; i >= 0; i-- {
+		if bytes.Equal(buf[i:i+4], []byte("PK\x05\x06")) && i+eocdLen+int(binary.LittleEndian.Uint16(buf[i+20:])) <= len(buf) {
+			at = i
+			break
+		}
+	}
+	if at < 0 {
 		return 0, errors.New("invalid zip archive")
 	}
 	count := uint64(binary.LittleEndian.Uint16(buf[at+10:]))

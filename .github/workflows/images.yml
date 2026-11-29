@@ -118,7 +118,7 @@ jobs:
   push:
     name: Push ${{ matrix.image }} ${{ matrix.variant }}
     needs: [plan, build]
-    if: always() && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success'
+    if: ${{ !cancelled() && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: docker-hub

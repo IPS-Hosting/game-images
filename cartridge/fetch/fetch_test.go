@@ -346,3 +346,28 @@ func TestPublicOnly(t *testing.T) {
 		t.Fatalf("expected a refusal, got %v", err)
 	}
 }
+
+func TestArchiveChecksResistForgedTrailers(t *testing.T) {
+	// A footer that claims a huge index is refused without allocating it.
+	forged := make([]byte, 64)
+	copy(forged[52:], []byte{0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0x0F, 0, 1, 'Y', 'Z'})
+	if err := checkXZ(bytes.NewReader(forged), int64(len(forged))); err == nil {
+		t.Fatal("forged xz footer accepted")
+	}
+
+	// A fake end record inside the comment does not hide the real count.
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for i := range 3 {
+		w, _ := zw.Create(fmt.Sprintf("f%d", i))
+		w.Write([]byte("x"))
+	}
+	fake := append([]byte("PK\x05\x06"), make([]byte, 18)...)
+	fake[10] = 1                    // one entry
+	fake[20], fake[21] = 0xFF, 0x7F // comment length beyond the end
+	zw.SetComment(string(fake))
+	zw.Close()
+	if count, err := zipEntryCount(bytes.NewReader(buf.Bytes()), int64(buf.Len())); err != nil || count != 3 {
+		t.Fatalf("got %d, %v", count, err)
+	}
+}

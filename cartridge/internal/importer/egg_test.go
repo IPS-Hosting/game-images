@@ -138,3 +138,16 @@ func TestSettingKey(t *testing.T) {
 		}
 	}
 }
+
+func TestConvertRejectsInvalidShorts(t *testing.T) {
+	parsed, err := ParseEgg([]byte(steamcmdEgg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The short becomes the directory games/<short>: no path separators or dots.
+	for _, short := range []string{"a/../../x", "../x", "A", "1x", "a.b", strings.Repeat("a", 33)} {
+		if _, err := ConvertEgg(parsed, Options{Short: short}); err == nil {
+			t.Errorf("%q accepted", short)
+		}
+	}
+}
