@@ -170,6 +170,6 @@ requirements:
   minRam: 2048
   minDiskspace: 3
 
-# Standalone image ipshosting/tmodloader (SPEC §10).
+# Game image ipshosting/tmodloader (SPEC §10).
 build:
   base: ghcr.io/pelican-eggs/yolks:dotnet_8@sha256:81874feb2d5d16a2fcdb2041bb4d276ab61982a86f05b17be1c9d047e2ea9d41

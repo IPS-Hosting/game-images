@@ -579,7 +579,7 @@ hooks:
 func TestLoginHostExcludesScripts(t *testing.T) {
 	script := "  - { kind: script, shell: 'echo hi' }\n"
 	expectError(t, withRun(base, "")+"install:\n  - { kind: steamcmd, appId: 1, login: host }\n"+script, "login: host")
-	expectError(t, withRun(base+"  - { key: mods, name: Mods, type: STRINGLIST }\n", "")+"workshop: { settings: [mods], login: host }\ninstall:\n"+script, "login: host")
+	expectError(t, withRun(base+"  - { key: mods, name: Mods, type: STRINGLIST }\n", "")+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods, steamworkshop: { appId: 1, login: host } }]\ninstall:\n  - { kind: steamcmd, appId: 1 }\n"+script, "login: host")
 	mustParse(t, withRun(base, "")+"install:\n  - { kind: steamcmd, appId: 1 }\n"+script)
 
 	// A download could place a preloaded library or a replaced binary that steamcmd then runs with the credentials.
@@ -896,7 +896,7 @@ func TestReservedTmpfsTargetsIsACopy(t *testing.T) {
 const modsBase = base + "  - { key: mods, name: Mods, type: STRINGLIST, default: '[\"12\",\"34:56\",\"12:99\"]' }\n"
 
 func TestMods(t *testing.T) {
-	d := mustParse(t, withRun(modsBase, "")+"mods: [{ provider: curseforge, setting: mods, dir: mods, curseforge: { gameId: 70216 } }]\n")
+	d := mustParse(t, withRun(modsBase, "")+"mods: [{ provider: curseforge, settings: [mods], dir: mods, curseforge: { gameId: 70216 } }]\n")
 	plan := render(t, d, nil)
 	want := []PlanMods{{Provider: "curseforge", Dir: "mods", GameID: 70216, Mods: []ModRef{{ModID: 12}, {ModID: 34, FileID: 56}}}}
 	if !reflect.DeepEqual(plan.Mods, want) {
@@ -909,20 +909,20 @@ func TestMods(t *testing.T) {
 		t.Fatalf("invalid entry: %v", err)
 	}
 	for _, value := range []string{"0", "-1", "1:", ":1", "1:2:3", "12345678901"} {
-		if _, err := ParseModRef(value); err == nil {
+		if _, err := ParseModRef(ModProviderCurseForge, value); err == nil {
 			t.Errorf("%q accepted", value)
 		}
 	}
-	if ref, err := ParseModRef(" 7:8 "); err != nil || ref.String() != "7:8" {
+	if ref, err := ParseModRef(ModProviderCurseForge, " 7:8 "); err != nil || ref.String() != "7:8" {
 		t.Errorf("ref %v %v", ref, err)
 	}
 	doc := withRun(modsBase, "")
-	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: mods }]\n", "/mods/0/curseforge")
-	expectError(t, doc+"mods: [{ provider: curseforge, setting: name, dir: mods, curseforge: { gameId: 1 } }]\n", "/mods/0/setting")
-	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: ../mods, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
-	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: .cartridge/x, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
-	expectError(t, doc+"mods: [{ provider: modrinth, setting: mods, dir: mods }]\n", "/mods/0/provider")
-	expectError(t, doc+"mods: [{ provider: curseforge, setting: mods, dir: a, curseforge: { gameId: 1 } }, { provider: curseforge, setting: mods, dir: a, curseforge: { gameId: 1 } }]\n", "another mods entry")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: mods }]\n", "/mods/0/curseforge")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [name], dir: mods, curseforge: { gameId: 1 } }]\n", "/mods/0/settings/0")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: ../mods, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: .cartridge/x, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
+	expectError(t, doc+"mods: [{ provider: modrinth, settings: [mods], dir: mods }]\n", "/mods/0/provider")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: a, curseforge: { gameId: 1 } }, { provider: curseforge, settings: [mods], dir: a, curseforge: { gameId: 1 } }]\n", "another mods entry")
 }
 
 func TestHTTPQueryAuthAndPlayers(t *testing.T) {
@@ -959,4 +959,58 @@ func TestXMLKeyValidation(t *testing.T) {
 	for _, key := range []string{"A..B", "A.p[name=a]b]@v", "A.p[name=a", "A.p[=a]", "A.p[name]", "A.p[name=a][id=b]"} {
 		expectError(t, withRun(base, "")+"config: [{ path: a.xml, format: xml, values: { '"+key+"': x } }]\n", "invalid element path")
 	}
+}
+
+func TestSteamWorkshopMods(t *testing.T) {
+	doc := withRun(modsBase+"  - { key: serverMods, name: Server mods, type: STRINGLIST }\n", "") + "install:\n  - { kind: steamcmd, appId: 233780 }\n"
+	d := mustParse(t, doc+"mods: [{ provider: steamworkshop, settings: [mods, serverMods], dir: mods, steamworkshop: { appId: 107410, login: host } }]\n")
+
+	// Folder names of the user's own mods are not workshop items; an item listed in two settings is downloaded once.
+	plan, err := Render(d, Values{Settings: map[string]string{"mods": `["@ace","450814997","ws"]`, "serverMods": `["450814997","463939057"]`}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mods := plan.Mods[0]
+	if !reflect.DeepEqual(mods.Mods, []ModRef{{ModID: 450814997}, {ModID: 463939057}}) || mods.AppID != 107410 || mods.Dir != "mods" {
+		t.Fatalf("mods %+v", mods)
+	}
+	stage := mods.Stage
+	if stage == nil || stage.Steamcmd.Dir != "/home/ips-hosting/.cartridge/mods/steamworkshop" || stage.Env["HOME"] != SteamHomePath ||
+		strings.Join(stage.Command, " ") != "steamcmd +runscript "+SteamcmdRunscriptPath {
+		t.Fatalf("stage %+v", stage)
+	}
+	if _, err := stage.Steamcmd.Runscript("", ""); err == nil {
+		t.Fatal("host login without credentials must fail")
+	}
+	script, err := stage.Steamcmd.Runscript("user", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "@ShutdownOnFailedCommand 1\n@NoPromptForPassword 1\n" +
+		"force_install_dir \"/home/ips-hosting/.cartridge/mods/steamworkshop\"\nlogin \"user\" \"secret\"\n" +
+		"@ShutdownOnFailedCommand 0\nworkshop_download_item 107410 450814997\nworkshop_download_item 107410 463939057\nquit\n"
+	if script != want {
+		t.Fatalf("runscript:\n%s", script)
+	}
+	if got := WorkshopItemDir(107410, 450814997); got != ".cartridge/mods/steamworkshop/steamapps/workshop/content/107410/450814997" {
+		t.Fatalf("item dir %s", got)
+	}
+
+	// Without items there is nothing to download, but the engine still removes the links of former items.
+	empty, err := Render(d, Values{Settings: map[string]string{"mods": `["@ace"]`}})
+	if err != nil || empty.Mods[0].Stage != nil || len(empty.Mods[0].Mods) != 0 {
+		t.Fatalf("empty: %+v %v", empty.Mods, err)
+	}
+	if _, err := ParseModRef(ModProviderSteamWorkshop, "1:2"); err == nil {
+		t.Fatal("workshop items have no pinned files")
+	}
+
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods }]\n", "/mods/0/steamworkshop")
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods, steamworkshop: { appId: 1, login: guest } }]\n", "/mods/0/steamworkshop/login")
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods, steamworkshop: { appId: 1 }, curseforge: { gameId: 1 } }]\n", "/mods/0/curseforge")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: mods, curseforge: { gameId: 1 }, steamworkshop: { appId: 1 } }]\n", "/mods/0/steamworkshop")
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [], dir: mods, steamworkshop: { appId: 1 } }]\n", "/mods/0/settings")
+	expectError(t, doc+"mods: [{ provider: steamworkshop, settings: [mods], dir: a, steamworkshop: { appId: 1 } }, { provider: steamworkshop, settings: [mods], dir: b, steamworkshop: { appId: 1 } }]\n", "/mods/1/settings/0")
+	// steamcmd is only part of images of steamcmd games.
+	expectError(t, withRun(modsBase, "")+"mods: [{ provider: steamworkshop, settings: [mods], dir: mods, steamworkshop: { appId: 1 } }]\n", "steamcmd install stage")
 }

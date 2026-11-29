@@ -43,7 +43,7 @@ func TestFingerprintIgnoresReferencesToTheImageItself(t *testing.T) {
 	const other = "@sha256:2222222222222222222222222222222222222222222222222222222222222222"
 	base := "ghcr.io/pelican-eggs/yolks:debian" + digest
 
-	// Renovate bumps the reference to the standalone image after every build: no new build.
+	// Renovate bumps the reference to the game image after every build: no new build.
 	first := fingerprintOf(t, "ipshosting/demo:2026.11.29"+digest, base)
 	if second := fingerprintOf(t, "docker.io/ipshosting/demo:2026.11.30"+other, base); second != first {
 		t.Fatal("a new self reference changed the fingerprint")

@@ -11,7 +11,7 @@
 //   - it starts the game process and acts as PID 1: it forwards signals, reaps zombies and
 //     exits with the exit code of the game process.
 //
-// In a standalone image (Run), the runner is the engine itself: it reads the settings from the
+// In a game image (Run), the runner is the engine itself: it reads the settings from the
 // environment, installs the game and its mods, renders the plan and runs it (SPEC §10).
 //
 // The images stay dumb: no image needs its own entrypoint logic.
@@ -51,6 +51,9 @@ type Plan struct {
 	Config []cartridge.PlanConfigFile `json:"config,omitempty"`
 	// Hooks are the file hook operations (pre-start or post-install), applied in order.
 	Hooks []cartridge.PlanHookOp `json:"hooks,omitempty"`
+	// Mods are the Steam Workshop mods of the start plan whose items the engine has downloaded (PlanMods.Stage): the
+	// runner links them before the hooks. Mods of other providers are installed by the engine.
+	Mods []cartridge.PlanMods `json:"mods,omitempty"`
 }
 
 // ReadPlan reads and checks a plan file.

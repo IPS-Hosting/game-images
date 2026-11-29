@@ -17,7 +17,7 @@ The image contains:
 - a non-root user (uid 1000); the engine runs stages with the uid of the game server
 
 Every build gets a CalVer tag (`YYYY.MM.DD[.N]`) besides `v1` and `latest`. The engine uses the build that
-The standalone images `ipshosting/<short>` of steamcmd games copy steamcmd from this image (`cartridge/image/Dockerfile`).
+The game images `ipshosting/<short>` of steamcmd games copy steamcmd from this image (`cartridge/image/Dockerfile`).
 
 `cartridge` pins by digest (`DefaultInstallerImage`), so a new build reaches the game hosts only with an ipsd release.
 Builds follow changes of this directory, including Renovate updates of the pinned Debian base image. steamcmd

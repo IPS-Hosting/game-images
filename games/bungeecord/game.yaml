@@ -154,7 +154,7 @@ requirements:
   minRam: 2048
   minDiskspace: 2
 
-# Standalone images ipshosting/bungeecord:<tag> (SPEC §10), one per Java version.
+# Game images ipshosting/bungeecord:<tag> (SPEC §10), one per Java version.
 build:
   variants:
     '8': { base: itzg/bungeecord:java8@sha256:60276f0dc503bce96db3ce8f76f1d026632bcd299d337af40394b7dd7224e937, tag: java8 }

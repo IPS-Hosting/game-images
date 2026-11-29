@@ -82,6 +82,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
 - The dedicated server needs a Steam login: `STEAM_USERNAME` and `STEAM_PASSWORD` of an account that owns the game and does not ask for a Steam Guard code. They are only used for steamcmd and never reach the game server.
+- Mods from the Steam Workshop: list the item ids in `MODS` and `SERVER_MODS` (JSON array, e.g. `["450814997"]`). Every start downloads and updates them with steamcmd and links them as `mods/<id>`; other entries are names of your own folders in `mods/`, which are kept.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 4096 MB RAM, 2 CPU thread(s), 20 GB disk space.
 

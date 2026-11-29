@@ -1,5 +1,5 @@
 // Package mods resolves and installs the mods of a definition (SPEC §7.4). Engines resolve
-// the files differently (the platform through its API, the standalone images with the user's
+// the files differently (the platform through its API, the game images with the user's
 // own CurseForge API key) and share the installation: verified downloads into a stash inside
 // the data directory, symlinks in the mods directory, removal of mods that are no longer listed.
 package mods

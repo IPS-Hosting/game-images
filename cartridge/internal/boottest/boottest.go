@@ -1,4 +1,4 @@
-// Package boottest boot-tests the standalone image of a game definition (`cartridge test`, cartridge SPEC §10) with
+// Package boottest boot-tests the game image of a game definition (`cartridge test`, cartridge SPEC §10) with
 // the container engine of the machine: start (the image installs the game on the first start) → ready → query →
 // graceful stop → restart (the installed game, idempotent file operations) → ready → stop. The platform runs the same
 // image with its own start plan; its canary test covers that path.
@@ -53,7 +53,7 @@ const consoleLines = 40
 type Options struct {
 	// Engine is the container engine command (docker or podman).
 	Engine string
-	// Image is the standalone image to test.
+	// Image is the game image to test.
 	Image string
 	// Variant is the value of the image variant setting of the image ("" without variants).
 	Variant string

@@ -9,7 +9,7 @@ Normative specification of the IPS Hosting game definition (`games/<short>/game.
   the game daemon and the runner (`cartridge`). The platform API re-implements only conditions (§5.3), value validation (§7.2),
   the engine table (§1.1) and flag derivation (§8) and must follow this document exactly.
 - CLI (`cmd/cartridge`): per game (a game directory, its `game.yaml` or `games/...`) `check`, `render [-set key=value]
-  [-install]`, `build` (standalone image with docker or podman, prints the run command) and `test` (builds the image and
+  [-install]`, `build` (game image with docker or podman, prints the run command) and `test` (builds the image and
   boot-tests it: start with installation, ready, query, graceful stop, restart, ready, stop), `import egg` (draft from a
   Pterodactyl/Pelican egg); for the repository
   `catalog check`, `catalog generate` (READMEs, §10), `catalog images [-check]` (pinned image references),
@@ -136,7 +136,7 @@ steamcmd options:
 - `HOME` of a steamcmd stage is `/ips/steam-home`: a private per-stage directory outside the data directory
   (Steam config and token cache), deleted after the stage.
 
-**Host login isolation.** A definition with a `login: host` steamcmd stage or `workshop.login: host` must not
+**Host login isolation.** A definition with a `login: host` steamcmd stage or Steam Workshop mods with `login: host` (§7.4) must not
 have `script` or `download` stages, so files chosen by the definition or the customer never run next to the host's
 Steam credentials. The engine mounts the data directory of install stages at a fixed path, not at `dataPath`.
 
@@ -312,13 +312,20 @@ generated environment names must be unique (`game` and `game_exposed` cannot bot
 
 ### 7.4 Mods
 
-`mods: [{provider, setting, dir, curseforge: {gameId}}]` (at most 4, unique `dir`): the engine installs the
-mods listed in a STRINGLIST `setting` into `dir` (relative to `dataPath`) before the `preStart` hooks of every
-start. `provider` is `curseforge` (the only one); `curseforge.gameId` is required and mods of another game are
-refused.
+`mods: [{provider, settings, dir, <provider>: {…}}]` (at most 4, unique `dir`, every setting in one entry): the engine
+installs the mods listed in the STRINGLIST `settings` (1–4) into `dir` (relative to `dataPath`) before the `preStart`
+hooks of every start. Every provider has its own options object, named like the provider, so a new provider is a new
+enum value and a new object: existing definitions stay valid.
 
-- **Entries**: `<modId>` (the newest file) or `<modId>:<fileId>` (pinned), at most 256; the first entry of a
-  mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
+| `provider` | Options | Entries |
+|---|---|---|
+| `curseforge` | `curseforge: {gameId}`; mods of another game are refused | `<modId>` (the newest file) or `<modId>:<fileId>` (pinned) |
+| `steamworkshop` | `steamworkshop: {appId, login}`; `login` is `anonymous` (default) or `host` (§3.2); needs a steamcmd install stage | `<itemId>`; other entries are folders of the user and are ignored |
+
+At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
+
+**CurseForge**
+
 - **Resolution** (`cartridge/mods.CurseForge.Resolve`): the newest available release, else beta, else any
   file; required dependencies are added recursively (once per mod; a listed mod wins over the same mod as a
   dependency); at most 512 files. Files without a download URL (the author forbids third-party downloads) or
@@ -332,13 +339,27 @@ refused.
   installed are skipped with a warning, and the installed files of that mod stay (`Install`, `retain`); when CurseForge cannot be reached or rejects the key, all
   installed mods stay as they are; the same holds for listed mods without an API key (a warning, the server
   starts).
-- **Keys**: the platform uses its own CurseForge key; standalone images need the user's key in
+- **Keys**: the platform uses its own CurseForge key; game images need the user's key in
   `CURSEFORGE_API_KEY` (https://console.curseforge.com), which never reaches the game process.
 
-## 8. Workshop, flags, requirements
+**Steam Workshop**
 
-- **`workshop`**: `settings` (STRINGLIST/STRING keys with item or collection ids), `collections`, `appId`,
-  `login` (`anonymous` default, `host` see §3.2), `dir`.
+- **Download**: `StartPlan.Mods[].stage` is a steamcmd stage (§3.2, absent when no item is listed) whose runscript
+  downloads every item (`workshop_download_item <appId> <itemId>`) into
+  `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`. A failed item does not stop
+  the others; the engine runs the stage again for the items that are still missing, at most 5 times
+  (`WorkshopAttempts`: steamcmd times out on big items and continues where it stopped).
+- **Links** (`cartridge/mods.LinkWorkshop`, run by the runner inside the container): relative symlinks
+  `<dir>/<itemId>`. Managed links and downloads of items that are no longer listed are removed; other entries of
+  `dir` are never touched, and an item whose name is taken by such an entry is skipped. Links into the former
+  production layout `Steam/steamapps/workshop/content` count as managed.
+- **Errors**: an item that cannot be downloaded is skipped with a warning (its older download stays linked); the
+  server starts.
+- **Login**: `login: host` uses the Steam account of the platform, standalone `STEAM_USERNAME` and `STEAM_PASSWORD`;
+  the credentials never reach the game process.
+
+## 8. Flags, requirements
+
 - **Flags** are derived (`cartridge.EffectiveFlags`); `flags` only overrides `showMap`, `showPlayerCount`,
   `steamConnect`, `consoleCommands`:
 
@@ -366,24 +387,25 @@ refused.
    isolation, query protocol fields, template whitelist.
 3. **Default render:** start and install plans must render with all settings at their defaults.
 
-## 10. Standalone images
+## 10. Game images
 
-Every catalog game has one image `ipshosting/<short>` that runs without the platform, with a single
-`docker run`, and that the platform engine can run too. The images are generated from the definitions;
+Every catalog game has one image `ipshosting/<short>` with two modes: **standalone** (`cartridge run`, the entrypoint: a
+single `docker run` without the platform) and **platform** (`cartridge init <plan>`: an engine such as ipsd renders the
+plan and mounts the runner). The images are generated from the definitions;
 `games/<short>/README.md` (also the Docker Hub description) is generated by `cartridge catalog generate` and checked by CI.
 
 - **`build`** (engines ignore it, catalog definitions must have it): `base` (a pinned image, §3.1) or `context`
   (`.` for a `Dockerfile` next to the definition, or a subdirectory of the game directory, with a Dockerfile that builds the base). Definitions with
   `run.imageVariants` declare `build.variants`: one entry per variant with `base`/`context` and `tag`; each
   variant is its own image tag (`ipshosting/minecraft:java21`), the default variant also gets `latest`.
-  With `build`, a script stage `image` must be the game image: the standalone image runs the stages itself.
+  With `build`, a script stage `image` must be the game image: in standalone mode the image runs the stages itself.
 - **Image contents** (`cartridge/image/Dockerfile`): the base, the runner (`/usr/local/bin/cartridge`), the
   definition (`/cartridge/game.yaml`), curl, jq, unzip, tar and xz for script stages, steamcmd of the installer
   image (`/opt/cartridge`) for games with steamcmd stages, the JSON argv of the base image (`/cartridge/base-command.json` and the
-  label `io.ips-hosting.cartridge.base-command`; engines use it for definitions without `run.exec` and
+  label `com.ips-hosting.cartridge.base-command`; engines use it for definitions without `run.exec` and
   `run.shell`) and the environment of the image at build time (`/cartridge/image-env.json`). Entrypoint:
   `cartridge run`.
-- **`cartridge run`**:
+- **`cartridge run`** (standalone mode):
   1. As root, it creates the data directory and the `run.tmpfs` targets, hands them to `PUID`:`PGID` (default
      1000; the data directory only when its owner differs) and drops the privileges.
   2. Settings come from environment variables: the key in UPPER_SNAKE_CASE (`serverName` → `SERVER_NAME`,
@@ -407,7 +429,7 @@ Every catalog game has one image `ipshosting/<short>` that runs without the plat
   computes a fingerprint per image over the definition (with references to the image itself blanked), the base
   or build context (without the definition and the README in it), the runner and build sources and the Dockerfile, and plans only images whose fingerprint tag
   (`fp-<16 hex>`, `<tag>-fp-<16 hex>`) is not published; the fingerprint is also the label
-  `io.ips-hosting.cartridge.fingerprint`. Every build gets a new CalVer tag (`YYYY.MM.DD[.N]`,
+  `com.ips-hosting.cartridge.fingerprint`. Every build gets a new CalVer tag (`YYYY.MM.DD[.N]`,
   `<tag>-YYYY.MM.DD[.N]`), the moving tag and, last, the fingerprint tag. A Renovate update of a base image thus
   rebuilds exactly the affected games; the Renovate update of a reference to the image itself rebuilds nothing.
 
@@ -416,7 +438,7 @@ Every catalog game has one image `ipshosting/<short>` that runs without the plat
 - `games/<short>/game.yaml`: one directory per game.
 - The `cartridge` workflow runs `go test` (including the catalog test and the generated-file check),
   `cartridge catalog check` and `cartridge catalog images -check` on changes to `games/**` and
-  `cartridge/**`. The `images` workflow builds the standalone images after merges (§10).
+  `cartridge/**`. The `images` workflow builds the game images after merges (§10).
 - PR CI checks schema, semantics, default render and the existence of pinned images (registry v2 API, a
   missing own tag is a warning), all without pulling. Boot tests (install → start → ready → query → stop)
   run on platform game hosts as part of the platform lifecycle (`testing` → `published`) and on image or

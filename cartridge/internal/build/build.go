@@ -1,4 +1,4 @@
-// Package build builds a standalone image (cartridge SPEC §10) with the container engine of the machine: docker
+// Package build builds a game image (cartridge SPEC §10) with the container engine of the machine: docker
 // (including OrbStack, Docker Desktop and Colima) or podman. CI (`cartridge catalog build`) and developers
 // (`cartridge build`) use the same code, so a local build is the image that CI publishes.
 //
@@ -41,7 +41,7 @@ type Spec struct {
 // silicon) the engine builds and runs the images emulated.
 const Platform = "linux/amd64"
 
-// Engine is a container engine command line (docker or podman). The standalone image is built FROM the base that the
+// Engine is a container engine command line (docker or podman). The game image is built FROM the base that the
 // engine built just before, so docker needs its default builder (the docker driver of buildx), which sees local images;
 // a docker-container builder would try to pull the base.
 type Engine struct {
@@ -113,7 +113,7 @@ func (e *Engine) Build(ctx context.Context, root string, spec Spec) error {
 		return err
 	}
 
-	// The entrypoint of the standalone image is `cartridge run`; definitions without a command run the command of the
+	// The entrypoint of the game image is `cartridge run`; definitions without a command run the command of the
 	// base, which the Dockerfile records in a file and a label. It goes in as a build argument, not as a file of the
 	// shared context, so that builds of several games can run at the same time.
 	command, err := e.baseCommand(ctx, base)

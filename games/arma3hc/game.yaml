@@ -58,13 +58,12 @@ install:
     dir: steamworks
     steamSdk: true
 
-# TODO(M4): same workshop caveats as games/arma3 (production layout Steam/steamapps/workshop/content/107410
-# with symlinks mods/<id>, non-numeric entries must be skipped).
-workshop:
-  settings: [mods]
-  appId: 107410
-  login: host
-  dir: mods
+# Steam Workshop items like games/arma3: numeric entries are downloaded and linked as mods/<id>.
+mods:
+  - provider: steamworkshop
+    settings: [mods]
+    dir: mods
+    steamworkshop: { appId: 107410, login: host }
 
 settings:
   - key: gameServerIp
@@ -151,6 +150,7 @@ protectedFiles:
 backupIgnore:
   - /addons/**
   - /Steam/steamapps/workshop/**
+  - /.cartridge/mods/**
   - /steamworks/**
 
 # No query and no own ports: the platform shows neither players nor a map.
@@ -159,7 +159,7 @@ requirements:
   minRam: 2048
   minDiskspace: 20
 
-# Standalone image ipshosting/arma3hc (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/arma3hc (SPEC §10): the base is built from Dockerfile in this directory
 # (the image of the legacy engine without its entrypoint.sh).
 build:
   context: .

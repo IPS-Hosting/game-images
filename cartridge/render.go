@@ -328,7 +328,7 @@ func Render(d *Definition, values Values) (*StartPlan, error) {
 		Command: q.Command, Pattern: q.Pattern, CountLinesCommand: q.CountLinesCommand, CountLinesSkip: q.CountLinesSkip,
 		Path: q.Path, Scheme: q.Scheme, Insecure: q.Insecure, User: q.User, Paths: q.Paths,
 	}
-	if plan.Mods, err = renderMods(d, r.settings); err != nil {
+	if plan.Mods, err = renderMods(d, values, r.settings); err != nil {
 		return nil, err
 	}
 	if plan.Query.Port, err = r.port(q.Port); err != nil {

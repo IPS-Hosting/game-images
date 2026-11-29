@@ -167,7 +167,7 @@ requirements:
   minRam: 2048
   minDiskspace: 4
 
-# Standalone image ipshosting/valheim (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/valheim (SPEC §10): the base is built from Dockerfile in this directory
 # (the image of the legacy engine without its entrypoint.sh).
 build:
   context: .

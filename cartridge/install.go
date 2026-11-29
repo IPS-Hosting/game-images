@@ -61,6 +61,9 @@ type SteamcmdStage struct {
 	BranchPassword string   `json:"branchPassword,omitempty"`
 	Validate       bool     `json:"validate"`
 	ExtraArgs      []string `json:"extraArgs,omitempty"`
+	// WorkshopItems makes the stage download these Steam Workshop items of AppID instead of the app itself
+	// (PlanMods.Stage); they end up in Dir/steamapps/workshop/content/<appId>/<itemId>.
+	WorkshopItems []int `json:"workshopItems,omitempty"`
 }
 
 // DownloadStage is a rendered download stage.
@@ -92,6 +95,19 @@ func (s *SteamcmdStage) Runscript(username string, password string) (string, err
 		lines = append(lines, "login "+quoteSteam(username)+" "+quoteSteam(password))
 	} else {
 		lines = append(lines, "login anonymous")
+	}
+	if len(s.WorkshopItems) > 0 {
+		// A failed login stops the script; a failed item (removed from the workshop, timeout of a big one) must not
+		// keep the others from downloading. The engine runs the stage again for the items that are still missing.
+		lines = append(lines, "@ShutdownOnFailedCommand 0")
+		for _, item := range s.WorkshopItems {
+			line := "workshop_download_item " + strconv.Itoa(s.AppID) + " " + strconv.Itoa(item)
+			if s.Validate {
+				line += " validate"
+			}
+			lines = append(lines, line)
+		}
+		return strings.Join(append(lines, "quit"), "\n") + "\n", nil
 	}
 	update := []string{"app_update", strconv.Itoa(s.AppID)}
 	if s.Branch != "" {

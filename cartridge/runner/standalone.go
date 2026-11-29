@@ -26,7 +26,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/fetch"
 )
 
-// Files of the standalone image.
+// Files of the game image.
 const (
 	// ImageEnvPath holds the environment of the image at build time (snapshot-env). A variable that still has its
 	// image value is not a setting: the base images set variables of their own (VERSION, TYPE, ...).
@@ -62,7 +62,7 @@ const (
 // defaultID is the user and group the game runs as when the container starts as root.
 const defaultID = 1000
 
-// Run is `cartridge run`, the entrypoint of the standalone image ipshosting/<short>: it runs the
+// Run is `cartridge run`, the entrypoint of the game image ipshosting/<short>: it runs the
 // game without an engine (SPEC §10):
 //  1. as root: create the data directory, hand it to PUID:PGID (default 1000) and drop the privileges;
 //  2. read the settings from the environment (SERVER_NAME=... for the setting serverName) and generate the
@@ -147,7 +147,7 @@ func Run(log *slog.Logger) (int, error) {
 			return 0, err
 		}
 	}
-	if err := installMods(ctx, plan.Mods, root, dataPath, log); err != nil {
+	if err := installMods(ctx, d, plan.Mods, root, dataPath, log); err != nil {
 		if ctx.Err() != nil {
 			return stoppedCode, nil
 		}
@@ -242,7 +242,7 @@ func dropPrivileges(uid int, gid int) error {
 }
 
 // SnapshotEnv is `cartridge snapshot-env <file>`: it records the current environment as JSON
-// (build step of the standalone image).
+// (build step of the game image).
 func SnapshotEnv(file string) error {
 	env := map[string]string{}
 	for _, entry := range os.Environ() {
@@ -577,7 +577,7 @@ func freeBytes(dir string) int64 {
 	return int64(stat.Bavail * uint64(stat.Bsize))
 }
 
-// steamcmd of the standalone image (steamcmd games only): copied from the installer image into its own directory, so
+// steamcmd of the game image (steamcmd games only): copied from the installer image into its own directory, so
 // that the files of the base image stay untouched.
 const (
 	steamcmdImageDir = "/opt/cartridge/steamcmd"

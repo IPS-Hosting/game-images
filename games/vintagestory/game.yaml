@@ -139,6 +139,6 @@ requirements:
   minRam: 2048
   minDiskspace: 4
 
-# Standalone image ipshosting/vintagestory (SPEC §10).
+# Game image ipshosting/vintagestory (SPEC §10).
 build:
   base: ghcr.io/pelican-eggs/yolks:dotnet_10@sha256:147007122e9fc26b7c4ab437e42789a1738b9fb15a269e0f797d92425e0eeea7

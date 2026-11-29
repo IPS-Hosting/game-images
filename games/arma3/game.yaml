@@ -76,17 +76,15 @@ install:
     dir: steamworks
     steamSdk: true
 
-# Numeric entries of mods/serverMods are workshop item ids of ARMA 3 (107410), downloaded with the host
-# login into mods/<id>, exactly the path the -mod argument above references.
-# TODO(M4): production keeps the items in Steam/steamapps/workshop/content/107410/<id> with symlinks
-# mods/<id>; the workshop engine must replace those symlinks (or the migration removes them), skip
-# non-numeric entries (folder names, creator DLCs), retry big items (production: 5 attempts) and remove
-# items that are no longer listed.
-workshop:
-  settings: [mods, serverMods]
-  appId: 107410
-  login: host
-  dir: mods
+# Numeric entries of mods/serverMods are Steam Workshop items of ARMA 3 (107410): the engine downloads them with the
+# host login and links them as mods/<id>, exactly the path the -mod argument above references. Other entries are
+# folders of the customer (or creator DLCs) and are left alone. Symlinks into the production layout
+# (Steam/steamapps/workshop/content/107410/<id>) are replaced; TODO(M4): the migration removes the old downloads.
+mods:
+  - provider: steamworkshop
+    settings: [mods, serverMods]
+    dir: mods
+    steamworkshop: { appId: 107410, login: host }
 
 query:
   protocol: a2s
@@ -201,6 +199,7 @@ protectedFiles:
 backupIgnore:
   - /addons/**
   - /Steam/steamapps/workshop/**
+  - /.cartridge/mods/**
   - /steamworks/**
 
 requirements:
@@ -208,7 +207,7 @@ requirements:
   minRam: 4096
   minDiskspace: 20
 
-# Standalone image ipshosting/arma3 (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/arma3 (SPEC §10): the base is built from Dockerfile in this directory
 # (the image of the legacy engine without its entrypoint.sh).
 build:
   context: .

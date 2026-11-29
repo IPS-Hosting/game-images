@@ -56,6 +56,13 @@ func prepare(plan *Plan, log *slog.Logger) error {
 	}
 	defer root.Close()
 
+	for _, mods := range plan.Mods {
+		if mods.Provider == cartridge.ModProviderSteamWorkshop {
+			if err := linkWorkshop(root, mods, log); err != nil {
+				return fmt.Errorf("mods: %w", err)
+			}
+		}
+	}
 	if err := Apply(root, plan, log); err != nil {
 		return err
 	}

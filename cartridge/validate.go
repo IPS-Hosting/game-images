@@ -470,7 +470,7 @@ func (v *validator) pattern(at string, pattern string, required bool) {
 
 func (v *validator) checkInstall() {
 	d := v.definition
-	hostLogin := d.Workshop != nil && d.Workshop.Login == LoginHost
+	hostLogin := slices.ContainsFunc(d.Mods, func(m Mods) bool { return m.SteamWorkshop != nil && m.SteamWorkshop.Login == LoginHost })
 	hasScript, hasDownload := false, false
 	for i, stage := range d.Install {
 		at := fmt.Sprintf("/install/%d", i)
@@ -530,7 +530,7 @@ func (v *validator) checkInstall() {
 	// Downloads count too: a download could place a preloaded library or a replaced binary that the steamcmd stage
 	// then runs with the credentials.
 	if hostLogin && (hasScript || hasDownload) {
-		v.add("/install", "script and download stages are not allowed when a steamcmd stage or the workshop uses login: host")
+		v.add("/install", "script and download stages are not allowed when a steamcmd stage or the Steam Workshop uses login: host")
 	}
 }
 
@@ -740,16 +740,6 @@ func (v *validator) checkMisc() {
 		if setting.ValuesSource != "" && !valuesSourcePattern.MatchString(setting.ValuesSource) {
 			v.add(fmt.Sprintf("/settings/%d/valuesSource", i), "invalid value source name")
 		}
-	}
-	if w := d.Workshop; w != nil {
-		if len(w.Settings) == 0 {
-			v.add("/workshop/settings", "required")
-		}
-		for i, key := range w.Settings {
-			v.requireSetting(fmt.Sprintf("/workshop/settings/%d", i), key, SettingStringList, SettingString)
-		}
-		v.oneOf("/workshop/login", w.Login, LoginAnonymous, LoginHost)
-		v.relPath("/workshop/dir", w.Dir)
 	}
 	if d.Flags.ConsoleCommands != nil && *d.Flags.ConsoleCommands && d.Run.Console.Via == ConsoleNone {
 		v.add("/flags/consoleCommands", "console commands need a console channel")

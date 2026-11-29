@@ -8,23 +8,23 @@ import (
 	"unicode"
 )
 
-// StandaloneRepository is the Docker Hub namespace of the standalone images: one image ipshosting/<short> per game,
+// ImageRepository is the Docker Hub namespace of the game images: one image ipshosting/<short> per game,
 // usable with a single `docker run` and by the platform engine (SPEC §10).
-const StandaloneRepository = "ipshosting/"
+const ImageRepository = "ipshosting/"
 
-// DefinitionInImage is where the standalone image carries its game definition.
+// DefinitionInImage is where the game image carries its game definition.
 const DefinitionInImage = "/cartridge/game.yaml"
 
-// Labels of the standalone images.
+// Labels of the game images.
 const (
 	// LabelFingerprint holds the build fingerprint (see the cartridge CLI, `images plan`).
-	LabelFingerprint = "io.ips-hosting.cartridge.fingerprint"
+	LabelFingerprint = "com.ips-hosting.cartridge.fingerprint"
 	// LabelBaseCommand holds the JSON argv (entrypoint + cmd) of the base image. Engines use it for definitions
-	// without run.exec and run.shell, because the entrypoint of the standalone image is the cartridge runner.
-	LabelBaseCommand = "io.ips-hosting.cartridge.base-command"
+	// without run.exec and run.shell, because the entrypoint of the game image is the cartridge runner.
+	LabelBaseCommand = "com.ips-hosting.cartridge.base-command"
 )
 
-// Build describes how the standalone image of the game is built. Engines ignore it.
+// Build describes how the game image of the game is built. Engines ignore it.
 type Build struct {
 	// Base is the pinned base image (exactly one of Base and Context).
 	Base string `yaml:"base,omitempty" json:"base,omitempty"`
@@ -82,7 +82,7 @@ func BuildTargets(d *Definition) []BuildTarget {
 	return targets
 }
 
-// EnvName returns the environment variable that sets a setting in the standalone image: the key in UPPER_SNAKE_CASE
+// EnvName returns the environment variable that sets a setting in the game image: the key in UPPER_SNAKE_CASE
 // (serverName → SERVER_NAME, max-players → MAX_PLAYERS). Names that the container runtime, the shell or the image
 // already use (HOSTNAME, PATH, IPS_*, ...) get the prefix CARTRIDGE_SETTING_ (hostname → CARTRIDGE_SETTING_HOSTNAME).
 func EnvName(key string) string {
@@ -113,12 +113,12 @@ func upperSnake(key string) string {
 	return b.String()
 }
 
-// PortEnvName returns the environment variable that moves a port in the standalone image.
+// PortEnvName returns the environment variable that moves a port in the game image.
 func PortEnvName(identifier string) string {
 	return "CARTRIDGE_PORT_" + strings.ToUpper(identifier)
 }
 
-// standaloneEnv are variables of the container runtime, the shell and the standalone image.
+// standaloneEnv are variables of the container runtime, the shell and the game image.
 var standaloneEnv = map[string]struct{}{
 	"PATH": {}, "HOME": {}, "USER": {}, "SHELL": {}, "TZ": {}, "LANG": {}, "TERM": {}, "HOSTNAME": {}, "PWD": {},
 	"SHLVL": {}, "PUID": {}, "PGID": {}, "STEAM_USERNAME": {}, "STEAM_PASSWORD": {}, "CURSEFORGE_API_KEY": {}, "JAVA_HOME": {}, "DISPLAY": {},
@@ -133,7 +133,7 @@ func BuildContextDir(short string, context string) string {
 	return path.Join("games", short, context)
 }
 
-// checkBuild validates the build block and the constraints of the standalone image: install stages run inside the
+// checkBuild validates the build block and the constraints of the game image: install stages run inside the
 // game image, and every setting needs its own environment variable.
 func (v *validator) checkBuild() {
 	d := v.definition
@@ -180,7 +180,7 @@ func (v *validator) checkBuild() {
 		}
 	}
 
-	// The standalone image runs script stages itself, so a stage image other than the game image cannot work.
+	// The game image runs script stages itself, so a stage image other than the game image cannot work.
 	runImages := map[string]bool{d.Run.Image: true}
 	if d.Run.ImageVariants != nil {
 		for _, image := range d.Run.ImageVariants.Images {
@@ -189,7 +189,7 @@ func (v *validator) checkBuild() {
 	}
 	for i, stage := range d.Install {
 		if stage.Image != "" && !runImages[stage.Image] {
-			v.add(fmt.Sprintf("/install/%d/image", i), "with build, a stage image must be the game image (the standalone image runs the stage itself)")
+			v.add(fmt.Sprintf("/install/%d/image", i), "with build, a stage image must be the game image (in standalone mode the image runs the stage itself)")
 		}
 	}
 
@@ -199,7 +199,7 @@ func (v *validator) checkBuild() {
 		name := EnvName(setting.Key)
 		at := fmt.Sprintf("/settings/%d/key", i)
 		if names[name] != "" {
-			v.add(at, "the environment variable %s of the standalone image is also used by %s", name, names[name])
+			v.add(at, "the environment variable %s of the game image is also used by %s", name, names[name])
 		}
 		names[name] = "setting " + setting.Key
 	}

@@ -1,4 +1,4 @@
-name: "Standalone images"
+name: "Game images"
 
 # One image ipshosting/<short> per game (cartridge SPEC §10), built from its definition. The plan job compares the
 # fingerprint of every image (definition, base, build context, runner sources) with the published fingerprint tags
@@ -98,7 +98,7 @@ jobs:
             test -x /usr/local/bin/cartridge
             test -f /cartridge/game.yaml -a -f /cartridge/image-env.json -a -f /cartridge/base-command.json
             for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null; done'
-          test "$(podman image inspect "$IMAGE" --format '{{ index .Config.Labels "io.ips-hosting.cartridge.fingerprint" }}')" = "$FINGERPRINT"
+          test "$(podman image inspect "$IMAGE" --format '{{ index .Config.Labels "com.ips-hosting.cartridge.fingerprint" }}')" = "$FINGERPRINT"
 
       - name: Save the image
         env:

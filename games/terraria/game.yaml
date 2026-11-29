@@ -157,6 +157,6 @@ requirements:
   minRam: 1024
   minDiskspace: 2
 
-# Standalone image ipshosting/terraria (SPEC §10).
+# Game image ipshosting/terraria (SPEC §10).
 build:
   base: ghcr.io/pelican-eggs/yolks:debian@sha256:f4e18fadc9b2f2d1a300bffee78e5b87cccde4544e512acc36a1d370c1340121

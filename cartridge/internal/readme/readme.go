@@ -1,14 +1,17 @@
-// Package readme generates the README of every standalone image (also its Docker Hub
+// Package readme generates the README of every game image (also its Docker Hub
 // description) and the game list of the repository README from the definitions.
 package readme
 
 import (
+	"bytes"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
+	"text/template"
 
 	"github.com/ips-hosting/game-images/cartridge"
 )
@@ -69,7 +72,7 @@ func RunCommand(d *cartridge.Definition, engine string, image string) string {
 	for _, setting := range example {
 		fmt.Fprintf(&b, "  -e %s=\"%s\" \\\n", cartridge.EnvName(setting.Key), exampleValue(setting))
 	}
-	if slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Login == cartridge.LoginHost }) {
+	if hostLogin(d) {
 		b.WriteString("  -e STEAM_USERNAME=... -e STEAM_PASSWORD=... \\\n")
 	}
 	if slices.ContainsFunc(d.Mods, func(m cartridge.Mods) bool { return m.Provider == cartridge.ModProviderCurseForge }) {
@@ -79,158 +82,154 @@ func RunCommand(d *cartridge.Definition, engine string, image string) string {
 	return b.String()
 }
 
-// Game renders the README of a standalone image.
+//go:embed game.md.tmpl
+var gameTemplateText string
+
+var gameTemplate = template.Must(template.New("game.md.tmpl").Parse(gameTemplateText))
+
+// gameData is the data of game.md.tmpl.
+type gameData struct {
+	Name, Description, Short, Image, DataPath string
+	// RunCommand is the docker run command of the quick start.
+	RunCommand string
+	// StopCommand and StopSignal say how the image stops the server when it is not a plain SIGTERM.
+	StopCommand, StopSignal string
+	StopTimeout             int
+	Ports                   []portData
+	Example                 []exampleData
+	// VariantEnv and Variants are set for images with one tag per variant.
+	VariantEnv     string
+	Variants       []variantData
+	Settings       []settingData
+	CurseForgeMods []modsData
+	WorkshopMods   []modsData
+
+	Steamcmd, Installs, HostLogin, CurseForge bool
+	MachineID, UsesRAM, UsesIPv4, Generates   bool
+	// Preconditions are the messages of the error preconditions.
+	Preconditions []string
+	Requirements  string
+}
+
+type portData struct {
+	Default int
+	// Protocol is lower case (docker), ProtocolName as declared.
+	Protocol, ProtocolName, Env, Label string
+	// Other is the port of the "another port" example.
+	Other int
+}
+
+type exampleData struct{ Env, Value string }
+
+type variantData struct{ Tags, Variant string }
+
+type settingData struct{ Env, Default, Info string }
+
+// modsData is a mods declaration: Env are its setting variables, joined for a sentence.
+type modsData struct{ Env, Dir string }
+
+// modsEnv joins the variables of the settings of a mods declaration ("A` and `B", for use inside backticks).
+func modsEnv(mods cartridge.Mods) string {
+	names := make([]string, len(mods.Settings))
+	for i, key := range mods.Settings {
+		names[i] = cartridge.EnvName(key)
+	}
+	return strings.Join(names, "` and `")
+}
+
+// hostLogin reports whether steamcmd needs a Steam account (an install stage or the Steam Workshop).
+func hostLogin(d *cartridge.Definition) bool {
+	return slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Login == cartridge.LoginHost }) ||
+		slices.ContainsFunc(d.Mods, func(m cartridge.Mods) bool {
+			return m.SteamWorkshop != nil && m.SteamWorkshop.Login == cartridge.LoginHost
+		})
+}
+
+// Game renders the README of a game image (game.md.tmpl).
 func Game(d *cartridge.Definition) []byte {
-	var b strings.Builder
-	name := d.Name.Text("en")
-	image := cartridge.StandaloneRepository + d.Short
-	targets := cartridge.BuildTargets(d)
 	resolved := cartridge.ResolveSettings(d, cartridge.Values{})
 	definitionJSON := string(mustJSON(d))
-	steamcmd := slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd })
-	hostLogin := slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Login == cartridge.LoginHost })
-	stopTimeout := d.Run.Stop.TimeoutSeconds + 5
-	curseForge := slices.ContainsFunc(d.Mods, func(m cartridge.Mods) bool { return m.Provider == cartridge.ModProviderCurseForge })
-
-	fmt.Fprintf(&b, "<!-- Generated from game.yaml by `cartridge catalog generate`. Do not edit. -->\n# %s dedicated server\n\n", name)
+	image := cartridge.ImageRepository + d.Short
+	data := gameData{
+		Name:        d.Name.Text("en"),
+		Short:       d.Short,
+		Image:       image,
+		DataPath:    d.Run.DataPath,
+		RunCommand:  RunCommand(d, "docker", image),
+		StopTimeout: d.Run.Stop.TimeoutSeconds + 5,
+		Steamcmd:    slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
+		Installs:    len(d.Install) > 0,
+		HostLogin:   hostLogin(d),
+		CurseForge:  slices.ContainsFunc(d.Mods, func(m cartridge.Mods) bool { return m.Provider == cartridge.ModProviderCurseForge }),
+		MachineID:   d.Run.MachineID,
+		UsesRAM:     usesTemplate(definitionJSON, ".Server.RamMB"),
+		UsesIPv4:    usesTemplate(definitionJSON, ".Server.IPv4"),
+		Generates:   slices.ContainsFunc(d.Settings, func(s cartridge.Setting) bool { return s.Generate != nil }),
+	}
 	if d.Description != nil {
-		fmt.Fprintf(&b, "%s\n\n", strings.TrimSpace(d.Description.Text("en")))
+		data.Description = strings.TrimSpace(d.Description.Text("en"))
 	}
-	fmt.Fprintf(&b, "Docker image `%s`: the game server installs itself on the first start, keeps its data in one volume and is configured with environment variables. It is built from the [game definition](https://github.com/IPS-Hosting/game-images/blob/main/games/%s/game.yaml) that [IPS Hosting](https://www.ips-hosting.com/) uses for its game servers.\n\n", image, d.Short)
-
-	example, exampleValue := exampleSettings(d)
-	b.WriteString("## Quick start\n\n```sh\n" + RunCommand(d, "docker", image) + "```\n\n")
-
-	b.WriteString("`docker stop` stops the server gracefully")
 	if d.Run.Stop.Via == cartridge.StopCommand {
-		fmt.Fprintf(&b, " (the image sends `%s` to the server console)", d.Run.Stop.Command)
-	} else if d.Run.Stop.Signal != "" && d.Run.Stop.Signal != "SIGTERM" {
-		fmt.Fprintf(&b, " (the image sends %s to the server)", d.Run.Stop.Signal)
+		data.StopCommand = d.Run.Stop.Command
+	} else if d.Run.Stop.Signal != "SIGTERM" {
+		data.StopSignal = d.Run.Stop.Signal
 	}
-	b.WriteString(". Follow the log with `docker logs -f " + d.Short + "`; `docker attach " + d.Short + "` opens the server console (detach with Ctrl+P Ctrl+Q).\n\n")
-
-	b.WriteString("## Docker Compose\n\n```yaml\nservices:\n  " + d.Short + ":\n    image: " + image + "\n    restart: unless-stopped\n")
-	fmt.Fprintf(&b, "    stop_grace_period: %ds\n    stdin_open: true\n    tty: true\n", stopTimeout)
-	if len(d.Ports) > 0 {
-		b.WriteString("    ports:\n")
-		for _, port := range d.Ports {
-			fmt.Fprintf(&b, "      - \"%d:%d/%s\"\n", port.Default, port.Default, strings.ToLower(port.Protocol))
+	for _, port := range d.Ports {
+		label := port.Identifier
+		if port.Name != nil {
+			label = cell(port.Name.Text("en"))
 		}
+		data.Ports = append(data.Ports, portData{
+			Default: port.Default, Protocol: strings.ToLower(port.Protocol), ProtocolName: port.Protocol,
+			Env: cartridge.PortEnvName(port.Identifier), Label: label, Other: port.Default + 100,
+		})
 	}
-	fmt.Fprintf(&b, "    volumes:\n      - data:%s\n", d.Run.DataPath)
-	if len(example) > 0 || hostLogin || curseForge {
-		b.WriteString("    environment:\n")
-		for _, setting := range example {
-			fmt.Fprintf(&b, "      %s: \"%s\"\n", cartridge.EnvName(setting.Key), exampleValue(setting))
-		}
-		if hostLogin {
-			b.WriteString("      STEAM_USERNAME: \"...\"\n      STEAM_PASSWORD: \"...\"\n")
-		}
-		if curseForge {
-			b.WriteString("      CURSEFORGE_API_KEY: \"...\"\n")
-		}
+	example, exampleValue := exampleSettings(d)
+	for _, setting := range example {
+		data.Example = append(data.Example, exampleData{Env: cartridge.EnvName(setting.Key), Value: exampleValue(setting)})
 	}
-	b.WriteString("volumes:\n  data:\n```\n\n")
-
-	if len(targets) > 1 {
-		setting := d.Run.ImageVariants.Setting
-		fmt.Fprintf(&b, "## Tags\n\nOne image per %s:\n\n| Tag | %s |\n|---|---|\n", cartridge.EnvName(setting), cartridge.EnvName(setting))
+	if targets := cartridge.BuildTargets(d); len(targets) > 1 {
+		data.VariantEnv = cartridge.EnvName(d.Run.ImageVariants.Setting)
 		for _, target := range targets {
-			tag := "`" + target.Tag + "`"
+			tags := "`" + target.Tag + "`"
 			if target.Default {
-				tag += ", `latest`"
+				tags += ", `latest`"
 			}
-			fmt.Fprintf(&b, "| %s | %s |\n", tag, target.Variant)
+			data.Variants = append(data.Variants, variantData{Tags: tags, Variant: target.Variant})
 		}
-		b.WriteString("\n")
-	}
-	b.WriteString("Every build also gets a date tag (`YYYY.MM.DD`")
-	if len(targets) > 1 {
-		b.WriteString(", `<tag>-YYYY.MM.DD`")
-	}
-	b.WriteString(") that never changes; pin it to update on your own schedule.\n\n")
-
-	if len(d.Settings) > 0 {
-		b.WriteString("## Settings\n\n| Variable | Default | Setting |\n|---|---|---|\n")
-		for _, setting := range d.Settings {
-			if d.Run.ImageVariants != nil && setting.Key == d.Run.ImageVariants.Setting {
-				continue
-			}
-			fmt.Fprintf(&b, "| `%s` | %s | %s |\n", cartridge.EnvName(setting.Key), settingDefault(setting, resolved[setting.Key]), settingInfo(setting))
-		}
-		b.WriteString("\n")
-	}
-
-	if len(d.Ports) > 0 {
-		b.WriteString("## Ports\n\n| Port | Protocol | Variable | Port |\n|---|---|---|---|\n")
-		for _, port := range d.Ports {
-			label := port.Identifier
-			if port.Name != nil {
-				label = cell(port.Name.Text("en"))
-			}
-			fmt.Fprintf(&b, "| %d | %s | `%s` | %s |\n", port.Default, port.Protocol, cartridge.PortEnvName(port.Identifier), label)
-		}
-		b.WriteString("\nTo use another port, set its variable and publish the same port (`-e " + cartridge.PortEnvName(d.Ports[0].Identifier) + "=" + strconv.Itoa(d.Ports[0].Default+100) + " -p " + strconv.Itoa(d.Ports[0].Default+100) + ":" + strconv.Itoa(d.Ports[0].Default+100) + "/" + strings.ToLower(d.Ports[0].Protocol) + "`).\n\n")
-	}
-
-	b.WriteString("## Good to know\n\n")
-	if steamcmd {
-		b.WriteString("- Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.\n")
-	} else if len(d.Install) > 0 {
-		b.WriteString("- The game is installed on the first start and again after an update of the image. `CARTRIDGE_UPDATE=true` reinstalls it on every start.\n")
-	}
-	if hostLogin {
-		b.WriteString("- The dedicated server needs a Steam login: `STEAM_USERNAME` and `STEAM_PASSWORD` of an account that owns the game and does not ask for a Steam Guard code. They are only used for steamcmd and never reach the game server.\n")
-	}
-	for _, mods := range d.Mods {
-		if mods.Provider != cartridge.ModProviderCurseForge {
-			continue
-		}
-		fmt.Fprintf(&b, "- Mods from CurseForge: list the mod ids in `%s` (JSON array, e.g. `[\"123456\", \"234567:5012345\"]`); `<modId>:<fileId>` pins a file, otherwise every start installs the newest version together with its required dependencies into `%s/`. This needs your own CurseForge API key in `CURSEFORGE_API_KEY` (create one at https://console.curseforge.com; without it the mods are skipped with a warning); the key never reaches the game server. Your own files in `%s/` are kept.\n", cartridge.EnvName(mods.Setting), mods.Dir, mods.Dir)
-	}
-	if d.Run.MachineID {
-		b.WriteString("- The server binds its login to the machine id: mount a fixed one, e.g. `-v ./machine-id:/etc/machine-id:ro` (create it once with `uuidgen | tr -d - > machine-id`).\n")
-	}
-	if usesTemplate(definitionJSON, ".Server.RamMB") {
-		b.WriteString("- The server sizes its memory from the memory limit of the container: set one (`--memory 4g`, compose `mem_limit`), else it plans with the memory of the whole host.\n")
-	}
-	if usesTemplate(definitionJSON, ".Server.IPv4") {
-		b.WriteString("- Set `CARTRIDGE_PUBLIC_IP` to the public IPv4 address of the host: the server announces it to players and server lists.\n")
 	}
 	for _, setting := range d.Settings {
-		if setting.Generate != nil {
-			b.WriteString("- Empty passwords and tokens marked *generated* get a random value on the first start, stored in `" + d.Run.DataPath + "/.cartridge/generated-settings.json`.\n")
-			break
+		if d.Run.ImageVariants != nil && setting.Key == d.Run.ImageVariants.Setting {
+			continue
+		}
+		data.Settings = append(data.Settings, settingData{
+			Env: cartridge.EnvName(setting.Key), Default: settingDefault(setting, resolved[setting.Key]), Info: settingInfo(setting),
+		})
+	}
+	for _, mods := range d.Mods {
+		entry := modsData{Env: modsEnv(mods), Dir: mods.Dir}
+		switch mods.Provider {
+		case cartridge.ModProviderCurseForge:
+			data.CurseForgeMods = append(data.CurseForgeMods, entry)
+		case cartridge.ModProviderSteamWorkshop:
+			data.WorkshopMods = append(data.WorkshopMods, entry)
 		}
 	}
 	for _, precondition := range d.Preconditions {
 		if precondition.Severity == "error" {
-			b.WriteString("- " + strings.TrimSpace(precondition.Message.Text("en")) + "\n")
+			data.Preconditions = append(data.Preconditions, strings.TrimSpace(precondition.Message.Text("en")))
 		}
 	}
-	b.WriteString("- The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.\n")
 	if r := d.Requirements; r.MinRAM > 0 || r.MinCPUThreads > 0 {
-		fmt.Fprintf(&b, "- Needs at least %s.\n", requirements(r))
+		data.Requirements = requirements(r)
 	}
-	b.WriteString("\n## Hosted\n\nNo server at hand? [IPS Hosting](https://www.ips-hosting.com/) runs this game server for you, with a web panel, backups, a file manager and one-click updates.\n")
-	b.WriteString("\n" + legalNotice(name, steamcmd))
-	return []byte(b.String())
-}
 
-// legalNotice is the disclaimer of every game README (also the Docker Hub description): no
-// affiliation, trademarks of their owners, no game files in the image, the user's own license.
-func legalNotice(name string, steamcmd bool) string {
-	thirdParty := "Third-party software in the image and its base image"
-	if steamcmd {
-		thirdParty = "Third-party software in the image, such as SteamCMD of Valve Corporation, and its base image"
+	var b bytes.Buffer
+	if err := gameTemplate.Execute(&b, data); err != nil {
+		// The template and its data are fixed at build time; an error is a bug that the catalog test catches.
+		panic(err)
 	}
-	return "## Legal notice\n\n" +
-		"This is an unofficial image. IPS Hosting is not affiliated with, endorsed, sponsored or approved by the developers or publishers of " + name + ". " +
-		name + " and all related names, logos and trademarks are the property of their respective owners and are used here only to identify the game this image is meant for.\n\n" +
-		"The image does not contain " + name + " or its dedicated server files. It only contains tooling that downloads the dedicated server from the official sources of the game on your own machine when the server is installed or updated, and runs it; the tooling of IPS Hosting is MIT licensed. " +
-		thirdParty + " are subject to their own licenses.\n\n" +
-		"You are responsible for complying with the end user license agreement and the terms of the game and of its dedicated server. Depending on the game, you need to own a legitimate copy of it, accept the publisher's terms or hold a separate license to run a server, and some uses (for example commercial hosting) may be restricted. " +
-		"The image grants no rights to the game. The tooling is provided \"as is\", without warranty of any kind ([LICENSE](https://github.com/IPS-Hosting/game-images/blob/main/LICENSE)).\n"
+	return b.Bytes()
 }
 
 func settingDefault(setting cartridge.Setting, value string) string {
@@ -320,7 +319,7 @@ func List(readme []byte, definitions []*cartridge.Definition) ([]byte, error) {
 	var list strings.Builder
 	list.WriteString("| Game | Image |\n|---|---|\n")
 	for _, d := range definitions {
-		fmt.Fprintf(&list, "| [%s](games/%s/README.md) | `%s%s` |\n", cell(d.Name.Text("en")), d.Short, cartridge.StandaloneRepository, d.Short)
+		fmt.Fprintf(&list, "| [%s](games/%s/README.md) | `%s%s` |\n", cell(d.Name.Text("en")), d.Short, cartridge.ImageRepository, d.Short)
 	}
 	return []byte(text[:start+len(gameListStart)] + list.String() + text[end:]), nil
 }

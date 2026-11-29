@@ -208,7 +208,7 @@ func reportImages(out io.Writer, results []registry.Result) error {
 	return nil
 }
 
-// catalogPlan prints the build matrix of the standalone images whose fingerprint has no image yet.
+// catalogPlan prints the build matrix of the game images whose fingerprint has no image yet.
 func catalogPlan(root string, all bool, only string) error {
 	builds, err := images.Plan(root, only)
 	if err != nil {

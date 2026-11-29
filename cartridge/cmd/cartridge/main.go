@@ -5,7 +5,7 @@
 //	cartridge check [path...]                       schema, semantics, default render and build context; in the
 //	                                                catalog also the directory name and the README
 //	cartridge render [-set k=v] [-install] [path]   print the start (or install) plan as JSON
-//	cartridge build [-variant tag] [path]           build the standalone image locally (docker or podman) and print
+//	cartridge build [-variant tag] [path]           build the game image locally (docker or podman) and print
 //	                                                the command that runs it
 //	cartridge test [-variant tag] [-set k=v] [path] build and boot-test the image: install, ready, query, stop,
 //	                                                restart
@@ -23,15 +23,15 @@
 //
 // In game containers (package runner, never by hand):
 //
-//	cartridge run                                   entrypoint of the standalone image ipshosting/<short>
+//	cartridge run                                   entrypoint of the game image ipshosting/<short>
 //	cartridge init <plan>                           entrypoint on the platform: config files and pre-start hooks of the
 //	                                                plan of the engine, then the game as PID 1
 //	cartridge hooks <plan>                          file operations of a plan only (post-install hooks)
-//	cartridge snapshot-env <file>                   build step of the standalone image
+//	cartridge snapshot-env <file>                   build step of the game image
 //
 // Engines (ipsd) use the Go packages of this module, not this command.
 //
-// The container commands are in this file: it is part of the fingerprint of the standalone images, the other files of
+// The container commands are in this file: it is part of the fingerprint of the game images, the other files of
 // this command are not (they are development tools).
 package main
 

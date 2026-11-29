@@ -138,7 +138,7 @@ query:
 
 mods:
   - provider: curseforge
-    setting: cfMods
+    settings: [cfMods]
     dir: mods
     curseforge: { gameId: 70216 }
 
@@ -270,7 +270,7 @@ requirements:
   minRam: 4096
   minDiskspace: 10
 
-# Standalone image ipshosting/hytale (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/hytale (SPEC §10): the base is built from Dockerfile in this directory
 # (the image of the legacy engine without its entrypoint.sh).
 build:
   context: .

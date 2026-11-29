@@ -31,7 +31,6 @@
     "protectedFiles": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/protectedFile" } },
     "backupIgnore": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/glob" } },
     "preconditions": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/precondition" } },
-    "workshop": { "$ref": "#/$defs/workshop" },
     "flags": { "$ref": "#/$defs/flags" },
     "requirements": { "$ref": "#/$defs/requirements" },
     "build": { "$ref": "#/$defs/build" },
@@ -41,25 +40,36 @@
     "mods": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider", "setting", "dir"],
+      "required": ["provider", "settings", "dir"],
       "properties": {
-        "provider": { "enum": ["curseforge"] },
-        "setting": { "$ref": "#/$defs/settingKey", "description": "STRINGLIST setting, entries <modId> (newest file) or <modId>:<fileId> (pinned)." },
+        "provider": { "enum": ["curseforge", "steamworkshop"] },
+        "settings": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/$defs/settingKey" }, "description": "STRINGLIST settings with one entry per mod. curseforge: <modId> (newest file) or <modId>:<fileId> (pinned). steamworkshop: <itemId>; other entries are folders of the user and are ignored." },
         "dir": { "$ref": "#/$defs/relativePath", "description": "Directory of the mod files, relative to run.dataPath." },
         "curseforge": {
           "type": "object",
           "additionalProperties": false,
           "required": ["gameId"],
           "properties": { "gameId": { "type": "integer", "minimum": 1, "description": "CurseForge game id; mods of other games are refused." } }
+        },
+        "steamworkshop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["appId"],
+          "properties": {
+            "appId": { "type": "integer", "minimum": 1, "description": "App of the workshop (the game, not its dedicated server)." },
+            "login": { "enum": ["anonymous", "host"], "default": "anonymous" }
+          }
         }
       },
-      "if": { "properties": { "provider": { "const": "curseforge" } } },
-      "then": { "required": ["curseforge"] }
+      "allOf": [
+        { "if": { "properties": { "provider": { "const": "curseforge" } } }, "then": { "required": ["curseforge"] } },
+        { "if": { "properties": { "provider": { "const": "steamworkshop" } } }, "then": { "required": ["steamworkshop"] } }
+      ]
     },
     "build": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the standalone image ipshosting/<short> is built (SPEC §10). Engines ignore it.",
+      "description": "How the game image ipshosting/<short> is built (SPEC §10). Engines ignore it.",
       "properties": {
         "base": { "$ref": "#/$defs/image", "description": "Pinned base image." },
         "context": { "$ref": "#/$defs/buildContext" },
@@ -535,18 +545,6 @@
         "check": { "$ref": "#/$defs/condition", "description": "Must be true, otherwise the start is blocked (error) or a warning is shown." },
         "message": { "$ref": "#/$defs/i18n" },
         "severity": { "enum": ["error", "warning"], "default": "error" }
-      }
-    },
-    "workshop": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["settings"],
-      "properties": {
-        "settings": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/settingKey" } },
-        "collections": { "type": "boolean", "default": false },
-        "appId": { "type": "integer", "minimum": 1, "description": "Workshop app id (default: steamAppId)." },
-        "login": { "enum": ["anonymous", "host"], "default": "anonymous" },
-        "dir": { "$ref": "#/$defs/relativePath", "description": "Item directory, default workshop/<itemId>." }
       }
     },
     "flags": {

@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"syscall"
@@ -307,4 +308,95 @@ func loopbackClient() *http.Client {
 	client := defaultCurseForgeClient()
 	client.Transport = nil
 	return client
+}
+
+func TestLinkWorkshop(t *testing.T) {
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	plan := cartridge.PlanMods{Provider: cartridge.ModProviderSteamWorkshop, Dir: "mods", AppID: 107410,
+		Mods: []cartridge.ModRef{{ModID: 11}, {ModID: 22}, {ModID: 33}, {ModID: 44}}}
+	item := func(id int) string { return filepath.Join(dir, cartridge.WorkshopItemDir(107410, id)) }
+	for _, id := range []int{11, 22, 44, 99} {
+		if err := os.MkdirAll(item(id), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mods := filepath.Join(dir, "mods")
+	legacy := filepath.Join(dir, "Steam/steamapps/workshop/content/107410")
+	for _, id := range []string{"22", "77"} {
+		if err := os.MkdirAll(filepath.Join(legacy, id), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(mods, "@own"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// 22 and 77 are links of the production layout, 44 is a folder of the user, "own" a link of the user.
+	for link, target := range map[string]string{
+		"22": "../Steam/steamapps/workshop/content/107410/22", "77": "../Steam/steamapps/workshop/content/107410/77", "own": "@own",
+	} {
+		if err := os.Symlink(target, filepath.Join(mods, link)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(mods, "44"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if missing := MissingWorkshopItems(root, plan); !reflect.DeepEqual(missing, []int{33}) {
+		t.Fatalf("missing %v", missing)
+	}
+	result, err := LinkWorkshop(root, plan, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 33 is not downloaded, 44 is taken by a folder of the user.
+	if len(result.Installed) != 2 || len(result.Errors) != 2 || !reflect.DeepEqual(result.Removed, []string{"77"}) {
+		t.Fatalf("result %+v", result)
+	}
+	for _, id := range []string{"11", "22"} {
+		if target, err := os.Readlink(filepath.Join(mods, id)); err != nil || target != "../.cartridge/mods/steamworkshop/steamapps/workshop/content/107410/"+id {
+			t.Fatalf("link %s: %q %v", id, target, err)
+		}
+		if info, err := os.Stat(filepath.Join(mods, id)); err != nil || !info.IsDir() {
+			t.Fatalf("link %s does not resolve: %v", id, err)
+		}
+	}
+	if info, err := os.Lstat(filepath.Join(mods, "44")); err != nil || !info.IsDir() {
+		t.Fatalf("the folder of the user was touched: %v", err)
+	}
+	if target, _ := os.Readlink(filepath.Join(mods, "own")); target != "@own" {
+		t.Fatalf("the link of the user was touched: %q", target)
+	}
+	// The download of the unlisted item 99 is removed, the production downloads are left alone.
+	if _, err := os.Stat(item(99)); err == nil {
+		t.Fatal("download of an unlisted item kept")
+	}
+	if _, err := os.Stat(filepath.Join(legacy, "77")); err != nil {
+		t.Fatalf("production download removed: %v", err)
+	}
+
+	// Applying again changes nothing; an empty list removes the managed links and downloads only.
+	if again, err := LinkWorkshop(root, plan, nil); err != nil || len(again.Installed) != 2 || len(again.Removed) != 0 {
+		t.Fatalf("again %+v %v", again, err)
+	}
+	plan.Mods = nil
+	if _, err := LinkWorkshop(root, plan, nil); err != nil {
+		t.Fatal(err)
+	}
+	entries, _ := os.ReadDir(mods)
+	var names []string
+	for _, entry := range entries {
+		names = append(names, entry.Name())
+	}
+	if !reflect.DeepEqual(names, []string{"44", "@own", "own"}) {
+		t.Fatalf("left in mods: %v", names)
+	}
+	if _, err := LinkWorkshop(root, cartridge.PlanMods{Dir: ".cartridge/x", AppID: 1}, nil); err == nil {
+		t.Fatal("mods directory inside .cartridge accepted")
+	}
 }

@@ -47,7 +47,6 @@ type Definition struct {
 	ProtectedFiles []ProtectedFile `yaml:"protectedFiles,omitempty" json:"protectedFiles,omitempty"`
 	BackupIgnore   []string        `yaml:"backupIgnore,omitempty" json:"backupIgnore,omitempty"`
 	Preconditions  []Precondition  `yaml:"preconditions,omitempty" json:"preconditions,omitempty"`
-	Workshop       *Workshop       `yaml:"workshop,omitempty" json:"workshop,omitempty"`
 	Flags          Flags           `yaml:"flags,omitempty" json:"flags"`
 	Requirements   Requirements    `yaml:"requirements,omitempty" json:"requirements"`
 	Build          *Build          `yaml:"build,omitempty" json:"build,omitempty"`
@@ -302,20 +301,34 @@ type QueryPaths struct {
 }
 
 // Mod providers.
-const ModProviderCurseForge = "curseforge"
+const (
+	ModProviderCurseForge    = "curseforge"
+	ModProviderSteamWorkshop = "steamworkshop"
+)
 
-// Mods declares mods that the engine installs from a mod platform before every start (SPEC §7.4).
+// Mods declares mods that the engine installs from a mod provider before every start (SPEC §7.4). Every provider has
+// its own options object, named like the provider.
 type Mods struct {
 	Provider string `yaml:"provider" json:"provider"`
-	// Setting is a STRINGLIST setting with one entry per mod: "<modId>" (newest file) or "<modId>:<fileId>".
-	Setting    string          `yaml:"setting" json:"setting"`
-	Dir        string          `yaml:"dir" json:"dir"`
-	CurseForge *CurseForgeMods `yaml:"curseforge,omitempty" json:"curseforge,omitempty"`
+	// Settings are STRINGLIST settings with one entry per mod; the entries of all settings are installed into Dir.
+	// The entry syntax belongs to the provider (ParseModRef).
+	Settings      []string           `yaml:"settings" json:"settings"`
+	Dir           string             `yaml:"dir" json:"dir"`
+	CurseForge    *CurseForgeMods    `yaml:"curseforge,omitempty" json:"curseforge,omitempty"`
+	SteamWorkshop *SteamWorkshopMods `yaml:"steamworkshop,omitempty" json:"steamworkshop,omitempty"`
 }
 
 // CurseForgeMods configures the CurseForge provider.
 type CurseForgeMods struct {
 	GameID int `yaml:"gameId" json:"gameId"`
+}
+
+// SteamWorkshopMods configures the Steam Workshop provider: the items are downloaded with steamcmd.
+type SteamWorkshopMods struct {
+	// AppID is the app the workshop belongs to (the game, not its dedicated server).
+	AppID int `yaml:"appId" json:"appId"`
+	// Login is anonymous (default) or host (the workshop needs an account that owns the game, SPEC §3.2).
+	Login string `yaml:"login,omitempty" json:"login,omitempty"`
 }
 
 // Port is one allocated port (maps to GamePort).
@@ -496,15 +509,6 @@ type Precondition struct {
 	Severity string    `yaml:"severity,omitempty" json:"severity"`
 }
 
-// Workshop enables Steam Workshop items.
-type Workshop struct {
-	Settings    []string `yaml:"settings" json:"settings"`
-	Collections bool     `yaml:"collections,omitempty" json:"collections,omitempty"`
-	AppID       int      `yaml:"appId,omitempty" json:"appId,omitempty"`
-	Login       string   `yaml:"login,omitempty" json:"login,omitempty"`
-	Dir         string   `yaml:"dir,omitempty" json:"dir,omitempty"`
-}
-
 // Flags override the derived panel flags (see EffectiveFlags).
 type Flags struct {
 	ShowMap         *bool `yaml:"showMap,omitempty" json:"showMap,omitempty"`
@@ -548,8 +552,10 @@ func (d *Definition) applyDefaults() {
 			d.Install[i].Login = LoginAnonymous
 		}
 	}
-	if d.Workshop != nil && d.Workshop.Login == "" {
-		d.Workshop.Login = LoginAnonymous
+	for i := range d.Mods {
+		if w := d.Mods[i].SteamWorkshop; w != nil && w.Login == "" {
+			w.Login = LoginAnonymous
+		}
 	}
 	for i := range d.Settings {
 		if d.Settings[i].Category == "" {
@@ -592,7 +598,7 @@ func (d *Definition) HasPort(identifier string) bool {
 }
 
 // Images returns every image reference of the definition (run image, image variants and
-// script stage images and the bases of the standalone images; the default installer image is not included).
+// script stage images and the bases of the game images; the default installer image is not included).
 func (d *Definition) Images() []string {
 	var images []string
 	if d.Run.Image != "" {

@@ -19,7 +19,7 @@ import (
 // errTestFailed makes the command exit with 1 after the report.
 var errTestFailed = errors.New("the boot test failed")
 
-// runTest builds the standalone image of a catalog definition (or takes -image) and boot-tests it with the local
+// runTest builds the game image of a catalog definition (or takes -image) and boot-tests it with the local
 // container engine: start with installation, ready, query, graceful stop, restart, ready, stop.
 func runTest(args []string) error {
 	flags := flag.NewFlagSet("test", flag.ContinueOnError)

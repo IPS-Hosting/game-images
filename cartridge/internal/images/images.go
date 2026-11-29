@@ -1,4 +1,4 @@
-// Package images plans the builds of the standalone images: one build per game and image
+// Package images plans the builds of the game images: one build per game and image
 // variant, with a fingerprint over everything that goes into the image, and CalVer tags.
 package images
 
@@ -24,7 +24,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/internal/catalog"
 )
 
-// Build is one entry of the build matrix of the standalone images: the build plus what CI publishes with it.
+// Build is one entry of the build matrix of the game images: the build plus what CI publishes with it.
 type Build struct {
 	build.Spec
 	// Readme is the README of the game (Docker Hub description).
@@ -83,7 +83,7 @@ func Plan(root string, only string) ([]Build, error) {
 		for _, target := range cartridge.BuildTargets(d) {
 			entry := Build{
 				Spec: build.Spec{
-					Short: d.Short, Variant: target.Variant, Image: cartridge.StandaloneRepository + d.Short,
+					Short: d.Short, Variant: target.Variant, Image: cartridge.ImageRepository + d.Short,
 					Base: normalizeRef(target.Base), Context: contextDir(d.Short, target.Context),
 					Installer: cartridge.NormalizeImage(cartridge.DefaultInstallerImage), Steamcmd: slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
 				},
@@ -113,12 +113,12 @@ func Plan(root string, only string) ([]Build, error) {
 	return builds, nil
 }
 
-// selfReference matches references to the standalone image of a game, which Renovate updates after every build.
+// selfReference matches references to the game image of a game, which Renovate updates after every build.
 func selfReference(short string) *regexp.Regexp {
-	return regexp.MustCompile(`(?:docker\.io/)?` + regexp.QuoteMeta(cartridge.StandaloneRepository+short) + `:[A-Za-z0-9_][A-Za-z0-9._-]*(?:@sha256:[a-f0-9]{64})?`)
+	return regexp.MustCompile(`(?:docker\.io/)?` + regexp.QuoteMeta(cartridge.ImageRepository+short) + `:[A-Za-z0-9_][A-Za-z0-9._-]*(?:@sha256:[a-f0-9]{64})?`)
 }
 
-// fingerprint hashes everything that ends up in a standalone image: the definition (without references to the image
+// fingerprint hashes everything that ends up in a game image: the definition (without references to the image
 // itself, so that the Renovate update of such a reference after a build does not trigger the next build), the base or
 // the build context, the sources of the runner, the generic Dockerfile and the context filter.
 func fingerprint(root string, d *cartridge.Definition, definition []byte, target cartridge.BuildTarget, sources string) (string, error) {

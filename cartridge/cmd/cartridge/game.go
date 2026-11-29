@@ -85,7 +85,7 @@ func checkFile(root string, file string) error {
 // checkBuildContexts requires the build block of catalog definitions and the Dockerfile of every build context.
 func checkBuildContexts(root string, d *cartridge.Definition) error {
 	if d.Build == nil {
-		return errors.New("/build: catalog definitions need a build block (standalone image)")
+		return errors.New("/build: catalog definitions need a build block (game image)")
 	}
 	for _, target := range cartridge.BuildTargets(d) {
 		if target.Context == "" {
@@ -146,7 +146,7 @@ func runRender(args []string) error {
 	return encoder.Encode(plan)
 }
 
-// runBuild builds the standalone image of a catalog definition with the local container engine, tags it
+// runBuild builds the game image of a catalog definition with the local container engine, tags it
 // ipshosting/<short>:dev (<variant tag>-dev for a variant) and prints the command that runs it.
 func runBuild(args []string) error {
 	flags := flag.NewFlagSet("build", flag.ContinueOnError)
@@ -171,7 +171,7 @@ func runBuild(args []string) error {
 	return nil
 }
 
-// buildDev builds the standalone image of a variant ("": the default) of a catalog definition, tagged
+// buildDev builds the game image of a variant ("": the default) of a catalog definition, tagged
 // ipshosting/<short>:dev (<variant tag>-dev for a variant). It returns the image and the value of the variant setting.
 func buildDev(ctx context.Context, engine *build.Engine, d *cartridge.Definition, file string, variant string) (string, string, error) {
 	root, err := catalog.Root(filepath.Dir(file))

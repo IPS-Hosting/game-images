@@ -1,4 +1,4 @@
-# Standalone image ipshosting/<short> of a game definition (cartridge SPEC §10): the base image of the game plus
+# Game image ipshosting/<short> of a game definition (cartridge SPEC §10): the base image of the game plus
 # the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform engine
 # (ipsd) runs the same image with its own start plan.
 #
@@ -71,8 +71,8 @@ RUN ["/usr/local/bin/cartridge", "snapshot-env", "/cartridge/image-env.json"]
 
 LABEL org.opencontainers.image.source="https://github.com/IPS-Hosting/game-images" \
 	org.opencontainers.image.url="https://github.com/IPS-Hosting/game-images/tree/main/games/${SHORT}" \
-	io.ips-hosting.cartridge.fingerprint="${FINGERPRINT}" \
-	io.ips-hosting.cartridge.base-command="${BASE_COMMAND}"
+	com.ips-hosting.cartridge.fingerprint="${FINGERPRINT}" \
+	com.ips-hosting.cartridge.base-command="${BASE_COMMAND}"
 
 ENTRYPOINT ["/usr/local/bin/cartridge", "run"]
 CMD []

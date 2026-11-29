@@ -128,7 +128,7 @@ var limits = func() []limit {
 		atMost("/backupIgnore", 64), atMost("/preconditions", 16), atMost("/run/exec", 256),
 		atMost("/run/tmpfs", 8), atMost("/hooks/postInstall", 32), atMost("/hooks/preStart", 32),
 		atMost("/install/*/extraArgs", 8), between("/settings/*/values", 1, 512),
-		between("/workshop/settings", 1, 8), atMost("/run/env", 64), atMost("/install/*/env", 64),
+		atMost("/run/env", 64), atMost("/install/*/env", 64),
 		between("/config/*/values", 1, 256), between("/run/imageVariants/images", 1, 32),
 		between("/settings/*/validation", 1, inf),
 
@@ -137,7 +137,7 @@ var limits = func() []limit {
 		between("/install/*/extract/stripComponents", 0, 8), between("/query/countLinesSkip", 0, 8),
 		between("/settings/*/generate/length", 4, 256), {path: "/requirements/minCpuThreads", max: 64, exclusiveMin: true},
 		between("/requirements/minRam", 128, 262144), between("/requirements/minDiskspace", 1, 4096),
-		between("/workshop/appId", 1, inf),
+		between("/mods/*/settings", 1, 4), between("/mods/*/steamworkshop/appId", 1, inf),
 
 		between("/run/shell", 1, 16384), between("/install/*/shell", 1, 65536),
 		between("/run/stop/command", 1, 256), between("/query/command", 1, 256), between("/query/countLinesCommand", 1, 256),
@@ -158,7 +158,7 @@ var limits = func() []limit {
 	}
 	for _, p := range []string{"/run/image", "/run/dataPath", "/run/workingDir", "/run/tmpfs/*", "/run/imageVariants/images/*",
 		"/install/*/image", "/install/*/dir", "/install/*/dest", "/config/*/path", "/config/*/createFrom",
-		"/protectedFiles/*/path", "/backupIgnore/*", "/workshop/dir", "/hooks/*/*/*/path", "/hooks/*/*/*/from",
+		"/protectedFiles/*/path", "/backupIgnore/*", "/hooks/*/*/*/path", "/hooks/*/*/*/from",
 		"/hooks/*/*/*/to", "/hooks/*/*/*/target", "/hooks/*/*/*/link"} {
 		l = append(l, atMost(p, 512))
 	}
