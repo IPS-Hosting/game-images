@@ -1,0 +1,73 @@
+package boottest
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/ips-hosting/game-images/cartridge"
+)
+
+const definition = `
+apiVersion: 1
+short: demo
+name: Demo
+run:
+  image: docker.io/library/debian:13@sha256:1111111111111111111111111111111111111111111111111111111111111111
+  exec: [server]
+ports:
+  - { identifier: game, protocol: UDP, default: 27015 }
+  - { identifier: rcon, protocol: TCP, default: 27020 }
+query:
+  protocol: rcon
+  port: rcon
+  passwordSetting: rconPassword
+  command: status
+settings:
+  - key: serverName
+    name: Server name
+    type: STRING
+    validation: { required: true }
+  - key: eula
+    name: EULA
+    type: BOOLEAN
+  - key: rconPassword
+    name: RCON password
+    type: HIDDENSTRING
+preconditions:
+  - check: { setting: eula, truthy: true }
+    severity: error
+    message: Accept the EULA
+`
+
+func parse(t *testing.T) *cartridge.Definition {
+	t.Helper()
+	d, err := cartridge.Parse([]byte(definition))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func TestSettingsFillWhatTheStartNeeds(t *testing.T) {
+	d := parse(t)
+	settings, err := testSettings(d, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if settings["serverName"] != "cartridge-test" || settings["eula"] != "1" || len(settings["rconPassword"]) != 16 {
+		t.Fatalf("unexpected settings %v", settings)
+	}
+
+	// Overrides win, also over the precondition.
+	settings, err = testSettings(d, Options{Settings: map[string]string{"serverName": "x", "eula": "0", "rconPassword": "secret"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if settings["serverName"] != "x" || settings["eula"] != "0" || settings["rconPassword"] != "secret" {
+		t.Fatalf("overrides lost: %v", settings)
+	}
+
+	if _, err := testSettings(d, Options{Settings: map[string]string{"nope": "1"}}); err == nil || !strings.Contains(err.Error(), "nope") {
+		t.Fatalf("expected an error for an unknown setting, got %v", err)
+	}
+}

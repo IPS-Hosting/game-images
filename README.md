@@ -75,6 +75,8 @@ cd ..
 cartridge check games/valheim     # one game (or games/... for all)
 cartridge render games/valheim    # start plan as JSON (-set key=value, -install)
 cartridge build games/valheim     # build ipshosting/valheim:dev with docker or podman, print how to run it
+cartridge test games/valheim      # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
+cartridge import egg egg.json    # draft games/<short>/game.yaml from a Pelican egg, with TODO(import) comments
 cartridge catalog generate        # regenerate the READMEs after a change of a definition
 cartridge catalog check           # everything CI checks
 ```
@@ -82,7 +84,13 @@ cartridge catalog check           # everything CI checks
 Games with steamcmd stages copy steamcmd from `ipshosting/installer`. Until it is published, build it locally first:
 `docker build -t ipshosting/installer:v1 installer/`.
 
-Definitions imported from other catalogs (e.g. Pelican eggs, MIT) record their origin in `source`.
+Definitions imported from other catalogs (e.g. Pelican eggs, MIT) record their origin in `sources`. `cartridge import
+egg` writes such a draft; the TODO(import) comments list what it cannot know (ports, pinned digests, checksums, shell
+logic, German texts).
+
+`cartridge test` needs the game ports free on the machine and passes `STEAM_USERNAME`, `STEAM_PASSWORD` and
+`CURSEFORGE_API_KEY` from the environment when they are set. On Apple silicon the amd64 images run emulated: install and
+start work, timings do not count.
 
 The image of a game is its base image (`build` in the definition) plus the runner (`cartridge`), the definition and the install
 tools ([cartridge/image/Dockerfile](cartridge/image/Dockerfile)). The IPS Hosting platform runs the same images with

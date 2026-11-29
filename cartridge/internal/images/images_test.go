@@ -98,6 +98,7 @@ func TestSourcesHashCoversOnlyTheRuntime(t *testing.T) {
 		"runner/run_test.go": false, "SPEC.md": false, "configfile/testdata/x.xml": false,
 		"types.go": true, "runner/run.go": true, "cmd/cartridge/main.go": true, "image/Dockerfile": true,
 		"internal/configkey/configkey.go": true, "internal/build/build.go": true, "cmd/cartridge/catalog.go": false,
+		"internal/boottest/boottest.go": false, "query/client.go": true,
 	} {
 		write(rel, "b")
 		got, err := sourcesHash(dir)

@@ -9,7 +9,9 @@ Normative specification of the IPS Hosting game definition (`games/<short>/game.
   the game daemon and the runner (`cartridge`). The platform API re-implements only conditions (§5.3), value validation (§7.2),
   the engine table (§1.1) and flag derivation (§8) and must follow this document exactly.
 - CLI (`cmd/cartridge`): per game (a game directory, its `game.yaml` or `games/...`) `check`, `render [-set key=value]
-  [-install]` and `build` (standalone image with docker or podman, prints the run command); for the repository
+  [-install]`, `build` (standalone image with docker or podman, prints the run command) and `test` (builds the image and
+  boot-tests it: start with installation, ready, query, graceful stop, restart, ready, stop), `import egg` (draft from a
+  Pterodactyl/Pelican egg); for the repository
   `catalog check`, `catalog generate` (READMEs, §10), `catalog images [-check]` (pinned image references),
   `catalog plan` and `catalog build` (build matrix and builds, §10), `schema`; in containers `run`, `init`, `hooks`
   and `snapshot-env` (§4, §10). Engines use the Go packages.

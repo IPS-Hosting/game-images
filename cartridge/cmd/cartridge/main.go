@@ -7,6 +7,10 @@
 //	cartridge render [-set k=v] [-install] [path]   print the start (or install) plan as JSON
 //	cartridge build [-variant tag] [path]           build the standalone image locally (docker or podman) and print
 //	                                                the command that runs it
+//	cartridge test [-variant tag] [-set k=v] [path] build and boot-test the image: install, ready, query, stop,
+//	                                                restart
+//	cartridge import egg [-short s] [-ref r] <file|https-url>
+//	                                                draft games/<short>/game.yaml from a Pterodactyl/Pelican egg
 //
 // Catalog (the repository and CI):
 //
@@ -60,6 +64,10 @@ func main() {
 		err = runRender(args)
 	case "build":
 		err = runBuild(args)
+	case "test":
+		err = runTest(args)
+	case "import":
+		err = runImport(args)
 	case "catalog":
 		err = runCatalog(args)
 	case "schema":
@@ -120,6 +128,10 @@ games (path: a game directory, its game.yaml or games/...; default: the working 
   check [path...]                      check definitions
   render [-set k=v] [-install] [path]  print the start or install plan
   build [-variant tag] [path]          build the image locally and print how to run it
+  test [-variant tag] [-set k=v] [-image ref] [-keep] [-json] [path]
+                                       build and boot-test the image (install, ready, query, stop, restart)
+  import egg [-short s] [-ref r] [-stdout] <file|https-url>
+                                       draft games/<short>/game.yaml from a Pelican egg
 
 catalog (repository, CI)
   catalog check | generate | images [-check] | plan [-all] [-only a,b] | build <entry.json>

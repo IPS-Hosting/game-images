@@ -158,25 +158,41 @@ func runBuild(args []string) error {
 	if err != nil {
 		return err
 	}
-	root, err := catalog.Root(filepath.Dir(file))
+	engine, err := build.DetectEngine()
 	if err != nil {
 		return err
 	}
+	image, _, err := buildDev(context.Background(), engine, d, file, *variant)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "\nBuilt %s. Run it with:\n\n", image)
+	fmt.Print(readme.RunCommand(d, engine.Name(), image))
+	return nil
+}
+
+// buildDev builds the standalone image of a variant ("": the default) of a catalog definition, tagged
+// ipshosting/<short>:dev (<variant tag>-dev for a variant). It returns the image and the value of the variant setting.
+func buildDev(ctx context.Context, engine *build.Engine, d *cartridge.Definition, file string, variant string) (string, string, error) {
+	root, err := catalog.Root(filepath.Dir(file))
+	if err != nil {
+		return "", "", err
+	}
 	if !catalog.InCatalog(root, file) {
-		return fmt.Errorf("%s: build needs the definition at games/<short>/game.yaml of the repository", file)
+		return "", "", fmt.Errorf("%s: building needs the definition at games/<short>/game.yaml of the repository", file)
 	}
 	builds, err := images.Plan(root, d.Short)
 	if err != nil {
-		return err
+		return "", "", err
 	}
 	index := slices.IndexFunc(builds, func(b images.Build) bool {
-		if *variant == "" {
+		if variant == "" {
 			return slices.Contains(b.Tags, "latest")
 		}
-		return b.Tags[0] == *variant
+		return b.Tags[0] == variant
 	})
 	if index < 0 {
-		return fmt.Errorf("%s has no variant %q", d.Short, *variant)
+		return "", "", fmt.Errorf("%s has no variant %q", d.Short, variant)
 	}
 	spec := builds[index].Spec
 	tag := "dev"
@@ -184,18 +200,10 @@ func runBuild(args []string) error {
 		tag = spec.Tags[0] + "-dev"
 	}
 	spec.Tags = []string{tag}
-
-	engine, err := build.DetectEngine()
-	if err != nil {
-		return err
+	if err := engine.Build(ctx, root, spec); err != nil {
+		return "", "", err
 	}
-	if err := engine.Build(context.Background(), root, spec); err != nil {
-		return err
-	}
-	image := cartridge.NormalizeImage(spec.Image + ":" + tag)
-	fmt.Fprintf(os.Stderr, "\nBuilt %s. Run it with:\n\n", image)
-	fmt.Print(readme.RunCommand(d, engine.Name(), image))
-	return nil
+	return cartridge.NormalizeImage(spec.Image + ":" + tag), spec.Variant, nil
 }
 
 // singleDefinition parses the one definition of the arguments (default: the working directory).
