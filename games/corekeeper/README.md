@@ -48,7 +48,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `WORLD_MODE` | `0` | World mode: `0`, `1`, `2`, `4` |
 | `MAX_PLAYERS` | `8` | Max players (1–100) |
 | `GAME_ID` |  | Game ID |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports

@@ -4,7 +4,9 @@
 # STATUS: boot-tested (2026-11-27, game2)
 #
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
-# touches the RCON keys inside its OptionSettings tuple, and only when an admin password is set.
+# touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON
+# with it, an empty admin password clears AdminPassword and disables RCON, so a cleared password never
+# keeps working.
 apiVersion: 1
 
 short: palworld
@@ -76,6 +78,16 @@ hooks:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
         pattern: 'RCONPort=[0-9]+'
         replacement: 'RCONPort={{ (.Port "rcon").Container }}'
+    - when: { setting: adminPassword, equals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'AdminPassword="[^"]*"'
+        replacement: 'AdminPassword=""'
+    - when: { setting: adminPassword, equals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'RCONEnabled=(?i:false|true)'
+        replacement: RCONEnabled=False
 
 # Production queried Info + ShowPlayers over RCON; ShowPlayers prints a CSV header plus one line per player.
 query:
@@ -98,34 +110,44 @@ settings:
     validation: { required: true, integer: true, min: 1, max: 32 }
   - key: enableCommunityServer
     name: { de: Community-Server, en: Community server }
-    description: Zeigt den Server in der Liste der Community-Server an.
+    description:
+      de: Zeigt den Server in der Liste der Community-Server an.
+      en: Shows the server in the community server list.
     type: BOOLEAN
     default: '0'
-  # New setting. TODO(M4): the migration fills it from AdminPassword of the existing ini; until then the
-  # hooks above leave existing files untouched and console/query need the setting.
+  # New setting. TODO(M4): the migration fills it from AdminPassword of the existing ini, because an
+  # empty value clears AdminPassword and disables RCON (hooks above).
   - key: adminPassword
     name: { de: Admin-Passwort (RCON), en: Admin password (RCON) }
-    description: Wird als AdminPassword in PalWorldSettings.ini eingetragen und für Konsole und Abfrage über RCON genutzt.
+    description:
+      de: Wird als AdminPassword in PalWorldSettings.ini eingetragen und für Konsole und Abfrage über RCON genutzt. Leer lassen, um RCON zu deaktivieren.
+      en: Written as AdminPassword to PalWorldSettings.ini and used for the console and the RCON query. Leave empty to disable RCON.
     type: HIDDENSTRING
     generate: { length: 20 }
     category: admin
     validation: { pattern: '^[A-Za-z0-9_.!#%&*+=?@-]*$', maxLength: 64 }
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 
 preconditions:
   - check: { setting: adminPassword, notEquals: '' }
     severity: warning
-    message: Ohne Admin-Passwort sind Konsole und Spieleranzeige nicht verfügbar.
+    message:
+      de: Ohne Admin-Passwort sind Konsole und Spieleranzeige nicht verfügbar.
+      en: 'Without an admin password, the console and the player list are not available.'
 
 # Server files from the steamcmd stage (re-downloaded on install); saves are in Pal/Saved/.
 backupIgnore:

@@ -76,36 +76,48 @@ ports:
 
 settings:
   - key: serverName
-    name: Servername
-    description: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+    name: { de: Servername, en: Server name }
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
     type: STRING
     validation: { maxLength: 128 }
   - key: saveName
     name: { de: Spielstand, en: Save name }
-    description: Name des Spielstands (Ordner unter data/Saves). Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+    description:
+      de: Name des Spielstands (Ordner unter data/Saves). Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Name of the save (folder under data/Saves). Leave empty to use the value from ServerHostSettings.json.
     type: STRING
     category: world
     validation: { pattern: '^[^/\\]*$', maxLength: 64 }
   - key: maxConnectedUsers
     name: { de: Maximale Spieler, en: Max players }
-    description: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
     type: NUMBER
     validation: { integer: true, min: 1, max: 128 }
   - key: maxConnectedAdmins
     name: { de: Zusätzliche Admin-Plätze, en: Admin slots }
-    description: Admins, die auch bei vollem Server beitreten dürfen. Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+    description:
+      de: Admins, die auch bei vollem Server beitreten dürfen. Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Admins that can join even when the server is full. Leave empty to use the value from ServerHostSettings.json.
     type: NUMBER
     category: admin
     validation: { integer: true, min: 0, max: 32 }
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 

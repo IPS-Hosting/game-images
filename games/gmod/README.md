@@ -47,19 +47,19 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | Variable | Default | Setting |
 |---|---|---|
 | `SLOTS` | `20` | Slots (1–128) |
-| `TICKRATE` | `66` | Tickrate: `8`, `16`, `33`, `66`, `128` |
+| `TICKRATE` | `66` | Tick rate: `8`, `16`, `33`, `66`, `128` |
 | `GSLT` |  | Game Server Login Token |
-| `GAMEMODE` | `sandbox` | Spielmodus |
-| `MAP` | `gm_construct` | Startkarte |
-| `HOST_WORKSHOP_COLLECTION` |  | Steam-Kollektion (1–) |
-| `NOWORKSHOP` | `0` | Workshop deaktivieren: `1` or `0` |
-| `NOADDONS` | `0` | Addons deaktivieren: `1` or `0` |
-| `INSECURE` | `0` | Valve Anti-Cheat deaktivieren: `1` or `0` |
-| `DISABLELUAREFRESH` | `1` | Lua-Refresh deaktivieren: `1` or `0` |
-| `NOBOTS` | `0` | Bots deaktivieren: `1` or `0` |
-| `USE_X64` | `0` | 64-Bit-Version nutzen: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `GAMEMODE` | `sandbox` | Game mode |
+| `MAP` | `gm_construct` | Start map |
+| `HOST_WORKSHOP_COLLECTION` |  | Steam collection (1–) |
+| `NOWORKSHOP` | `0` | Disable Workshop: `1` or `0` |
+| `NOADDONS` | `0` | Disable addons: `1` or `0` |
+| `INSECURE` | `0` | Disable Valve Anti-Cheat: `1` or `0` |
+| `DISABLELUAREFRESH` | `1` | Disable Lua refresh: `1` or `0` |
+| `NOBOTS` | `0` | Disable bots: `1` or `0` |
+| `USE_X64` | `0` | Use the 64-bit version: `1` or `0` |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

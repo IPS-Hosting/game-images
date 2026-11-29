@@ -55,11 +55,11 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | Variable | Default | Setting |
 |---|---|---|
 | `TYPE` | `BUNGEECORD` | Type: `BUNGEECORD`, `WATERFALL`, `VELOCITY`, `CUSTOM` |
-| `BUNGEE_JAR_URL` |  | Bungee-JAR-URL |
-| `WATERFALL_VERSION` |  | Waterfall-Version |
-| `WATERFALL_BUILD_ID` |  | Waterfall-Build-ID |
-| `VELOCITY_VERSION` |  | Velocity-Version |
-| `VELOCITY_BUILD_ID` |  | Velocity-Build-ID |
+| `BUNGEE_JAR_URL` |  | Bungee JAR URL |
+| `WATERFALL_VERSION` |  | Waterfall version |
+| `WATERFALL_BUILD_ID` |  | Waterfall build ID |
+| `VELOCITY_VERSION` |  | Velocity version |
+| `VELOCITY_BUILD_ID` |  | Velocity build ID |
 
 ## Ports
 

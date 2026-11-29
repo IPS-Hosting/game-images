@@ -53,7 +53,8 @@ type Definition struct {
 	raw any
 }
 
-// I18n is a localized text. In YAML a plain string is shorthand for {de: <string>}.
+// I18n is a localized text in German and English. In YAML a plain string is a text that is the same in both
+// languages (names, terms such as "PvP"); otherwise both de and en are required.
 type I18n struct {
 	De string `yaml:"de" json:"de"`
 	En string `yaml:"en,omitempty" json:"en,omitempty"`
@@ -62,13 +63,16 @@ type I18n struct {
 // UnmarshalYAML accepts a plain string or a {de, en} mapping.
 func (t *I18n) UnmarshalYAML(node *yaml.Node) error {
 	if node.Kind == yaml.ScalarNode {
-		*t = I18n{De: node.Value}
+		*t = I18n{De: node.Value, En: node.Value}
 		return nil
 	}
 	type plain I18n
 	var value plain
 	if err := decodeStrict(node, &value); err != nil {
 		return err
+	}
+	if value.En == "" {
+		return fmt.Errorf("line %d: localized text needs en (English) next to de", node.Line)
 	}
 	*t = I18n(value)
 	return nil

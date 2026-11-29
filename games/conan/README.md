@@ -54,7 +54,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `MAX_PLAYERS` | `40` | Max players (1–70) |
 | `PVP` | `0` | PvP: `1` or `0` |
 | `RCON_PASSWORD` | *generated* | RCON password |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports

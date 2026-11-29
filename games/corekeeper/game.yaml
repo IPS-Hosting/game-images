@@ -112,7 +112,7 @@ settings:
     category: network
     validation: { minLength: 28, maxLength: 64, pattern: '[A-Za-z0-9]+' }
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     type: STRING
     default: public
     category: steamBeta

@@ -9,7 +9,7 @@
   "properties": {
     "apiVersion": { "const": 1 },
     "short": { "type": "string", "pattern": "^[a-z0-9]{1,32}$" },
-    "name": { "$ref": "#/$defs/i18n", "description": "Display name (de required)." },
+    "name": { "$ref": "#/$defs/i18n", "description": "Display name." },
     "description": { "$ref": "#/$defs/i18n", "description": "Factual game description. Omitted: filled from Steam when steamAppId is set." },
     "steamAppId": { "type": "integer", "minimum": 1, "description": "Store app id of the game (not the dedicated server)." },
     "image": { "type": ["string", "null"], "format": "uri", "description": "Logo/cover URL. Omitted or null: keep the platform image." },
@@ -65,13 +65,13 @@
     "template": { "type": "string", "maxLength": 8192, "description": "Go text/template (SPEC §5.1)." },
     "literal": { "type": "string", "maxLength": 512, "pattern": "^[^\\x00]*$", "not": { "pattern": "\\{\\{" } },
     "i18n": {
-      "description": "Localized text. A plain string is shorthand for { de: <string> }.",
+      "description": "Localized text. A plain string is the same text in German and English; otherwise de and en are required.",
       "oneOf": [
         { "type": "string", "maxLength": 4096, "pattern": "\\S" },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["de"],
+          "required": ["de", "en"],
           "properties": {
             "de": { "type": "string", "maxLength": 4096, "pattern": "\\S" },
             "en": { "type": "string", "maxLength": 4096, "pattern": "\\S" }

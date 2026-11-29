@@ -184,7 +184,7 @@ settings:
     category: performance
     validation: { integer: true, min: 20, max: 120 }
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     type: STRING
     default: public
     category: steamBeta

@@ -79,6 +79,12 @@ func TestStandaloneValuesFromTheEnvironment(t *testing.T) {
 	if err != nil || again.Settings["adminToken"] != token {
 		t.Fatalf("generated token changed: %q %v", again.Settings["adminToken"], err)
 	}
+	// An explicitly empty variable keeps the setting empty.
+	t.Setenv("ADMIN_TOKEN", "")
+	if empty, err := standaloneValues(d, root, nil, log); err != nil || empty.Settings["adminToken"] != "" {
+		t.Fatalf("empty variable: %q %v", empty.Settings["adminToken"], err)
+	}
+	_ = os.Unsetenv("ADMIN_TOKEN")
 
 	// A variable with its image value belongs to the base image, not to the user.
 	values, err = standaloneValues(d, root, map[string]string{"SERVER_NAME": "My server"}, log)

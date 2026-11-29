@@ -105,39 +105,49 @@ settings:
     validation: { required: true, minLength: 3, maxLength: 64 }
   - key: maxPlayers
     name: { de: Maximale Spieler, en: Max players }
-    description: Jeder Spieler erhöht den RAM- und CPU-Bedarf des Servers.
+    description:
+      de: Jeder Spieler erhöht den RAM- und CPU-Bedarf des Servers.
+      en: Every player increases the RAM and CPU needs of the server.
     type: NUMBER
     default: '16'
     validation: { integer: true, min: 1, max: 16 }
   - key: gameSettingsPreset
     name: { de: Schwierigkeit, en: Difficulty preset }
-    description: Bei "Benutzerdefiniert" gelten die Werte unter gameSettings in enshrouded_server.json.
+    description:
+      de: Bei "Benutzerdefiniert" gelten die Werte unter gameSettings in enshrouded_server.json.
+      en: 'With "Custom", the values under gameSettings in enshrouded_server.json apply.'
     type: STRINGENUM
     default: Default
     category: gameplay
     values:
-      - { value: Default, label: Standard }
-      - { value: Relaxed, label: Entspannt }
-      - { value: Hard, label: Schwer }
+      - { value: Default, label: { de: Standard, en: Default } }
+      - { value: Relaxed, label: { de: Entspannt, en: Relaxed } }
+      - { value: Hard, label: { de: Schwer, en: Hard } }
       - { value: Survival, label: Survival }
-      - { value: Custom, label: Benutzerdefiniert }
+      - { value: Custom, label: { de: Benutzerdefiniert, en: Custom } }
   - key: adminPassword
     name: { de: Admin-Passwort, en: Admin password }
-    description: Spieler, die dieses Passwort eingeben, können kicken, bannen und alle Inventare und Basen bearbeiten.
+    description:
+      de: Spieler, die dieses Passwort eingeben, können kicken, bannen und alle Inventare und Basen bearbeiten.
+      en: 'Players who enter this password can kick, ban and edit all inventories and bases.'
     type: HIDDENSTRING
     generate: { length: 16 }
     validation: { required: true, minLength: 4, maxLength: 64 }
     category: admin
   - key: friendPassword
     name: { de: Freunde-Passwort, en: Friend password }
-    description: Spieler mit diesem Passwort dürfen Basen bearbeiten und Truhen nutzen, aber nicht erweitern.
+    description:
+      de: Spieler mit diesem Passwort dürfen Basen bearbeiten und Truhen nutzen, aber nicht erweitern.
+      en: 'Players with this password can edit bases and use chests, but not expand bases.'
     type: HIDDENSTRING
     generate: { length: 12 }
     validation: { required: true, minLength: 4, maxLength: 64 }
     category: admin
   - key: guestPassword
     name: { de: Gast-Passwort, en: Guest password }
-    description: Gäste dürfen spielen, aber keine Basen bearbeiten oder fremde Truhen öffnen.
+    description:
+      de: Gäste dürfen spielen, aber keine Basen bearbeiten oder fremde Truhen öffnen.
+      en: 'Guests can play, but cannot edit bases or open other players'' chests.'
     type: HIDDENSTRING
     generate: { length: 12 }
     validation: { required: true, minLength: 4, maxLength: 64 }

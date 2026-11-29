@@ -52,7 +52,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `BACKUP_DIR` |  | Backup directory |
 | `BACKUP_FREQUENCY` |  | Backup interval (minutes) (1–) |
 | `BACKUP_MAX_COUNT` |  | Maximum number of backups (1–) |
-| `CF_MODS` |  | CurseForge-Mods (JSON list, e.g. ["a","b"]) |
+| `CF_MODS` |  | CurseForge mods (JSON list, e.g. ["a","b"]) |
 
 ## Ports
 

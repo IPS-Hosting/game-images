@@ -119,7 +119,7 @@ settings:
     category: mods
     validation: { maxLength: 256 }
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     description: { de: 'z. B. bleeding-edge.', en: 'e.g. bleeding-edge.' }
     type: STRING
     default: public

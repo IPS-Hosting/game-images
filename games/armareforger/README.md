@@ -54,7 +54,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `BATTL_EYE` | `1` | BattlEye: `1` or `0` |
 | `DISABLE_THIRD_PERSON` | `0` | Disable third person: `1` or `0` |
 | `MAX_FPS` | `60` | Max server FPS (20–120) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports

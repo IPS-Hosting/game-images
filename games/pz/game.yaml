@@ -70,13 +70,17 @@ ports:
 settings:
   - key: serverName
     name: { de: Servername (Konfiguration), en: Server config name }
-    description: Name der Server-Konfiguration und des Spielstands (Zomboid/Server/<Name>.ini). Bei einer Änderung startet der Server mit einer neuen Welt.
+    description:
+      de: Name der Server-Konfiguration und des Spielstands (Zomboid/Server/<Name>.ini). Bei einer Änderung startet der Server mit einer neuen Welt.
+      en: Name of the server configuration and the save (Zomboid/Server/<Name>.ini). Changing it starts the server with a new world.
     type: STRING
     default: servertest
     validation: { required: true, pattern: '^[^/\\]{1,64}$' }
   - key: adminUsername
     name: { de: Admin-Benutzername, en: Admin username }
-    description: Wird nur beim ersten Start angelegt.
+    description:
+      de: Wird nur beim ersten Start angelegt.
+      en: Only created on the first start.
     type: STRING
     default: admin
     category: admin
@@ -86,7 +90,9 @@ settings:
   # server then asks for it on the console.
   - key: adminPassword
     name: { de: Admin-Passwort, en: Admin password }
-    description: Wird nur beim ersten Start für den Admin-Account gesetzt.
+    description:
+      de: Wird nur beim ersten Start für den Admin-Account gesetzt.
+      en: Only set for the admin account on the first start.
     type: HIDDENSTRING
     generate: { length: 16 }
     category: admin
@@ -97,7 +103,9 @@ settings:
     default: '1'
   - key: noSteam
     name: { de: Ohne Steam, en: No Steam }
-    description: Startet den Server ohne Steam-Integration, z. B. für Spieler ohne Steam-Version. Steam-Spieler können dann nicht beitreten.
+    description:
+      de: Startet den Server ohne Steam-Integration, z. B. für Spieler ohne Steam-Version. Steam-Spieler können dann nicht beitreten.
+      en: 'Starts the server without Steam integration, e.g. for players without the Steam version. Steam players cannot join then.'
     type: BOOLEAN
     default: '0'
     category: advanced
@@ -107,14 +115,18 @@ settings:
     default: '0'
     category: advanced
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll (z. B. unstable). Beim Wechsel können Server-Dateien überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll (z. B. unstable). Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on (e.g. unstable). Switching branches can overwrite server files.
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 

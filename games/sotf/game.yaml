@@ -136,7 +136,9 @@ settings:
     validation: { required: true, minLength: 3, maxLength: 60 }
   - key: password
     name: { de: Server-Passwort, en: Server password }
-    description: Leer lassen für einen Server ohne Passwort.
+    description:
+      de: Leer lassen für einen Server ohne Passwort.
+      en: Leave empty for a server without a password.
     type: HIDDENSTRING
     validation: { maxLength: 40 }
   - key: maxPlayers
@@ -146,27 +148,31 @@ settings:
     validation: { integer: true, min: 1, max: 8 }
   - key: gameMode
     name: { de: Spielmodus, en: Game mode }
-    description: Gilt nur für neue Spielstände. "Benutzerdefiniert" liest CustomGameModeSettings aus serverconfig/dedicatedserver.cfg.
+    description:
+      de: Gilt nur für neue Spielstände. "Benutzerdefiniert" liest CustomGameModeSettings aus serverconfig/dedicatedserver.cfg.
+      en: Only applies to new saves. "Custom" reads CustomGameModeSettings from serverconfig/dedicatedserver.cfg.
     type: STRINGENUM
     default: Normal
     category: gameplay
     values:
       - { value: Normal }
-      - { value: Hard, label: Schwer }
+      - { value: Hard, label: { de: Schwer, en: Hard } }
       - { value: HardSurvival, label: Hard Survival }
-      - { value: Peaceful, label: Friedlich }
-      - { value: Custom, label: Benutzerdefiniert }
+      - { value: Peaceful, label: { de: Friedlich, en: Peaceful } }
+      - { value: Custom, label: { de: Benutzerdefiniert, en: Custom } }
   - key: saveMode
     name: { de: Spielstand, en: Save mode }
     type: STRINGENUM
     default: Continue
     category: world
     values:
-      - { value: Continue, label: Fortsetzen }
-      - { value: Overwrite, label: Neu beginnen (überschreibt den Slot) }
+      - { value: Continue, label: { de: Fortsetzen, en: Continue } }
+      - { value: Overwrite, label: { de: Neu beginnen (überschreibt den Slot), en: Start over (overwrites the slot) } }
   - key: saveSlot
     name: { de: Speicherplatz, en: Save slot }
-    description: Nummer des Spielstands in serverconfig/Saves. Hochgeladene Spielstände vom PC behalten ihre Nummer.
+    description:
+      de: Nummer des Spielstands in serverconfig/Saves. Hochgeladene Spielstände vom PC behalten ihre Nummer.
+      en: Number of the save in serverconfig/Saves. Saves uploaded from a PC keep their number.
     type: NUMBER
     default: '1'
     validation: { integer: true, min: 1, max: 9999999999 }
@@ -189,13 +195,17 @@ settings:
     category: gameplay
   - key: owners
     name: { de: Besitzer (SteamID64), en: Owners (SteamID64) }
-    description: SteamID64 der Server-Besitzer mit Adminrechten. Wird bei jedem Start nach serverconfig/ownerswhitelist.txt geschrieben.
+    description:
+      de: SteamID64 der Server-Besitzer mit Adminrechten. Wird bei jedem Start nach serverconfig/ownerswhitelist.txt geschrieben.
+      en: SteamID64 of the server owners with admin rights. Written to serverconfig/ownerswhitelist.txt on every start.
     type: STRINGLIST
     default: '[]'
     category: admin
   - key: skipNetworkTest
     name: { de: Netzwerktest überspringen, en: Skip network test }
-    description: Überspringt die Prüfung, ob der Server von außen erreichbar ist.
+    description:
+      de: Überspringt die Prüfung, ob der Server von außen erreichbar ist.
+      en: Skips the check whether the server is reachable from outside.
     type: BOOLEAN
     default: '1'
     category: network

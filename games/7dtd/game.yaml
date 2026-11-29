@@ -181,7 +181,7 @@ settings:
       - { value: '2', label: { de: Nur Fremde, en: Kill strangers only } }
       - { value: '3', label: { de: Alle, en: Kill everyone } }
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     description: { de: 'Steam-Branch, z. B. latest_experimental. Beim Wechsel können Server-Dateien überschrieben werden.', en: 'Steam branch, e.g. latest_experimental. Switching may overwrite server files.' }
     type: STRING
     default: public

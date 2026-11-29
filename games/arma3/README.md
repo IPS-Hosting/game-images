@@ -61,10 +61,10 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `LOAD_MISSION_TO_MEMORY` | `0` | Load mission to memory: `1` or `0` |
 | `USE_X64` | `1` | Use 64-bit server: `1` or `0` |
 | `MODS` |  | Mods (JSON list, e.g. ["a","b"]) |
-| `SERVER_MODS` |  | Server-Mods (JSON list, e.g. ["a","b"]) |
+| `SERVER_MODS` |  | Server mods (JSON list, e.g. ["a","b"]) |
 | `EXTRACT_MOD_KEYS` | `1` | Extract mod keys: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

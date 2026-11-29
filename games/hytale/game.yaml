@@ -103,9 +103,11 @@ ports:
 settings:
   - key: patchline
     name: Patchline
-    description: >-
-      Die Patchline der Server-Dateien. Wird bei der nächsten Installation oder Aktualisierung
-      übernommen.
+    description:
+      de: >-
+        Die Patchline der Server-Dateien. Wird bei der nächsten Installation oder Aktualisierung
+        übernommen.
+      en: The patchline of the server files. Applied on the next install or update.
     type: STRINGENUM
     default: release
     values:
@@ -113,31 +115,39 @@ settings:
       - { value: pre-release, label: Pre-Release }
   - key: ownerName
     name: { de: Besitzername, en: Owner name }
-    description: Der Name des Server-Besitzers.
+    description: { de: Der Name des Server-Besitzers., en: The name of the server owner. }
     type: STRING
     category: admin
     validation: { maxLength: 64 }
   - key: ownerUuid
     name: { de: Besitzer-UUID, en: Owner UUID }
-    description: Die UUID des Hytale Accounts des Server-Besitzers.
+    description:
+      de: Die UUID des Hytale Accounts des Server-Besitzers.
+      en: The UUID of the server owner's Hytale account.
     type: STRING
     category: admin
     validation: { pattern: '[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}' }
   - key: allowOp
     name: { de: OP erlauben, en: Allow OP }
-    description: Erlaubt es Spielern, sich selbst zum Operator zu machen.
+    description:
+      de: Erlaubt es Spielern, sich selbst zum Operator zu machen.
+      en: Allows players to make themselves operator.
     type: BOOLEAN
     default: '0'
     category: admin
   - key: backup
     name: { de: Automatische Backups, en: Automatic backups }
-    description: Ob der Server selbst regelmäßig Backups der Welt erstellt.
+    description:
+      de: Ob der Server selbst regelmäßig Backups der Welt erstellt.
+      en: Whether the server creates regular backups of the world itself.
     type: BOOLEAN
     default: '0'
     category: world
   - key: backupDir
     name: { de: Backup-Verzeichnis, en: Backup directory }
-    description: Das Verzeichnis für die Backups, relativ zum Server-Verzeichnis.
+    description:
+      de: Das Verzeichnis für die Backups, relativ zum Server-Verzeichnis.
+      en: 'The backup directory, relative to the server directory.'
     type: STRING
     category: world
     visibleWhen: { setting: backup, truthy: true }
@@ -157,7 +167,7 @@ settings:
   # TODO(M4): CurseForge mods need an engine feature; hytale stays on the legacy implementation
   #   until then. Declared so that existing values survive; edited on the panel's mods page.
   - key: cfMods
-    name: CurseForge-Mods
+    name: { de: CurseForge-Mods, en: CurseForge mods }
     type: STRINGLIST
     category: mods
     userEditable: false

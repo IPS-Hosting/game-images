@@ -75,28 +75,36 @@ ports:
 
 settings:
   - key: eula
-    name: EULA akzeptieren
-    description: Ich akzeptiere die Endbenutzer-Lizenzvereinbarung des SCP:SL-Servers (https://store.steampowered.com/eula/700330_eula_0).
+    name: { de: EULA akzeptieren, en: Accept the EULA }
+    description:
+      de: Ich akzeptiere die Endbenutzer-Lizenzvereinbarung des SCP:SL-Servers (https://store.steampowered.com/eula/700330_eula_0).
+      en: I accept the end user license agreement of the SCP:SL server (https://store.steampowered.com/eula/700330_eula_0).
     type: BOOLEAN
     # TODO(M4): existing servers accepted the EULA during the legacy first start; the migration
     # sets eula=1 for them.
     default: '0'
   - key: betaBranch
-    name: Beta-Branch
-    description: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/996560/depots/). Beim Wechsel können Server-Dateien überschrieben werden, und eventuell können nur Spieler derselben Branch beitreten.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/996560/depots/). Beim Wechsel können Server-Dateien überschrieben werden, und eventuell können nur Spieler derselben Branch beitreten.
+      en: 'If the server should run on a beta branch, enter its name here (list at https://steamdb.info/app/996560/depots/). Switching branches can overwrite server files, and only players on the same branch may be able to join.'
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 
 preconditions:
   - check: { setting: eula, truthy: true }
     severity: error
-    message: Der Server startet erst, wenn die EULA in den Einstellungen akzeptiert wurde.
+    message:
+      de: Der Server startet erst, wenn die EULA in den Einstellungen akzeptiert wurde.
+      en: The server only starts once the EULA is accepted in the settings.
 
 protectedFiles:
   - { path: /LocalAdmin, readOnly: true }

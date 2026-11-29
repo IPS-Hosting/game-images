@@ -140,6 +140,9 @@ func (v *validator) requireText(at string, text I18n) {
 	if strings.TrimSpace(text.De) == "" {
 		v.add(at, "German text (de) is required")
 	}
+	if strings.TrimSpace(text.En) == "" {
+		v.add(at, "English text (en) is required")
+	}
 }
 
 // literal rejects template syntax in fields that are not templates.

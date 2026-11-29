@@ -48,9 +48,9 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Variable | Default | Setting |
 |---|---|---|
-| `MAX_PLAYERS` | `4` | Maximale Spieler (1–64) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `MAX_PLAYERS` | `4` | Max players (1–64) |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

@@ -49,14 +49,14 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `MODS` |  | Mods (JSON list, e.g. ["a","b"]) |
 | `LIMIT_FPS` | `50` | FPS limit (5–1000) |
 | `USE_X64` | `1` | Use 64-bit client: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Good to know
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
 - The dedicated server needs a Steam login: `STEAM_USERNAME` and `STEAM_PASSWORD` of an account that owns the game and does not ask for a Steam Guard code. They are only used for steamcmd and never reach the game server.
-- Bitte trage die IP Adresse des ARMA Servers ein, mit dem sich der Headless Client verbinden soll.
+- Please enter the IP address of the ARMA server the headless client should connect to.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 2048 MB RAM, 1 CPU thread(s), 20 GB disk space.
 

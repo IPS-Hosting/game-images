@@ -55,7 +55,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `PVP` | `0` | PvP: `1` or `0` |
 | `PAUSE_WHEN_EMPTY` | `1` | Pause when empty: `1` or `0` |
 | `CLUSTER_KEY` | *generated* | Shard key |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
@@ -71,7 +71,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
 - Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/container/.cartridge/generated-settings.json`.
-- Ohne Cluster-Token von Klei startet der Server nicht. Bitte den Token in den Einstellungen hinterlegen.
+- The server does not start without a cluster token from Klei. Please enter the token in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 2048 MB RAM, 2 CPU thread(s), 5 GB disk space.
 

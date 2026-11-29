@@ -86,16 +86,20 @@ ports:
 
 settings:
   - key: betaBranch
-    name: Beta-Branch
-    description: >-
-      Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien
-      überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: >-
+        Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien
+        überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
     type: STRING
     category: steamBeta
     validation: { maxLength: 128, pattern: '[A-Za-z0-9._-]+' }
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
     validation: { maxLength: 255 }

@@ -586,10 +586,16 @@ func TestSettingKeysCaseInsensitiveUnique(t *testing.T) {
 }
 
 func TestI18nShorthand(t *testing.T) {
-	d := mustParse(t, strings.Replace(withRun(base, ""), "name: Test", "name: { de: Test, en: Test EN }", 1))
-	if d.Name.Text("en") != "Test EN" || d.Name.Text("fr") != "Test" || d.Settings[0].Name.De != "Name" {
+	d := mustParse(t, strings.Replace(withRun(base, ""), "name: Test", "name: { de: Test DE, en: Test EN }", 1))
+	if d.Name.Text("en") != "Test EN" || d.Name.Text("de") != "Test DE" {
 		t.Fatalf("unexpected i18n %+v", d.Name)
 	}
+	// A plain string is the same text in both languages.
+	if name := d.Settings[0].Name; name.De != "Name" || name.En != "Name" {
+		t.Fatalf("plain string %+v", name)
+	}
+	// A mapping needs both languages.
+	expectError(t, strings.Replace(withRun(base, ""), "name: Test", "name: { de: Test }", 1), "needs en")
 }
 
 // --- images -------------------------------------------------------------------------------

@@ -91,7 +91,7 @@ settings:
     default: '1'
     category: gameplay
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     description:
       de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
       en: Name of the beta branch the server runs on. Switching may overwrite server files.

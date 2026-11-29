@@ -44,12 +44,12 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Variable | Default | Setting |
 |---|---|---|
-| `SERVER_NAME` |  | Servername |
+| `SERVER_NAME` |  | Server name |
 | `SAVE_NAME` |  | Save name |
 | `MAX_CONNECTED_USERS` |  | Max players (1–128) |
 | `MAX_CONNECTED_ADMINS` |  | Admin slots (0–32) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

@@ -85,7 +85,9 @@ settings:
     validation: { required: true, minLength: 3, maxLength: 64 }
   - key: password
     name: { de: Server-Passwort, en: Server password }
-    description: Leer lassen für einen öffentlichen Server.
+    description:
+      de: Leer lassen für einen öffentlichen Server.
+      en: Leave empty for a public server.
     type: HIDDENSTRING
     validation: { maxLength: 64 }
   - key: maxPlayers
@@ -95,7 +97,9 @@ settings:
     validation: { integer: true, min: 2, max: 64 }
   - key: gslt
     name: Game Server Login Token
-    description: Ohne Token ist der Server nur über die lokale Verbindung erreichbar. Token erstellen unter https://steamcommunity.com/dev/managegameservers (App-ID 730).
+    description:
+      de: Ohne Token ist der Server nur über die lokale Verbindung erreichbar. Token erstellen unter https://steamcommunity.com/dev/managegameservers (App-ID 730).
+      en: 'Without a token, the server is only reachable over a local connection. Create a token at https://steamcommunity.com/dev/managegameservers (app ID 730).'
     type: HIDDENSTRING
     validation: { maxLength: 64 }
   - key: vac
@@ -124,12 +128,14 @@ settings:
     default: '0'
     category: gameplay
     values:
-      - { value: '0', label: Klassisch }
-      - { value: '1', label: Waffenspiele }
-      - { value: '3', label: Benutzerdefiniert }
+      - { value: '0', label: { de: Klassisch, en: Classic } }
+      - { value: '1', label: { de: Waffenspiele, en: Gun game } }
+      - { value: '3', label: { de: Benutzerdefiniert, en: Custom } }
   - key: gameMode
     name: { de: Spielmodus, en: Game mode }
-    description: 'Klassisch: 0 = Casual, 1 = Competitive, 2 = Wingman. Waffenspiele: 0 = Arms Race, 2 = Deathmatch.'
+    description:
+      de: 'Klassisch: 0 = Casual, 1 = Competitive, 2 = Wingman. Waffenspiele: 0 = Arms Race, 2 = Deathmatch.'
+      en: 'Classic: 0 = Casual, 1 = Competitive, 2 = Wingman. Gun game: 0 = Arms Race, 2 = Deathmatch.'
     type: NUMBERENUM
     default: '1'
     category: gameplay
@@ -139,7 +145,9 @@ settings:
       - { value: '2', label: Wingman / Deathmatch }
   - key: rconPassword
     name: { de: RCON-Passwort, en: RCON password }
-    description: Leer lassen, um RCON zu deaktivieren.
+    description:
+      de: Leer lassen, um RCON zu deaktivieren.
+      en: Leave empty to disable RCON.
     type: HIDDENSTRING
     validation: { maxLength: 64 }
     category: admin
@@ -147,7 +155,9 @@ settings:
 preconditions:
   - check: { setting: gslt, notEquals: '' }
     severity: warning
-    message: Ohne Game Server Login Token erscheint der Server nicht in der Serverliste und Spieler können nur per IP beitreten.
+    message:
+      de: Ohne Game Server Login Token erscheint der Server nicht in der Serverliste und Spieler können nur per IP beitreten.
+      en: 'Without a Game Server Login Token, the server does not appear in the server list and players can only join by IP.'
 
 protectedFiles:
   - { path: /game/bin/**, readOnly: true }

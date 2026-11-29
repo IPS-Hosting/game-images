@@ -48,29 +48,29 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Variable | Default | Setting |
 |---|---|---|
-| `CARTRIDGE_SETTING_HOSTNAME` | `A Rust server` | Servername |
-| `DESCRIPTION` | `Powered by IPS Hosting` | Beschreibung |
+| `CARTRIDGE_SETTING_HOSTNAME` | `A Rust server` | Server name |
+| `DESCRIPTION` | `Powered by IPS Hosting` | Description |
 | `URL` | `https://www.ips-hosting.com` | URL |
-| `HEADER_IMAGE` |  | Header-Bild |
+| `HEADER_IMAGE` |  | Header image |
 | `LOGO_IMAGE` |  | Logo |
-| `GAMEMODE` | `vanilla` | Spielmodus |
+| `GAMEMODE` | `vanilla` | Game mode |
 | `MAX_PLAYERS` | `25` | Slots (1–500) |
-| `TICKRATE` | `30` | Tickrate (15–100) |
-| `SAVE_INTERVAL` | `300` | Speicherintervall (Sekunden) (30–600) |
+| `TICKRATE` | `30` | Tick rate (15–100) |
+| `SAVE_INTERVAL` | `300` | Save interval (seconds) (30–600) |
 | `TAGS` |  | Tags |
-| `LEVEL` | `Procedural Map` | Karte: `Procedural Map`, `Barren`, `Craggy Island`, `Hapis`, `Savas Island` |
-| `WORLD_SIZE` | `3000` | Weltgröße (1000–6000) |
+| `LEVEL` | `Procedural Map` | Map: `Procedural Map`, `Barren`, `Craggy Island`, `Hapis`, `Savas Island` |
+| `WORLD_SIZE` | `3000` | World size (1000–6000) |
 | `SEED` |  | Seed (1–2147483647) |
 | `SALT` |  | Salt (1–2147483647) |
-| `LEVEL_URL` |  | Eigene Karte (URL) |
-| `RCON_PASSWORD` |  | RCON-Passwort |
+| `LEVEL_URL` |  | Custom map (URL) |
+| `RCON_PASSWORD` |  | RCON password |
 | `RCON_WEB` | `1` | RCON Web: `1` or `0` |
-| `DISABLE_RUST_PLUS` | `0` | Rust+ deaktivieren: `1` or `0` |
+| `DISABLE_RUST_PLUS` | `0` | Disable Rust+: `1` or `0` |
 | `CENTRALIZED_BANNING_ENDPOINT` |  | Centralized Banning Endpoint |
-| `CENTRALIZED_BANNING_FAILURE_MODE` | `0` | Centralized Banning Fehlermodus: `0`, `1` |
-| `CENTRALIZED_BANNING_TIMEOUT` | `5` | Centralized Banning Timeout (Sekunden) (1–60) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `CENTRALIZED_BANNING_FAILURE_MODE` | `0` | Centralized banning failure mode: `0`, `1` |
+| `CENTRALIZED_BANNING_TIMEOUT` | `5` | Centralized banning timeout (seconds) (1–60) |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

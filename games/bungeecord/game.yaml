@@ -72,8 +72,10 @@ ports:
 
 settings:
   - key: javaVersion
-    name: Java-Version
-    description: Die Java Version, die der Server nutzen soll.
+    name: { de: Java-Version, en: Java version }
+    description:
+      de: Die Java Version, die der Server nutzen soll.
+      en: The Java version the server uses.
     type: STRINGENUM
     default: '17'
     values:
@@ -83,7 +85,9 @@ settings:
     validation: { required: true }
   - key: type
     name: { de: Typ, en: Type }
-    description: Der Typ des Bungeecord Servers.
+    description:
+      de: Der Typ des Bungeecord Servers.
+      en: The type of the BungeeCord server.
     type: STRINGENUM
     default: BUNGEECORD
     values:
@@ -93,34 +97,44 @@ settings:
       - { value: CUSTOM, label: { de: Eigene JAR, en: Custom JAR } }
     validation: { required: true }
   - key: bungeeJarURL
-    name: Bungee-JAR-URL
-    description: >-
-      Der Link zu einer Bungeecord JAR Datei, welche genutzt werden soll. Wird benötigt, wenn der
-      Typ Custom ausgewählt ist.
+    name: { de: Bungee-JAR-URL, en: Bungee JAR URL }
+    description:
+      de: >-
+        Der Link zu einer Bungeecord JAR Datei, welche genutzt werden soll. Wird benötigt, wenn der
+        Typ Custom ausgewählt ist.
+      en: The link to a BungeeCord JAR file to use. Required when the type Custom is selected.
     type: STRING
     visibleWhen: { setting: type, equals: CUSTOM }
     validation: { maxLength: 2048, pattern: 'https?://\S+' }
   - key: waterfallVersion
-    name: Waterfall-Version
-    description: Die Version von Waterfall, welche installiert werden soll.
+    name: { de: Waterfall-Version, en: Waterfall version }
+    description:
+      de: Die Version von Waterfall, welche installiert werden soll.
+      en: The version of Waterfall to install.
     type: STRING
     visibleWhen: { setting: type, equals: WATERFALL }
     validation: { maxLength: 64 }
   - key: waterfallBuildId
-    name: Waterfall-Build-ID
-    description: Erlaubt es einen bestimmten Build von Waterfall zu installieren.
+    name: { de: Waterfall-Build-ID, en: Waterfall build ID }
+    description:
+      de: Erlaubt es einen bestimmten Build von Waterfall zu installieren.
+      en: Installs a specific build of Waterfall.
     type: STRING
     visibleWhen: { setting: type, equals: WATERFALL }
     validation: { maxLength: 64 }
   - key: velocityVersion
-    name: Velocity-Version
-    description: Die Velocity Version, welche installiert werden soll.
+    name: { de: Velocity-Version, en: Velocity version }
+    description:
+      de: Die Velocity Version, welche installiert werden soll.
+      en: The version of Velocity to install.
     type: STRING
     visibleWhen: { setting: type, equals: VELOCITY }
     validation: { maxLength: 64 }
   - key: velocityBuildId
-    name: Velocity-Build-ID
-    description: Erlaubt es einen bestimmten Build von Velocity zu installieren.
+    name: { de: Velocity-Build-ID, en: Velocity build ID }
+    description:
+      de: Erlaubt es einen bestimmten Build von Velocity zu installieren.
+      en: Installs a specific build of Velocity.
     type: STRING
     visibleWhen: { setting: type, equals: VELOCITY }
     validation: { maxLength: 64 }

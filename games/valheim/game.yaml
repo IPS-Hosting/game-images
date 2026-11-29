@@ -72,64 +72,80 @@ settings:
     default: A Valheim server powered by ips-hosting.com
     validation: { required: true, minLength: 3, maxLength: 255 }
   - key: world
-    name: Welt
-    description: Der Name der Welt
+    name: { de: Welt, en: World }
+    description: { de: Der Name der Welt, en: The name of the world }
     type: STRING
     default: Dedicated
     validation: { required: true, minLength: 3, maxLength: 251 }
   - key: password
-    name: Passwort
-    description: Das Server Passwort. Muss aus mindestens 5 Zeichen bestehen und darf nicht im Server Namen enthalten sein.
+    name: { de: Passwort, en: Password }
+    description:
+      de: Das Server Passwort. Muss aus mindestens 5 Zeichen bestehen und darf nicht im Server Namen enthalten sein.
+      en: The server password. Must be at least 5 characters long and must not be part of the server name.
     type: HIDDENSTRING
     default: '#Change_Me!'
     validation: { required: true, minLength: 5, maxLength: 255 }
   - key: public
-    name: Öffentlich
-    description: Ob der Server in der Serverliste angezeigt wird.
+    name: { de: Öffentlich, en: Public }
+    description:
+      de: Ob der Server in der Serverliste angezeigt wird.
+      en: Whether the server is shown in the server list.
     type: BOOLEAN
     default: '1'
   - key: crossplay
     name: Crossplay
-    description: Erlaubt Spielern von Xbox und Microsoft Store, dem Server beizutreten.
+    description:
+      de: Erlaubt Spielern von Xbox und Microsoft Store, dem Server beizutreten.
+      en: Allows players from Xbox and the Microsoft Store to join the server.
     type: BOOLEAN
     default: '0'
   - key: saveinterval
-    name: Speicherintervall (Sekunden)
+    name: { de: Speicherintervall (Sekunden), en: Save interval (seconds) }
     type: NUMBER
     default: '1800'
     validation: { integer: true, min: 60 }
   - key: backups
-    name: Anzahl Backups
+    name: { de: Anzahl Backups, en: Number of backups }
     type: NUMBER
     default: '4'
     validation: { integer: true, min: 1 }
   - key: backupshort
-    name: Erstes Backup nach (Sekunden)
+    name: { de: Erstes Backup nach (Sekunden), en: First backup after (seconds) }
     type: NUMBER
     default: '7200'
     validation: { integer: true, min: 60 }
   - key: backuplong
-    name: Weitere Backups alle (Sekunden)
+    name:
+      de: Weitere Backups alle (Sekunden)
+      en: Further backups every (seconds)
     type: NUMBER
     default: '43200'
     validation: { integer: true, min: 60 }
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 
 preconditions:
   - check: { setting: password, minLength: 5 }
-    message: Das Server-Passwort muss aus mindestens 5 Zeichen bestehen.
+    message:
+      de: Das Server-Passwort muss aus mindestens 5 Zeichen bestehen.
+      en: The server password must be at least 5 characters long.
   - check: { setting: password, notContains: name }
-    message: Das Server-Passwort darf nicht im Servernamen enthalten sein.
+    message:
+      de: Das Server-Passwort darf nicht im Servernamen enthalten sein.
+      en: The server password must not be part of the server name.
 
 # Server files from the steamcmd stage (re-downloaded on install); saves are in data/.
 backupIgnore:

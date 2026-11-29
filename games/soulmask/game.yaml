@@ -126,7 +126,7 @@ settings:
     category: world
     validation: { integer: true, min: 300, max: 86400 }
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     type: STRING
     default: public
     category: steamBeta

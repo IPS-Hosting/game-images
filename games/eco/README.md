@@ -44,8 +44,8 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Variable | Default | Setting |
 |---|---|---|
-| `BETA_BRANCH` |  | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `BETA_BRANCH` |  | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 | `USER_TOKEN` |  | Server token |
 
 ## Ports

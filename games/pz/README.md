@@ -50,8 +50,8 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `STEAM_VAC` | `1` | VAC enabled: `1` or `0` |
 | `NO_STEAM` | `0` | No Steam: `1` or `0` |
 | `DEBUG` | `0` | Debug mode: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

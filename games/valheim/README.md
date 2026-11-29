@@ -45,16 +45,16 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | Variable | Default | Setting |
 |---|---|---|
 | `NAME` | `A Valheim server powered by ips-hosting.com` | Name |
-| `WORLD` | `Dedicated` | Welt |
-| `PASSWORD` | *set* | Passwort |
-| `PUBLIC` | `1` | Öffentlich: `1` or `0` |
+| `WORLD` | `Dedicated` | World |
+| `PASSWORD` | *set* | Password |
+| `PUBLIC` | `1` | Public: `1` or `0` |
 | `CROSSPLAY` | `0` | Crossplay: `1` or `0` |
-| `SAVEINTERVAL` | `1800` | Speicherintervall (Sekunden) (60–) |
-| `BACKUPS` | `4` | Anzahl Backups (1–) |
-| `BACKUPSHORT` | `7200` | Erstes Backup nach (Sekunden) (60–) |
-| `BACKUPLONG` | `43200` | Weitere Backups alle (Sekunden) (60–) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `SAVEINTERVAL` | `1800` | Save interval (seconds) (60–) |
+| `BACKUPS` | `4` | Number of backups (1–) |
+| `BACKUPSHORT` | `7200` | First backup after (seconds) (60–) |
+| `BACKUPLONG` | `43200` | Further backups every (seconds) (60–) |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 
@@ -68,8 +68,8 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 ## Good to know
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
-- Das Server-Passwort muss aus mindestens 5 Zeichen bestehen.
-- Das Server-Passwort darf nicht im Servernamen enthalten sein.
+- The server password must be at least 5 characters long.
+- The server password must not be part of the server name.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 2048 MB RAM, 1 CPU thread(s), 4 GB disk space.
 

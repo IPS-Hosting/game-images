@@ -65,19 +65,23 @@ ports:
 
 settings:
   - key: maxPlayers
-    name: Maximale Spieler
-    description: Wird beim nächsten Start in Game.ini übernommen, sobald der Server die Datei angelegt hat.
+    name: { de: Maximale Spieler, en: Max players }
+    description:
+      de: Wird beim nächsten Start in Game.ini übernommen, sobald der Server die Datei angelegt hat.
+      en: 'Written to Game.ini on the next start, once the server has created the file.'
     type: NUMBER
     default: '4'
     validation: { integer: true, min: 1, max: 64 }
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll (z. B. experimental).
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll (z. B. experimental).
+      en: Name of the beta branch the server runs on (e.g. experimental).
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
+    name: { de: Beta-Passwort, en: Beta password }
     type: HIDDENSTRING
     category: steamBeta
 

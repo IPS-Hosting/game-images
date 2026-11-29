@@ -183,9 +183,9 @@ settings:
     default: PUBLIC
     category: network
     values:
-      - { value: PUBLIC, label: Öffentlich }
-      - { value: FRIENDS, label: Nur Freunde }
-      - { value: PRIVATE, label: Privat }
+      - { value: PUBLIC, label: { de: Öffentlich, en: Public } }
+      - { value: FRIENDS, label: { de: Nur Freunde, en: Friends only } }
+      - { value: PRIVATE, label: { de: Privat, en: Private } }
   - key: gameMode
     name: { de: Spielmodus, en: Game mode }
     type: STRINGENUM
@@ -193,7 +193,7 @@ settings:
     category: gameplay
     values:
       - { value: Survival }
-      - { value: Creative, label: Kreativ }
+      - { value: Creative, label: { de: Kreativ, en: Creative } }
   - key: enableSaving
     name: { de: Speichern aktiviert, en: Saving enabled }
     type: BOOLEAN
@@ -207,13 +207,13 @@ settings:
     category: world
   - key: experimentalMode
     name: { de: Experimenteller Modus, en: Experimental mode }
-    description: Für Mods erforderlich.
+    description: { de: Für Mods erforderlich., en: Required for mods. }
     type: BOOLEAN
     default: '0'
     category: mods
   - key: ingameScripts
     name: { de: Ingame-Skripte, en: In-game scripts }
-    description: Erlaubt programmierbare Blöcke.
+    description: { de: Erlaubt programmierbare Blöcke., en: Allows programmable blocks. }
     type: BOOLEAN
     default: '0'
     category: gameplay

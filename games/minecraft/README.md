@@ -67,62 +67,62 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | Variable | Default | Setting |
 |---|---|---|
 | `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Fabric`, `Forge`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
-| `MINECRAFT_VERSION` | `LATEST` | Minecraft-Version |
-| `CUSTOM_SERVER` |  | Custom Server |
-| `FABRIC_LAUNCHER_VERSION` |  | Fabric-Launcher-Version |
-| `FABRIC_LOADER_VERSION` |  | Fabric-Loader-Version |
-| `FORGE_VERSION` | `RECOMMENDED` | Forge-Version |
+| `MINECRAFT_VERSION` | `LATEST` | Minecraft version |
+| `CUSTOM_SERVER` |  | Custom server |
+| `FABRIC_LAUNCHER_VERSION` |  | Fabric launcher version |
+| `FABRIC_LOADER_VERSION` |  | Fabric loader version |
+| `FORGE_VERSION` | `RECOMMENDED` | Forge version |
 | `CF_MODPACK` |  | Modpack |
-| `CF_API_KEY` |  | CurseForge-API-Key |
-| `FTB_MODPACK_ID` |  | Modpack-ID (1–) |
-| `FTB_MODPACK_VERSION_ID` |  | Modpack-Versions-ID (1–) |
-| `MODRINTH_MODPACK` |  | Modrinth-Modpack |
+| `CF_API_KEY` |  | CurseForge API key |
+| `FTB_MODPACK_ID` |  | Modpack ID (1–) |
+| `FTB_MODPACK_VERSION_ID` |  | Modpack version ID (1–) |
+| `MODRINTH_MODPACK` |  | Modrinth modpack |
 | `EULA` | `0` | Accept EULA: `1` or `0` |
 | `INIT_HEAP_MEMORY_PERCENTAGE` |  | Initial heap (%) (0–100) |
 | `USE_AIKAR_FLAG` |  | Use Aikar flags: `1` or `0` |
 | `USE_MEOWICE_FLAGS` |  | Use MeowIce flags: `1` or `0` |
-| `MAX_PLAYERS` | `20` | Maximale Spieler (Slots) (1–10000) |
+| `MAX_PLAYERS` | `20` | Max players (slots) (1–10000) |
 | `GAME_MODE` | `survival` | Game Mode: `survival`, `creative`, `adventure`, `spectator` |
-| `FORCE_GAMEMODE` | `0` | Gamemode erzwingen: `1` or `0` |
-| `MOTD` | `A Minecraft server powered by ips-hosting.com` | Nachricht des Tages |
-| `DIFFICULTY` | `easy` | Schwierigkeitsgrad: `peaceful`, `easy`, `normal`, `hard` |
-| `LEVEL` | `world` | Weltname |
-| `LEVEL_TYPE` | `DEFAULT` | Welttyp |
-| `LEVEL_SEED` |  | Level-Seed |
-| `LEVEL_GENERATOR_SETTINGS` |  | Weltgenerator-Einstellungen |
-| `MAX_WORLD_SIZE` | `29999984` | Maximale Weltgröße (1–29999984) |
-| `MAX_BUILD_HEIGHT` | `256` | Maximale Bauhöhe (1–) |
-| `GENERATE_STRUCTURES` | `1` | Strukturen generieren: `1` or `0` |
-| `ALLOW_NETHER` | `1` | Nether erlauben: `1` or `0` |
-| `SPAWN_PROTECTION` | `16` | Spawn-Schutz (0–) |
-| `RESOURCE_PACK` |  | Server-Resource-Pack |
-| `RESOURCE_PACK_SHA1` |  | Server-Resource-Pack-Prüfsumme |
-| `ICON` |  | Server-Icon |
-| `VIEW_DISTANCE` | `10` | Sichtdistanz (2–32) |
-| `SIMULATION_DISTANCE` |  | Simulationsdistanz (2–32) |
-| `MAX_TICK_TIME` | `60000` | Maximale Tick-Zeit (-1–) |
-| `SYNC_CHUNK_WRITES` |  | Synchrones Chunk-Speichern: `1` or `0` |
-| `ENTITY_BROADCAST_RANGE_PERCENTAGE` |  | Entity-Sichtweite (%) (10–1000) |
-| `NETWORK_COMPRESSION_THRESHOLD` |  | Netzwerkkompression ab (Bytes) (-1–) |
+| `FORCE_GAMEMODE` | `0` | Force game mode: `1` or `0` |
+| `MOTD` | `A Minecraft server powered by ips-hosting.com` | Message of the day |
+| `DIFFICULTY` | `easy` | Difficulty: `peaceful`, `easy`, `normal`, `hard` |
+| `LEVEL` | `world` | World name |
+| `LEVEL_TYPE` | `DEFAULT` | World type |
+| `LEVEL_SEED` |  | Level seed |
+| `LEVEL_GENERATOR_SETTINGS` |  | World generator settings |
+| `MAX_WORLD_SIZE` | `29999984` | Max world size (1–29999984) |
+| `MAX_BUILD_HEIGHT` | `256` | Max build height (1–) |
+| `GENERATE_STRUCTURES` | `1` | Generate structures: `1` or `0` |
+| `ALLOW_NETHER` | `1` | Allow Nether: `1` or `0` |
+| `SPAWN_PROTECTION` | `16` | Spawn protection (0–) |
+| `RESOURCE_PACK` |  | Server resource pack |
+| `RESOURCE_PACK_SHA1` |  | Server resource pack checksum |
+| `ICON` |  | Server icon |
+| `VIEW_DISTANCE` | `10` | View distance (2–32) |
+| `SIMULATION_DISTANCE` |  | Simulation distance (2–32) |
+| `MAX_TICK_TIME` | `60000` | Max tick time (-1–) |
+| `SYNC_CHUNK_WRITES` |  | Sync chunk writes: `1` or `0` |
+| `ENTITY_BROADCAST_RANGE_PERCENTAGE` |  | Entity broadcast range (%) (10–1000) |
+| `NETWORK_COMPRESSION_THRESHOLD` |  | Network compression threshold (bytes) (-1–) |
 | `USE_NATIVE_TRANSPORT` |  | Native Transport: `1` or `0` |
-| `ONLINE_MODE` | `1` | Online-Modus: `1` or `0` |
+| `ONLINE_MODE` | `1` | Online mode: `1` or `0` |
 | `WHITELIST` | `0` | Whitelist: `1` or `0` |
-| `PREVENT_PROXY_CONNECTIONS` |  | Proxy-Verbindungen verhindern: `1` or `0` |
-| `OP_PERMISSION_LEVEL` |  | OP-Berechtigungsstufe (1–4) |
-| `FUNCTION_PERMISSION_LEVEL` |  | Funktions-Berechtigungsstufe (1–4) |
-| `PLAYER_IDLE_TIMEOUT` |  | AFK-Kick (Minuten) (0–) |
-| `ENABLE_STATUS` |  | Status anzeigen: `1` or `0` |
-| `PVP_ENABLED` | `1` | PvP-Modus: `1` or `0` |
-| `HARDCORE` | `0` | Hardcore-Modus: `1` or `0` |
-| `ALLOW_FLIGHT` | `0` | Flug erlauben: `1` or `0` |
-| `ANNOUNCE_PLAYER_ACHIEVEMENTS` | `1` | Spieler-Achievements ankündigen: `1` or `0` |
-| `ENABLE_COMMAND_BLOCK` | `0` | Command-Blöcke: `1` or `0` |
-| `SPAWN_ANIMALS` | `1` | Tiere spawnen: `1` or `0` |
-| `SPAWN_MONSTERS` | `1` | Monster spawnen: `1` or `0` |
-| `SPAWN_NP_CS` | `1` | NPCs spawnen: `1` or `0` |
+| `PREVENT_PROXY_CONNECTIONS` |  | Prevent proxy connections: `1` or `0` |
+| `OP_PERMISSION_LEVEL` |  | Operator permission level (1–4) |
+| `FUNCTION_PERMISSION_LEVEL` |  | Function permission level (1–4) |
+| `PLAYER_IDLE_TIMEOUT` |  | AFK kick (minutes) (0–) |
+| `ENABLE_STATUS` |  | Show status: `1` or `0` |
+| `PVP_ENABLED` | `1` | PvP: `1` or `0` |
+| `HARDCORE` | `0` | Hardcore: `1` or `0` |
+| `ALLOW_FLIGHT` | `0` | Allow flight: `1` or `0` |
+| `ANNOUNCE_PLAYER_ACHIEVEMENTS` | `1` | Announce player achievements: `1` or `0` |
+| `ENABLE_COMMAND_BLOCK` | `0` | Command blocks: `1` or `0` |
+| `SPAWN_ANIMALS` | `1` | Spawn animals: `1` or `0` |
+| `SPAWN_MONSTERS` | `1` | Spawn monsters: `1` or `0` |
+| `SPAWN_NP_CS` | `1` | Spawn NPCs: `1` or `0` |
 | `SNOOPER` | `1` | Snooper: `1` or `0` |
-| `RCON_ENABLED` | `0` | Rcon: `1` or `0` |
-| `RCON_PASSWORD` |  | RCON-Passwort |
+| `RCON_ENABLED` | `0` | RCON: `1` or `0` |
+| `RCON_PASSWORD` |  | RCON password |
 
 ## Ports
 

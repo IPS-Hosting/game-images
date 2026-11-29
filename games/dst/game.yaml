@@ -166,7 +166,7 @@ settings:
     generate: { length: 24 }
     userEditable: false
   - key: betaBranch
-    name: Beta-Branch
+    name: { de: Beta-Branch, en: Beta branch }
     type: STRING
     default: public
     category: steamBeta
@@ -216,7 +216,9 @@ config:
 preconditions:
   - check: { setting: clusterToken, matches: '\S' }
     severity: error
-    message: Ohne Cluster-Token von Klei startet der Server nicht. Bitte den Token in den Einstellungen hinterlegen.
+    message:
+      de: Ohne Cluster-Token von Klei startet der Server nicht. Bitte den Token in den Einstellungen hinterlegen.
+      en: The server does not start without a cluster token from Klei. Please enter the token in the settings.
 
 protectedFiles:
   - { path: /DoNotStarveTogether/config/server/cluster_token.txt, hidden: true }

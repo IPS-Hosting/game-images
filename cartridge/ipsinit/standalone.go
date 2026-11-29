@@ -337,7 +337,8 @@ func generateSettings(d *cartridge.Definition, root *os.Root, settings map[strin
 	changed := false
 	resolved := cartridge.ResolveSettings(d, cartridge.Values{Settings: settings})
 	for _, setting := range d.Settings {
-		if setting.Generate == nil || resolved[setting.Key] != "" {
+		// A variable set to an empty value keeps the setting empty (for example no admin password).
+		if _, set := settings[setting.Key]; setting.Generate == nil || set || resolved[setting.Key] != "" {
 			continue
 		}
 		value, ok := generated[setting.Key]

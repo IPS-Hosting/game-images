@@ -57,8 +57,9 @@ file to this repository: no daemon, API or frontend release.
 
 ### 2.1 Localized text
 
-`{ de, en? }`; a plain string is shorthand for `{ de: <string> }`. German is required, English falls back
-to German. Texts must not be blank.
+`{ de, en }`: every text is German and English. The platform panel shows German, the generated READMEs and the
+Docker Hub descriptions show English. A plain string is a text that is the same in both languages (game names,
+terms such as `PvP`). Texts must not be blank.
 
 ### 2.2 Sources
 

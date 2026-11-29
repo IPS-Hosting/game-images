@@ -137,68 +137,88 @@ ports:
 
 settings:
   - key: hostname
-    name: Servername
-    description: Der Name des Servers, wie er in der Serverliste angezeigt wird.
+    name: { de: Servername, en: Server name }
+    description:
+      de: Der Name des Servers, wie er in der Serverliste angezeigt wird.
+      en: The name of the server as shown in the server list.
     type: STRING
     default: A Rust server
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: description
-    name: Beschreibung
-    description: Die Beschreibung des Servers, die beim Verbinden angezeigt wird.
+    name: { de: Beschreibung, en: Description }
+    description:
+      de: Die Beschreibung des Servers, die beim Verbinden angezeigt wird.
+      en: 'The description of the server, shown when connecting.'
     type: MULTILINESTRING
     default: Powered by IPS Hosting
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: url
     name: URL
-    description: Die Webseite des Servers.
+    description: { de: Die Webseite des Servers., en: The website of the server. }
     type: STRING
     default: https://www.ips-hosting.com
     validation: { maxLength: 255, pattern: 'https?://\S+' }
   - key: headerImage
-    name: Header-Bild
-    description: URL eines Bildes, das als Header in der Serverliste angezeigt wird.
+    name: { de: Header-Bild, en: Header image }
+    description:
+      de: URL eines Bildes, das als Header in der Serverliste angezeigt wird.
+      en: URL of an image shown as the header in the server list.
     type: STRING
     validation: { maxLength: 255, pattern: 'https?://\S+' }
   - key: logoImage
     name: Logo
-    description: URL eines Bildes, das als Logo in der Serverliste angezeigt wird.
+    description:
+      de: URL eines Bildes, das als Logo in der Serverliste angezeigt wird.
+      en: URL of an image shown as the logo in the server list.
     type: STRING
     validation: { maxLength: 255, pattern: 'https?://\S+' }
   - key: gamemode
-    name: Spielmodus
-    description: Der Spielmodus des Servers (z. B. vanilla, softcore, hardcore).
+    name: { de: Spielmodus, en: Game mode }
+    description:
+      de: Der Spielmodus des Servers (z. B. vanilla, softcore, hardcore).
+      en: 'The game mode of the server (e.g. vanilla, softcore, hardcore).'
     type: STRING
     default: vanilla
     category: gameplay
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: maxPlayers
     name: Slots
-    description: Die maximale Anzahl Spieler, die dem Server beitreten können.
+    description:
+      de: Die maximale Anzahl Spieler, die dem Server beitreten können.
+      en: The maximum number of players that can join the server.
     type: NUMBER
     default: '25'
     validation: { required: true, integer: true, min: 1, max: 500 }
   - key: tickrate
-    name: Tickrate
-    description: Die Tickrate des Servers. Muss zwischen 15 und 100 liegen.
+    name: { de: Tickrate, en: Tick rate }
+    description:
+      de: Die Tickrate des Servers. Muss zwischen 15 und 100 liegen.
+      en: The tick rate of the server. Must be between 15 and 100.
     type: NUMBER
     default: '30'
     category: performance
     validation: { required: true, integer: true, min: 15, max: 100 }
   - key: saveInterval
-    name: Speicherintervall (Sekunden)
-    description: Wie oft der Server die Welt speichert.
+    name: { de: Speicherintervall (Sekunden), en: Save interval (seconds) }
+    description:
+      de: Wie oft der Server die Welt speichert.
+      en: How often the server saves the world.
     type: NUMBER
     default: '300'
     category: performance
     validation: { required: true, integer: true, min: 30, max: 600 }
   - key: tags
     name: Tags
-    description: Kommagetrennte Tags für die Serverliste, z. B. monthly,vanilla,eu (https://wiki.facepunch.com/rust/server-browser-tags).
+    description:
+      de: Kommagetrennte Tags für die Serverliste, z. B. monthly,vanilla,eu (https://wiki.facepunch.com/rust/server-browser-tags).
+      en: 'Comma-separated tags for the server list, e.g. monthly,vanilla,eu (https://wiki.facepunch.com/rust/server-browser-tags).'
     type: STRING
     validation: { maxLength: 255, pattern: '\S*' }
   - key: level
-    name: Karte
-    description: Die Karte, die der Server lädt. Wird ignoriert, wenn eine eigene Karte (URL) gesetzt ist.
+    name: { de: Karte, en: Map }
+    description:
+      de: Die Karte, die der Server lädt. Wird ignoriert, wenn eine eigene Karte (URL) gesetzt ist.
+      en: The map the server loads. Ignored when a custom map (URL) is set.
     type: STRINGENUM
     default: Procedural Map
     category: world
@@ -209,78 +229,104 @@ settings:
       - { value: Hapis }
       - { value: Savas Island }
   - key: worldSize
-    name: Weltgröße
-    description: Die Kartengröße in Metern (nur bei generierten Karten).
+    name: { de: Weltgröße, en: World size }
+    description:
+      de: Die Kartengröße in Metern (nur bei generierten Karten).
+      en: The map size in meters (generated maps only).
     type: NUMBER
     default: '3000'
     category: world
     validation: { required: true, integer: true, min: 1000, max: 6000 }
   - key: seed
     name: Seed
-    description: Wird zum Generieren der Karte verwendet. Leer lassen für einen zufälligen Seed.
+    description:
+      de: Wird zum Generieren der Karte verwendet. Leer lassen für einen zufälligen Seed.
+      en: Used to generate the map. Leave empty for a random seed.
     type: NUMBER
     category: world
     validation: { integer: true, min: 1, max: 2147483647 }
   - key: salt
     name: Salt
-    description: Wird zum Generieren von Ressourcen-Spawns und mehr verwendet.
+    description:
+      de: Wird zum Generieren von Ressourcen-Spawns und mehr verwendet.
+      en: Used to generate resource spawns and more.
     type: NUMBER
     category: world
     validation: { integer: true, min: 1, max: 2147483647 }
   - key: levelUrl
-    name: Eigene Karte (URL)
-    description: Download-URL einer eigenen Karte (.map). Ersetzt Karte, Weltgröße, Seed und Salt.
+    name: { de: Eigene Karte (URL), en: Custom map (URL) }
+    description:
+      de: Download-URL einer eigenen Karte (.map). Ersetzt Karte, Weltgröße, Seed und Salt.
+      en: 'Download URL of a custom map (.map). Replaces map, world size, seed and salt.'
     type: STRING
     category: world
     validation: { maxLength: 1024, pattern: 'https?://\S+' }
   - key: rconPassword
-    name: RCON-Passwort
-    description: Leer lassen, um RCON zu deaktivieren.
+    name: { de: RCON-Passwort, en: RCON password }
+    description:
+      de: Leer lassen, um RCON zu deaktivieren.
+      en: Leave empty to disable RCON.
     type: HIDDENSTRING
     category: admin
     validation: { maxLength: 64 }
   - key: rconWeb
     name: RCON Web
-    description: Ob RCON über WebSocket (rcon.web) statt über das Source-RCON-Protokoll laufen soll.
+    description:
+      de: Ob RCON über WebSocket (rcon.web) statt über das Source-RCON-Protokoll laufen soll.
+      en: Whether RCON runs over WebSocket (rcon.web) instead of the Source RCON protocol.
     type: BOOLEAN
     default: '1'
     category: admin
   - key: disableRustPlus
-    name: Rust+ deaktivieren
-    description: Deaktiviert die Rust+ Companion App.
+    name: { de: Rust+ deaktivieren, en: Disable Rust+ }
+    description:
+      de: Deaktiviert die Rust+ Companion App.
+      en: Disables the Rust+ companion app.
     type: BOOLEAN
     default: '0'
     category: advanced
   - key: centralizedBanningEndpoint
     name: Centralized Banning Endpoint
-    description: URL eines Centralized-Banning-Dienstes (https://wiki.facepunch.com/rust/centralized-banning).
+    description:
+      de: URL eines Centralized-Banning-Dienstes (https://wiki.facepunch.com/rust/centralized-banning).
+      en: URL of a centralized banning service (https://wiki.facepunch.com/rust/centralized-banning).
     type: STRING
     category: admin
     validation: { maxLength: 1024, pattern: 'https?://\S+' }
   - key: centralizedBanningFailureMode
-    name: Centralized Banning Fehlermodus
-    description: Verhalten, wenn der Dienst nicht erreichbar ist (0 = Spieler zulassen, 1 = Spieler abweisen).
+    name:
+      de: Centralized Banning Fehlermodus
+      en: Centralized banning failure mode
+    description:
+      de: Verhalten, wenn der Dienst nicht erreichbar ist (0 = Spieler zulassen, 1 = Spieler abweisen).
+      en: 'What happens when the service is unreachable (0 = allow players, 1 = reject players).'
     type: NUMBERENUM
     default: '0'
     category: admin
     values:
-      - { value: '0', label: Zulassen }
-      - { value: '1', label: Abweisen }
+      - { value: '0', label: { de: Zulassen, en: Allow } }
+      - { value: '1', label: { de: Abweisen, en: Reject } }
   - key: centralizedBanningTimeout
-    name: Centralized Banning Timeout (Sekunden)
+    name:
+      de: Centralized Banning Timeout (Sekunden)
+      en: Centralized banning timeout (seconds)
     type: NUMBER
     default: '5'
     category: admin
     validation: { integer: true, min: 1, max: 60 }
   - key: betaBranch
-    name: Beta-Branch
-    description: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/258550/depots/). Beim Wechsel können Server-Dateien überschrieben werden.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/258550/depots/). Beim Wechsel können Server-Dateien überschrieben werden.
+      en: 'If the server should run on a beta branch, enter its name here (list at https://steamdb.info/app/258550/depots/). Switching branches can overwrite server files.'
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 

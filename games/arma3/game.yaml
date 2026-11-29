@@ -104,70 +104,92 @@ ports:
 settings:
   - key: basicConfig
     name: { de: Basic-Config-Datei, en: Basic config file }
-    description: Der Name der Basic Config Datei.
+    description:
+      de: Der Name der Basic Config Datei.
+      en: The name of the basic config file.
     type: STRING
     default: basic.cfg
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: config
     name: { de: Config-Datei, en: Server config file }
-    description: Der Name der Config Datei.
+    description: { de: Der Name der Config Datei., en: The name of the config file. }
     type: STRING
     default: server.cfg
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: profileName
     name: { de: Profilname, en: Profile name }
-    description: Der Name des Profils, das vom Server geladen wird.
+    description:
+      de: Der Name des Profils, das vom Server geladen wird.
+      en: The name of the profile the server loads.
     type: STRING
     default: server
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: limitFPS
     name: { de: FPS limitieren, en: FPS limit }
-    description: Limitiert die FPS des Servers. Muss zwischen 5 und 1000 FPS liegen.
+    description:
+      de: Limitiert die FPS des Servers. Muss zwischen 5 und 1000 FPS liegen.
+      en: Limits the FPS of the server. Must be between 5 and 1000 FPS.
     type: NUMBER
     default: '50'
     category: performance
     validation: { required: true, integer: true, min: 5, max: 1000 }
   - key: autoInit
     name: Auto Init
-    description: Dadurch wird die Mission direkt nach dem Starten des Servers initialisiert. In der server.cfg muss der Parameter Persistent=1 gesetzt sein und es dürfen keine Missionsparameter verwendet werden.
+    description:
+      de: Dadurch wird die Mission direkt nach dem Starten des Servers initialisiert. In der server.cfg muss der Parameter Persistent=1 gesetzt sein und es dürfen keine Missionsparameter verwendet werden.
+      en: Initializes the mission right after the server starts. server.cfg must set Persistent=1 and must not use mission parameters.
     type: BOOLEAN
     default: '0'
   - key: loadMissionToMemory
     name: { de: Mission in Arbeitsspeicher laden, en: Load mission to memory }
-    description: Lädt die Mission in den Arbeitsspeicher, sobald der erste Client sie herunterlädt. Weitere Clients bekommen sie dann ohne zusätzliche CPU-Last, der Arbeitsspeicherbedarf steigt etwas.
+    description:
+      de: Lädt die Mission in den Arbeitsspeicher, sobald der erste Client sie herunterlädt. Weitere Clients bekommen sie dann ohne zusätzliche CPU-Last, der Arbeitsspeicherbedarf steigt etwas.
+      en: 'Loads the mission into memory as soon as the first client downloads it. Further clients then get it without extra CPU load, at the cost of slightly more memory.'
     type: BOOLEAN
     default: '0'
     category: performance
   - key: useX64
     name: { de: 64-Bit-Version nutzen, en: Use 64-bit server }
-    description: Wenn aktiviert, wird die 64 Bit Version des ARMA 3 Servers genutzt, welche in Version 2.0 hinzugefügt wurde.
+    description:
+      de: Wenn aktiviert, wird die 64 Bit Version des ARMA 3 Servers genutzt, welche in Version 2.0 hinzugefügt wurde.
+      en: 'Uses the 64-bit version of the ARMA 3 server, added in version 2.0.'
     type: BOOLEAN
     default: '1'
   - key: mods
     name: Mods
-    description: Die Mods, welche vom Server und von allen Clients geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @ace) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+    description:
+      de: Die Mods, welche vom Server und von allen Clients geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @ace) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+      en: 'The mods loaded by the server and all clients. Own mods go into the /mods folder; enter the name of the mod folder here (e.g. @ace). Numbers are treated as Steam Workshop IDs, downloaded and kept up to date automatically.'
     type: STRINGLIST
     category: mods
   - key: serverMods
-    name: Server-Mods
-    description: Die Mods, welche nur vom Server geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @myservermod) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+    name: { de: Server-Mods, en: Server mods }
+    description:
+      de: Die Mods, welche nur vom Server geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @myservermod) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+      en: 'The mods loaded only by the server. Own mods go into the /mods folder; enter the name of the mod folder here (e.g. @myservermod). Numbers are treated as Steam Workshop IDs, downloaded and kept up to date automatically.'
     type: STRINGLIST
     category: mods
   - key: extractModKeys
     name: { de: Mod-Keys extrahieren, en: Extract mod keys }
-    description: Ob die Keys (.bikey) von Mods automatisch extrahiert und im keys Ordner abgelegt werden sollen.
+    description:
+      de: Ob die Keys (.bikey) von Mods automatisch extrahiert und im keys Ordner abgelegt werden sollen.
+      en: Whether the keys (.bikey) of mods are extracted into the keys folder automatically.
     type: BOOLEAN
     default: '1'
     category: mods
   - key: betaBranch
-    name: Beta-Branch
-    description: Name der Beta Branch, auf der der Server laufen soll (Liste unter https://steamdb.info/app/233780/depots/). Beim Wechsel können Server-Dateien überschrieben werden und eventuell können nur Spieler derselben Branch beitreten.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll (Liste unter https://steamdb.info/app/233780/depots/). Beim Wechsel können Server-Dateien überschrieben werden und eventuell können nur Spieler derselben Branch beitreten.
+      en: 'Name of the beta branch the server runs on (list at https://steamdb.info/app/233780/depots/). Switching branches can overwrite server files, and only players on the same branch may be able to join.'
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 

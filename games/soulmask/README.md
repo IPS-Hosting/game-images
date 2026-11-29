@@ -52,7 +52,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `PVP` | `0` | PvP: `1` or `0` |
 | `SAVE_INTERVAL` | `600` | Save interval (seconds) (60–3600) |
 | `BACKUP_INTERVAL` | `900` | Backup interval (seconds) (300–86400) |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports

@@ -48,20 +48,20 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Variable | Default | Setting |
 |---|---|---|
-| `SESSION_NAME` | `ARK: Survival Evolved [ips-hosting.com]` | Servername |
+| `SESSION_NAME` | `ARK: Survival Evolved [ips-hosting.com]` | Server name |
 | `SLOTS` | `8` | Slots (1–127) |
-| `SERVER_PASSWORD` |  | Server-Passwort |
-| `MAP` | `TheIsland` | Karte |
-| `FORCE_ALLOW_CAVE_FLYERS` | `0` | Flugsaurier in Höhlen erlauben: `1` or `0` |
-| `ALLOW_FLYER_CARRY_PV_E` | `0` | Flugsaurier dürfen im PvE tragen: `1` or `0` |
+| `SERVER_PASSWORD` |  | Server password |
+| `MAP` | `TheIsland` | Map |
+| `FORCE_ALLOW_CAVE_FLYERS` | `0` | Allow flyers in caves: `1` or `0` |
+| `ALLOW_FLYER_CARRY_PV_E` | `0` | Flyers can carry in PvE: `1` or `0` |
 | `MODS` |  | Mods (JSON list, e.g. ["a","b"]) |
-| `SERVER_ADMIN_PASSWORD` |  | Admin-Passwort |
-| `RCON_ENABLED` | `0` | RCON aktivieren: `1` or `0` |
-| `SERVERGAMELOG` | `0` | Server-Game-Log: `1` or `0` |
-| `SERVERGAMELOGINCLUDETRIBELOGS` | `0` | Tribe-Logs im Server-Game-Log: `1` or `0` |
-| `NO_BATTLEYE` | `0` | BattlEye deaktivieren: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
-| `BETA_PASSWORD` |  | Beta-Passwort |
+| `SERVER_ADMIN_PASSWORD` |  | Admin password |
+| `RCON_ENABLED` | `0` | Enable RCON: `1` or `0` |
+| `SERVERGAMELOG` | `0` | Server game log: `1` or `0` |
+| `SERVERGAMELOGINCLUDETRIBELOGS` | `0` | Tribe logs in the server game log: `1` or `0` |
+| `NO_BATTLEYE` | `0` | Disable BattlEye: `1` or `0` |
+| `BETA_BRANCH` | `public` | Beta branch |
+| `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
 

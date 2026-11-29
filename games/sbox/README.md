@@ -48,7 +48,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `GAME` | `facepunch.sandbox` | Game |
 | `MAP` | `facepunch.flatgrass` | Map |
 | `GSLT` |  | Game Server Login Token |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports

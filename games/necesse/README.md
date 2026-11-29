@@ -47,7 +47,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `PASSWORD` |  | Server password |
 | `MOTD` |  | Message of the day |
 | `PAUSE_WHEN_EMPTY` | `1` | Pause when empty: `1` or `0` |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 
 ## Ports
 

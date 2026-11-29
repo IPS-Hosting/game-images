@@ -52,7 +52,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `MODE` | `Normal` | Difficulty: `Easy`, `Normal`, `Hard` |
 | `PERSPECTIVE` | `Both` | Perspective: `Both`, `First`, `Third`, `Vehicle` |
 | `MOTD` |  | Message of the day |
-| `BETA_BRANCH` | `public` | Beta-Branch |
+| `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 
 ## Ports
@@ -67,7 +67,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 ## Good to know
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
-- Unturned-Internet-Server brauchen einen Game Server Login Token. Bitte den Token in den Einstellungen hinterlegen.
+- Unturned internet servers need a Game Server Login Token. Please enter the token in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 2048 MB RAM, 1 CPU thread(s), 8 GB disk space.
 

@@ -95,7 +95,9 @@ settings:
     validation: { required: true, minLength: 3, maxLength: 64 }
   - key: password
     name: { de: Server-Passwort, en: Server password }
-    description: Leer lassen für einen Server ohne Passwort.
+    description:
+      de: Leer lassen für einen Server ohne Passwort.
+      en: Leave empty for a server without a password.
     type: HIDDENSTRING
     validation: { maxLength: 64 }
   - key: maxPlayers
@@ -105,7 +107,9 @@ settings:
     validation: { integer: true, min: 1, max: 8 }
   - key: adminPassword
     name: { de: Admin-Passwort, en: Admin password }
-    description: Für /AdminLogin im Spiel. Ohne Passwort erhält jeder Spieler mit /AdminLogin Adminrechte.
+    description:
+      de: Für /AdminLogin im Spiel. Ohne Passwort erhält jeder Spieler mit /AdminLogin Adminrechte.
+      en: 'For /AdminLogin in game. Without a password, every player gets admin rights with /AdminLogin.'
     type: HIDDENSTRING
     generate: { length: 16 }
     validation: { maxLength: 64 }
@@ -122,20 +126,26 @@ settings:
     category: gameplay
   - key: resumeProspect
     name: { de: Letzten Prospect fortsetzen, en: Resume last prospect }
-    description: Lädt beim Start automatisch den zuletzt gespielten Prospect.
+    description:
+      de: Lädt beim Start automatisch den zuletzt gespielten Prospect.
+      en: Loads the last played prospect automatically on start.
     type: BOOLEAN
     default: '1'
     category: world
   - key: shutdownIfNotJoinedFor
     name: { de: Zur Lobby ohne Beitritt nach (Sekunden), en: Return to lobby if nobody joins (seconds) }
-    description: Tritt nach dem Start niemand bei, kehrt der Server nach dieser Zeit zur Lobby zurück. -1 = nie.
+    description:
+      de: Tritt nach dem Start niemand bei, kehrt der Server nach dieser Zeit zur Lobby zurück. -1 = nie.
+      en: 'If nobody joins after the start, the server returns to the lobby after this time. -1 = never.'
     type: NUMBER
     default: '300'
     validation: { integer: true, min: -1 }
     category: advanced
   - key: shutdownIfEmptyFor
     name: { de: Zur Lobby wenn leer nach (Sekunden), en: Return to lobby when empty (seconds) }
-    description: Ist der Server leer, kehrt er nach dieser Zeit zur Lobby zurück. -1 = nie.
+    description:
+      de: Ist der Server leer, kehrt er nach dieser Zeit zur Lobby zurück. -1 = nie.
+      en: 'When the server is empty, it returns to the lobby after this time. -1 = never.'
     type: NUMBER
     default: '300'
     validation: { integer: true, min: -1 }
@@ -144,7 +154,9 @@ settings:
 preconditions:
   - check: { setting: adminPassword, notEquals: '' }
     severity: warning
-    message: Ohne Admin-Passwort kann jeder Spieler per /AdminLogin Adminrechte erhalten.
+    message:
+      de: Ohne Admin-Passwort kann jeder Spieler per /AdminLogin Adminrechte erhalten.
+      en: 'Without an admin password, every player can get admin rights with /AdminLogin.'
 
 config:
   - path: Icarus/Saved/Config/WindowsServer/ServerSettings.ini

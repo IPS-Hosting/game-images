@@ -128,13 +128,17 @@ ports:
 settings:
   - key: slots
     name: Slots
-    description: Die Slots bestimmen, wie viele Spieler gleichzeitig auf dem Server spielen können.
+    description:
+      de: Die Slots bestimmen, wie viele Spieler gleichzeitig auf dem Server spielen können.
+      en: The number of players that can play on the server at the same time.
     type: NUMBER
     default: '20'
     validation: { required: true, integer: true, min: 1, max: 128 }
   - key: tickrate
-    name: Tickrate
-    description: Die Tickrate bestimmt, wie oft der Server pro Sekunde Daten berechnet. Ein höherer Wert sorgt für ein flüssigeres Spielerlebnis, braucht aber auch mehr Leistung.
+    name: { de: Tickrate, en: Tick rate }
+    description:
+      de: Die Tickrate bestimmt, wie oft der Server pro Sekunde Daten berechnet. Ein höherer Wert sorgt für ein flüssigeres Spielerlebnis, braucht aber auch mehr Leistung.
+      en: How many times per second the server updates the game. A higher value makes the game smoother but needs more performance.
     type: NUMBERENUM
     default: '66'
     values:
@@ -145,83 +149,107 @@ settings:
       - { value: '128' }
   - key: gslt
     name: Game Server Login Token
-    description: Ein Game Server Login Token identifiziert einen Server. Dadurch bleibt der Server auch nach einem IP-Wechsel in den Favoriten der Spieler. Er kann unter https://steamcommunity.com/dev/managegameservers (App-ID 4000) erstellt werden.
+    description:
+      de: Ein Game Server Login Token identifiziert einen Server. Dadurch bleibt der Server auch nach einem IP-Wechsel in den Favoriten der Spieler. Er kann unter https://steamcommunity.com/dev/managegameservers (App-ID 4000) erstellt werden.
+      en: 'A Game Server Login Token identifies a server, so it stays in the players'' favorites after an IP change. Create one at https://steamcommunity.com/dev/managegameservers (app ID 4000).'
     type: HIDDENSTRING
     validation: { pattern: '[A-Za-z0-9]{32}' }
   - key: gamemode
-    name: Spielmodus
-    description: Der Spielmodus, der beim Serverstart geladen wird (z. B. sandbox, terrortown, darkrp).
+    name: { de: Spielmodus, en: Game mode }
+    description:
+      de: Der Spielmodus, der beim Serverstart geladen wird (z. B. sandbox, terrortown, darkrp).
+      en: 'The game mode loaded when the server starts (e.g. sandbox, terrortown, darkrp).'
     type: STRING
     default: sandbox
     category: gameplay
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: map
-    name: Startkarte
-    description: Wenn der Server startet, lädt er diese Karte (z. B. gm_construct, gm_flatgrass).
+    name: { de: Startkarte, en: Start map }
+    description:
+      de: Wenn der Server startet, lädt er diese Karte (z. B. gm_construct, gm_flatgrass).
+      en: 'The map the server loads when it starts (e.g. gm_construct, gm_flatgrass).'
     type: STRING
     default: gm_construct
     category: gameplay
     validation: { required: true, minLength: 1, maxLength: 255 }
   - key: host_workshop_collection
-    name: Steam-Kollektion
-    description: Die ID der Steam-Workshop-Kollektion, die der Server herunterlädt und lädt.
+    name: { de: Steam-Kollektion, en: Steam collection }
+    description:
+      de: Die ID der Steam-Workshop-Kollektion, die der Server herunterlädt und lädt.
+      en: The ID of the Steam Workshop collection the server downloads and loads.
     type: NUMBER
     category: mods
     validation: { integer: true, min: 1 }
   - key: noworkshop
-    name: Workshop deaktivieren
-    description: Deaktiviert das Workshop-Addon-System. Es werden keine Addons mehr aus dem Workshop geladen.
+    name: { de: Workshop deaktivieren, en: Disable Workshop }
+    description:
+      de: Deaktiviert das Workshop-Addon-System. Es werden keine Addons mehr aus dem Workshop geladen.
+      en: Disables the Workshop addon system. No addons are loaded from the Workshop.
     type: BOOLEAN
     default: '0'
     category: mods
   - key: noaddons
-    name: Addons deaktivieren
-    description: Deaktiviert das Addon-System. Es werden keine Addons mehr aus dem Dateisystem geladen.
+    name: { de: Addons deaktivieren, en: Disable addons }
+    description:
+      de: Deaktiviert das Addon-System. Es werden keine Addons mehr aus dem Dateisystem geladen.
+      en: Disables the addon system. No addons are loaded from the file system.
     type: BOOLEAN
     default: '0'
     category: mods
   - key: insecure
-    name: Valve Anti-Cheat deaktivieren
-    description: Deaktiviert den Valve Anti-Cheat.
+    name: { de: Valve Anti-Cheat deaktivieren, en: Disable Valve Anti-Cheat }
+    description: { de: Deaktiviert den Valve Anti-Cheat., en: Disables Valve Anti-Cheat. }
     type: BOOLEAN
     default: '0'
     category: advanced
   - key: disableluarefresh
-    name: Lua-Refresh deaktivieren
-    description: Deaktiviert den Lua Auto Refresh. Geänderte Dateien werden erst nach einem Kartenwechsel geladen. Empfohlen für alle Server außer Entwicklungsserver.
+    name: { de: Lua-Refresh deaktivieren, en: Disable Lua refresh }
+    description:
+      de: Deaktiviert den Lua Auto Refresh. Geänderte Dateien werden erst nach einem Kartenwechsel geladen. Empfohlen für alle Server außer Entwicklungsserver.
+      en: Disables the Lua auto refresh. Changed files are only loaded after a map change. Recommended for all servers except development servers.
     type: BOOLEAN
     default: '1'
     category: advanced
   - key: nobots
-    name: Bots deaktivieren
-    description: Deaktiviert die Möglichkeit, Bots zu spawnen.
+    name: { de: Bots deaktivieren, en: Disable bots }
+    description:
+      de: Deaktiviert die Möglichkeit, Bots zu spawnen.
+      en: Disables spawning bots.
     type: BOOLEAN
     default: '0'
     category: advanced
   - key: useX64
-    name: 64-Bit-Version nutzen
-    description: Startet die 64-Bit-Version des Servers (srcds_run_x64). Sie ist nicht in allen Branches vorhanden, z. B. in der Branch x86-64.
+    name: { de: 64-Bit-Version nutzen, en: Use the 64-bit version }
+    description:
+      de: Startet die 64-Bit-Version des Servers (srcds_run_x64). Sie ist nicht in allen Branches vorhanden, z. B. in der Branch x86-64.
+      en: Starts the 64-bit version of the server (srcds_run_x64). It is not available on every branch; the x86-64 branch has it.
     type: BOOLEAN
     # TODO(M4): the production default is 'false' and stored values may be 'true'/'false';
     # the migration maps them to '1'/'0'.
     default: '0'
     category: advanced
   - key: betaBranch
-    name: Beta-Branch
-    description: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/4020/depots/). Beim Wechsel können Server-Dateien überschrieben werden, und eventuell können nur Spieler derselben Branch beitreten.
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/4020/depots/). Beim Wechsel können Server-Dateien überschrieben werden, und eventuell können nur Spieler derselben Branch beitreten.
+      en: 'If the server should run on a beta branch, enter its name here (list at https://steamdb.info/app/4020/depots/). Switching branches can overwrite server files, and only players on the same branch may be able to join.'
     type: STRING
     default: public
     category: steamBeta
   - key: betaPassword
-    name: Beta-Passwort
-    description: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
     type: HIDDENSTRING
     category: steamBeta
 
 preconditions:
   - check: { setting: gslt, notEquals: '' }
     severity: warning
-    message: Ohne Game Server Login Token wird der Server in der Serverliste weit unten angezeigt und verschwindet nach einem IP-Wechsel aus den Favoriten der Spieler.
+    message:
+      de: Ohne Game Server Login Token wird der Server in der Serverliste weit unten angezeigt und verschwindet nach einem IP-Wechsel aus den Favoriten der Spieler.
+      en: 'Without a Game Server Login Token, the server is listed far down in the server list and disappears from the players'' favorites after an IP change.'
 
 protectedFiles:
   - { path: /srcds_run, readOnly: true }

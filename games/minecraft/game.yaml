@@ -182,7 +182,9 @@ settings:
   # General
   - key: type
     name: { de: Typ, en: Type }
-    description: Legt den Typ des Minecraft Servers fest.
+    description:
+      de: Legt den Typ des Minecraft Servers fest.
+      en: The type of the Minecraft server.
     type: STRINGENUM
     default: Vanilla
     values:
@@ -191,92 +193,114 @@ settings:
       - { value: Fabric, label: Fabric }
       - { value: Forge, label: Forge }
       - { value: Sponge, label: Sponge }
-      - { value: CurseForge, label: CurseForge Modpack }
-      - { value: Feed the Beast, label: Feed the Beast Modpack }
-      - { value: Modrinth, label: Modrinth Modpack }
+      - { value: CurseForge, label: { de: CurseForge Modpack, en: CurseForge modpack } }
+      - { value: Feed the Beast, label: { de: Feed the Beast Modpack, en: Feed the Beast modpack } }
+      - { value: Modrinth, label: { de: Modrinth Modpack, en: Modrinth modpack } }
       - { value: GT New Horizons, label: GT New Horizons }
       - { value: Custom, label: { de: Eigene Server JAR, en: Custom server JAR } }
     validation: { required: true }
   - key: minecraftVersion
-    name: Minecraft-Version
-    description: >-
-      Die Minecraft Version, auf der der Server läuft. LATEST aktualisiert den Server bei jedem Start
-      automatisch auf die neueste Version. SNAPSHOT nutzt immer die letzte Snapshot Version. Um z.B.
-      Minecraft Version 1.7.9 zu installieren muss hier 1.7.9 eingetragen werden.
-      Achtung: Das Wechseln auf eine ältere Version kann die Welt beschädigen.
+    name: { de: Minecraft-Version, en: Minecraft version }
+    description:
+      de: >-
+        Die Minecraft Version, auf der der Server läuft. LATEST aktualisiert den Server bei jedem Start
+        automatisch auf die neueste Version. SNAPSHOT nutzt immer die letzte Snapshot Version. Um z.B.
+        Minecraft Version 1.7.9 zu installieren muss hier 1.7.9 eingetragen werden.
+        Achtung: Das Wechseln auf eine ältere Version kann die Welt beschädigen.
+      en: 'The Minecraft version the server runs. LATEST updates the server to the newest version on every start. SNAPSHOT always uses the latest snapshot. To install Minecraft 1.7.9, for example, enter 1.7.9. Note: switching to an older version can damage the world.'
     type: STRING
     default: LATEST
     # Modpacks bring their Minecraft version in their manifest.
     visibleWhen: { not: { setting: type, in: [Custom, CurseForge, Feed the Beast, GT New Horizons, Modrinth] } }
     validation: { maxLength: 64, pattern: '[A-Za-z0-9._-]+' }
   - key: customServer
-    name: Custom Server
-    description: >-
-      Der Name der JAR Datei, die geladen werden soll. Die Datei muss sich im Root-Verzeichnis befinden.
-      Kann auch eine URL zu einer Datei sein, die automatisch beim Start heruntergeladen wird.
+    name: { de: Custom Server, en: Custom server }
+    description:
+      de: >-
+        Der Name der JAR Datei, die geladen werden soll. Die Datei muss sich im Root-Verzeichnis befinden.
+        Kann auch eine URL zu einer Datei sein, die automatisch beim Start heruntergeladen wird.
+      en: The name of the JAR file to load. The file must be in the root directory. Can also be a URL to a file that is downloaded automatically on start.
     type: STRING
     visibleWhen: { setting: type, equals: Custom }
     validation: { maxLength: 2048 }
   - key: fabricLauncherVersion
-    name: Fabric-Launcher-Version
-    description: Die Version des Fabric Launchers. Leer lassen für die neueste Version.
+    name: { de: Fabric-Launcher-Version, en: Fabric launcher version }
+    description:
+      de: Die Version des Fabric Launchers. Leer lassen für die neueste Version.
+      en: The version of the Fabric launcher. Leave empty for the newest version.
     type: STRING
     visibleWhen: { setting: type, equals: Fabric }
     validation: { maxLength: 64 }
   - key: fabricLoaderVersion
-    name: Fabric-Loader-Version
-    description: Die Version des Fabric Loaders. Leer lassen für die neueste Version.
+    name: { de: Fabric-Loader-Version, en: Fabric loader version }
+    description:
+      de: Die Version des Fabric Loaders. Leer lassen für die neueste Version.
+      en: The version of the Fabric loader. Leave empty for the newest version.
     type: STRING
     visibleWhen: { setting: type, equals: Fabric }
     validation: { maxLength: 64 }
   - key: forgeVersion
-    name: Forge-Version
-    description: >-
-      Die Version von Forge, die installiert wird. RECOMMENDED installiert die Version, die für die
-      ausgewählte Minecraft Version empfohlen wird.
+    name: { de: Forge-Version, en: Forge version }
+    description:
+      de: >-
+        Die Version von Forge, die installiert wird. RECOMMENDED installiert die Version, die für die
+        ausgewählte Minecraft Version empfohlen wird.
+      en: The version of Forge to install. RECOMMENDED installs the version recommended for the selected Minecraft version.
     type: STRING
     default: RECOMMENDED
     visibleWhen: { setting: type, equals: Forge }
     validation: { maxLength: 64 }
   - key: cfModpack
     name: Modpack
-    description: >-
-      Die URL der CurseForge Modpack-Seite (https://www.curseforge.com/minecraft/modpacks/…) oder der
-      Slug des Modpacks.
+    description:
+      de: >-
+        Die URL der CurseForge Modpack-Seite (https://www.curseforge.com/minecraft/modpacks/…) oder der
+        Slug des Modpacks.
+      en: The URL of the CurseForge modpack page (https://www.curseforge.com/minecraft/modpacks/…) or the slug of the modpack.
     type: STRING
     visibleWhen: { setting: type, equals: CurseForge }
     validation: { maxLength: 2048 }
   - key: cfApiKey
-    name: CurseForge-API-Key
-    description: Ein eigener CurseForge API Key, der zum Herunterladen des Modpacks genutzt wird.
+    name: { de: CurseForge-API-Key, en: CurseForge API key }
+    description:
+      de: Ein eigener CurseForge API Key, der zum Herunterladen des Modpacks genutzt wird.
+      en: 'Your own CurseForge API key, used to download the modpack.'
     type: HIDDENSTRING
     visibleWhen: { setting: type, equals: CurseForge }
     validation: { maxLength: 256 }
   - key: ftbModpackId
-    name: Modpack-ID
-    description: >-
-      Die ID des FTB Modpacks. Unter https://www.feed-the-beast.com/modpack gibt es eine Liste aller
-      Modpacks. Klicke auf ein Modpack um die ID zu finden.
+    name: { de: Modpack-ID, en: Modpack ID }
+    description:
+      de: >-
+        Die ID des FTB Modpacks. Unter https://www.feed-the-beast.com/modpack gibt es eine Liste aller
+        Modpacks. Klicke auf ein Modpack um die ID zu finden.
+      en: The ID of the FTB modpack. https://www.feed-the-beast.com/modpack lists all modpacks; click a modpack to find its ID.
     type: NUMBER
     visibleWhen: { setting: type, equals: Feed the Beast }
     validation: { integer: true, min: 1 }
   - key: ftbModpackVersionId
-    name: Modpack-Versions-ID
-    description: Die Versions ID des FTB Modpacks (optional). Leer lassen, um die neueste Version zu installieren.
+    name: { de: Modpack-Versions-ID, en: Modpack version ID }
+    description:
+      de: Die Versions ID des FTB Modpacks (optional). Leer lassen, um die neueste Version zu installieren.
+      en: The version ID of the FTB modpack (optional). Leave empty to install the newest version.
     type: NUMBER
     visibleWhen: { setting: type, equals: Feed the Beast }
     validation: { integer: true, min: 1 }
   - key: modrinthModpack
-    name: Modrinth-Modpack
-    description: Der Slug, die ID oder die URL des Modrinth Modpacks.
+    name: { de: Modrinth-Modpack, en: Modrinth modpack }
+    description:
+      de: Der Slug, die ID oder die URL des Modrinth Modpacks.
+      en: 'The slug, ID or URL of the Modrinth modpack.'
     type: STRING
     visibleWhen: { setting: type, equals: Modrinth }
     validation: { maxLength: 2048 }
   - key: javaVersion
-    name: Java-Version
-    description: >-
-      Die Java Version, die der Server nutzen soll. Je nach Typ und Modpack, werden eventuell nur
-      bestimmte Versionen unterstützt.
+    name: { de: Java-Version, en: Java version }
+    description:
+      de: >-
+        Die Java Version, die der Server nutzen soll. Je nach Typ und Modpack, werden eventuell nur
+        bestimmte Versionen unterstützt.
+      en: 'The Java version the server uses. Depending on the type and modpack, only some versions may be supported.'
     type: STRINGENUM
     default: LATEST
     values:
@@ -294,42 +318,54 @@ settings:
     validation: { required: true }
   - key: eula
     name: { de: EULA akzeptieren, en: Accept EULA }
-    description: >-
-      Um den Server zu starten, musst du die Minecraft EULA (https://aka.ms/MinecraftEULA) akzeptieren.
+    description:
+      de: >-
+        Um den Server zu starten, musst du die Minecraft EULA (https://aka.ms/MinecraftEULA) akzeptieren.
+      en: 'To start the server, you must accept the Minecraft EULA (https://aka.ms/MinecraftEULA).'
     type: BOOLEAN
     default: '0'
 
   # Performance
   - key: initHeapMemoryPercentage
     name: { de: Initialer Heap (%), en: Initial heap (%) }
-    description: >-
-      Anteil des maximalen Java Heaps, der beim Start reserviert wird (-Xms). Standard 33,33 %.
-      Ein höherer Wert kann bei großen Modpacks die Leistung verbessern.
+    description:
+      de: >-
+        Anteil des maximalen Java Heaps, der beim Start reserviert wird (-Xms). Standard 33,33 %.
+        Ein höherer Wert kann bei großen Modpacks die Leistung verbessern.
+      en: Share of the maximum Java heap reserved at start (-Xms). Default 33.33 %. A higher value can improve performance with large modpacks.
     type: NUMBER
     category: performance
     validation: { min: 0, max: 100 }
   - key: useAikarFlag
     name: { de: Aikar-Flags nutzen, en: Use Aikar flags }
-    description: Nutzt die von Aikar optimierten JVM Flags für den Garbage Collector.
+    description:
+      de: Nutzt die von Aikar optimierten JVM Flags für den Garbage Collector.
+      en: Uses Aikar's optimized JVM flags for the garbage collector.
     type: BOOLEAN
     category: performance
   - key: useMeowiceFlags
     name: { de: MeowIce-Flags nutzen, en: Use MeowIce flags }
-    description: Nutzt die MeowIce JVM Flags (ab Java 17).
+    description:
+      de: Nutzt die MeowIce JVM Flags (ab Java 17).
+      en: Uses the MeowIce JVM flags (Java 17 and newer).
     type: BOOLEAN
     category: performance
 
   # Server properties
   - key: maxPlayers
-    name: Maximale Spieler (Slots)
-    description: Die maximale Anzahl Spieler, die gleichzeitig auf dem Server sein können.
+    name: { de: Maximale Spieler (Slots), en: Max players (slots) }
+    description:
+      de: Die maximale Anzahl Spieler, die gleichzeitig auf dem Server sein können.
+      en: The maximum number of players on the server at the same time.
     type: NUMBER
     default: '20'
     category: gameplay
     validation: { integer: true, min: 1, max: 10000 }
   - key: gameMode
     name: Game Mode
-    description: Der Spielmodus. Spectator ist erst ab Minecraft 1.8 verfügbar.
+    description:
+      de: Der Spielmodus. Spectator ist erst ab Minecraft 1.8 verfügbar.
+      en: The game mode. Spectator requires Minecraft 1.8 or newer.
     type: STRINGENUM
     default: survival
     category: gameplay
@@ -339,21 +375,27 @@ settings:
       - { value: adventure, label: Adventure }
       - { value: spectator, label: Spectator }
   - key: forceGamemode
-    name: Gamemode erzwingen
-    description: Ob Spieler beim Beitreten automatisch in den eingestellten Spielmodus gesetzt werden.
+    name: { de: Gamemode erzwingen, en: Force game mode }
+    description:
+      de: Ob Spieler beim Beitreten automatisch in den eingestellten Spielmodus gesetzt werden.
+      en: Whether players are put into the configured game mode when they join.
     type: BOOLEAN
     default: '0'
     category: gameplay
   - key: motd
-    name: Nachricht des Tages
-    description: Die Nachricht, die unter dem Server Namen im Server Browser angezeigt wird.
+    name: { de: Nachricht des Tages, en: Message of the day }
+    description:
+      de: Die Nachricht, die unter dem Server Namen im Server Browser angezeigt wird.
+      en: The message shown below the server name in the server browser.
     type: STRING
     default: A Minecraft server powered by ips-hosting.com
     category: general
     validation: { maxLength: 512 }
   - key: difficulty
-    name: Schwierigkeitsgrad
-    description: Bestimmt wie viele Mobs es gibt, wie stark sie sind und wie schnell man Hunger verliert.
+    name: { de: Schwierigkeitsgrad, en: Difficulty }
+    description:
+      de: Bestimmt wie viele Mobs es gibt, wie stark sie sind und wie schnell man Hunger verliert.
+      en: 'How many mobs there are, how strong they are and how fast players get hungry.'
     type: STRINGENUM
     default: easy
     category: gameplay
@@ -363,239 +405,307 @@ settings:
       - { value: normal, label: { de: Normal, en: Normal } }
       - { value: hard, label: { de: Schwer, en: Hard } }
   - key: level
-    name: Weltname
-    description: Der Name der Welt, die geladen wird. Jede Welt hat einen eigenen Ordner.
+    name: { de: Weltname, en: World name }
+    description:
+      de: Der Name der Welt, die geladen wird. Jede Welt hat einen eigenen Ordner.
+      en: The name of the world to load. Every world has its own folder.
     type: STRING
     default: world
     category: world
     validation: { required: true, maxLength: 255, pattern: '[^/\\]+' }
   - key: levelType
-    name: Welttyp
-    description: Der Typ der generierten Welt (z. B. DEFAULT, FLAT, LARGEBIOMES, AMPLIFIED).
+    name: { de: Welttyp, en: World type }
+    description:
+      de: Der Typ der generierten Welt (z. B. DEFAULT, FLAT, LARGEBIOMES, AMPLIFIED).
+      en: 'The type of the generated world (e.g. DEFAULT, FLAT, LARGEBIOMES, AMPLIFIED).'
     type: STRING
     default: DEFAULT
     category: world
     validation: { maxLength: 255 }
   - key: levelSeed
-    name: Level-Seed
-    description: Ein optionaler Seed, mit dem die Welt generiert wird.
+    name: { de: Level-Seed, en: Level seed }
+    description:
+      de: Ein optionaler Seed, mit dem die Welt generiert wird.
+      en: An optional seed used to generate the world.
     type: STRING
     category: world
     validation: { maxLength: 255 }
   - key: levelGeneratorSettings
-    name: Weltgenerator-Einstellungen
-    description: >-
-      Erweiterte Einstellungen für das Generieren der Welt. Greift nur, wenn FLAT, CUSTOMIZED oder
-      BUFFET als Welt Typ ausgewählt ist.
+    name: { de: Weltgenerator-Einstellungen, en: World generator settings }
+    description:
+      de: >-
+        Erweiterte Einstellungen für das Generieren der Welt. Greift nur, wenn FLAT, CUSTOMIZED oder
+        BUFFET als Welt Typ ausgewählt ist.
+      en: 'Advanced settings for generating the world. Only used with the world types FLAT, CUSTOMIZED or BUFFET.'
     type: STRING
     category: world
     validation: { maxLength: 8192 }
   - key: maxWorldSize
-    name: Maximale Weltgröße
-    description: Die maximale Größe der Welt (Radius in Blöcken).
+    name: { de: Maximale Weltgröße, en: Max world size }
+    description:
+      de: Die maximale Größe der Welt (Radius in Blöcken).
+      en: The maximum size of the world (radius in blocks).
     type: NUMBER
     default: '29999984'
     category: world
     validation: { integer: true, min: 1, max: 29999984 }
   - key: maxBuildHeight
-    name: Maximale Bauhöhe
-    description: Die maximale Höhe, in der es erlaubt ist zu Bauen (nur ältere Minecraft Versionen).
+    name: { de: Maximale Bauhöhe, en: Max build height }
+    description:
+      de: Die maximale Höhe, in der es erlaubt ist zu Bauen (nur ältere Minecraft Versionen).
+      en: The maximum height for building (older Minecraft versions only).
     type: NUMBER
     default: '256'
     category: world
     validation: { integer: true, min: 1 }
   - key: generateStructures
-    name: Strukturen generieren
-    description: Ob Strukturen, wie Dörfer generiert werden sollen.
+    name: { de: Strukturen generieren, en: Generate structures }
+    description:
+      de: Ob Strukturen, wie Dörfer generiert werden sollen.
+      en: Whether structures such as villages are generated.
     type: BOOLEAN
     default: '1'
     category: world
   - key: allowNether
-    name: Nether erlauben
-    description: Ob Spieler in den Nether reisen dürfen.
+    name: { de: Nether erlauben, en: Allow Nether }
+    description:
+      de: Ob Spieler in den Nether reisen dürfen.
+      en: Whether players can travel to the Nether.
     type: BOOLEAN
     default: '1'
     category: world
   - key: spawnProtection
-    name: Spawn-Schutz
-    description: Die Größe des Bereichs um den Spawn, in dem nur OPs (ab)bauen können. 0 zum Deaktivieren.
+    name: { de: Spawn-Schutz, en: Spawn protection }
+    description:
+      de: Die Größe des Bereichs um den Spawn, in dem nur OPs (ab)bauen können. 0 zum Deaktivieren.
+      en: The size of the area around the spawn where only operators can build or break blocks. 0 disables it.
     type: NUMBER
     default: '16'
     category: gameplay
     validation: { integer: true, min: 0 }
   - key: resourcePack
-    name: Server-Resource-Pack
-    description: >-
-      Eine URL zu einem Direkt-Download eines Ressourcenpakets. Beim Beitritt werden Spieler gefragt,
-      ob sie das Resource Pack herunterladen möchten.
+    name: { de: Server-Resource-Pack, en: Server resource pack }
+    description:
+      de: >-
+        Eine URL zu einem Direkt-Download eines Ressourcenpakets. Beim Beitritt werden Spieler gefragt,
+        ob sie das Resource Pack herunterladen möchten.
+      en: A direct download URL of a resource pack. Players are asked on join whether they want to download it.
     type: STRING
     category: general
     validation: { maxLength: 2048, pattern: 'https?://\S+' }
   - key: resourcePackSha1
-    name: Server-Resource-Pack-Prüfsumme
-    description: Eine optionale SHA-1 Checksum, um das heruntergeladene Resource Pack zu verifizieren.
+    name: { de: Server-Resource-Pack-Prüfsumme, en: Server resource pack checksum }
+    description:
+      de: Eine optionale SHA-1 Checksum, um das heruntergeladene Resource Pack zu verifizieren.
+      en: An optional SHA-1 checksum to verify the downloaded resource pack.
     type: STRING
     category: general
     validation: { pattern: '[A-Fa-f0-9]{40}' }
   - key: icon
-    name: Server-Icon
-    description: Eine URL zu einem Bild, das als Icon im Server Browser angezeigt wird.
+    name: { de: Server-Icon, en: Server icon }
+    description:
+      de: Eine URL zu einem Bild, das als Icon im Server Browser angezeigt wird.
+      en: A URL to an image shown as the icon in the server browser.
     type: STRING
     category: general
     validation: { maxLength: 2048, pattern: 'https?://\S+' }
   - key: viewDistance
-    name: Sichtdistanz
-    description: >-
-      Die Anzahl Chunks der Welt in jeder Richtung des Spielers, die der Server an Spieler sendet. Ein
-      höherer Wert benötigt mehr Leistung.
+    name: { de: Sichtdistanz, en: View distance }
+    description:
+      de: >-
+        Die Anzahl Chunks der Welt in jeder Richtung des Spielers, die der Server an Spieler sendet. Ein
+        höherer Wert benötigt mehr Leistung.
+      en: The number of chunks in every direction that the server sends to players. A higher value needs more performance.
     type: NUMBER
     default: '10'
     category: performance
     validation: { integer: true, min: 2, max: 32 }
   - key: simulationDistance
-    name: Simulationsdistanz
-    description: Die Anzahl Chunks um Spieler, in denen die Welt simuliert wird (ab Minecraft 1.18).
+    name: { de: Simulationsdistanz, en: Simulation distance }
+    description:
+      de: Die Anzahl Chunks um Spieler, in denen die Welt simuliert wird (ab Minecraft 1.18).
+      en: The number of chunks around players in which the world is simulated (Minecraft 1.18 and newer).
     type: NUMBER
     category: performance
     validation: { integer: true, min: 2, max: 32 }
   - key: maxTickTime
-    name: Maximale Tick-Zeit
-    description: >-
-      Die maximale Anzahl Millisekunden, die ein Tick brauchen darf, bevor der Server ausgeschaltet
-      wird. -1 zum Deaktivieren.
+    name: { de: Maximale Tick-Zeit, en: Max tick time }
+    description:
+      de: >-
+        Die maximale Anzahl Millisekunden, die ein Tick brauchen darf, bevor der Server ausgeschaltet
+        wird. -1 zum Deaktivieren.
+      en: The maximum milliseconds a tick may take before the server shuts down. -1 disables it.
     type: NUMBER
     default: '60000'
     category: performance
     validation: { integer: true, min: -1 }
   - key: syncChunkWrites
-    name: Synchrones Chunk-Speichern
-    description: Ob Chunks synchron geschrieben werden. Sicherer, aber langsamer.
+    name: { de: Synchrones Chunk-Speichern, en: Sync chunk writes }
+    description:
+      de: Ob Chunks synchron geschrieben werden. Sicherer, aber langsamer.
+      en: 'Whether chunks are written synchronously. Safer, but slower.'
     type: BOOLEAN
     category: performance
   - key: entityBroadcastRangePercentage
-    name: Entity-Sichtweite (%)
-    description: Wie weit Entities an Spieler gesendet werden, in Prozent des Standardwerts.
+    name: { de: Entity-Sichtweite (%), en: Entity broadcast range (%) }
+    description:
+      de: Wie weit Entities an Spieler gesendet werden, in Prozent des Standardwerts.
+      en: 'How far away entities are sent to players, in percent of the default.'
     type: NUMBER
     category: performance
     validation: { integer: true, min: 10, max: 1000 }
   - key: networkCompressionThreshold
-    name: Netzwerkkompression ab (Bytes)
-    description: Pakete ab dieser Größe werden komprimiert. -1 deaktiviert die Kompression.
+    name:
+      de: Netzwerkkompression ab (Bytes)
+      en: Network compression threshold (bytes)
+    description:
+      de: Pakete ab dieser Größe werden komprimiert. -1 deaktiviert die Kompression.
+      en: Packets of this size or larger are compressed. -1 disables compression.
     type: NUMBER
     category: performance
     validation: { integer: true, min: -1 }
   - key: useNativeTransport
     name: Native Transport
-    description: Nutzt optimiertes Paketsenden unter Linux.
+    description:
+      de: Nutzt optimiertes Paketsenden unter Linux.
+      en: Uses optimized packet sending on Linux.
     type: BOOLEAN
     category: performance
   - key: onlineMode
-    name: Online-Modus
-    description: Ob nur Spieler mit einem gültigen Minecraft Account dem Server beitreten können.
+    name: { de: Online-Modus, en: Online mode }
+    description:
+      de: Ob nur Spieler mit einem gültigen Minecraft Account dem Server beitreten können.
+      en: Whether only players with a valid Minecraft account can join.
     type: BOOLEAN
     default: '1'
     category: admin
   - key: whitelist
     name: Whitelist
-    description: >-
-      Ob die Whitelist aktiviert sein soll. Weitere Informationen:
-      https://help.ips-hosting.com/de/article/minecraft-whitelist-einrichten-14ktvd/
+    description:
+      de: >-
+        Ob die Whitelist aktiviert sein soll. Weitere Informationen:
+        https://help.ips-hosting.com/de/article/minecraft-whitelist-einrichten-14ktvd/
+      en: Whether the whitelist is enabled.
     type: BOOLEAN
     default: '0'
     category: admin
   - key: preventProxyConnections
-    name: Proxy-Verbindungen verhindern
-    description: Trennt Spieler, deren IP-Adresse nicht zur Anmeldung bei Mojang passt.
+    name: { de: Proxy-Verbindungen verhindern, en: Prevent proxy connections }
+    description:
+      de: Trennt Spieler, deren IP-Adresse nicht zur Anmeldung bei Mojang passt.
+      en: Disconnects players whose IP address does not match their Mojang login.
     type: BOOLEAN
     category: admin
   - key: opPermissionLevel
-    name: OP-Berechtigungsstufe
-    description: Die Berechtigungsstufe von Operatoren (1–4).
+    name: { de: OP-Berechtigungsstufe, en: Operator permission level }
+    description:
+      de: Die Berechtigungsstufe von Operatoren (1–4).
+      en: The permission level of operators (1–4).
     type: NUMBER
     category: admin
     validation: { integer: true, min: 1, max: 4 }
   - key: functionPermissionLevel
-    name: Funktions-Berechtigungsstufe
-    description: Die Berechtigungsstufe von Funktionen aus Datapacks (1–4).
+    name: { de: Funktions-Berechtigungsstufe, en: Function permission level }
+    description:
+      de: Die Berechtigungsstufe von Funktionen aus Datapacks (1–4).
+      en: The permission level of functions from data packs (1–4).
     type: NUMBER
     category: admin
     validation: { integer: true, min: 1, max: 4 }
   - key: playerIdleTimeout
-    name: AFK-Kick (Minuten)
-    description: Spieler werden nach so vielen Minuten Inaktivität gekickt. 0 zum Deaktivieren.
+    name: { de: AFK-Kick (Minuten), en: AFK kick (minutes) }
+    description:
+      de: Spieler werden nach so vielen Minuten Inaktivität gekickt. 0 zum Deaktivieren.
+      en: Players are kicked after this many minutes of inactivity. 0 disables it.
     type: NUMBER
     category: admin
     validation: { integer: true, min: 0 }
   - key: enableStatus
-    name: Status anzeigen
-    description: Ob der Server im Server Browser als online angezeigt wird.
+    name: { de: Status anzeigen, en: Show status }
+    description:
+      de: Ob der Server im Server Browser als online angezeigt wird.
+      en: Whether the server shows as online in the server browser.
     type: BOOLEAN
     category: admin
   - key: pvpEnabled
-    name: PvP-Modus
-    description: Ob Spieler anderen Spielern Schaden zufügen können.
+    name: { de: PvP-Modus, en: PvP }
+    description:
+      de: Ob Spieler anderen Spielern Schaden zufügen können.
+      en: Whether players can damage other players.
     type: BOOLEAN
     default: '1'
     category: gameplay
   - key: hardcore
-    name: Hardcore-Modus
-    description: Ob Spieler in den Spectator Modus kommen, wenn sie sterben.
+    name: { de: Hardcore-Modus, en: Hardcore }
+    description:
+      de: Ob Spieler in den Spectator Modus kommen, wenn sie sterben.
+      en: Whether players become spectators when they die.
     type: BOOLEAN
     default: '0'
     category: gameplay
   - key: allowFlight
-    name: Flug erlauben
-    description: Erlaubt Spielern das Fliegen in Survival Mode, wenn sie ein Mod dafür installiert haben.
+    name: { de: Flug erlauben, en: Allow flight }
+    description:
+      de: Erlaubt Spielern das Fliegen in Survival Mode, wenn sie ein Mod dafür installiert haben.
+      en: Allows flying in survival mode for players with a mod for it.
     type: BOOLEAN
     default: '0'
     category: gameplay
   - key: announcePlayerAchievements
-    name: Spieler-Achievements ankündigen
-    description: Ob Achievements, die Spieler erreichen, angekündigt werden sollen.
+    name: { de: Spieler-Achievements ankündigen, en: Announce player achievements }
+    description:
+      de: Ob Achievements, die Spieler erreichen, angekündigt werden sollen.
+      en: Whether achievements of players are announced.
     type: BOOLEAN
     default: '1'
     category: gameplay
   - key: enableCommandBlock
-    name: Command-Blöcke
-    description: Ob Command Blöcke aktiviert sein sollen.
+    name: { de: Command-Blöcke, en: Command blocks }
+    description:
+      de: Ob Command Blöcke aktiviert sein sollen.
+      en: Whether command blocks are enabled.
     type: BOOLEAN
     default: '0'
     category: gameplay
   - key: spawnAnimals
-    name: Tiere spawnen
-    description: Ob Tiere gespawnt werden sollen.
+    name: { de: Tiere spawnen, en: Spawn animals }
+    description: { de: Ob Tiere gespawnt werden sollen., en: Whether animals spawn. }
     type: BOOLEAN
     default: '1'
     category: gameplay
   - key: spawnMonsters
-    name: Monster spawnen
-    description: Ob Monster gespawnt werden sollen.
+    name: { de: Monster spawnen, en: Spawn monsters }
+    description: { de: Ob Monster gespawnt werden sollen., en: Whether monsters spawn. }
     type: BOOLEAN
     default: '1'
     category: gameplay
   - key: spawnNPCs
-    name: NPCs spawnen
-    description: Ob NPCs gespawnt werden sollen.
+    name: { de: NPCs spawnen, en: Spawn NPCs }
+    description: { de: Ob NPCs gespawnt werden sollen., en: Whether NPCs spawn. }
     type: BOOLEAN
     default: '1'
     category: gameplay
   - key: snooper
     name: Snooper
-    description: Ob Nutzungsdaten an Mojang gesendet werden sollen (nur ältere Minecraft Versionen).
+    description:
+      de: Ob Nutzungsdaten an Mojang gesendet werden sollen (nur ältere Minecraft Versionen).
+      en: Whether usage data is sent to Mojang (older Minecraft versions only).
     type: BOOLEAN
     default: '1'
     category: advanced
 
   # RCON
   - key: rconEnabled
-    name: Rcon
-    description: Ob Rcon aktiviert ist.
+    name: { de: Rcon, en: RCON }
+    description: { de: Ob Rcon aktiviert ist., en: Whether RCON is enabled. }
     type: BOOLEAN
     default: '0'
     category: admin
   - key: rconPassword
-    name: RCON-Passwort
-    description: Das Passwort, welches zum Verbinden via Rcon benötigt wird.
+    name: { de: RCON-Passwort, en: RCON password }
+    description:
+      de: Das Passwort, welches zum Verbinden via Rcon benötigt wird.
+      en: The password required to connect over RCON.
     # TODO(M4): STRING in production (seed); HIDDENSTRING here, the value is a secret.
     type: HIDDENSTRING
     default: ''
