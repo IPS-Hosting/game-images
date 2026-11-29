@@ -19,7 +19,6 @@ apiVersion: 1
 
 short: minecraft
 name: Minecraft
-image: https://a.storyblok.com/f/74037/940x529/f9ad76ee36/minecraft.jpg
 tags: [sandbox, survival, building, crafting, moddable, multiplayer]
 
 sources:

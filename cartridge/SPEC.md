@@ -62,7 +62,7 @@ file to this repository: no daemon, API or frontend release.
 | `short` | `^[a-z0-9]{1,32}$`, unique, equal to the directory name. The universal key. |
 | `name`, `description` | Localized text (§2.1). Without `description` the platform fills it from Steam. |
 | `steamAppId` | Store app id of the game (not the dedicated server). |
-| `image` | Logo/cover URL. If missing, the platform image is kept. |
+| `image` | https URL of a cover. Overrides `cover.webp` of the game directory (§2.3); without both, the platform image is kept. |
 | `tags` | 0–6 unique values from the vocabulary (`cartridge.Tags`, schema `$defs.tag`). |
 | `sources` | Provenance list (§2.2). |
 
@@ -78,6 +78,13 @@ Each entry: `kind` (`manual`, `egg`, `amp`, `lgsm`), `ref` (upstream file and co
 `converter` (`name@version`), `importedSha256` (sha256 of the unedited converter output, base of 3-way
 re-imports). Non-manual sources require `ref` and `license`. Upstream license texts are kept in the
 repository's `THIRD_PARTY_NOTICES.md`, one section per upstream repository.
+
+### 2.3 Cover
+
+`games/<short>/cover.webp` is the picture of the game in the catalog of the platform: WebP, at most 300 KiB, every side
+300 to 2048 pixels (`catalog.CheckCover`). The platform crops it (cards 4:5, order page 4:3), so the subject belongs
+in the middle. The cover is not part of the game image and does not change its fingerprint. Use artwork that the
+publisher provides for this purpose (store or press kit); it stays the property of its owner.
 
 ## 3. Run and install
 
@@ -357,6 +364,29 @@ At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `ca
   server starts.
 - **Login**: `login: host` uses the Steam account of the platform, standalone `STEAM_USERNAME` and `STEAM_PASSWORD`;
   the credentials never reach the game process.
+
+### 7.5 File schemas
+
+`games/<short>/files/<name>.yaml` (at most 16) describes the known keys of one config file, so that the panel can
+show a form next to its text editor. A file schema is documentation: engines ignore it, it is not part of the game
+image and does not change its fingerprint. Format: `schema/file-schema.v1.json`, `cartridge.ParseFileSchema`.
+
+| Field | Meaning |
+|---|---|
+| `apiVersion` | `1` |
+| `path` | The file: a clean literal path relative to `dataPath`, one schema per path. |
+| `format` | `properties` (Java `.properties`, `key=value`, booleans `true`/`false`) or `cfg` (Source engine config, `key "value"`, booleans `1`/`0`). |
+| `name`, `description` | Localized text (§2.1). |
+| `categories` | 1–32 groups `{name, description, fields}`; at most 256 fields, keys unique case-insensitively. |
+
+A field is `{key, name, description, type, default, values, validation}` with the meaning of a setting (§7.2):
+`type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`); `validation` takes `min`,
+`max`, `integer` (NUMBER) and `minLength`, `maxLength`, `pattern` (strings); `default` is the value the game uses
+when the key is missing, as written in the file.
+
+The editor changes only the lines of changed values and keeps everything else of the file. Keys that the definition
+manages in the same file (`config[].values`, §5.4) are written by the runner before every start: the panel shows
+them read-only and points to the setting.
 
 ## 8. Flags, requirements
 

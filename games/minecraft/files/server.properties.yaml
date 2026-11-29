@@ -1,0 +1,206 @@
+# Keys of the vanilla Minecraft server.properties. Defaults are those of the Minecraft server.
+apiVersion: 1
+path: server.properties
+format: properties
+name: server.properties
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: motd
+        name: MOTD
+        description:
+          de: Die Nachricht, die unter dem Servernamen in der Serverliste angezeigt wird.
+          en: The message shown below the server name in the server list.
+        type: STRING
+        default: 'A Minecraft Server'
+      - key: max-players
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true, min: 0 }
+      - key: online-mode
+        name: { de: Online-Modus, en: Online mode }
+        description:
+          de: Ob Spieler mit einem gültigen Minecraft Account angemeldet sein müssen. Deaktiviere diese Option nur, wenn ein Proxy wie BungeeCord oder Velocity die Anmeldung übernimmt.
+          en: Whether players must be signed in with a valid Minecraft account. Only turn this off if a proxy such as BungeeCord or Velocity handles the login.
+        type: BOOLEAN
+        default: 'true'
+      - key: white-list
+        name: Whitelist
+        description:
+          de: Ob nur Spieler auf der Whitelist dem Server beitreten können.
+          en: Whether only players on the whitelist can join the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: enforce-whitelist
+        name: { de: Whitelist erzwingen, en: Enforce whitelist }
+        description:
+          de: Ob Spieler, die nicht auf der Whitelist stehen, beim Neuladen der Whitelist vom Server geworfen werden.
+          en: Whether players who are not on the whitelist are kicked from the server when the whitelist is reloaded.
+        type: BOOLEAN
+        default: 'false'
+      - key: player-idle-timeout
+        name: { de: AFK-Timeout, en: AFK timeout }
+        description:
+          de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Timeout.
+          en: After how many minutes of inactivity a player is kicked from the server. 0 disables the timeout.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: level-name
+        name: { de: Weltname, en: World name }
+        description:
+          de: Der Name des Ordners, in dem die Welt gespeichert ist.
+          en: The name of the folder the world is stored in.
+        type: STRING
+        default: 'world'
+      - key: level-seed
+        name: Seed
+        description:
+          de: Der Seed für die Generierung einer neuen Welt. Leerlassen für einen zufälligen Seed.
+          en: The seed used to generate a new world. Leave empty for a random seed.
+        type: STRING
+        default: ''
+      - key: gamemode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus für neue Spieler.
+          en: The game mode for new players.
+        type: STRINGENUM
+        default: 'survival'
+        values:
+          - value: 'survival'
+            label: { de: Überleben, en: Survival }
+          - value: 'creative'
+            label: { de: Kreativ, en: Creative }
+          - value: 'adventure'
+            label: { de: Abenteuer, en: Adventure }
+          - value: 'spectator'
+            label: { de: Zuschauer, en: Spectator }
+      - key: force-gamemode
+        name: { de: Spielmodus erzwingen, en: Force game mode }
+        description:
+          de: Ob Spieler beim Beitreten immer in den Standard-Spielmodus versetzt werden.
+          en: Whether players are always put into the default game mode when they join.
+        type: BOOLEAN
+        default: 'false'
+      - key: difficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        type: STRINGENUM
+        default: 'easy'
+        values:
+          - value: 'peaceful'
+            label: { de: Friedlich, en: Peaceful }
+          - value: 'easy'
+            label: { de: Einfach, en: Easy }
+          - value: 'normal'
+            label: Normal
+          - value: 'hard'
+            label: { de: Schwer, en: Hard }
+      - key: hardcore
+        name: Hardcore
+        description:
+          de: Ob Spieler nach dem Tod in den Zuschauermodus versetzt werden. Die Schwierigkeit ist dabei immer Schwer.
+          en: Whether players are put into spectator mode after they die. The difficulty is then always Hard.
+        type: BOOLEAN
+        default: 'false'
+      - key: pvp
+        name: PvP
+        description:
+          de: Ob Spieler sich gegenseitig Schaden zufügen können. Neuere Minecraft Versionen verwenden stattdessen die Spielregel pvp.
+          en: Whether players can damage each other. Newer Minecraft versions use the game rule pvp instead.
+        type: BOOLEAN
+        default: 'true'
+      - key: allow-flight
+        name: { de: Fliegen erlauben, en: Allow flight }
+        description:
+          de: Ob Spieler im Überlebensmodus fliegen dürfen (z. B. mit Mods), ohne vom Server geworfen zu werden.
+          en: Whether players may fly in survival mode (e.g. with mods) without being kicked from the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: spawn-protection
+        name: { de: Spawn-Schutz, en: Spawn protection }
+        description:
+          de: Radius in Blöcken um den Spawn, in dem nur Operatoren Blöcke abbauen oder platzieren können. 0 deaktiviert den Schutz.
+          en: Radius in blocks around the spawn in which only operators can break or place blocks. 0 disables the protection.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true, min: 0 }
+      - key: enable-command-block
+        name: { de: Befehlsblöcke, en: Command blocks }
+        description:
+          de: Ob Befehlsblöcke aktiviert sind.
+          en: Whether command blocks are enabled.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Leistung, en: Performance }
+    fields:
+      - key: view-distance
+        name: { de: Sichtweite, en: View distance }
+        description:
+          de: Wie viele Chunks der Server in jede Richtung an die Spieler sendet.
+          en: How many chunks the server sends to players in each direction.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 3, max: 32 }
+      - key: simulation-distance
+        name: { de: Simulationsdistanz, en: Simulation distance }
+        description:
+          de: In wie vielen Chunks um die Spieler herum Entities und Blöcke aktualisiert werden.
+          en: In how many chunks around the players entities and blocks are updated.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 3, max: 32 }
+      - key: max-tick-time
+        name: { de: Max. Tick-Dauer, en: Max tick time }
+        description:
+          de: Nach wie vielen Millisekunden ein einzelner Tick den Server stoppt. -1 deaktiviert die Überwachung.
+          en: After how many milliseconds a single tick stops the server. -1 disables the watchdog.
+        type: NUMBER
+        default: '60000'
+        validation: { integer: true, min: -1 }
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: enable-status
+        name: { de: In Serverliste anzeigen, en: Show in server list }
+        description:
+          de: Ob der Server in der Serverliste als online angezeigt wird.
+          en: Whether the server is shown as online in the server list.
+        type: BOOLEAN
+        default: 'true'
+      - key: hide-online-players
+        name: { de: Spielerliste verbergen, en: Hide player list }
+        description:
+          de: Ob die Liste der Spieler in der Serverliste verborgen wird.
+          en: Whether the list of players is hidden in the server list.
+        type: BOOLEAN
+        default: 'false'
+      - key: enable-query
+        name: Query
+        description:
+          de: Ob der Server Abfragen über das GameSpy4 Protokoll beantwortet.
+          en: Whether the server answers queries over the GameSpy4 protocol.
+        type: BOOLEAN
+        default: 'false'
+      - key: enable-rcon
+        name: RCON
+        description:
+          de: Ob der Fernzugriff über RCON aktiviert ist.
+          en: Whether remote access over RCON is enabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: rcon.password
+        name: { de: RCON-Passwort, en: RCON password }
+        description:
+          de: Das Passwort für den Zugriff über RCON.
+          en: The password for access over RCON.
+        type: HIDDENSTRING
+        default: ''

@@ -75,6 +75,12 @@ func checkFile(root string, file string) error {
 	if err := checkBuildContexts(root, d); err != nil {
 		return err
 	}
+	if err := catalog.CheckCover(filepath.Dir(abs)); err != nil {
+		return err
+	}
+	if _, err := catalog.FileSchemas(filepath.Dir(abs)); err != nil {
+		return err
+	}
 	existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))
 	if !bytes.Equal(existing, readme.Game(d)) {
 		return errors.New("README.md is not current, run: cartridge catalog generate")

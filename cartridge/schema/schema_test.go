@@ -196,3 +196,38 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		}
 	}
 }
+
+func TestFileSchemaJSONSchema(t *testing.T) {
+	valid := "apiVersion: 1\npath: server.properties\nformat: properties\nname: server.properties\ncategories:\n  - name: { de: Allgemein, en: General }\n    fields:\n" +
+		"      - { key: motd, name: MOTD, type: STRING, default: 'A Minecraft Server' }\n      - { key: difficulty, name: { de: Schwierigkeit, en: Difficulty }, type: STRINGENUM, values: [{ value: easy }] }\n"
+	if err := ValidateFileSchema([]byte(valid)); err != nil {
+		t.Fatal(err)
+	}
+	// The JSON schema and cartridge.ParseFileSchema must agree on these documents.
+	for name, change := range map[string][2]string{
+		"version":       {"apiVersion: 1", "apiVersion: 2"},
+		"absolute path": {"path: server.properties", "path: /server.properties"},
+		"parent path":   {"path: server.properties", "path: a/../b"},
+		"private path":  {"path: server.properties", "path: .cartridge/x"},
+		"glob":          {"path: server.properties", "path: 'cfg/*.cfg'"},
+		"format":        {"format: properties", "format: ini"},
+		"unknown field": {"name: server.properties", "name: server.properties\nengine: 2"},
+		"text":          {"{ de: Allgemein, en: General }", "{ de: Allgemein }"},
+		"key":           {"key: motd", "key: 'mo td'"},
+		"type":          {"type: STRING,", "type: STRINGLIST,"},
+		"enum values":   {", values: [{ value: easy }]", ""},
+		"plain values":  {"type: STRING, default: 'A Minecraft Server'", "type: STRING, values: [{ value: a }]"},
+		"no fields":     {"      - { key: motd, name: MOTD, type: STRING, default: 'A Minecraft Server' }\n      - { key: difficulty, name: { de: Schwierigkeit, en: Difficulty }, type: STRINGENUM, values: [{ value: easy }] }\n", " []\n"},
+	} {
+		doc := strings.Replace(valid, change[0], change[1], 1)
+		if doc == valid {
+			t.Fatalf("%s: nothing replaced", name)
+		}
+		if err := ValidateFileSchema([]byte(doc)); err == nil {
+			t.Errorf("%s: accepted by the JSON schema", name)
+		}
+		if _, err := cartridge.ParseFileSchema([]byte(doc)); err == nil {
+			t.Errorf("%s: accepted by ParseFileSchema", name)
+		}
+	}
+}

@@ -23,31 +23,58 @@ import (
 //go:embed game-definition.v1.json
 var schemaJSON []byte
 
-// URL is the $id of the schema.
-const URL = "https://github.com/IPS-Hosting/game-images/cartridge/schema/game-definition.v1.json"
+//go:embed file-schema.v1.json
+var fileSchemaJSON []byte
+
+// URL is the $id of the schema of game definitions, FileSchemaURL that of file schemas.
+const (
+	URL           = "https://github.com/IPS-Hosting/game-images/cartridge/schema/game-definition.v1.json"
+	FileSchemaURL = "https://github.com/IPS-Hosting/game-images/cartridge/schema/file-schema.v1.json"
+)
 
 // JSON returns the JSON schema of the definition format.
 func JSON() []byte {
 	return bytes.Clone(schemaJSON)
 }
 
-var compile = sync.OnceValues(func() (*jsonschema.Schema, error) {
-	document, err := jsonschema.UnmarshalJSON(bytes.NewReader(schemaJSON))
-	if err != nil {
-		return nil, fmt.Errorf("embedded schema is invalid JSON: %w", err)
-	}
-	compiler := jsonschema.NewCompiler()
-	if err := compiler.AddResource(URL, document); err != nil {
-		return nil, fmt.Errorf("embedded schema: %w", err)
-	}
-	return compiler.Compile(URL)
-})
+// FileSchemaJSON returns the JSON schema of file schemas (games/<short>/files/*.yaml).
+func FileSchemaJSON() []byte {
+	return bytes.Clone(fileSchemaJSON)
+}
+
+func compileSchema(url string, source []byte) func() (*jsonschema.Schema, error) {
+	return sync.OnceValues(func() (*jsonschema.Schema, error) {
+		document, err := jsonschema.UnmarshalJSON(bytes.NewReader(source))
+		if err != nil {
+			return nil, fmt.Errorf("embedded schema is invalid JSON: %w", err)
+		}
+		compiler := jsonschema.NewCompiler()
+		if err := compiler.AddResource(url, document); err != nil {
+			return nil, fmt.Errorf("embedded schema: %w", err)
+		}
+		return compiler.Compile(url)
+	})
+}
+
+var (
+	compile           = compileSchema(URL, schemaJSON)
+	compileFileSchema = compileSchema(FileSchemaURL, fileSchemaJSON)
+)
 
 var printer = message.NewPrinter(language.English)
 
 // ValidateSchema validates a game.yaml (or JSON) document against the JSON schema. It
 // returns a *cartridge.ValidationError listing the most specific violations.
 func ValidateSchema(data []byte) error {
+	return validate(compile, data)
+}
+
+// ValidateFileSchema validates a file schema document against its JSON schema, like ValidateSchema.
+func ValidateFileSchema(data []byte) error {
+	return validate(compileFileSchema, data)
+}
+
+func validate(compile func() (*jsonschema.Schema, error), data []byte) error {
 	compiled, err := compile()
 	if err != nil {
 		return err

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IPS-Hosting/game-images/cartridge/schema/file-schema.v1.json",
+  "title": "Cartridge file schema v1",
+  "description": "The known keys of one config file of a game (games/<short>/files/<name>.yaml, SPEC §7.5). The panel shows a form for the file; engines ignore it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "path", "format", "name", "categories"],
+  "properties": {
+    "apiVersion": { "const": 1 },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^/\\x00{}*?\\[][^\\x00{}*?\\[]*$",
+      "not": { "pattern": "(^|/)\\.\\.?(/|$)|//|/$|^\\.cartridge(/|$)" },
+      "description": "The file, a clean literal path relative to run.dataPath."
+    },
+    "format": {
+      "enum": ["properties", "cfg"],
+      "description": "properties: Java .properties (key=value, booleans true/false). cfg: Source engine config (key \"value\", booleans 1/0)."
+    },
+    "name": { "$ref": "#/$defs/i18n" },
+    "description": { "$ref": "#/$defs/i18n" },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "fields"],
+        "properties": {
+          "name": { "$ref": "#/$defs/i18n" },
+          "description": { "$ref": "#/$defs/i18n" },
+          "fields": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "$ref": "#/$defs/field" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "i18n": {
+      "description": "Localized text. A plain string is the same text in German and English; otherwise de and en are required.",
+      "oneOf": [
+        { "type": "string", "maxLength": 4096, "pattern": "\\S" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["de", "en"],
+          "properties": {
+            "de": { "type": "string", "maxLength": 4096, "pattern": "\\S" },
+            "en": { "type": "string", "maxLength": 4096, "pattern": "\\S" }
+          }
+        }
+      ]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "type"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$", "description": "Key in the file, unique in the schema (case-insensitive)." },
+        "name": { "$ref": "#/$defs/i18n" },
+        "description": { "$ref": "#/$defs/i18n" },
+        "type": { "enum": ["STRING", "HIDDENSTRING", "NUMBER", "BOOLEAN", "STRINGENUM"] },
+        "default": { "type": "string", "maxLength": 2048, "description": "The value the game uses when the key is missing, as written in the file." },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value"],
+            "properties": {
+              "value": { "type": "string", "maxLength": 256, "pattern": "^[^\\r\\n\\x00]*$" },
+              "label": { "$ref": "#/$defs/i18n" }
+            }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "integer": { "type": "boolean" },
+            "minLength": { "type": "integer", "minimum": 0 },
+            "maxLength": { "type": "integer", "minimum": 0 },
+            "pattern": { "type": "string", "minLength": 1, "maxLength": 512, "description": "RE2, must match the whole value." }
+          }
+        }
+      },
+      "if": { "properties": { "type": { "const": "STRINGENUM" } } },
+      "then": { "required": ["values"] },
+      "else": { "not": { "required": ["values"] } }
+    }
+  }
+}

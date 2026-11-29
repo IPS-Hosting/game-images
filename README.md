@@ -64,7 +64,9 @@ provider. Feel free to use them for your own servers. PRs are welcome!
 
 Every game is one file, `games/<short>/game.yaml`, in the **Cartridge** format: image, install stages, start command,
 config files, ports, settings, query and requirements. Adding a game means adding one definition, without changes to
-the platform. The format is specified in [cartridge/SPEC.md](cartridge/SPEC.md); the Go module in
+the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
+platform) and `files/<name>.yaml` (the known keys of a config file, for the form editor of the panel); neither is part
+of the image. The format is specified in [cartridge/SPEC.md](cartridge/SPEC.md); the Go module in
 [cartridge/](cartridge/) validates and renders definitions and contains `cartridge`, the command line tool and init process of the images:
 
 ```sh

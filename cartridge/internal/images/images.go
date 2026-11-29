@@ -141,8 +141,9 @@ func fingerprint(root string, d *cartridge.Definition, definition []byte, target
 	if target.Context != "" {
 		dir := contextDir(d.Short, target.Context)
 		// The definition is hashed above (without self references) and the README is generated from it: hashing them
-		// again as part of a context in the game directory would bring back the build loop.
-		contextHash, err := treeHash(filepath.Join(root, dir), func(rel string) bool { return rel != "game.yaml" && rel != "README.md" })
+		// again as part of a context in the game directory would bring back the build loop. The cover and the file
+		// schemas are for the platform only (catalog.InImage).
+		contextHash, err := treeHash(filepath.Join(root, dir), catalog.InImage)
 		if err != nil {
 			return "", fmt.Errorf("build context %s: %w", dir, err)
 		}
