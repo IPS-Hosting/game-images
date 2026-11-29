@@ -106,10 +106,17 @@ jobs:
           persist-credentials: false
 
       - name: Update DockerHub description
-        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
-        with:
-          username: ${{ secrets.DOCKER_HUB_USERNAME }}
-          password: ${{ secrets.DOCKER_HUB_PASSWORD }}
-          repository: ${{ env.IMAGE }}
-          short-description: ${{ env.DOCKER_HUB_DESCRIPTION }}
-          readme-filepath: ./installer/README.md
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          REPOSITORY: ${{ env.IMAGE }}
+          DESCRIPTION: ${{ env.DOCKER_HUB_DESCRIPTION }}
+          README: installer/README.md
+        # Plain Docker Hub API calls instead of a third-party action: only actions created by GitHub are allowed.
+        run: |
+          token=$(jq -n --arg u "$DOCKER_HUB_USERNAME" --arg p "$DOCKER_HUB_PASSWORD" '{username: $u, password: $p}' |
+            curl -fsS --retry 3 -H 'Content-Type: application/json' --data-binary @- https://hub.docker.com/v2/users/login | jq -r .token)
+          echo "::add-mask::$token"
+          jq -n --arg d "$DESCRIPTION" --rawfile r "$README" '{description: $d, full_description: $r}' |
+            curl -fsS --retry 3 -o /dev/null -X PATCH -H "Authorization: JWT $token" -H 'Content-Type: application/json' \
+              --data-binary @- "https://hub.docker.com/v2/repositories/$REPOSITORY/"

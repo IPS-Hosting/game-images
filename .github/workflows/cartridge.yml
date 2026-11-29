@@ -1,12 +1,9 @@
 name: "Game definitions"
 
+# "Test and validate" is a required check, so it runs for every pull request and skips its steps when nothing it
+# covers changed (a trigger path filter would leave the check pending and block the merge).
 on:
   pull_request:
-    paths:
-      - "games/**"
-      - "cartridge/**"
-      - ".github/workflows/cartridge.yml"
-      - ".github/workflows/images.yml"
 
 concurrency:
   group: cartridge-${{ github.ref }}
@@ -26,18 +23,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect changes
+        id: changes
+        working-directory: .
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|cartridge/|installer/|renovate\.json$|\.github/)'; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to validate."
+          fi
 
       - name: Set up Go
+        if: steps.changes.outputs.relevant == 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: cartridge/go.mod
           cache-dependency-path: cartridge/go.sum
 
       - name: Test
+        if: steps.changes.outputs.relevant == 'true'
         run: go test ./...
 
       - name: Check the catalog (definitions, build contexts, generated READMEs)
+        if: steps.changes.outputs.relevant == 'true'
         run: go run ./cmd/cartridge catalog check
 
       - name: Check pinned images
+        if: steps.changes.outputs.relevant == 'true'
         run: go run ./cmd/cartridge catalog images -check
