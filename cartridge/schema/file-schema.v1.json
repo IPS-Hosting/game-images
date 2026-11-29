@@ -78,6 +78,7 @@
             }
           }
         },
+        "managedBy": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$", "description": "Key of the setting that decides the value: the game or its image writes the key at every start. The panel shows the field read-only." },
         "validation": {
           "type": "object",
           "additionalProperties": false,

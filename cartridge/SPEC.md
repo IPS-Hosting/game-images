@@ -380,14 +380,15 @@ image and does not change its fingerprint. Format: `schema/file-schema.v1.json`,
 | `name`, `description` | Localized text (§2.1). |
 | `categories` | 1–32 groups `{name, description, fields}`; at most 256 fields, keys unique case-insensitively. |
 
-A field is `{key, name, description, type, default, values, validation}` with the meaning of a setting (§7.2):
+A field is `{key, name, description, type, default, values, validation, managedBy}` with the meaning of a setting (§7.2):
 `type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`); `validation` takes `min`,
 `max`, `integer` (NUMBER) and `minLength`, `maxLength`, `pattern` (strings); `default` is the value the game uses
 when the key is missing, as written in the file.
 
-The editor changes only the lines of changed values and keeps everything else of the file. Keys that the definition
-manages in the same file (`config[].values`, §5.4) are written by the runner before every start: the panel shows
-them read-only and points to the setting.
+The editor changes only the lines of changed values and keeps everything else of the file. **Managed keys** are
+read-only in the panel, because a start overwrites them: keys that the definition manages in the same file
+(`config[].values`, §5.4; every key of a `template` file), and fields with `managedBy: <setting key>`, for keys that
+the game or its image writes from a setting without a config entry (e.g. from the environment).
 
 ## 8. Flags, requirements
 

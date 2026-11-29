@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ips-hosting/game-images/cartridge"
 )
 
 // lossy returns the header of a lossy WebP file with the given size.
@@ -82,7 +84,8 @@ categories:
 
 func TestFileSchemas(t *testing.T) {
 	dir := t.TempDir()
-	if schemas, err := FileSchemas(dir); err != nil || schemas != nil {
+	definition := &cartridge.Definition{Settings: []cartridge.Setting{{Key: "motd"}}}
+	if schemas, err := FileSchemas(dir, definition); err != nil || schemas != nil {
 		t.Fatalf("no schemas: %v %v", schemas, err)
 	}
 	files := filepath.Join(dir, FileSchemaDir)
@@ -96,21 +99,29 @@ func TestFileSchemas(t *testing.T) {
 		}
 	}
 	write("server.properties.yaml", fileSchema)
-	schemas, err := FileSchemas(dir)
+	schemas, err := FileSchemas(dir, definition)
 	if err != nil || len(schemas) != 1 || schemas[0].Categories[0].Fields[1].Key != "pvp" {
 		t.Fatalf("schemas %+v %v", schemas, err)
 	}
 	write("other.yaml", fileSchema)
-	if _, err := FileSchemas(dir); err == nil || !strings.Contains(err.Error(), "already has the schema") {
+	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "already has the schema") {
 		t.Fatalf("two schemas of one path: %v", err)
 	}
 	write("other.yaml", strings.Replace(fileSchema, "path: server.properties", "path: ../x", 1))
-	if _, err := FileSchemas(dir); err == nil {
+	if _, err := FileSchemas(dir, definition); err == nil {
 		t.Fatal("escaping path accepted")
+	}
+	write("other.yaml", strings.Replace(strings.Replace(fileSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: pvp,", 1))
+	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "managedBy pvp") {
+		t.Fatalf("managedBy of an unknown setting: %v", err)
+	}
+	write("other.yaml", strings.Replace(strings.Replace(fileSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: motd,", 1))
+	if schemas, err := FileSchemas(dir, definition); err != nil || schemas[0].Categories[0].Fields[0].ManagedBy != "motd" {
+		t.Fatalf("managedBy: %v", err)
 	}
 	os.Remove(filepath.Join(files, "other.yaml"))
 	write("notes.txt", "x")
-	if _, err := FileSchemas(dir); err == nil || !strings.Contains(err.Error(), "only .yaml") {
+	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "only .yaml") {
 		t.Fatalf("foreign file: %v", err)
 	}
 }

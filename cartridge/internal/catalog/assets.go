@@ -91,8 +91,9 @@ func webpSize(data []byte) (int, int, error) {
 }
 
 // FileSchemas reads and checks the file schemas of a game directory (files/*.yaml), sorted by file name. Every
-// schema passes the JSON schema and cartridge.ParseFileSchema, and every path has one schema.
-func FileSchemas(gameDir string) ([]*cartridge.FileSchema, error) {
+// schema passes the JSON schema and cartridge.ParseFileSchema, every path has one schema, and managedBy names a
+// setting of the definition.
+func FileSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.FileSchema, error) {
 	dir := filepath.Join(gameDir, FileSchemaDir)
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -127,6 +128,13 @@ func FileSchemas(gameDir string) ([]*cartridge.FileSchema, error) {
 			return nil, fmt.Errorf("%s: %s already has the schema %s", name, parsed.Path, other)
 		}
 		paths[parsed.Path] = name
+		for _, category := range parsed.Categories {
+			for _, field := range category.Fields {
+				if field.ManagedBy != "" && d.Setting(field.ManagedBy) == nil {
+					return nil, fmt.Errorf("%s: %s: managedBy %s is not a setting of the definition", name, field.Key, field.ManagedBy)
+				}
+			}
+		}
 		schemas = append(schemas, parsed)
 	}
 	return schemas, nil

@@ -61,6 +61,10 @@ type FileSchemaField struct {
 	Default     *string        `yaml:"default,omitempty" json:"default,omitempty"`
 	Values      []SettingValue `yaml:"values,omitempty" json:"values,omitempty"`
 	Validation  *Validation    `yaml:"validation,omitempty" json:"validation,omitempty"`
+	// ManagedBy is the key of the setting that decides the value of this key: the game or its image writes it at
+	// every start, without a config entry of the definition (keys of config entries are managed anyway). The panel
+	// shows the field read-only and points to the setting.
+	ManagedBy string `yaml:"managedBy,omitempty" json:"managedBy,omitempty"`
 }
 
 var fileSchemaKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
@@ -153,6 +157,9 @@ func (s *FileSchema) validate() []Error {
 				add(at+"/key", "duplicate key %s", field.Key)
 			} else {
 				keys[lower] = true
+			}
+			if field.ManagedBy != "" && !settingKeyPattern.MatchString(field.ManagedBy) {
+				add(at+"/managedBy", "must be a setting key")
 			}
 			text(at+"/name", &field.Name, true)
 			text(at+"/description", field.Description, false)

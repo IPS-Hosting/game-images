@@ -58,8 +58,9 @@ func prepare(plan *Plan, log *slog.Logger) error {
 
 	for _, mods := range plan.Mods {
 		if mods.Provider == cartridge.ModProviderSteamWorkshop {
+			// Problems with mods never keep the server from starting (SPEC §7.4).
 			if err := linkWorkshop(root, mods, log); err != nil {
-				return fmt.Errorf("mods: %w", err)
+				log.Warn("cartridge: Steam Workshop mods: " + err.Error())
 			}
 		}
 	}

@@ -92,7 +92,10 @@ func installWorkshop(ctx context.Context, d *cartridge.Definition, plan cartridg
 			steamcmd.WorkshopItems = mods.RetryWorkshopItems(root, plan)
 		}
 	}
-	return linkWorkshop(root, plan, log)
+	if err := linkWorkshop(root, plan, log); err != nil {
+		log.Warn("cartridge: Steam Workshop mods: " + err.Error())
+	}
+	return nil
 }
 
 // linkWorkshop links the downloaded Steam Workshop items of a plan and logs what could not be linked.

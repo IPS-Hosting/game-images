@@ -78,7 +78,7 @@ func checkFile(root string, file string) error {
 	if err := catalog.CheckCover(filepath.Dir(abs)); err != nil {
 		return err
 	}
-	if _, err := catalog.FileSchemas(filepath.Dir(abs)); err != nil {
+	if _, err := catalog.FileSchemas(filepath.Dir(abs), d); err != nil {
 		return err
 	}
 	existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))
