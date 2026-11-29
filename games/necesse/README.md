@@ -1,4 +1,4 @@
-<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->
+<!-- Generated from game.yaml by `cartridge catalog generate`. Do not edit. -->
 # Necesse dedicated server
 
 Docker image `ipshosting/necesse`: the game server installs itself on the first start, keeps its data in one volume and is configured with environment variables. It is built from the [game definition](https://github.com/IPS-Hosting/game-images/blob/main/games/necesse/game.yaml) that [IPS Hosting](https://www.ips-hosting.com/) uses for its game servers.

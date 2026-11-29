@@ -80,7 +80,7 @@
         }
       }
     },
-    "buildContext": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "description": "Top-level directory of the repository with a Dockerfile that builds the base image." },
+    "buildContext": { "type": "string", "pattern": "^(?:\\.|[a-z0-9][a-z0-9_-]{0,63})$", "description": "Directory with the Dockerfile that builds the base image, relative to the directory of the definition: . for games/<short>/Dockerfile, or a subdirectory." },
     "template": { "type": "string", "maxLength": 8192, "description": "Go text/template (SPEC §5.1)." },
     "literal": { "type": "string", "maxLength": 512, "pattern": "^[^\\x00]*$", "not": { "pattern": "\\{\\{" } },
     "i18n": {

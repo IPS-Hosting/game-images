@@ -2,6 +2,7 @@ package cartridge
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"strings"
 	"unicode"
@@ -27,7 +28,8 @@ const (
 type Build struct {
 	// Base is the pinned base image (exactly one of Base and Context).
 	Base string `yaml:"base,omitempty" json:"base,omitempty"`
-	// Context is a directory of the repository with a Dockerfile that builds the base image.
+	// Context is the directory with the Dockerfile that builds the base image, relative to the directory of the
+	// definition: "." for games/<short>/Dockerfile, or a subdirectory.
 	Context string `yaml:"context,omitempty" json:"context,omitempty"`
 	// Variants replace Base and Context for definitions with run.imageVariants: one image tag per variant.
 	Variants map[string]BuildVariant `yaml:"variants,omitempty" json:"variants,omitempty"`
@@ -124,7 +126,12 @@ var standaloneEnv = map[string]struct{}{
 }
 
 var buildTagPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
-var buildContextPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+var buildContextPattern = regexp.MustCompile(`^(?:\.|[a-z0-9][a-z0-9_-]{0,63})$`)
+
+// BuildContextDir returns the build context of a catalog definition, relative to the repository root.
+func BuildContextDir(short string, context string) string {
+	return path.Join("games", short, context)
+}
 
 // checkBuild validates the build block and the constraints of the standalone image: install stages run inside the
 // game image, and every setting needs its own environment variable.
@@ -143,7 +150,7 @@ func (v *validator) checkBuild() {
 				v.add(at+"/base", "%v", err)
 			}
 		case !buildContextPattern.MatchString(context):
-			v.add(at+"/context", "must be a top-level directory of the repository")
+			v.add(at+"/context", "must be . (the directory of the definition) or a subdirectory of it")
 		}
 	}
 	if d.Run.ImageVariants == nil {

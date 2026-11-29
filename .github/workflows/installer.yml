@@ -39,7 +39,6 @@ jobs:
         id: calver
         run: echo "tag=$(.github/scripts/calver-tag.sh "$IMAGE")" >> "$GITHUB_OUTPUT"
 
-      # Not BuildKit: the steamcmd bootstrapper fails every download under BuildKit (see Dockerfile).
       - name: Build
         run: podman build -t "docker.io/$IMAGE:${{ steps.calver.outputs.tag }}" -t "docker.io/$IMAGE:v$VERSION" -t "docker.io/$IMAGE:latest" installer/
 

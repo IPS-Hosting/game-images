@@ -3,7 +3,7 @@
 #   - ipsd game/hytale.go (image ipshosting/game-hytale:v1, JVM heap relative to box RAM,
 #     optional backup/owner/op flags, install via the image's install_update_game command,
 #     stop with /stop, persistent /etc/machine-id, query of the WebServer plugin)
-#   - game-images hytale/Dockerfile + hytale/entrypoint.sh (start command reimplemented below;
+#   - game-images hytale/Dockerfile + hytale/entrypoint.sh (start and install reimplemented below;
 #     the image's start function only builds the same java command line)
 # STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
 # production needs the M3 installer
@@ -78,8 +78,8 @@ run:
   ready:
     pattern: 'Hytale Server Booted!'
 
-# The image's install_update_game command installs/updates the Hytale downloader and the
-# server files of the selected patchline. On the first install the downloader asks for a
+# The install stage installs or updates the Hytale downloader and the server files of the
+# selected patchline (formerly install_update_game of the legacy image). On the first install the downloader asks for a
 # device login with a Hytale account (link in the install log). Default plugins are not
 # installed; plugins come from CurseForge mods.
 install:
@@ -87,9 +87,36 @@ install:
     image: ipshosting/game-hytale:v1@sha256:e22665046536ef6dfaeb6d88461c9aa40ad3f7e6d3d1c918e89714bb522277b8
     env:
       PATCHLINE: '{{ .Setting "patchline" }}'
-      INSTALL_DEFAULT_PLUGINS: 'false'
     shell: |
-      exec /bin/bash /ips-hosting/entrypoint.sh install_update_game
+      set -eu
+      cd "$HOME"
+      downloader=hytale-launcher/hytale-downloader-linux-amd64
+      fetch_downloader() {
+        wget -q -O hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
+        unzip -o -d hytale-launcher hytale-downloader.zip hytale-downloader-linux-amd64
+        rm hytale-downloader.zip
+      }
+      mkdir -p hytale-launcher
+      if [ ! -f "$downloader" ]; then
+        echo "Downloading the Hytale downloader"
+        fetch_downloader
+      elif "$downloader" -check-update 2>&1 | tee /dev/stderr | grep -q "new version.*is available"; then
+        echo "Updating the Hytale downloader"
+        fetch_downloader
+      fi
+      current=""
+      if [ -f Server/HytaleServer.jar ]; then
+        current=$(java -XX:AOTCache=Server/HytaleServer.aot -jar Server/HytaleServer.jar --version 2>&1 | grep -oE "[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?" | head -n1 || true)
+      fi
+      latest=$("$downloader" -print-version -patchline "$PATCHLINE" 2>/dev/null || true)
+      if [ -n "$current" ] && { [ -z "$latest" ] || [ "$current" = "$latest" ]; }; then
+        echo "Hytale server ${current} is up to date"
+        exit 0
+      fi
+      echo "Installing Hytale server ${latest:-(latest)} (${PATCHLINE})"
+      "$downloader" -credentials-path "$HOME/.hytale-downloader-credentials.json" -download-path "$HOME/$PATCHLINE.zip" -patchline "$PATCHLINE"
+      unzip -o "$PATCHLINE.zip"
+      rm "$PATCHLINE.zip"
 
 query:
   protocol: http
@@ -243,6 +270,7 @@ requirements:
   minRam: 4096
   minDiskspace: 10
 
-# Standalone image ipshosting/hytale (SPEC §10): built from the legacy image directory.
+# Standalone image ipshosting/hytale (SPEC §10): the base is built from Dockerfile in this directory
+# (the image of the legacy engine without its entrypoint.sh).
 build:
-  context: hytale
+  context: .

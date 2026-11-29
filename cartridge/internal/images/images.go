@@ -20,24 +20,13 @@ import (
 	"time"
 
 	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/internal/build"
 	"github.com/ips-hosting/game-images/cartridge/internal/catalog"
 )
 
-// Build is one entry of the build matrix of the standalone images.
+// Build is one entry of the build matrix of the standalone images: the build plus what CI publishes with it.
 type Build struct {
-	Short   string `json:"short"`
-	Variant string `json:"variant"`
-	// Image is the repository (ipshosting/<short>).
-	Image   string `json:"image"`
-	Base    string `json:"base"`
-	Context string `json:"context"`
-	// Steamcmd is true when the definition has steamcmd stages: the image then gets steamcmd of the installer image.
-	Steamcmd    bool   `json:"steamcmd"`
-	Installer   string `json:"installer"`
-	Fingerprint string `json:"fingerprint"`
-	// Tags are all tags of the build: the CalVer build tag, the moving tag, latest for the default and the fingerprint
-	// tag. The first tag is the CalVer build tag.
-	Tags []string `json:"tags"`
+	build.Spec
 	// Readme is the README of the game (Docker Hub description).
 	Readme string `json:"readme"`
 	// Description is the short Docker Hub description.
@@ -49,11 +38,11 @@ const fingerprintLength = 16
 
 // CalVerPrefix returns the prefix of the CalVer tag of a build: "" for the default image,
 // "<variant tag>-" for a variant.
-func CalVerPrefix(build Build) string {
-	if build.Variant == "" {
+func CalVerPrefix(b Build) string {
+	if b.Variant == "" {
 		return ""
 	}
-	return build.Tags[0] + "-"
+	return b.Tags[0] + "-"
 }
 
 // Plan returns the builds of all definitions, without CalVer tags.
@@ -88,26 +77,28 @@ func Plan(root string, only string) ([]Build, error) {
 		}
 		readme := filepath.ToSlash(filepath.Join("games", d.Short, "README.md"))
 		for _, target := range cartridge.BuildTargets(d) {
-			build := Build{
-				Short: d.Short, Variant: target.Variant, Image: cartridge.StandaloneRepository + d.Short,
-				Base: normalizeRef(target.Base), Context: target.Context, Installer: cartridge.NormalizeImage(cartridge.DefaultInstallerImage), Readme: readme,
-				Description: shortDescription(d),
-				Steamcmd:    slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
+			entry := Build{
+				Spec: build.Spec{
+					Short: d.Short, Variant: target.Variant, Image: cartridge.StandaloneRepository + d.Short,
+					Base: normalizeRef(target.Base), Context: contextDir(d.Short, target.Context),
+					Installer: cartridge.NormalizeImage(cartridge.DefaultInstallerImage), Steamcmd: slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
+				},
+				Readme: readme, Description: shortDescription(d),
 			}
-			if build.Fingerprint, err = fingerprint(root, d, data, target, sources); err != nil {
+			if entry.Fingerprint, err = fingerprint(root, d, data, target, sources); err != nil {
 				return nil, err
 			}
-			short := build.Fingerprint[:fingerprintLength]
+			short := entry.Fingerprint[:fingerprintLength]
 			if target.Variant == "" {
-				build.Tags = []string{"latest", "fp-" + short}
+				entry.Tags = []string{"latest", "fp-" + short}
 			} else {
-				build.Tags = []string{target.Tag}
+				entry.Tags = []string{target.Tag}
 				if target.Default {
-					build.Tags = append(build.Tags, "latest")
+					entry.Tags = append(entry.Tags, "latest")
 				}
-				build.Tags = append(build.Tags, target.Tag+"-fp-"+short)
+				entry.Tags = append(entry.Tags, target.Tag+"-fp-"+short)
 			}
-			builds = append(builds, build)
+			builds = append(builds, entry)
 		}
 	}
 	return builds, nil
@@ -120,7 +111,7 @@ func selfReference(short string) *regexp.Regexp {
 
 // fingerprint hashes everything that ends up in a standalone image: the definition (without references to the image
 // itself, so that the Renovate update of such a reference after a build does not trigger the next build), the base or
-// the build context, the sources of the runner, the generic Dockerfile, the build script and the context filter.
+// the build context, the sources of the runner, the generic Dockerfile and the context filter.
 func fingerprint(root string, d *cartridge.Definition, definition []byte, target cartridge.BuildTarget, sources string) (string, error) {
 	hash := sha256.New()
 	write := func(parts ...string) {
@@ -130,8 +121,8 @@ func fingerprint(root string, d *cartridge.Definition, definition []byte, target
 	}
 	write("cartridge-image-v1", sources, target.Variant, target.Base, target.Context, cartridge.DefaultInstallerImage)
 	write(selfReference(d.Short).ReplaceAllString(string(definition), "SELF"))
-	// The build script and the context filter shape the image, too.
-	for _, name := range []string{".github/scripts/build-image.sh", ".dockerignore"} {
+	// The context filter shapes the image, too (the build code itself is part of the sources).
+	for _, name := range []string{".dockerignore"} {
 		content, err := os.ReadFile(filepath.Join(root, name))
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return "", err
@@ -139,9 +130,12 @@ func fingerprint(root string, d *cartridge.Definition, definition []byte, target
 		write(name, string(content))
 	}
 	if target.Context != "" {
-		contextHash, err := treeHash(filepath.Join(root, target.Context), nil)
+		dir := contextDir(d.Short, target.Context)
+		// The definition is hashed above (without self references) and the README is generated from it: hashing them
+		// again as part of a context in the game directory would bring back the build loop.
+		contextHash, err := treeHash(filepath.Join(root, dir), func(rel string) bool { return rel != "game.yaml" && rel != "README.md" })
 		if err != nil {
-			return "", fmt.Errorf("build context %s: %w", target.Context, err)
+			return "", fmt.Errorf("build context %s: %w", dir, err)
 		}
 		write(contextHash)
 	}
@@ -243,6 +237,14 @@ func (h *Hub) NextCalVer(ctx context.Context, repository string, prefix string, 
 		}
 		tag = fmt.Sprintf("%s.%d", base, n)
 	}
+}
+
+// contextDir returns the build context relative to the repository root ("" without a context).
+func contextDir(short string, context string) string {
+	if context == "" {
+		return ""
+	}
+	return cartridge.BuildContextDir(short, context)
 }
 
 // normalizeRef returns the fully qualified reference (docker.io/...): podman does not resolve short names without a

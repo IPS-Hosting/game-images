@@ -2,12 +2,8 @@
 # the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform engine
 # (ipsd) runs the same image with its own start plan.
 #
-# Built by .github/workflows/images.yml from the repository root, e.g.
-#
-#   (cd cartridge && go run ./cmd/cartridge images plan -root .. -all -only valheim)   # matrix entry
-#   mkdir -p .build && echo '["/bin/sh"]' > .build/base-command.json
-#   podman build -f cartridge/image/Dockerfile --build-arg BASE=<base> --build-arg SHORT=valheim \
-#     --build-arg STEAMCMD=1 --build-arg INSTALLER=<installer> -t ipshosting/valheim .
+# Built from the repository root by internal/build: `cartridge build games/<short>` locally, `cartridge catalog build
+# <entry>` in .github/workflows/images.yml.
 #
 # Build arguments:
 #   BASE          base image (a pinned external image or the image built from the build context)
@@ -15,7 +11,7 @@
 #   VARIANT       value of the image variant setting ("" without variants)
 #   STEAMCMD      1: copy steamcmd of the installer image (/opt/cartridge) and install its 32-bit libraries
 #   INSTALLER     installer image (cartridge.DefaultInstallerImage)
-#   FINGERPRINT   build fingerprint (label, see `cartridge images plan`)
+#   FINGERPRINT   build fingerprint (label, see `cartridge catalog plan`)
 #   BASE_COMMAND  JSON argv of the base image (label; also in .build/base-command.json)
 ARG BASE
 ARG INSTALLER=docker.io/ipshosting/installer:v1

@@ -32,9 +32,6 @@ docker run --rm --read-only --tmpfs /tmp -v "$PWD/server:/home/container" ipshos
 
 ## Build
 
-BuildKit cannot bootstrap steamcmd (every download fails with "http error 0"), so the image is
-built with podman (or `DOCKER_BUILDKIT=0 docker build`):
-
 ```sh
-podman build -t ipshosting/installer:v1 installer/
+docker build -t ipshosting/installer:v1 installer/   # or podman build
 ```

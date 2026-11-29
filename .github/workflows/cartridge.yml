@@ -7,7 +7,6 @@ on:
       - "cartridge/**"
       - ".github/workflows/cartridge.yml"
       - ".github/workflows/images.yml"
-      - ".github/scripts/build-image.sh"
 
 concurrency:
   group: cartridge-${{ github.ref }}
@@ -37,11 +36,8 @@ jobs:
       - name: Test
         run: go test ./...
 
-      - name: Validate catalog
-        run: go run ./cmd/cartridge validate -root ..
-
-      - name: Check the generated READMEs
-        run: go run ./cmd/cartridge readme -check -root ..
+      - name: Check the catalog (definitions, build contexts, generated READMEs)
+        run: go run ./cmd/cartridge catalog check
 
       - name: Check pinned images
-        run: go run ./cmd/cartridge images -check -root ..
+        run: go run ./cmd/cartridge catalog images -check

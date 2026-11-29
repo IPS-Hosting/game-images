@@ -271,6 +271,7 @@ requirements:
   minRam: 8192
   minDiskspace: 30
 
-# Standalone image ipshosting/ark (SPEC §10): built from the legacy image directory.
+# Standalone image ipshosting/ark (SPEC §10): the base is built from Dockerfile in this directory
+# (the image of the legacy engine without its entrypoint.sh).
 build:
-  context: ark
+  context: .

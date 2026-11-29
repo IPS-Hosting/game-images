@@ -208,6 +208,7 @@ requirements:
   minRam: 4096
   minDiskspace: 20
 
-# Standalone image ipshosting/arma3 (SPEC §10): built from the legacy image directory.
+# Standalone image ipshosting/arma3 (SPEC §10): the base is built from Dockerfile in this directory
+# (the image of the legacy engine without its entrypoint.sh).
 build:
-  context: arma3
+  context: .

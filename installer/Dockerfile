@@ -2,12 +2,7 @@
 # SPEC §3.2). Contract: steamcmd, curl, jq, unzip, tar, xz, $STEAMCMD_DIR (bootstrapped steamcmd
 # incl. linux32/linux64 steamclient.so), runs as non-root, works on a read-only root filesystem.
 #
-#   podman build -t ipshosting/installer:v1 installer/
-#   DOCKER_BUILDKIT=0 docker build -t ipshosting/installer:v1 installer/
-#
-# Do not build with BuildKit: there the 2017 steamcmd bootstrapper of the tarball fails every
-# download ("http error 0", also with --network host), so the self-update never happens. In a
-# normal container and with podman/buildah it works.
+#   docker build -t ipshosting/installer:v1 installer/   (or podman build)
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 RUN export DEBIAN_FRONTEND=noninteractive \

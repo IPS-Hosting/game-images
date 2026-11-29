@@ -97,7 +97,7 @@ func TestSourcesHashCoversOnlyTheRuntime(t *testing.T) {
 		"cmd/cartridge/dev.go": false, "internal/readme/readme.go": false, "internal/registry/registry.go": false,
 		"runner/run_test.go": false, "SPEC.md": false, "configfile/testdata/x.xml": false,
 		"types.go": true, "runner/run.go": true, "cmd/cartridge/main.go": true, "image/Dockerfile": true,
-		"internal/configkey/configkey.go": true,
+		"internal/configkey/configkey.go": true, "internal/build/build.go": true, "cmd/cartridge/catalog.go": false,
 	} {
 		write(rel, "b")
 		got, err := sourcesHash(dir)
@@ -108,5 +108,46 @@ func TestSourcesHashCoversOnlyTheRuntime(t *testing.T) {
 			t.Errorf("%s: fingerprint changed = %v, want %v", rel, changed, wantChange)
 		}
 		base = got
+	}
+}
+
+func TestFingerprintOfAContextInTheGameDirectory(t *testing.T) {
+	const definition = "apiVersion: 1\nshort: demo\nname: Demo\nrun:\n  image: ipshosting/demo:%s@sha256:1111111111111111111111111111111111111111111111111111111111111111\n  exec: [server]\nbuild:\n  context: .\n"
+	root := t.TempDir()
+	dir := filepath.Join(root, "games", "demo")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sum := func(tag string) string {
+		t.Helper()
+		doc := []byte(strings.Replace(definition, "%s", tag, 1))
+		write("game.yaml", string(doc))
+		d, err := cartridge.Parse(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fp, err := fingerprint(root, d, doc, cartridge.BuildTargets(d)[0], "sources")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fp
+	}
+	write("Dockerfile", "FROM scratch\n")
+	write("README.md", "a")
+	first := sum("2026.11.29")
+	// The self reference in game.yaml and the generated README are not part of the context hash.
+	write("README.md", "b")
+	if sum("2026.11.30") != first {
+		t.Fatal("the definition or the README changed the fingerprint through the build context")
+	}
+	write("Dockerfile", "FROM scratch\nENV A=1\n")
+	if sum("2026.11.30") == first {
+		t.Fatal("a new Dockerfile kept the fingerprint")
 	}
 }

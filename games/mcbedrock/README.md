@@ -1,4 +1,4 @@
-<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->
+<!-- Generated from game.yaml by `cartridge catalog generate`. Do not edit. -->
 # Minecraft Bedrock Edition dedicated server
 
 Minecraft for consoles, phones and Windows with crossplay.

@@ -10,7 +10,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/internal/catalog"
 )
 
-// The READMEs of the catalog are generated; CI runs `cartridge readme -check` too.
+// The READMEs of the catalog are generated; CI runs `cartridge catalog check` too.
 func TestCatalogReadmesAreCurrent(t *testing.T) {
 	files, err := catalog.Files("../../..")
 	if err != nil {
@@ -27,7 +27,7 @@ func TestCatalogReadmesAreCurrent(t *testing.T) {
 		}
 		existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))
 		if !bytes.Equal(existing, Game(d)) {
-			t.Errorf("%s: README not current, run: go run ./cmd/cartridge readme -root ..", d.Short)
+			t.Errorf("%s: README not current, run: cartridge catalog generate", d.Short)
 		}
 	}
 }

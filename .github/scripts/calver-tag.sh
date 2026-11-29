@@ -2,7 +2,7 @@
 # Prints the next free CalVer build tag of a Docker Hub repository: YYYY.MM.DD (UTC), or
 # YYYY.MM.DD.N for the N-th further build on the same day. Build tags are never overwritten;
 # definitions pin them by digest (cartridge SPEC §3.1).
-#   calver-tag.sh ipshosting/game-valheim
+#   calver-tag.sh ipshosting/installer
 set -eu
 repository=$1
 base=$(date -u +%Y.%m.%d)

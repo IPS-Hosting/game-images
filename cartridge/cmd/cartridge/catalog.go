@@ -1,0 +1,257 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/internal/build"
+	"github.com/ips-hosting/game-images/cartridge/internal/catalog"
+	"github.com/ips-hosting/game-images/cartridge/internal/images"
+	"github.com/ips-hosting/game-images/cartridge/internal/readme"
+	"github.com/ips-hosting/game-images/cartridge/internal/registry"
+)
+
+// runCatalog runs the commands on the whole repository. The repository root is found from the working directory
+// upwards (-root overrides it).
+func runCatalog(args []string) error {
+	if len(args) == 0 {
+		return errUsage
+	}
+	command, args := args[0], args[1:]
+	flags := flag.NewFlagSet("catalog "+command, flag.ContinueOnError)
+	rootFlag := flags.String("root", "", "repository root (default: found from the working directory)")
+	check := flags.Bool("check", false, "images: check the references against the registries")
+	all := flags.Bool("all", false, "plan: include images whose fingerprint is already published")
+	only := flags.String("only", "", "plan: comma-separated game shorts (default: every game)")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	root := *rootFlag
+	if root == "" {
+		var err error
+		if root, err = catalog.Root("."); err != nil {
+			return err
+		}
+	}
+	switch command {
+	case "check":
+		return catalogCheck(root)
+	case "generate":
+		return catalogGenerate(root)
+	case "images":
+		return catalogImages(root, *check)
+	case "plan":
+		return catalogPlan(root, *all, *only)
+	case "build":
+		if flags.NArg() != 1 {
+			return errUsage
+		}
+		return catalogBuild(root, flags.Arg(0))
+	}
+	return errUsage
+}
+
+// catalogCheck checks every definition (see checkFile) and the game list of the repository README.
+func catalogCheck(root string) error {
+	files, err := catalog.Files(root)
+	if err != nil {
+		return err
+	}
+	failed := 0
+	var definitions []*cartridge.Definition
+	for _, file := range files {
+		if err := checkFile(root, file); err != nil {
+			failed++
+			for _, line := range strings.Split(err.Error(), "\n") {
+				fmt.Printf("::error file=%s::%s\n", displayPath(root, file), line)
+			}
+			continue
+		}
+		data, _ := os.ReadFile(file)
+		d, _ := cartridge.Parse(data)
+		definitions = append(definitions, d)
+		fmt.Printf("ok %s\n", displayPath(root, file))
+	}
+	if failed > 0 {
+		return fmt.Errorf("%d of %d definition(s) invalid", failed, len(files))
+	}
+	existing, err := os.ReadFile(filepath.Join(root, "README.md"))
+	if err != nil {
+		return err
+	}
+	list, err := readme.List(existing, definitions)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(existing, list) {
+		fmt.Println("::error file=README.md::the game list is not current, run: cartridge catalog generate")
+		return fmt.Errorf("README.md is not current")
+	}
+	fmt.Printf("%d definition(s) valid\n", len(files))
+	return nil
+}
+
+// catalogGenerate writes games/<short>/README.md of every definition (also the Docker Hub description of
+// ipshosting/<short>) and the game list of the repository README.
+func catalogGenerate(root string) error {
+	files, err := catalog.Files(root)
+	if err != nil {
+		return err
+	}
+	write := func(target string, content []byte) error {
+		if existing, err := os.ReadFile(target); err == nil && bytes.Equal(existing, content) {
+			return nil
+		}
+		fmt.Printf("wrote %s\n", displayPath(root, target))
+		return os.WriteFile(target, content, 0o644)
+	}
+	var definitions []*cartridge.Definition
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		d, err := cartridge.Parse(data)
+		if err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		definitions = append(definitions, d)
+		if err := write(filepath.Join(filepath.Dir(file), "README.md"), readme.Game(d)); err != nil {
+			return err
+		}
+	}
+	rootReadme := filepath.Join(root, "README.md")
+	existing, err := os.ReadFile(rootReadme)
+	if err != nil {
+		return err
+	}
+	content, err := readme.List(existing, definitions)
+	if err != nil {
+		return err
+	}
+	return write(rootReadme, content)
+}
+
+// catalogImages prints every digest-pinned image reference of the catalog once (input for mirroring into the
+// platform registry). With check it verifies against the registries, without pulling, that every pinned digest
+// exists (an index must contain linux/amd64) and that every own tag exists; a missing own tag is only a warning.
+func catalogImages(root string, check bool) error {
+	files, err := catalog.Files(root)
+	if err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	var refs []string
+	add := func(image string) {
+		if !seen[image] && (strings.Contains(image, "@sha256:") || check) {
+			seen[image] = true
+			refs = append(refs, image)
+		}
+	}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		d, err := cartridge.Parse(data)
+		if err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		for _, image := range d.Images() {
+			add(image)
+		}
+		for _, stage := range d.Install {
+			if stage.Image == "" {
+				add(cartridge.DefaultInstallerImage)
+			}
+		}
+	}
+	sort.Strings(refs)
+	if !check {
+		for _, image := range refs {
+			fmt.Println(image)
+		}
+		return nil
+	}
+	return reportImages(os.Stdout, registry.NewChecker().CheckAll(context.Background(), refs))
+}
+
+// reportImages prints one line per result and fails on any failed check.
+func reportImages(out io.Writer, results []registry.Result) error {
+	counts := map[string]int{}
+	for _, result := range results {
+		counts[result.Status]++
+		switch result.Status {
+		case registry.StatusFail:
+			fmt.Fprintf(out, "::error::%s: %s\n", result.Ref, result.Detail)
+		case registry.StatusWarn:
+			fmt.Fprintf(out, "::warning::%s: %s\n", result.Ref, result.Detail)
+		default:
+			fmt.Fprintf(out, "ok %s (%s)\n", result.Ref, result.Detail)
+		}
+	}
+	fmt.Fprintf(out, "%d image(s): %d ok, %d warning(s), %d failed\n", len(results), counts[registry.StatusOK], counts[registry.StatusWarn], counts[registry.StatusFail])
+	if counts[registry.StatusFail] > 0 {
+		return fmt.Errorf("%d image check(s) failed", counts[registry.StatusFail])
+	}
+	return nil
+}
+
+// catalogPlan prints the build matrix of the standalone images whose fingerprint has no image yet.
+func catalogPlan(root string, all bool, only string) error {
+	builds, err := images.Plan(root, only)
+	if err != nil {
+		return err
+	}
+	hub := images.NewHub(&http.Client{Timeout: 20 * time.Second})
+	ctx := context.Background()
+	out := []images.Build{}
+	for _, b := range builds {
+		fingerprintTag := b.Tags[len(b.Tags)-1]
+		if !all {
+			exists, err := hub.TagExists(ctx, b.Image, fingerprintTag)
+			if err != nil {
+				return err
+			}
+			if exists {
+				fmt.Fprintf(os.Stderr, "up to date: %s:%s\n", b.Image, fingerprintTag)
+				continue
+			}
+		}
+		calver, err := hub.NextCalVer(ctx, b.Image, images.CalVerPrefix(b), time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		b.Tags = append([]string{calver}, b.Tags...)
+		out = append(out, b)
+	}
+	return json.NewEncoder(os.Stdout).Encode(out)
+}
+
+// catalogBuild builds one entry of the build matrix (a JSON file) with the local container engine (CI).
+func catalogBuild(root string, entryFile string) error {
+	data, err := os.ReadFile(entryFile)
+	if err != nil {
+		return err
+	}
+	var spec build.Spec
+	if err := json.Unmarshal(data, &spec); err != nil {
+		return fmt.Errorf("%s: %w", entryFile, err)
+	}
+	engine, err := build.DetectEngine()
+	if err != nil {
+		return err
+	}
+	return engine.Build(context.Background(), root, spec)
+}

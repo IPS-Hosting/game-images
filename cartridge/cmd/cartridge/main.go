@@ -1,28 +1,39 @@
-// Command cartridge runs and checks Cartridge game definitions.
+// Command cartridge checks, builds and runs Cartridge game definitions.
 //
-// In game containers (the runner, package runner):
+// Games (contributors and maintainers; a path is a game directory, its game.yaml, or games/... for every game):
 //
-//	cartridge run                       run the game of a standalone image: settings from the environment,
-//	                                    install, mods, start (entrypoint of ipshosting/<short>)
-//	cartridge init <plan>               apply the config files and pre-start hooks of an engine's plan, then
-//	                                    run the game process as PID 1 (entrypoint on the platform)
-//	cartridge hooks <plan>              apply the file operations of a plan only (post-install hooks)
-//	cartridge snapshot-env <file>       record the environment of the image (build step of the standalone image)
+//	cartridge check [path...]                       schema, semantics, default render and build context; in the
+//	                                                catalog also the directory name and the README
+//	cartridge render [-set k=v] [-install] [path]   print the start (or install) plan as JSON
+//	cartridge build [-variant tag] [path]           build the standalone image locally (docker or podman) and print
+//	                                                the command that runs it
 //
-// For development and CI:
+// Catalog (the repository and CI):
 //
-//	cartridge validate [-root dir]        validate games/<short>/game.yaml
-//	cartridge render [flags] <game.yaml>  print the start (or install) plan as JSON
-//	cartridge images [-check] [-root dir] list the digest-pinned images; -check verifies them
-//	cartridge images plan [-root dir]     print the build matrix of the standalone images that changed (JSON)
-//	cartridge readme [-check] [-root dir] write games/<short>/README.md; -check fails when one is not current
-//	cartridge schema                      print the JSON schema
+//	cartridge catalog check                         check every game, the READMEs and the game list
+//	cartridge catalog generate                      write games/<short>/README.md and the game list of README.md
+//	cartridge catalog images [-check]               list the pinned images; -check verifies them in the registries
+//	cartridge catalog plan [-all] [-only a,b]       print the build matrix of the images that changed (JSON)
+//	cartridge catalog build <entry.json>            build one entry of the build matrix
+//	cartridge schema                                print the JSON schema
 //
-// The runner commands are in this file: it is part of the fingerprint of the standalone images, the development
-// commands (dev.go, images.go, readme.go and the internal packages they use) are not.
+// In game containers (package runner, never by hand):
+//
+//	cartridge run                                   entrypoint of the standalone image ipshosting/<short>
+//	cartridge init <plan>                           entrypoint on the platform: config files and pre-start hooks of the
+//	                                                plan of the engine, then the game as PID 1
+//	cartridge hooks <plan>                          file operations of a plan only (post-install hooks)
+//	cartridge snapshot-env <file>                   build step of the standalone image
+//
+// Engines (ipsd) use the Go packages of this module, not this command.
+//
+// The container commands are in this file: it is part of the fingerprint of the standalone images, the other files of
+// this command are not (they are development tools).
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -31,40 +42,44 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/schema"
 )
 
+// errUsage makes the command print its usage and exit with code 2.
+var errUsage = errors.New("usage")
+
 func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
-	args := os.Args[2:]
+	command, args := os.Args[1], os.Args[2:]
 	var err error
-	switch os.Args[1] {
+	switch command {
 	case "run", "init", "hooks", "snapshot-env":
-		os.Exit(runRunner(os.Args[1], args))
-	case "validate":
-		err = runValidate(args)
+		os.Exit(runContainer(command, args))
+	case "check":
+		err = runCheck(args)
 	case "render":
 		err = runRender(args)
-	case "images":
-		if len(args) > 0 && args[0] == "plan" {
-			err = runImagesPlan(args[1:])
-		} else {
-			err = runImages(args)
-		}
-	case "readme":
-		err = runReadme(args)
+	case "build":
+		err = runBuild(args)
+	case "catalog":
+		err = runCatalog(args)
 	case "schema":
 		_, err = os.Stdout.Write(schema.JSON())
-	default:
+	case "help", "-h", "--help":
 		usage()
+	default:
+		err = errUsage
 	}
-	if err != nil {
+	switch {
+	case errors.Is(err, errUsage), errors.Is(err, flag.ErrHelp):
+		usage()
+	case err != nil:
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-// runRunner runs a runner command and returns the exit code of the process.
-func runRunner(command string, args []string) int {
+// runContainer runs a container command and returns the exit code of the process.
+func runContainer(command string, args []string) int {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil)).With(slog.String("component", "cartridge"))
 	fail := func(err error) int {
 		log.Error(err.Error())
@@ -100,8 +115,17 @@ func runRunner(command string, args []string) int {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage: cartridge <command>
-  run | init <plan> | hooks <plan> | snapshot-env <file>
-  validate [-root dir] | render [-set key=value] [-install] [-validate] <game.yaml>
-  images [-check] [-root dir] | images plan [-root dir] [-all] [-only a,b] | readme [-check] [-root dir] | schema`)
+
+games (path: a game directory, its game.yaml or games/...; default: the working directory)
+  check [path...]                      check definitions
+  render [-set k=v] [-install] [path]  print the start or install plan
+  build [-variant tag] [path]          build the image locally and print how to run it
+
+catalog (repository, CI)
+  catalog check | generate | images [-check] | plan [-all] [-only a,b] | build <entry.json>
+  schema
+
+containers (entrypoints of the images)
+  run | init <plan> | hooks <plan> | snapshot-env <file>`)
 	os.Exit(2)
 }

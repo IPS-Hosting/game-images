@@ -1,4 +1,4 @@
-<!-- Generated from game.yaml by `cartridge readme`. Do not edit. -->
+<!-- Generated from game.yaml by `cartridge catalog generate`. Do not edit. -->
 # Bungeecord dedicated server
 
 Minecraft proxy server (BungeeCord, Waterfall or Velocity) that links several Minecraft servers into one network.
