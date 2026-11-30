@@ -6,8 +6,8 @@ path: sdtdserver.xml
 format: xml
 name: sdtdserver.xml
 description:
-  de: Änderungen werden nach einem Neustart des Servers übernommen. Schwierigkeit, Blutmond, Loot und weitere Spielregeln stellst du seit V3.0 im Spiel unter Sandbox Options ein und trägst den erzeugten Code bei SandboxCode ein. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
-  en: Changes take effect after a server restart. Since V3.0 you set difficulty, blood moon, loot and other game rules in the game under Sandbox Options and enter the generated code at SandboxCode. You can edit settings that are not listed here in the text editor.
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Schwierigkeit, Blutmond, Loot und weitere Spielregeln stellst du seit V3.0 im Spiel unter Sandbox Options ein und trägst den erzeugten Code in den Servereinstellungen als Sandbox-Code ein. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. Since V3.0 you set difficulty, blood moon, loot and other game rules in the game under Sandbox Options and enter the generated code as sandbox code in the server settings. You can edit settings that are not listed here in the text editor.
 categories:
   - name: { de: Allgemein, en: General }
     fields:
@@ -153,8 +153,8 @@ categories:
       - key: ServerSettings.property[name=SandboxCode]@value
         name: { de: Sandbox-Code, en: Sandbox code }
         description:
-          de: Der Code aller Spielregeln (Schwierigkeit, Blutmond, Loot, Zombies, Tageslänge und mehr). Stelle die Regeln im Spiel unter Sandbox Options ein und kopiere den erzeugten Code hierher. Der Standardwert entspricht der früheren Schwierigkeit Abenteurer.
-          en: The code of all game rules (difficulty, blood moon, loot, zombies, day length and more). Set the rules in the game under Sandbox Options and copy the generated code here. The default matches the former difficulty Adventurer.
+          de: Der Code aller Spielregeln (Schwierigkeit, Blutmond, Loot, Zombies, Tageslänge und mehr). Stelle die Regeln im Spiel unter Sandbox Options ein und trage den erzeugten Code in den Servereinstellungen als Sandbox-Code ein. Der Standardwert entspricht der früheren Schwierigkeit Abenteurer.
+          en: The code of all game rules (difficulty, blood moon, loot, zombies, day length and more). Set the rules in the game under Sandbox Options and enter the generated code as sandbox code in the server settings. The default matches the former difficulty Adventurer.
         type: STRING
         default: AAAJABJACJADJARFBNC
       - key: ServerSettings.property[name=BuildCreate]@value

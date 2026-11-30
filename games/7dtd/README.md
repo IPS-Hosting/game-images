@@ -58,9 +58,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `WORLD_GEN_SEED` | `ips-hosting` | Random world seed |
 | `WORLD_GEN_SIZE` | `6144` | Random world size: `6144`, `8192`, `10240` |
 | `SAVE_NAME` | `MyGame` | Save name |
-| `DIFFICULTY` | `1` | Difficulty: `0`, `1`, `2`, `3`, `4`, `5` |
-| `BLOOD_MOON_FREQUENCY` | `7` | Blood moon every (days) (0–365) |
-| `DAY_NIGHT_LENGTH` | `60` | Day length (minutes) (10–240) |
+| `SANDBOX_CODE` | `AAAJABJACJADJARFBNC` | Sandbox code |
 | `PLAYER_KILLING_MODE` | `3` | PvP: `0`, `1`, `2`, `3` |
 | `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |

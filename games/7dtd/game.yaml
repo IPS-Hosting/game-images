@@ -145,31 +145,18 @@ settings:
     default: MyGame
     category: world
     validation: { required: true, maxLength: 64, pattern: '[A-Za-z0-9 _-]+' }
-  - key: difficulty
-    name: { de: Schwierigkeit, en: Difficulty }
-    type: NUMBERENUM
-    default: '1'
+  # Since V3.0 the game rules (difficulty, blood moon, day length, loot, zombies, ...) are no longer
+  # properties of serverconfig.xml: one SandboxCode holds them (release notes, "Server Admin notes for
+  # Sandbox Options and legacy property removal": https://7daystodie.com/v3-0-dead-hot-summer-release-notes/).
+  - key: sandboxCode
+    name: { de: Sandbox-Code, en: Sandbox code }
+    description:
+      de: Der Code aller Spielregeln (Schwierigkeit, Blutmond, Tageslänge, Loot, Zombies und mehr). Öffne im Spiel den Bildschirm für ein neues Spiel, stelle die Regeln unter Sandbox Options ein und kopiere den Code hierher. Der Standardwert entspricht der Schwierigkeit Abenteurer.
+      en: The code of all game rules (difficulty, blood moon, day length, loot, zombies and more). Open the new game screen in the game, set the rules under Sandbox Options and copy the code here. The default matches the difficulty Adventurer.
+    type: STRING
+    default: AAAJABJACJADJARFBNC
     category: gameplay
-    values:
-      - { value: '0', label: { de: Wanderer, en: Scavenger } }
-      - { value: '1', label: { de: Abenteurer, en: Adventurer } }
-      - { value: '2', label: { de: Nomade, en: Nomad } }
-      - { value: '3', label: { de: Krieger, en: Warrior } }
-      - { value: '4', label: { de: Überlebenskünstler, en: Survivalist } }
-      - { value: '5', label: { de: Wahnsinnig, en: Insane } }
-  - key: bloodMoonFrequency
-    name: { de: Blutmond alle (Tage), en: Blood moon every (days) }
-    description: { de: 0 deaktiviert den Blutmond., en: 0 disables blood moons. }
-    type: NUMBER
-    default: '7'
-    category: gameplay
-    validation: { integer: true, min: 0, max: 365 }
-  - key: dayNightLength
-    name: { de: Länge eines Tages (Minuten), en: Day length (minutes) }
-    type: NUMBER
-    default: '60'
-    category: gameplay
-    validation: { integer: true, min: 10, max: 240 }
+    validation: { required: true, maxLength: 512, pattern: '[^"<>&]+' }
   - key: playerKillingMode
     name: { de: PvP, en: PvP }
     type: NUMBERENUM
@@ -209,9 +196,7 @@ config:
       'ServerSettings.property[name=WorldGenSeed]@value': '{{ .Setting "worldGenSeed" }}'
       'ServerSettings.property[name=WorldGenSize]@value': '{{ .Setting "worldGenSize" }}'
       'ServerSettings.property[name=GameName]@value': '{{ .Setting "saveName" }}'
-      'ServerSettings.property[name=GameDifficulty]@value': '{{ .Setting "difficulty" }}'
-      'ServerSettings.property[name=BloodMoonFrequency]@value': '{{ .Setting "bloodMoonFrequency" }}'
-      'ServerSettings.property[name=DayNightLength]@value': '{{ .Setting "dayNightLength" }}'
+      'ServerSettings.property[name=SandboxCode]@value': '{{ .Setting "sandboxCode" }}'
       'ServerSettings.property[name=PlayerKillingMode]@value': '{{ .Setting "playerKillingMode" }}'
       'ServerSettings.property[name=TelnetEnabled]@value': 'true'
       'ServerSettings.property[name=TelnetPort]@value': '8081'
