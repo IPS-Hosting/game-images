@@ -2,7 +2,8 @@
 
 Every `games/<short>/cover.webp` shows artwork of the game it stands for. These images are **the property of their
 respective owners** (the developers and publishers listed below). They are used only to identify the game in a
-catalog of game servers.
+catalog of game servers. Covers listed as own artwork were made by IPS Hosting, contain no material of the publisher and
+name the game only to describe what the server runs.
 
 - The covers are **not** covered by the [license](../LICENSE) of this repository. The MIT license applies to the code
   and the game definitions only; it grants no rights to the covers, and nobody receives a license to them from IPS
@@ -29,7 +30,7 @@ artwork that the publisher uploaded for the Steam library of the named app.
 | arma3 | Arma 3 | Bohemia Interactive a.s. | website of IPS Hosting (publisher artwork) |
 | arma3hc | Arma 3 headless client | Bohemia Interactive a.s. | website of IPS Hosting (publisher artwork), same image as arma3 |
 | armareforger | Arma Reforger | Bohemia Interactive a.s. | Steam library capsule, store.steampowered.com/app/1874880 |
-| bungeecord | BungeeCord | Mojang AB / Microsoft (Minecraft artwork; BungeeCord is software of SpigotMC and has no artwork of its own) | website of IPS Hosting (publisher artwork), same image as minecraft |
+| bungeecord | BungeeCord | IPS Hosting (own artwork, generated from plain cubes; no publisher material) | this repository |
 | conan | Conan Exiles | Funcom | Steam library capsule, store.steampowered.com/app/440900 |
 | corekeeper | Core Keeper | Pugstorm / Fireshine Games | Steam library capsule, store.steampowered.com/app/1621690 |
 | cs2 | Counter-Strike 2 | Valve Corporation | Steam library capsule, store.steampowered.com/app/730 |
@@ -42,8 +43,8 @@ artwork that the publisher uploaded for the Steam library of the named app.
 | hytale | Hytale | Hypixel Studios | website of IPS Hosting (publisher artwork) |
 | icarus | Icarus | RocketWerkz | Steam library capsule, store.steampowered.com/app/1149460 |
 | l4d2 | Left 4 Dead 2 | Valve Corporation | Steam library capsule, store.steampowered.com/app/550 |
-| mcbedrock | Minecraft Bedrock Edition | Mojang AB / Microsoft | website of IPS Hosting (publisher artwork), same image as minecraft |
-| minecraft | Minecraft | Mojang AB / Microsoft | website of IPS Hosting (publisher artwork) |
+| mcbedrock | Minecraft Bedrock Edition | IPS Hosting (own artwork, generated from plain cubes; no publisher material) | this repository |
+| minecraft | Minecraft | IPS Hosting (own artwork, generated from plain cubes; no publisher material) | this repository |
 | nanosworld | nanos world | Go Horse Studios | Steam library capsule, store.steampowered.com/app/1841660 |
 | necesse | Necesse | Fair Games ApS | Steam library capsule, store.steampowered.com/app/1169040 |
 | palworld | Palworld | Pocketpair | Steam library capsule, store.steampowered.com/app/1623730 |
