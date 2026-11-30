@@ -43,27 +43,95 @@ type Result struct {
 // a listed file whose name is taken by such a file is skipped with an error. limit caps the
 // bytes of each download. Managed links of the mods in retain (mods that could not be resolved
 // this time) are kept as they are. Per-file problems are collected in Result.Errors.
+//
+// A definition with several directories of one provider must use InstallDirs: they share the
+// stash, and Install prunes the stash to the files of its own directory.
 func Install(ctx context.Context, client *http.Client, root *os.Root, provider string, dir string, files []File, retain map[int]bool, limit int64, logf func(format string, args ...any)) (Result, error) {
+	return InstallDirs(ctx, client, root, provider, []Dir{{Dir: dir, Files: files, Retain: retain}}, limit, logf)
+}
+
+// Dir is one mods directory of a provider and the files to link in it.
+type Dir struct {
+	Dir    string
+	Files  []File
+	Retain map[int]bool // mods whose managed links stay as they are (see Install)
+	// Keep leaves the directory as it is (e.g. its mods could not be resolved): its managed links
+	// and their stash files stay, Files is ignored.
+	Keep bool
+}
+
+// InstallDirs installs the mods of all directories of one provider like Install does for one,
+// and prunes the shared stash once at the end: it keeps every file that one of the directories
+// uses. Result.Installed and Result.Removed list the files of all directories. A directory that
+// is no longer listed is not touched; its links into the stash dangle once its files are pruned.
+func InstallDirs(ctx context.Context, client *http.Client, root *os.Root, provider string, dirs []Dir, limit int64, logf func(format string, args ...any)) (Result, error) {
 	var result Result
 	if logf == nil {
 		logf = func(string, ...any) {}
 	}
-	dir = path.Clean(dir)
-	if !fs.ValidPath(dir) || dir == "." || dir == ".cartridge" || strings.HasPrefix(dir, ".cartridge/") {
-		return result, fmt.Errorf("invalid mods directory %q", dir)
-	}
 	if provider == "" || strings.ContainsAny(provider, "/.") {
 		return result, fmt.Errorf("invalid provider %q", provider)
 	}
-	if err := root.MkdirAll(dir, 0o755); err != nil {
-		return result, err
+	dirs = append([]Dir(nil), dirs...) // the cleaned paths must not change the caller's slice
+	seen := map[string]bool{}
+	for i, d := range dirs {
+		dir := path.Clean(d.Dir)
+		if !fs.ValidPath(dir) || dir == "." || dir == ".cartridge" || strings.HasPrefix(dir, ".cartridge/") {
+			return result, fmt.Errorf("invalid mods directory %q", d.Dir)
+		}
+		if seen[dir] {
+			return result, fmt.Errorf("mods directory %q is listed twice", dir)
+		}
+		seen[dir] = true
+		dirs[i].Dir = dir
 	}
 	stash := path.Join(StashDir, provider)
+	keep := map[string]bool{} // stash file paths in use by any directory
+	retainedLegacy := false
+	for _, d := range dirs {
+		dirResult, legacy, err := linkDir(ctx, client, root, stash, d, keep, limit, logf)
+		result.Installed = append(result.Installed, dirResult.Installed...)
+		result.Removed = append(result.Removed, dirResult.Removed...)
+		result.Errors = append(result.Errors, dirResult.Errors...)
+		if err != nil {
+			// Nothing is pruned: the stash may hold files of directories that were not linked yet.
+			return result, err
+		}
+		retainedLegacy = retainedLegacy || legacy
+	}
+	// Prune the stash: files of this provider that no listed mod uses, and the legacy stash
+	// once no managed link points into it any more.
+	if err := pruneStash(root, stash, keep); err != nil {
+		result.Errors = append(result.Errors, err)
+	}
+	if len(result.Errors) == 0 && !retainedLegacy {
+		if _, err := root.Lstat(legacyStash); err == nil {
+			if err := root.RemoveAll(path.Dir(legacyStash)); err != nil {
+				result.Errors = append(result.Errors, err)
+			}
+			_ = root.Remove(path.Dir(path.Dir(legacyStash))) // only when empty
+		}
+	}
+	return result, nil
+}
+
+// linkDir links the files of one directory and removes its managed links that are no longer
+// listed. It adds the stash files the directory uses to keep, and reports whether a retained
+// link points into the legacy stash.
+func linkDir(ctx context.Context, client *http.Client, root *os.Root, stash string, d Dir, keep map[string]bool, limit int64, logf func(string, ...any)) (Result, bool, error) {
+	var result Result
+	dir, files, retain := d.Dir, d.Files, d.Retain
+	if d.Keep {
+		files = nil
+	}
+	retainedLegacy := false
+	if err := root.MkdirAll(dir, 0o755); err != nil {
+		return result, false, err
+	}
 	// Relative link targets from dir back to the data directory.
 	up := strings.Repeat("../", strings.Count(dir, "/")+1)
 
 	desired := map[string]string{} // link name → target
-	keep := map[string]bool{}      // stash file paths in use
 	// Mods whose managed links stay: the retained ones and those whose new file failed.
 	kept := map[int]bool{}
 	for modID, ok := range retain {
@@ -71,7 +139,7 @@ func Install(ctx context.Context, client *http.Client, root *os.Root, provider s
 	}
 	for _, file := range files {
 		if err := ctx.Err(); err != nil {
-			return result, err
+			return result, retainedLegacy, err
 		}
 		name, err := fileName(file.FileName)
 		if err == nil && desired[name] != "" {
@@ -119,16 +187,15 @@ func Install(ctx context.Context, client *http.Client, root *os.Root, provider s
 	// Remove managed links that are no longer listed.
 	entries, err := readDir(root, dir)
 	if err != nil {
-		return result, err
+		return result, retainedLegacy, err
 	}
-	retainedLegacy := false
 	for _, entry := range entries {
 		if entry.Type()&fs.ModeSymlink == 0 || desired[entry.Name()] != "" {
 			continue
 		}
 		link := path.Join(dir, entry.Name())
 		if target, managed, err := readLink(root, link, up); err == nil && managed {
-			if stashed, legacy, modID := stashEntry(target, up, stash); kept[modID] && modID > 0 {
+			if stashed, legacy, modID := stashEntry(target, up, stash); d.Keep || (kept[modID] && modID > 0) {
 				keep[stashed] = true
 				retainedLegacy = retainedLegacy || legacy
 				continue
@@ -141,20 +208,7 @@ func Install(ctx context.Context, client *http.Client, root *os.Root, provider s
 			logf("mods: removed %s", entry.Name())
 		}
 	}
-	// Prune the stash: files of this provider that no listed mod uses, and the legacy stash
-	// once no managed link points into it any more.
-	if err := pruneStash(root, stash, keep); err != nil {
-		result.Errors = append(result.Errors, err)
-	}
-	if len(result.Errors) == 0 && !retainedLegacy {
-		if _, err := root.Lstat(legacyStash); err == nil {
-			if err := root.RemoveAll(path.Dir(legacyStash)); err != nil {
-				result.Errors = append(result.Errors, err)
-			}
-			_ = root.Remove(path.Dir(path.Dir(legacyStash))) // only when empty
-		}
-	}
-	return result, nil
+	return result, retainedLegacy, nil
 }
 
 func label(file File) string {

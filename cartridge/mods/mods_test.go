@@ -439,3 +439,80 @@ func TestWorkshopRetryAndPlantedLinks(t *testing.T) {
 		}
 	}
 }
+
+func TestInstallDirsShareTheStash(t *testing.T) {
+	content := map[string]string{"/a": "mod a", "/b": "mod b"}
+	cdn := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(content[r.URL.Path]))
+	}))
+	defer cdn.Close()
+	host, _ := url.Parse(cdn.URL)
+	downloadHosts[host.Hostname()] = true
+	defer delete(downloadHosts, host.Hostname())
+
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	file := func(mod int, name, path string) File {
+		return File{ModID: mod, FileID: mod * 10, FileName: name, DownloadURL: cdn.URL + path, SHA1: sum(content[path]), Size: 5}
+	}
+	ctx := context.Background()
+	downloads := 0
+	logf := func(format string, args ...any) {
+		if strings.HasPrefix(format, "mods: downloading") {
+			downloads++
+		}
+	}
+	dirs := []Dir{
+		{Dir: "mods", Files: []File{file(1, "a.jar", "/a")}},
+		{Dir: "plugins/", Files: []File{file(2, "b.jar", "/b")}},
+	}
+	for run := 1; run <= 2; run++ {
+		result, err := InstallDirs(ctx, cdn.Client(), root, "curseforge", dirs, 1<<20, logf)
+		if err != nil || len(result.Errors) != 0 || len(result.Installed) != 2 {
+			t.Fatalf("run %d: %+v %v", run, result, err)
+		}
+		for link, want := range map[string]string{"mods/a.jar": "mod a", "plugins/b.jar": "mod b"} {
+			if data, err := os.ReadFile(filepath.Join(dir, link)); err != nil || string(data) != want {
+				t.Fatalf("run %d: %s: %q %v", run, link, data, err)
+			}
+		}
+	}
+	if dirs[1].Dir != "plugins/" {
+		t.Fatal("the caller's slice was changed")
+	}
+	// The second run finds both files in the stash.
+	if downloads != 2 {
+		t.Fatalf("%d downloads, want 2", downloads)
+	}
+
+	// A mod moves from one directory to the other: the stash file stays, only the links change.
+	dirs = []Dir{{Dir: "mods"}, {Dir: "plugins", Files: []File{file(1, "a.jar", "/a"), file(2, "b.jar", "/b")}}}
+	if result, err := InstallDirs(ctx, cdn.Client(), root, "curseforge", dirs, 1<<20, logf); err != nil || len(result.Errors) != 0 {
+		t.Fatalf("move: %+v %v", result, err)
+	}
+	if names := listDir(t, filepath.Join(dir, "mods")); len(names) != 0 {
+		t.Fatalf("mods dir %v", names)
+	}
+	if strings.Join(listDir(t, filepath.Join(dir, "plugins")), ",") != "a.jar,b.jar" || downloads != 2 {
+		t.Fatalf("plugins dir %v, %d downloads", listDir(t, filepath.Join(dir, "plugins")), downloads)
+	}
+
+	// A directory that keeps its mods (they could not be resolved) keeps their stash files.
+	dirs = []Dir{{Dir: "mods"}, {Dir: "plugins", Keep: true, Files: []File{file(9, "x.jar", "/a")}}}
+	if result, err := InstallDirs(ctx, cdn.Client(), root, "curseforge", dirs, 1<<20, logf); err != nil || len(result.Errors) != 0 || len(result.Removed) != 0 {
+		t.Fatalf("keep: %+v %v", result, err)
+	}
+	for _, link := range []string{"plugins/a.jar", "plugins/b.jar"} {
+		if _, err := os.ReadFile(filepath.Join(dir, link)); err != nil {
+			t.Fatalf("kept %s: %v", link, err)
+		}
+	}
+
+	if _, err := InstallDirs(ctx, cdn.Client(), root, "curseforge", []Dir{{Dir: "mods"}, {Dir: "./mods"}}, 1<<20, nil); err == nil {
+		t.Fatal("a directory listed twice was accepted")
+	}
+}
