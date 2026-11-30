@@ -3,10 +3,10 @@
 Normative specification of the IPS Hosting game definition (`games/<short>/game.yaml`, `apiVersion: 1`).
 
 - Schema: [`schema/game-definition.v1.json`](schema/game-definition.v1.json) (JSON Schema 2020-12, strict).
-- Generated tables: [`schema/engine-features.v1.json`](schema/engine-features.v1.json) (§1.1),
-  [`schema/categories.v1.json`](schema/categories.v1.json) (§7.2). Written by `go generate`; a test fails when they are stale.
+- Generated table: [`schema/categories.v1.json`](schema/categories.v1.json) (§7.2). Written by `go generate`; a test
+  fails when it is stale.
 - Reference implementation: this Go module (`github.com/ips-hosting/game-images/cartridge`). The platform API
-  re-implements only conditions (§5.3), value validation (§7.2), the engine table (§1.1) and flag derivation (§8) and
+  re-implements only conditions (§5.3), value validation (§7.2) and flag derivation (§8) and
   must follow this document exactly.
 - CLI (`cmd/cartridge`, the only binary): per game (a game directory, its `game.yaml` or `games/...`) `check`,
   `render [-set key=value] [-install]`, `build` (game image with docker or podman, prints the run command), `test`
@@ -21,8 +21,8 @@ A definition is the complete description of one game. Adding a game means adding
 daemon, API or frontend release.
 
 - **Data, not code.** Game-specific logic that cannot be declared runs as a `script` stage (§3.2) or a hook
-  (§5.5) in a container, never as code in an engine.
-- **One implementation.** Every engine parses, validates and renders with this module, and the same `cartridge`
+  (§5.5) in a container, never as code in a driver.
+- **One implementation.** Every driver parses, validates and renders with this module, and the same `cartridge`
   binary does the work inside every game container (§1.2). Behaviour that differs between the platform and the
   standalone game images is marked as such.
 - **Templates only for values.** Go templates (§5.1) appear only in value fields: `run.exec`, every `env`,
@@ -33,61 +33,63 @@ daemon, API or frontend release.
 
 ### 1.1 Versioning
 
-`apiVersion: 1` is the only format version. Engines parse **strictly**: unknown fields are an error
-(`cartridge.Parse`). The minimum engine version of a definition is computed, not declared:
+`apiVersion` is the version of the format a definition uses, and the only version there is.
 
-- `engine-features.v1.json` is `{"baseline": n, "features": [{"path": "/run/tmpfs", "engine": n}, ...]}`.
-- `path` is a JSON pointer pattern over the source document; `*` matches exactly one segment (array
-  index or map key); segments use RFC 6901 escaping (`~1` = `/`, `~0` = `~`).
-- A feature applies when the document contains a non-null value whose pointer has the same number of
-  segments and matches segment by segment. Presence counts, also `false`.
-- `MinEngine(d) = max(baseline, engine of every applying feature)` (`cartridge.MinEngine`). It is defined on
-  the source document only; for a `Definition` built in code (not from `Parse`) it returns `EngineVersion`.
-- Adding a field within apiVersion 1 adds a table entry with the next engine version. The platform stores
-  the result per revision and serves a revision only to daemons with `EngineVersion >= engine`.
-- Why both: `apiVersion` changes only with breaking changes, and `Parse` rejects other versions. Additive
-  fields stay within apiVersion 1, but strict parsing makes an older daemon reject a revision that uses
-  them; the engine version lets the platform keep serving such a daemon the last revision it can run
-  (for example during a canary rollout of ipsd). Definitions never declare it: it is computed.
-- Everything of the first release of apiVersion 1 is engine 1 (`EngineBaseline`), so the table is empty.
-  `cartridge.EngineVersion` is the version this module implements; a daemon reports the version it
-  implements completely. The gate matters for ipsd only: a game image contains the module and the definition of
-  the same commit, so `cartridge run` always implements what its definition uses (§1.2).
+- A definition declares the lowest apiVersion that has every field it uses. Within a version, nothing is ever removed
+  or changed; a later version only adds fields (and, for a breaking change, starts a new JSON schema
+  `game-definition.v<n>.json`).
+- `cartridge.APIVersion` is the highest apiVersion this module implements. `cartridge.Parse` reads every apiVersion from
+  1 to `APIVersion` **strictly**: unknown fields are an error, and so is a field of a later version than the definition
+  declares (`VersionedFields`: JSON pointer patterns of the source document with the version that added them; `*`
+  matches one segment, segments use RFC 6901 escaping). Every field of the first release is apiVersion 1, so the
+  table is empty.
+- A driver (§1.2) reports the apiVersion it implements completely. The platform sends ipsd only revisions whose
+  apiVersion is at most that, so a daemon that is not updated yet (e.g. during a canary rollout of ipsd) keeps getting
+  the last revision it can run. A game image contains the module and the definition of the same commit, so
+  `cartridge run` always implements the apiVersion of its definition.
 
-### 1.2 Roles: library, plans, runner, engine
+### 1.2 Roles: library, plans, runner, driver
 
 | Term | What it is |
 |---|---|
-| **Library** | The Go packages of this module: `cartridge.Parse` (strict parsing and validation, §9), `cartridge.Render` and `cartridge.RenderInstall` (plans), and the packages that execute parts of a plan (`configfile`, `fetch`, `mods`, `query`). |
-| **Start plan, install plan** | The rendered result for one server and its setting values (§4): no templates and no conditions left, everything an engine needs to install and start the game. |
+| **Library** | The Go packages of this module: `cartridge.Parse` (strict parsing and validation, §9), `cartridge.Render` and `cartridge.RenderInstall` (plans), the packages that execute parts of a plan (`configfile`, `fetch`, `mods`, `query`) and `lifecycle`, which runs the steps that every driver runs the same way. |
+| **Start plan, install plan** | The rendered result for one server and its setting values (§4): no templates and no conditions left, everything a driver needs to install and start the game. |
 | **Runner** | The `cartridge` binary inside a game container, PID 1. It does what has to happen inside the container: it applies config files and hooks (confined to the data directory), links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. |
-| **Engine** | The program that executes a definition for one server, from installation to stop: it renders the plans with the library, runs the install stages, starts the game container with the runner, and runs the console, stop, ready detection, player counting and query (§6). There are two engines. |
-| **Engine version** | The feature level an engine implements completely (`cartridge.EngineVersion`, §1.1). |
+| **Driver** | The program that runs a game server with the library, from installation to stop. It implements the interfaces of `lifecycle` for what depends on where the server runs, and runs what only it can: the container, the console, the stop, ready detection, player counting and the query (§6). There are two drivers. |
 
-The two engines:
+**`lifecycle`** runs the shared steps, so both drivers behave the same: `lifecycle.Install` (the install stages in
+order, then the post-install hooks, §3.2), `lifecycle.DownloadWorkshop` (download stage with retries, §7.4) and
+`lifecycle.InstallCurseForge` (resolved files into the mods directories, §7.4). A driver implements:
+
+| Interface | Method | ipsd | `cartridge run` |
+|---|---|---|---|
+| `lifecycle.StageRunner` | `RunStage`: one install stage | `steamcmd` and `script` stages as short-lived containers of their own, `download` stages on the host (`fetch`) | every stage as a process in the game container |
+| `lifecycle.Driver` | `RunStage`, `ApplyHooks`: post-install hooks | the runner in a container of the run image (`cartridge hooks <plan>`) | the runner itself |
+| `lifecycle.ModResolver` | `ResolveMods`: CurseForge mods to files | the API, with the CurseForge key of the platform | CurseForge, with the key of the user (`CURSEFORGE_API_KEY`) |
+| `lifecycle.Log` | `Info`, `Warn`: lines for the user | the console of the panel | the container log |
+
+The two drivers:
 
 - **Platform: ipsd**, the daemon on the game hosts. It uses the library on the host and the runner in the game
-  container. ipsd allocates the ports, renders the plans, runs `steamcmd` and `script` stages as short-lived containers
-  of their own and `download` stages on the host (`fetch`), installs CurseForge mods and downloads Steam Workshop
-  items, creates the game container from `run.image` with read-only root, `run.tmpfs` and `run.machineId`, mounts the
-  runner read-only together with the file part of the start plan (`runner.Plan`), and starts it as
-  `cartridge init <plan>` (post-install operations: `cartridge hooks <plan>`). Console, stop timeout, ready detection,
-  players and query run in ipsd. The platform sends ipsd only revisions whose minimum engine it implements (§1.1).
-- **Standalone: `cartridge run`**, the entrypoint of the game images (§10). Here the runner is the engine as well: one
-  process inside one container reads the settings from the environment, renders the plans with the library, runs
-  every install stage as a process in the game container, installs the mods, applies config files and hooks and
-  supervises the game. Docker's stop timeout replaces the one of the definition. A game image contains the definition
-  it was built from, so its engine version always fits.
+  container. ipsd allocates the ports, renders the plans, runs the install with its own stage containers and the host
+  Steam login (which never enters a container that runs customer code), installs the mods before the start, creates
+  the game container from `run.image` with read-only root, `run.tmpfs` and `run.machineId`, mounts the runner
+  read-only together with the file part of the start plan (`runner.Plan`) and starts it as `cartridge init <plan>`.
+  Console, stop timeout, ready detection, players and query run in ipsd.
+- **Standalone: `cartridge run`**, the entrypoint of the game images (§10). Here the runner is the driver as well: one
+  process inside one container reads the settings from the environment, renders the plans, runs the install and the
+  mods with `lifecycle`, applies config files and hooks and supervises the game. Docker's stop timeout replaces the
+  one of the definition.
 
-ipsd thus calls cartridge in two ways: as a Go library on the host and as the runner binary in the container. It is
-the engine because it owns the server from installation to stop; the runner only does the part that has to run
-inside the container. Docker and podman are called *container runtimes* in this document, not engines.
+ipsd thus calls cartridge in two ways: as a Go library on the host (including `lifecycle`, whose interfaces it
+implements) and as the runner binary in the container. Docker and podman are called *container runtimes* in this
+document.
 
 ## 2. Identity and catalog
 
 | Field | Notes |
 |---|---|
-| `apiVersion` | `1` |
+| `apiVersion` | The format version the definition uses (§1.1): `1`. |
 | `short` | `^[a-z0-9]{1,32}$`, unique, equal to the directory name. The universal key. |
 | `name`, `description` | Localized text (§2.1). Without `description` the platform fills it from Steam. |
 | `steamAppId` | Store app id of the game (not the dedicated server). |
@@ -145,7 +147,7 @@ capabilities, no-new-privileges); a game image started standalone as root drops 
 **Paths.** All definition paths are relative to the data directory. The runner (`cartridge`) resolves them inside the
 container, confined to the data directory with `os.Root`, so neither `..` nor symlinks can escape.
 
-**Environment** that the engine sets for the game and every install stage: `TZ`, `HOME` (= `dataPath`; steamcmd stages
+**Environment** that the driver sets for the game and every install stage: `TZ`, `HOME` (= `dataPath`; steamcmd stages
 §3.2), `IPS_DATA_PATH`, `IPS_SERVER_ID`, `IPS_SERVER_IP`, `IPS_RAM_MB`, `IPS_CPU_THREADS`, and
 `IPS_PORT_<ID>` / `IPS_PORT_<ID>_EXPOSED` per port.
 
@@ -153,7 +155,9 @@ container, confined to the data directory with `os.Root`, so neither `..` nor sy
 
 Each stage has an optional `when` condition (§5.3). Install, update and validate run the same stages; validate adds
 `validate` to steamcmd. An empty `install` means that the image installs itself. `hooks.postInstall` runs after the
-stages, applied by the runner (platform: `cartridge hooks <plan>`).
+stages, applied by the runner (platform: `cartridge hooks <plan>`). Both drivers run the stages and the hooks with
+`lifecycle.Install`; a failed stage ends the install (standalone: a failed update of a complete install is a warning,
+§10).
 
 - **Platform:** ipsd runs every `steamcmd` and `script` stage as its own short-lived container (default image
   `DefaultInstallerImage`, `ipshosting/installer`; the stage command replaces the image entrypoint, so any image can
@@ -164,8 +168,8 @@ stages, applied by the runner (platform: `cartridge hooks <plan>`).
 
 | Kind | Fields | Semantics |
 |---|---|---|
-| `steamcmd` | `appId`, `login` (`anonymous`/`host`), `platform`, `branch` (template) or `beta`, `steamSdk`, `dir` (literal), `extraArgs` (literals); no `env` | Runs `steamcmd +runscript <file>`; the engine writes the runscript (`SteamcmdStage.Runscript`). Credentials and branch passwords never appear in argv or the environment of the stage (standalone: the host login comes from the container environment, §10). `platform` is `linux` (default) or `windows`; `extraArgs` must not contain quotes or braces. A rendered branch must match `^[A-Za-z0-9._-]{1,64}$`. |
-| `download` | `url` (literal https), `checksum` (required, `sha256:<hex>`; always present in the plan, engines refuse a stage with an empty checksum), `dest`, `extract.format` (`none`, `zip`, `tar`, `tar.gz`, `tar.xz`), `extract.stripComponents` | Verified download. |
+| `steamcmd` | `appId`, `login` (`anonymous`/`host`), `platform`, `branch` (template) or `beta`, `steamSdk`, `dir` (literal), `extraArgs` (literals); no `env` | Runs `steamcmd +runscript <file>`; the driver writes the runscript (`SteamcmdStage.Runscript`). Credentials and branch passwords never appear in argv or the environment of the stage (standalone: the host login comes from the container environment, §10). `platform` is `linux` (default) or `windows`; `extraArgs` must not contain quotes or braces. A rendered branch must match `^[A-Za-z0-9._-]{1,64}$`. |
+| `download` | `url` (literal https), `checksum` (required, `sha256:<hex>`; always present in the plan, drivers refuse a stage with an empty checksum), `dest`, `extract.format` (`none`, `zip`, `tar`, `tar.gz`, `tar.xz`), `extract.stripComponents` | Verified download. |
 | `script` | `shell`, `env`, `image` (literal) | POSIX `sh` script. The installer image provides `steamcmd`, `curl`, `jq`, `unzip`, `tar`, `xz`, `$STEAMCMD_DIR`. `shell` is not a template: values come in via `env`. Only script stages take `env`. |
 
 steamcmd options:
@@ -256,7 +260,7 @@ A condition is an object with **exactly one operator**:
   false when empty, `0` or `false` in any ASCII letter case, otherwise true. No Unicode trimming or case folding.
   BOOLEAN settings hold `'0'`/`'1'`.
 - **Regular expressions** (`matches` here, `validation.pattern` in §7.2) use RE2 syntax and semantics on code points
-  (Go `regexp`). Implementations in other languages must use an RE2 engine or the subset that behaves the same
+  (Go `regexp`). Implementations in other languages must use an RE2 implementation or the subset that behaves the same
   (e.g. JavaScript `RegExp` with the `u` flag rejects some RE2 syntax and accepts backreferences, which RE2 does not).
 - Referenced settings must be declared. Nesting is at most 8 levels: the condition itself is level 1, every `all`,
   `any` or `not` adds one.
@@ -315,7 +319,7 @@ Paths are relative to the data directory.
 
 ## 6. Console, stop, ready, players, query
 
-The engine (§1.2) runs the console, the stop, the ready detection, the player counting and the query: on the platform
+The driver (§1.2) runs the console, the stop, the ready detection, the player counting and the query: on the platform
 ipsd, standalone `cartridge run` (no ready detection, players or query; the generated README shows the ports).
 
 - **`run.console.via`**: `stdin` (default), `rcon` (`port`, `passwordSetting`: HIDDENSTRING) or `none`.
@@ -404,10 +408,11 @@ generated environment names must be unique (`game` and `game_exposed` cannot bot
 
 ### 7.4 Mods
 
-`mods: [{provider, settings, dir, <provider>: {…}}]` (at most 4, unique `dir`, every setting in one entry): the engine
+`mods: [{provider, settings, dir, <provider>: {…}}]` (at most 4, unique `dir`, every setting in one entry): the driver
 installs the mods listed in the STRINGLIST `settings` (1–4) into `dir` (relative to `dataPath`; not the data directory
-itself and not inside `.cartridge`) before the `preStart` hooks of every start. Platform: ipsd downloads the mods and
-the runner (`cartridge init`) links the Steam Workshop items; standalone: `cartridge run` does both. Every provider has its own options object, named like the provider, so a new provider is a new
+itself and not inside `.cartridge`) before the `preStart` hooks of every start. Both drivers install them with `lifecycle`
+(§1.2); on the platform, ipsd downloads the mods on the host and the runner (`cartridge init`) links the Steam
+Workshop items in the container. Every provider has its own options object, named like the provider, so a new provider is a new
 enum value and a new object: existing definitions stay valid.
 
 | `provider` | Options | Entries |
@@ -417,7 +422,7 @@ enum value and a new object: existing definitions stay valid.
 
 At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`). A curseforge
 entry that is no mod reference and every mod beyond the limit are skipped: `StartPlan.Mods[].skipped` lists them with
-the reason, engines log them as warnings, and the server starts with the other mods.
+the reason, drivers log them as warnings, and the server starts with the other mods.
 
 **CurseForge**
 
@@ -447,7 +452,7 @@ and have no `mods` entry, which costs no steamcmd run before the start.
 - **Download**: `StartPlan.Mods[].stage` is a steamcmd stage (§3.2, absent when no item is listed) whose runscript
   downloads every item (`workshop_download_item <appId> <itemId>`) into
   `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`. A failed item does not stop
-  the others. The engine runs the stage again for the missing items that have a partial download
+  the others. `lifecycle.DownloadWorkshop` runs the stage again for the missing items that have a partial download
   (`mods.RetryWorkshopItems`: steamcmd times out on big items and continues where it stopped), at most 5 runs in total
   (`WorkshopAttempts`). An item without a partial download was refused and is not tried again in this start.
 - **Links** (`cartridge/mods.LinkWorkshop`, run by the runner inside the container): relative symlinks
@@ -464,7 +469,7 @@ and have no `mods` entry, which costs no steamcmd run before the start.
 `games/<short>/config-schemas/<file>.schema.yaml` (at most 16) describes the known keys of one config file, so that
 the panel can show a form next to its text editor. The name says which file it is: `<file>` is the file name of
 `path` (`server.properties.schema.yaml`), with a prefix when two files of the game have the same name
-(`caves-server.ini.schema.yaml`). A config schema is documentation: engines ignore it, it is not part of the game
+(`caves-server.ini.schema.yaml`). A config schema is documentation: drivers ignore it, it is not part of the game
 image and does not change its fingerprint. Format: `schema/config-schema.v1.json`, `cartridge.ParseConfigSchema`.
 
 | Field | Meaning |
@@ -542,7 +547,7 @@ and starts the container with `cartridge init <plan>`). The images are generated
 `games/<short>/README.md` (also the Docker Hub description) and the game list of the root `README.md` are generated by
 `cartridge catalog generate` and checked by CI.
 
-- **`build`** (engines ignore it, catalog definitions must have it): `base` (a pinned image, §3.1) or `context`
+- **`build`** (drivers ignore it, catalog definitions must have it): `base` (a pinned image, §3.1) or `context`
   (`.` for a `Dockerfile` next to the definition, or a subdirectory of the game directory, with a Dockerfile that
   builds the base). Definitions with `run.imageVariants` declare `build.variants`: one entry per variant with
   `base`/`context` and `tag`; each variant is its own image tag (`ipshosting/minecraft:java21`), the default variant
@@ -554,7 +559,7 @@ and starts the container with `cartridge init <plan>`). The images are generated
   32-bit libraries it needs; the JSON argv of the base image (`/cartridge/base-command.json` and the label
   `com.ips-hosting.cartridge.base-command`, §4); the environment of the image at build time
   (`/cartridge/image-env.json`); `CARTRIDGE_VARIANT`. Entrypoint: `cartridge run`.
-- **`cartridge run`** (standalone engine, §1.2). Its exit code is the one of the game; a stop before the game started
+- **`cartridge run`** (standalone driver, §1.2). Its exit code is the one of the game; a stop before the game started
   exits with 143.
   1. Started as root, it creates the data directory and the `run.tmpfs` targets, hands them to `PUID`:`PGID`
      (default 1000, both greater than 0; the data directory only when its owner differs, world-writable tmpfs

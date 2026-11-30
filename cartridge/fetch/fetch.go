@@ -153,7 +153,7 @@ func fetchToRoot(ctx context.Context, client *http.Client, root *os.Root, stage 
 		err = ErrTooLarge
 	}
 	if err == nil && stage.Checksum == "" {
-		// Engines refuse unverified downloads, also for plans that were not built by cartridge.Parse.
+		// Drivers refuse unverified downloads, also for plans that were not built by cartridge.Parse.
 		err = errors.New("the download has no checksum")
 	}
 	if err == nil {

@@ -60,7 +60,7 @@ func positiveID(value string) (int, error) {
 // WorkshopItemDir below it.
 const WorkshopStashDir = ".cartridge/mods/" + ModProviderSteamWorkshop
 
-// WorkshopAttempts is how often an engine runs the download stage of Steam Workshop items that are still missing:
+// WorkshopAttempts is how often a driver runs the download stage of Steam Workshop items that are still missing:
 // steamcmd times out on big items and continues where it stopped.
 const WorkshopAttempts = 5
 
@@ -69,7 +69,7 @@ func WorkshopItemDir(appID int, itemID int) string {
 	return path.Join(WorkshopStashDir, "steamapps", "workshop", "content", strconv.Itoa(appID), strconv.Itoa(itemID))
 }
 
-// PlanMods is a rendered mods declaration. The engine installs the mods into Dir before the preStart hooks:
+// PlanMods is a rendered mods declaration. The driver installs the mods into Dir before the preStart hooks:
 //   - curseforge: it resolves the references to files (with dependencies) and downloads them;
 //   - steamworkshop: it runs Stage (steamcmd, missing when no item is listed) and links the items (mods.LinkWorkshop).
 type PlanMods struct {
@@ -80,10 +80,10 @@ type PlanMods struct {
 	// AppID is the Steam Workshop app.
 	AppID int      `json:"appId,omitempty"`
 	Mods  []ModRef `json:"mods"`
-	// Stage downloads the Steam Workshop items. Engines run it like a steamcmd install stage, again with
+	// Stage downloads the Steam Workshop items. Drivers run it like a steamcmd install stage, again with
 	// Steamcmd.WorkshopItems reduced to mods.RetryWorkshopItems, at most WorkshopAttempts runs in total.
 	Stage *PlanStage `json:"stage,omitempty"`
-	// Skipped lists the entries that are no mod reference (curseforge) or exceed MaxMods, with the reason. Engines log
+	// Skipped lists the entries that are no mod reference (curseforge) or exceed MaxMods, with the reason. Drivers log
 	// them as warnings; the server starts with the other mods.
 	Skipped []string `json:"skipped,omitempty"`
 }

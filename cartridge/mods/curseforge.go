@@ -1,4 +1,4 @@
-// Package mods resolves and installs the mods of a definition (SPEC §7.4). Engines resolve
+// Package mods resolves and installs the mods of a definition (SPEC §7.4). Drivers resolve
 // the files differently (the platform through its API, the game images with the user's
 // own CurseForge API key) and share the installation: verified downloads into a stash inside
 // the data directory, symlinks in the mods directory, removal of mods that are no longer listed.
@@ -119,7 +119,7 @@ func SelectFile(files []CurseForgeFile) *CurseForgeFile {
 	return best
 }
 
-// ModError is a mod that could not be resolved. The other mods are resolved anyway; engines
+// ModError is a mod that could not be resolved. The other mods are resolved anyway; drivers
 // keep the installed files of a failed mod (Install, retain).
 type ModError struct {
 	ModID int

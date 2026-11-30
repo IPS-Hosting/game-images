@@ -14,13 +14,13 @@ import (
 // which `cartridge catalog plan` resolves to its current digest for the game images.
 const DefaultInstallerImage = "ipshosting/installer:v1"
 
-// SteamcmdRunscriptPath is where the engine places the generated steamcmd runscript inside
+// SteamcmdRunscriptPath is where the driver places the generated steamcmd runscript inside
 // the installer container. Credentials and branch passwords go into the runscript, never
 // into argv or the container environment.
 const SteamcmdRunscriptPath = "/tmp/ips-steamcmd.txt"
 
 // SteamHomePath is HOME of steamcmd stages: a private per-stage directory outside the data
-// directory (Steam config and token cache), mounted by the engine and deleted after the stage.
+// directory (Steam config and token cache), mounted by the driver and deleted after the stage.
 const SteamHomePath = EnginePath + "/steam-home"
 
 // InstallOptions control the install rendering.
@@ -45,7 +45,7 @@ type PlanStage struct {
 	Command    []string          `json:"command,omitempty"`
 	Env        map[string]string `json:"env"`
 	WorkingDir string            `json:"workingDir"`
-	// Steamcmd is set for steamcmd stages; the engine writes its runscript (with the
+	// Steamcmd is set for steamcmd stages; the driver writes its runscript (with the
 	// login line) to SteamcmdRunscriptPath before starting the container.
 	Steamcmd *SteamcmdStage `json:"steamcmd,omitempty"`
 	// Download is set for download stages.
@@ -70,7 +70,7 @@ type SteamcmdStage struct {
 // DownloadStage is a rendered download stage.
 type DownloadStage struct {
 	URL string `json:"url"`
-	// Checksum is always set (sha256:<hex>); engines refuse a download stage without it.
+	// Checksum is always set (sha256:<hex>); drivers refuse a download stage without it.
 	Checksum        string `json:"checksum"`
 	Dest            string `json:"dest"`
 	Format          string `json:"format"`
@@ -99,7 +99,7 @@ func (s *SteamcmdStage) Runscript(username string, password string) (string, err
 	}
 	if len(s.WorkshopItems) > 0 {
 		// A failed login stops the script; a failed item (removed from the workshop, timeout of a big one) must not
-		// keep the others from downloading. The engine runs the stage again for the items that are still missing.
+		// keep the others from downloading. The driver runs the stage again for the items that are still missing.
 		lines = append(lines, "@ShutdownOnFailedCommand 0")
 		for _, item := range s.WorkshopItems {
 			line := "workshop_download_item " + strconv.Itoa(s.AppID) + " " + strconv.Itoa(item)

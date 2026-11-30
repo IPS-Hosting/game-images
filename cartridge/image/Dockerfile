@@ -1,5 +1,5 @@
 # Game image ipshosting/<short> of a game definition (cartridge SPEC §10): the base image of the game plus
-# the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform engine
+# the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform driver
 # (ipsd) runs the same image with its own start plan.
 #
 # Built from the repository root by internal/build: `cartridge build games/<short>` locally, `cartridge catalog build

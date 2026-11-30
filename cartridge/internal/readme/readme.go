@@ -59,7 +59,7 @@ func exampleSettings(d *cartridge.Definition) ([]cartridge.Setting, func(cartrid
 	}
 }
 
-// RunCommand returns the run command of the quick start for a container engine (docker or podman) and an image:
+// RunCommand returns the run command of the quick start for a container runtime (docker or podman) and an image:
 // ports, the data volume, the settings a user has to set, credentials and the stop timeout. Lines end with " \".
 func RunCommand(d *cartridge.Definition, engine string, image string) string {
 	var b strings.Builder

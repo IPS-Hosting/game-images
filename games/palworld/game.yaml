@@ -170,6 +170,6 @@ requirements:
   minDiskspace: 10
 
 # Game image ipshosting/palworld (SPEC §10): the base is built from Dockerfile in this directory
-# (the image of the legacy engine without its entrypoint.sh).
+# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

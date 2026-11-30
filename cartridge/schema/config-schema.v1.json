@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/IPS-Hosting/game-images/cartridge/schema/config-schema.v1.json",
   "title": "Cartridge config schema v1",
-  "description": "The known keys of one config file of a game (games/<short>/config-schemas/<file>.schema.yaml, SPEC §7.5). The panel shows a form for the file; engines ignore it.",
+  "description": "The known keys of one config file of a game (games/<short>/config-schemas/<file>.schema.yaml, SPEC §7.5). The panel shows a form for the file; drivers ignore it.",
   "type": "object",
   "additionalProperties": false,
   "required": [

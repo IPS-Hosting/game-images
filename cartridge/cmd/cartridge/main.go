@@ -25,11 +25,11 @@
 //
 //	cartridge run                                   entrypoint of the game image ipshosting/<short>
 //	cartridge init <plan>                           entrypoint on the platform: config files and pre-start hooks of the
-//	                                                plan of the engine, then the game as its child (it stays PID 1)
+//	                                                plan of the driver, then the game as its child (it stays PID 1)
 //	cartridge hooks <plan>                          file operations of a plan only (post-install hooks)
 //	cartridge snapshot-env <file>                   build step of the game image
 //
-// Engines (ipsd) use the Go packages of this module, not this command.
+// Drivers (ipsd) use the Go packages of this module, not this command.
 //
 // The container commands are in this file: it is part of the fingerprint of the game images, the other files of
 // this command are not (they are development tools).

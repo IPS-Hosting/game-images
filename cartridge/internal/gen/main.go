@@ -11,8 +11,7 @@ import (
 
 func main() {
 	files := map[string][]byte{
-		"schema/engine-features.v1.json": cartridge.EngineFeaturesJSON(),
-		"schema/categories.v1.json":      cartridge.CategoriesJSON(),
+		"schema/categories.v1.json": cartridge.CategoriesJSON(),
 	}
 	for name, content := range files {
 		if err := os.WriteFile(name, content, 0o644); err != nil {

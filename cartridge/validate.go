@@ -38,13 +38,13 @@ var Tags = []string{
 	"voice", "zombies",
 }
 
-// reservedEnv are always set by the engine and must not be overridden.
+// reservedEnv are always set by the driver and must not be overridden.
 var reservedEnv = map[string]struct{}{"TZ": {}, "HOME": {}}
 
-// EnginePath is the container directory reserved for the engine (the cartridge runner, private files).
+// EnginePath is the container directory reserved for the driver (the cartridge runner, private files).
 const EnginePath = "/ips"
 
-// reservedTmpfsTargets are the engine and kernel mounts a run.tmpfs entry must not
+// reservedTmpfsTargets are the driver and kernel mounts a run.tmpfs entry must not
 // overlap (besides /, EnginePath and the data path).
 var reservedTmpfsTargets = []string{"/etc/machine-id", "/etc/passwd", "/etc/group", "/proc", "/sys", "/dev"}
 
@@ -72,7 +72,7 @@ func underRoot(p string, roots []string) bool {
 	return false
 }
 
-// ReservedTmpfsTargets returns a copy of the engine and kernel mounts a run.tmpfs entry must
+// ReservedTmpfsTargets returns a copy of the driver and kernel mounts a run.tmpfs entry must
 // not overlap (besides /, EnginePath and the data path).
 func ReservedTmpfsTargets() []string {
 	return slices.Clone(reservedTmpfsTargets)
@@ -231,6 +231,7 @@ func (d *Definition) validate() []Error {
 	v := &validator{definition: d}
 
 	v.checkIdentity()
+	v.checkVersionedFields()
 	v.checkPorts()
 	v.checkSettings()
 	v.checkRun()
@@ -247,7 +248,7 @@ func (d *Definition) validate() []Error {
 	// defaults: this catches runtime-only errors (type conversions, rendered path escapes).
 	if len(v.errors) == 0 {
 		values := DefaultValues(d)
-		// Engines generate these values before the first render.
+		// Drivers generate these values before the first render.
 		for _, setting := range d.Settings {
 			if setting.Generate != nil && (setting.Default == nil || *setting.Default == "") {
 				values.Settings[setting.Key] = strings.Repeat("x", max(setting.Generate.Length, 1))
@@ -360,7 +361,7 @@ func (v *validator) checkEnv(at string, env map[string]string) {
 		case reserved:
 			v.add(at, "must not set reserved variable %q", name)
 		case strings.HasPrefix(name, "IPS_"):
-			v.add(at, "must not set %q: the IPS_ prefix is reserved for the engine", name)
+			v.add(at, "must not set %q: the IPS_ prefix is reserved for the driver", name)
 		case (strings.HasPrefix(name, "LD_") || strings.HasPrefix(name, "DYLD_")) && strings.Contains(env[name], "{{"):
 			// Loader variables load code: a setting value must never reach them.
 			v.add(at, "loader variable %q must be a literal", name)

@@ -55,7 +55,7 @@ const (
 
 // ConfigSchema describes the known keys of one config file of a game (games/<short>/config-schemas/<file>.schema.yaml, SPEC §7.5).
 // The panel shows a form for the file next to its text editor. A config schema is documentation for the editor:
-// engines ignore it, and it is not part of the game image.
+// drivers ignore it, and it is not part of the game image.
 type ConfigSchema struct {
 	APIVersion int `yaml:"apiVersion" json:"apiVersion"`
 	// Path is the file, relative to run.dataPath.

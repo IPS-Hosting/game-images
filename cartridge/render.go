@@ -21,7 +21,7 @@ type StartPlan struct {
 	Command    []string          `json:"command,omitempty"`
 	Env        map[string]string `json:"env"`
 	// MachineID requests a stable random /etc/machine-id (read-only bind from the private
-	// directory, created once by the engine).
+	// directory, created once by the driver).
 	MachineID bool `json:"machineId,omitempty"`
 	// Tmpfs lists absolute container paths that get a tmpfs (the root filesystem is read-only).
 	Tmpfs         []string           `json:"tmpfs,omitempty"`
@@ -34,7 +34,7 @@ type StartPlan struct {
 	Query         PlanQuery          `json:"query"`
 	Preconditions []PlanPrecondition `json:"preconditions,omitempty"`
 	BackupIgnore  []string           `json:"backupIgnore,omitempty"`
-	// Mods are installed by the engine before the preStart hooks.
+	// Mods are installed by the driver before the preStart hooks.
 	Mods []PlanMods `json:"mods,omitempty"`
 }
 
@@ -68,7 +68,7 @@ type PlanConsole struct {
 	Password string    `json:"password,omitempty"`
 }
 
-// PlanQuery is the rendered query configuration. For http the engine builds the URL
+// PlanQuery is the rendered query configuration. For http the driver builds the URL
 // scheme://<server IPv4>:<Port.Exposed><Path>; the host is never configurable.
 type PlanQuery struct {
 	Protocol          string      `json:"protocol"`
@@ -232,7 +232,7 @@ func portEnvNames(identifier string) [2]string {
 	return [2]string{name, name + "_EXPOSED"}
 }
 
-// baseEnv returns the engine-provided environment shared by the game and install
+// baseEnv returns the driver-provided environment shared by the game and install
 // containers.
 func baseEnv(d *Definition, values Values) map[string]string {
 	env := map[string]string{

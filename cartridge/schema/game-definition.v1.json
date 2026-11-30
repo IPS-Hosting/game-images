@@ -34,7 +34,7 @@
     "flags": { "$ref": "#/$defs/flags" },
     "requirements": { "$ref": "#/$defs/requirements" },
     "build": { "$ref": "#/$defs/build" },
-    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the engine installs before every start (SPEC §7.4)." }
+    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the driver installs before every start (SPEC §7.4)." }
   },
   "$defs": {
     "mods": {
@@ -69,7 +69,7 @@
     "build": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the game image ipshosting/<short> is built (SPEC §10). Engines ignore it.",
+      "description": "How the game image ipshosting/<short> is built (SPEC §10). Drivers ignore it.",
       "properties": {
         "base": { "$ref": "#/$defs/image", "description": "Pinned base image." },
         "context": { "$ref": "#/$defs/buildContext" },

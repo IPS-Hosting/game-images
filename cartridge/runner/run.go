@@ -17,7 +17,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge"
 )
 
-// Init is `cartridge init <plan>`, the entrypoint of game containers of an engine: it applies
+// Init is `cartridge init <plan>`, the entrypoint of game containers of a driver: it applies
 // the config files and pre-start hooks of the plan file, then runs the game process as its child while it stays PID 1
 // and returns its exit code.
 func Init(planFile string, log *slog.Logger) (int, error) {
@@ -59,9 +59,7 @@ func prepare(plan *Plan, log *slog.Logger) error {
 	for _, mods := range plan.Mods {
 		if mods.Provider == cartridge.ModProviderSteamWorkshop {
 			// Problems with mods never keep the server from starting (SPEC §7.4).
-			if err := linkWorkshop(root, mods, log); err != nil {
-				log.Warn("cartridge: Steam Workshop mods: " + err.Error())
-			}
+			linkWorkshop(root, mods, slogLog{log})
 		}
 	}
 	if err := Apply(root, plan, log); err != nil {
@@ -74,7 +72,7 @@ func prepare(plan *Plan, log *slog.Logger) error {
 	return root.MkdirAll(workingDir, 0o755)
 }
 
-// runAsInit starts the command of the plan and waits for it as PID 1 (see supervise). The engine (ipsd) sends the
+// runAsInit starts the command of the plan and waits for it as PID 1 (see supervise). The driver (ipsd) sends the
 // stop command itself, so signals are forwarded unchanged.
 func runAsInit(plan *Plan) (int, error) {
 	return supervise(process{Command: plan.Command, Dir: plan.WorkingDir, Env: os.Environ()})

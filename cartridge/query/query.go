@@ -1,4 +1,4 @@
-// Package query holds the result of a game server query (SPEC §6) that every engine fills,
+// Package query holds the result of a game server query (SPEC §6) that every driver fills,
 // and the parser of HTTP query responses.
 package query
 
@@ -19,7 +19,7 @@ const (
 	MaxStringBytes = 128
 )
 
-// Result is what a query tells about a running server. Engines fill what the protocol
+// Result is what a query tells about a running server. Drivers fill what the protocol
 // provides: a2s (name, map, version, players with names), minecraft (name, version, players
 // with names and UUIDs from the sample), rcon (named groups of the pattern) and http (paths).
 type Result struct {

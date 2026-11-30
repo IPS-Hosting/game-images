@@ -123,8 +123,8 @@ which the build plan resolves to its digest) and reaches the game hosts with an 
 ### Base images of a build context
 
 Games whose base needs more than a public image have a `Dockerfile` next to the definition (`build.context: .`). The
-images `ipshosting/game-<short>` of the legacy engine were built from these directories with an `entrypoint.sh`;
-they stay in the registry for the game servers that still run on the legacy engine, and are no longer built.
+images `ipshosting/game-<short>` of the legacy implementation were built from these directories with an `entrypoint.sh`;
+they stay in the registry for the game servers that still run on the legacy implementation, and are no longer built.
 
 ## Input sanitization
 

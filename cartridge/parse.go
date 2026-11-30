@@ -30,7 +30,7 @@ func invalid(path string, format string, args ...any) *ValidationError {
 
 // Parse decodes a game.yaml (or JSON) document strictly, rejecting unknown fields, and runs
 // the structural and semantic checks (SPEC §9). The JSON schema check is separate
-// (package schema) so that engines do not need the schema library.
+// (package schema) so that drivers do not need the schema library.
 func Parse(data []byte) (*Definition, error) {
 	var raw any
 	if err := yaml.Unmarshal(data, &raw); err != nil {
@@ -62,8 +62,9 @@ func Parse(data []byte) (*Definition, error) {
 	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
 		return nil, invalid("", "expected a single YAML document")
 	}
-	if definition.APIVersion != APIVersion {
-		return nil, invalid("/apiVersion", "must be %d", APIVersion)
+	// A driver reads every apiVersion up to its own (SPEC §1.1).
+	if definition.APIVersion < 1 || definition.APIVersion > APIVersion {
+		return nil, invalid("/apiVersion", "must be between 1 and %d (this module implements apiVersion %d)", APIVersion, APIVersion)
 	}
 	definition.raw = raw
 	definition.applyDefaults()

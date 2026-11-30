@@ -46,7 +46,7 @@ The prefix always lives in the data directory, so it survives restarts and needs
 | Proton | `STEAM_COMPAT_CLIENT_INSTALL_PATH=/home/container/.steam/steam`, `STEAM_COMPAT_DATA_PATH=/home/container/.steam/steam/steamapps/compatdata/<appId>` | `.steam/steam/steamapps/compatdata/<appId>/pfx/` |
 
 - Proton needs the compatdata directory to exist: `hooks.preStart: ensureDir` for it.
-- `HOME` is the data directory (engine-reserved). That also holds `~/.cache` and `~/.local` for Wine.
+- `HOME` is the data directory (reserved by the driver). That also holds `~/.cache` and `~/.local` for Wine.
 - `WINEDEBUG=-all` and `winemenubuilder.exe=d` in `WINEDLLOVERRIDES` keep the log readable and stop
   Wine from writing desktop entries. Wine keeps the yolk default `mscoree,mshtml=` unless the server is
   a .NET application (Space Engineers: `mscoree=n,b;mshtml=n,b` plus wine-mono).
@@ -71,7 +71,7 @@ run:
 ```
 
 - Wine keeps its wineserver socket in `/tmp/.wine-<uid>/`, Xvfb its lock and socket in `/tmp/.X99-lock`
-  and `/tmp/.X11-unix/`. `/tmp` is writable without the tmpfs too (the engine bind-mounts a private,
+  and `/tmp/.X11-unix/`. `/tmp` is writable without the tmpfs too (ipsd bind-mounts a private,
   persistent tmp directory), but that directory survives restarts. A stale `/tmp/.X99-lock` whose PID
   exists again in the new container makes Xvfb refuse to start, so a fresh tmpfs per start is required.
 - Nothing else outside the data directory has to be writable. Xvfb compiles its keymap into
@@ -152,7 +152,7 @@ exit "$status"
 
 The trap only works because the shell is the direct child of the cartridge runner: a shell started in the
 background ignores SIGINT and cannot trap it. If the server does not stop within `timeoutSeconds`,
-the engine kills the container.
+the driver kills the container.
 
 ## Boot test checklist (M3)
 

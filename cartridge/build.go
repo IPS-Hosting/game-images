@@ -9,7 +9,7 @@ import (
 )
 
 // ImageRepository is the Docker Hub namespace of the game images: one image ipshosting/<short> per game,
-// usable with a single `docker run` and by the platform engine (SPEC §10).
+// usable with a single `docker run` and by the platform driver ipsd (SPEC §10).
 const ImageRepository = "ipshosting/"
 
 // DefinitionInImage is where the game image carries its game definition.
@@ -19,12 +19,12 @@ const DefinitionInImage = "/cartridge/game.yaml"
 const (
 	// LabelFingerprint holds the build fingerprint (see the cartridge CLI, `images plan`).
 	LabelFingerprint = "com.ips-hosting.cartridge.fingerprint"
-	// LabelBaseCommand holds the JSON argv (entrypoint + cmd) of the base image. Engines use it for definitions
+	// LabelBaseCommand holds the JSON argv (entrypoint + cmd) of the base image. Drivers use it for definitions
 	// without run.exec and run.shell, because the entrypoint of the game image is the cartridge runner.
 	LabelBaseCommand = "com.ips-hosting.cartridge.base-command"
 )
 
-// Build describes how the game image of the game is built. Engines ignore it.
+// Build describes how the game image of the game is built. Drivers ignore it.
 type Build struct {
 	// Base is the pinned base image (exactly one of Base and Context).
 	Base string `yaml:"base,omitempty" json:"base,omitempty"`

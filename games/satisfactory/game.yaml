@@ -53,7 +53,7 @@ hooks:
 # test (2026-11-27) found nothing listening there. The 1.0 server state is only available over
 # the HTTPS API (POST /api/v1 on the api port) or the custom UDP protocol on the game port, which no
 # cartridge query protocol covers, so the query is "none".
-# TODO(M4): drop the query port row with the migration; query the HTTPS API once the engine can.
+# TODO(M4): drop the query port row with the migration; query the HTTPS API once the driver can.
 query:
   protocol: none
 
@@ -114,6 +114,6 @@ requirements:
   minDiskspace: 15
 
 # Game image ipshosting/satisfactory (SPEC §10): the base is built from Dockerfile in this directory
-# (the image of the legacy engine without its entrypoint.sh).
+# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

@@ -1,5 +1,5 @@
 // Package schema validates game definitions against the JSON schema
-// game-definition.v1.json. It is used by the catalog CI and the platform API; engines only
+// game-definition.v1.json. It is used by the catalog CI and the platform API; drivers only
 // need cartridge.Parse and do not link the schema library.
 package schema
 

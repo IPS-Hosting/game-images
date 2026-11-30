@@ -1,8 +1,8 @@
 // Package runner runs a game inside its container: it is the init process of every game
-// container, started as `cartridge init` by an engine or as `cartridge run` in a standalone
+// container, started as `cartridge init` by a driver or as `cartridge run` in a standalone
 // image.
 //
-// With an engine (ipsd), the engine renders the start plan on the host (cartridge.Render) and
+// With a driver (ipsd), the driver renders the start plan on the host (cartridge.Render) and
 // hands the parts that touch the data directory to the runner as a JSON file (Plan). The
 // runner runs inside the container as the unprivileged container user:
 //   - it applies the managed config files and the file hooks inside the data directory,
@@ -11,7 +11,7 @@
 //   - it starts the game process and acts as PID 1: it forwards signals, reaps zombies and
 //     exits with the exit code of the game process.
 //
-// In a game image (Run), the runner is the engine itself: it reads the settings from the
+// In a game image (Run), the runner is the driver itself: it reads the settings from the
 // environment, installs the game and its mods, renders the plan and runs it (SPEC §10).
 //
 // The images stay dumb: no image needs its own entrypoint logic.
@@ -27,7 +27,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge"
 )
 
-// MountDir is the directory inside the container where the engine mounts the cartridge binary and the plan.
+// MountDir is the directory inside the container where the driver mounts the cartridge binary and the plan.
 const MountDir = "/ips"
 
 // BinaryPath is the path of the cartridge binary inside the container.
@@ -51,8 +51,8 @@ type Plan struct {
 	Config []cartridge.PlanConfigFile `json:"config,omitempty"`
 	// Hooks are the file hook operations (pre-start or post-install), applied in order.
 	Hooks []cartridge.PlanHookOp `json:"hooks,omitempty"`
-	// Mods are the Steam Workshop mods of the start plan whose items the engine has downloaded (PlanMods.Stage): the
-	// runner links them before the hooks. Mods of other providers are installed by the engine.
+	// Mods are the Steam Workshop mods of the start plan whose items the driver has downloaded (PlanMods.Stage): the
+	// runner links them before the hooks. Mods of other providers are installed by the driver.
 	Mods []cartridge.PlanMods `json:"mods,omitempty"`
 }
 

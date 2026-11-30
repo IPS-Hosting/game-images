@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"math/big"
 	"os"
 	"os/signal"
@@ -24,6 +25,7 @@ import (
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/ips-hosting/game-images/cartridge/fetch"
+	"github.com/ips-hosting/game-images/cartridge/lifecycle"
 )
 
 // Files of the game image.
@@ -63,7 +65,7 @@ const (
 const defaultID = 1000
 
 // Run is `cartridge run`, the entrypoint of the game image ipshosting/<short>: it runs the
-// game without an engine (SPEC §10):
+// game without a driver (SPEC §10):
 //  1. as root: create the data directory, hand it to PUID:PGID (default 1000) and drop the privileges;
 //  2. read the settings from the environment (SERVER_NAME=... for the setting serverName) and generate the
 //     values of generated settings once (stored in the data directory);
@@ -436,20 +438,8 @@ func install(ctx context.Context, d *cartridge.Definition, values cartridge.Valu
 	// A plain update of a complete install must not keep the server offline (Steam down, steamcmd flaking): the
 	// existing install starts. A first install, a changed plan and a requested validation must succeed.
 	onlyUpdate := string(installed) == fingerprint && !validate
-	for i, stage := range plan.Stages {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		log.Info(fmt.Sprintf("cartridge: install stage %d/%d (%s)", i+1, len(plan.Stages), stage.Kind))
-		if err := runStage(ctx, d, stage, root); err != nil {
-			if onlyUpdate && ctx.Err() == nil {
-				log.Warn(fmt.Sprintf("cartridge: the update failed, starting the installed version: install stage %d (%s): %v", i+1, stage.Kind, err))
-				return nil
-			}
-			return fmt.Errorf("install stage %d (%s): %w", i+1, stage.Kind, err)
-		}
-	}
-	if err := Apply(root, &Plan{DataPath: d.Run.DataPath, Hooks: plan.PostInstall}, log); err != nil {
+	complete, err := lifecycle.Install(ctx, plan, standaloneDriver{definition: d, root: root, log: log}, slogLog{log}, lifecycle.InstallOptions{KeepInstalled: onlyUpdate})
+	if err != nil || !complete {
 		return err
 	}
 	return writeFileAtomic(root, installedFile, []byte(fingerprint), 0o644)
@@ -482,7 +472,7 @@ func runStage(ctx context.Context, d *cartridge.Definition, stage cartridge.Plan
 				defer root.RemoveAll(dir)
 			}
 		}
-		env := stage.Env
+		env := maps.Clone(stage.Env)
 		env["HOME"] = path.Join(d.Run.DataPath, steamHomeDir)
 		// The steamcmd wrapper of the image runs steamcmd from a writable copy; it is kept in the data directory.
 		env["IPS_STEAMCMD_RUNTIME"] = path.Join(d.Run.DataPath, steamcmdDir)

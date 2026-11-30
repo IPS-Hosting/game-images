@@ -3,7 +3,7 @@
 GitHub: https://github.com/IPS-Hosting/game-images/tree/main/installer
 
 Runs the `steamcmd` and `script` install stages of the game definitions in [games/](../games)
-(contract: [cartridge/SPEC.md](../cartridge/SPEC.md) §3.2). The engine starts one short-lived
+(contract: [cartridge/SPEC.md](../cartridge/SPEC.md) §3.2). ipsd starts one short-lived
 container per stage with only the data directory of the game server mounted; the game server
 container itself never downloads anything.
 
@@ -14,7 +14,7 @@ The image contains:
 - `steamcmd` on the `PATH`: a wrapper that runs a writable copy of `$STEAMCMD_DIR` (the root
   filesystem is read-only) and retries steamcmd's random exit code 8 ("Missing configuration")
 - `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
-- a non-root user (uid 1000); the engine runs stages with the uid of the game server
+- a non-root user (uid 1000); ipsd runs stages with the uid of the game server
 
 Every build gets a CalVer tag (`YYYY.MM.DD[.N]`, never overwritten) besides `v1` and `latest`. The game images
 `ipshosting/<short>` of steamcmd games copy steamcmd from this image (`cartridge/image/Dockerfile`).

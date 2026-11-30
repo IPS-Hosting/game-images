@@ -18,7 +18,7 @@
 # TODO(M4): ipsd keeps the machine id in .machine-id in the data directory (part of backups).
 #   run.machineId creates a new id in the private directory, which changes the hardware UUID
 #   Hytale sees (encrypted auth persistence may need a new /auth login). The migration has to
-#   seed the engine's id from the existing .machine-id.
+#   seed the driver's id from the existing .machine-id.
 # TODO(M4): validate sets FORCE_UPDATE=true in ipsd (re-download even when up to date); a
 #   script stage cannot tell install, update and validate apart.
 # TODO(M4): the api seeds have no rows for this game. Setting keys follow ipsd, ports follow
@@ -271,6 +271,6 @@ requirements:
   minDiskspace: 10
 
 # Game image ipshosting/hytale (SPEC §10): the base is built from Dockerfile in this directory
-# (the image of the legacy engine without its entrypoint.sh).
+# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

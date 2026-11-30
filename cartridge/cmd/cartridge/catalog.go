@@ -249,7 +249,7 @@ func catalogPlan(root string, all bool, only string) error {
 	return json.NewEncoder(os.Stdout).Encode(out)
 }
 
-// catalogBuild builds one entry of the build matrix (a JSON file) with the local container engine (CI).
+// catalogBuild builds one entry of the build matrix (a JSON file) with the local container runtime (CI).
 func catalogBuild(root string, entryFile string) error {
 	data, err := os.ReadFile(entryFile)
 	if err != nil {

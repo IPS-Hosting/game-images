@@ -452,7 +452,7 @@ func trimFunc(value any) string {
 }
 
 // quoteFunc wraps the value in double quotes. No escaping is applied: quoting is the
-// template's responsibility, the engine never rewrites rendered values (SPEC §5.2).
+// template's responsibility, the driver never rewrites rendered values (SPEC §5.2).
 func quoteFunc(value any) string {
 	return "\"" + toString(value) + "\""
 }

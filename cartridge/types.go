@@ -1,8 +1,8 @@
 // Package cartridge parses, validates and renders IPS Hosting game definitions (apiVersion 1).
 //
-// The same package is used by the game-images CI (cmd/cartridge), by ipsd (engine) and by
+// The same package is used by the game-images CI (cmd/cartridge), by ipsd (driver) and by
 // the cartridge runner (in-container start). Specification: SPEC.md. The JSON schema check lives in the
-// subpackage schema so that engines do not link the schema library.
+// subpackage schema so that drivers do not link the schema library.
 package cartridge
 
 import (
@@ -15,13 +15,10 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
-// APIVersion is the definition format version handled by this package.
+// APIVersion is the highest definition format version this package implements (SPEC §1.1). It parses every
+// apiVersion from 1 to APIVersion. A driver reports the apiVersion it implements completely, and the platform sends
+// it only definitions that declare at most that version.
 const APIVersion = 1
-
-// EngineVersion is the engine feature level implemented by this package. The platform serves
-// a definition only to engines with EngineVersion >= MinEngine(definition). An engine that does
-// not implement every feature of this version yet reports its own, lower version.
-const EngineVersion = 1
 
 // DefaultDataPath is the default mount point of the persistent data volume.
 const DefaultDataPath = "/home/ips-hosting"
@@ -52,7 +49,7 @@ type Definition struct {
 	Build          *Build          `yaml:"build,omitempty" json:"build,omitempty"`
 	Mods           []Mods          `yaml:"mods,omitempty" json:"mods,omitempty"`
 
-	// raw is the decoded source document, used by MinEngine.
+	// raw is the decoded source document, used by the check of versioned fields (SPEC §1.1).
 	raw any
 }
 
@@ -306,7 +303,7 @@ const (
 	ModProviderSteamWorkshop = "steamworkshop"
 )
 
-// Mods declares mods that the engine installs from a mod provider before every start (SPEC §7.4). Every provider has
+// Mods declares mods that the driver installs from a mod provider before every start (SPEC §7.4). Every provider has
 // its own options object, named like the provider.
 type Mods struct {
 	Provider string `yaml:"provider" json:"provider"`

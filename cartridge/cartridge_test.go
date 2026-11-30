@@ -652,32 +652,29 @@ func TestEffectiveFlags(t *testing.T) {
 	expectError(t, withRun(base, "")+"flags: { installable: true }\n", "invalid definition")
 }
 
-// --- engine features ------------------------------------------------------------------------
+// --- versioned fields ------------------------------------------------------------------------
 
-func TestMinEngine(t *testing.T) {
-	d := mustParse(t, withRun(base, "  tmpfs: [/tmp]\n")+"install: [{ kind: steamcmd, appId: 1, steamSdk: true }]\n")
-	if got := MinEngine(d); got != EngineBaseline {
-		t.Fatalf("got %d", got)
-	}
-	saved := EngineFeatures
-	t.Cleanup(func() { EngineFeatures = saved })
-	EngineFeatures = append(slicesClone(saved), EngineFeature{Path: "/install/*/steamSdk", Engine: 2}, EngineFeature{Path: "/run/env/~1x", Engine: 3})
-	if got := MinEngine(d); got != 2 {
-		t.Fatalf("feature table not applied: got %d", got)
-	}
-	// Definitions not produced by Parse conservatively need this engine.
-	d.raw = nil
-	if got := MinEngine(d); got != EngineVersion {
-		t.Fatalf("without source document: got %d", got)
-	}
+func TestVersionedFields(t *testing.T) {
+	doc := withRun(base, "  tmpfs: [/tmp]\n") + "install: [{ kind: steamcmd, appId: 1, steamSdk: true }]\n"
+	mustParse(t, doc)
+	saved := VersionedFields
+	t.Cleanup(func() { VersionedFields = saved })
+	// A field of a later apiVersion is rejected in a definition that declares an earlier one.
+	VersionedFields = append(slicesClone(saved), VersionedField{Path: "/install/*/steamSdk", Since: 2}, VersionedField{Path: "/run/env/~1x", Since: 3})
+	expectError(t, doc, "/install/0/steamSdk", "needs apiVersion 2")
 	if !matchPointer("/run/env/~1x", []string{"run", "env", "/x"}) || matchPointer("/install/*", []string{"install"}) {
 		t.Fatalf("pointer matching")
 	}
-	for _, feature := range saved {
-		if feature.Engine > EngineVersion || feature.Engine < EngineBaseline {
-			t.Errorf("feature %s needs engine %d, this engine is %d", feature.Path, feature.Engine, EngineVersion)
+	if got := pointerString([]string{"run", "env", "a/b~c"}); got != "/run/env/a~1b~0c" {
+		t.Fatalf("pointer %q", got)
+	}
+	for _, field := range saved {
+		if field.Since > APIVersion || field.Since < 2 {
+			t.Errorf("field %s: apiVersion %d, this module implements %d", field.Path, field.Since, APIVersion)
 		}
 	}
+	// A definition of a newer apiVersion than this module implements is rejected.
+	expectError(t, strings.Replace(doc, "apiVersion: 1", "apiVersion: 2", 1), "/apiVersion")
 }
 
 func slicesClone[T any](s []T) []T { return append([]T(nil), s...) }
@@ -685,8 +682,7 @@ func slicesClone[T any](s []T) []T { return append([]T(nil), s...) }
 // TestGeneratedFiles fails when the generated JSON files are stale (run go generate).
 func TestGeneratedFiles(t *testing.T) {
 	for file, want := range map[string][]byte{
-		"schema/engine-features.v1.json": EngineFeaturesJSON(),
-		"schema/categories.v1.json":      CategoriesJSON(),
+		"schema/categories.v1.json": CategoriesJSON(),
 	} {
 		got, err := os.ReadFile(file)
 		if err != nil {
@@ -849,9 +845,6 @@ func TestWriteFileIfMissing(t *testing.T) {
 	if len(plan.PreStart) != 1 || plan.PreStart[0].WriteFile == nil || !plan.PreStart[0].WriteFile.IfMissing {
 		t.Fatalf("ifMissing not in plan: %+v", plan.PreStart)
 	}
-	if MinEngine(d) < 1 {
-		t.Fatalf("ifMissing must count as an engine feature")
-	}
 }
 
 func TestLinesLongerManagedPrefix(t *testing.T) {
@@ -906,9 +899,6 @@ func TestMods(t *testing.T) {
 	if !reflect.DeepEqual(plan.Mods, want) {
 		t.Fatalf("mods %+v", plan.Mods)
 	}
-	if got := MinEngine(d); got != EngineBaseline {
-		t.Fatalf("min engine %d", got)
-	}
 	// A mistyped entry is skipped with a warning instead of blocking the start.
 	skipped, err := Render(d, Values{Settings: map[string]string{"mods": `["x","12"]`}})
 	if err != nil || len(skipped.Mods) != 1 || !reflect.DeepEqual(skipped.Mods[0].Mods, []ModRef{{ModID: 12}}) ||
@@ -949,9 +939,6 @@ func TestHTTPQueryAuthAndPlayers(t *testing.T) {
 	if plan.User != "svc" || plan.Password != "secret" || plan.Paths.PlayerList != "list" || plan.Paths.PlayerID != "id" {
 		t.Fatalf("query %+v", plan)
 	}
-	if got := MinEngine(d); got != EngineBaseline {
-		t.Fatalf("min engine %d", got)
-	}
 	doc := withRun(base, "")
 	expectError(t, doc+"query: { protocol: http, port: game, path: /, scheme: https, user: svc }\n", "passwordSetting")
 	expectError(t, doc+"query: { protocol: http, port: game, path: /, user: svc, passwordSetting: password }\n", "https")
@@ -962,9 +949,6 @@ func TestBcryptOnGeneratedSetting(t *testing.T) {
 	doc := withRun(base+"  - { key: secret, name: Secret, type: HIDDENSTRING, generate: { length: 16 } }\n", "") +
 		"hooks:\n  preStart:\n    - writeFile: { path: account.json, content: '{{ .Setting \"secret\" | bcrypt }}' }\n"
 	d := mustParse(t, doc) // validation renders with a placeholder for the generated value
-	if got := MinEngine(d); got != EngineBaseline {
-		t.Fatalf("min engine %d", got)
-	}
 	plan := render(t, d, map[string]string{"secret": "s3cret"})
 	hash := plan.PreStart[0].WriteFile.Content
 	if !strings.HasPrefix(hash, "$2a$10$") || len(hash) != 60 {
@@ -1013,7 +997,7 @@ func TestSteamWorkshopMods(t *testing.T) {
 		t.Fatalf("item dir %s", got)
 	}
 
-	// Without items there is nothing to download, but the engine still removes the links of former items.
+	// Without items there is nothing to download, but the driver still removes the links of former items.
 	empty, err := Render(d, Values{Settings: map[string]string{"mods": `["@ace"]`}})
 	if err != nil || empty.Mods[0].Stage != nil || len(empty.Mods[0].Mods) != 0 {
 		t.Fatalf("empty: %+v %v", empty.Mods, err)
@@ -1043,7 +1027,7 @@ func TestSteamWorkshopReviewRules(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(plan.Mods[0].Mods, []ModRef{{ModID: 789}}) {
 		t.Fatalf("mods %+v %v", plan.Mods, err)
 	}
-	// Parse alone (engines) enforces the limit of the schema.
+	// Parse alone (drivers) enforces the limit of the schema.
 	entry := "{ provider: curseforge, settings: [mods], dir: d%d, curseforge: { gameId: 1 } }"
 	var entries []string
 	for i := range 5 {
