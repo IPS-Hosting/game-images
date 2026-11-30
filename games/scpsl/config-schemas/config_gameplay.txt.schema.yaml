@@ -1,0 +1,611 @@
+# Keys of the SCP: Secret Laboratory config_gameplay.txt. The file is kept per game port in
+# .config/SCP Secret Laboratory/config/<port>/; the preStart hook of the definition links that directory as
+# ServerConfig. Keys and defaults are those of ConfigTemplates/config_gameplay.template.txt shipped with the
+# dedicated server (app 996560), which the server copies on its first start; descriptions follow the comments
+# of that file and https://techwiki.scpslgame.com/books/server-guides/page/2-gameplay-config-setup.
+# The file looks like YAML but is not (ipv6_bind_ip: ::, values starting with %), so it is read as lines of
+# "key: value". List keys (port_queue, geoblocking_whitelist, ...) span several lines and are not described.
+apiVersion: 1
+path: ServerConfig/config_gameplay.txt
+format: kv
+delimiter: ': '
+name: config_gameplay.txt
+description:
+  de: Die Gameplay-Konfiguration deines Servers. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Der Wert default steht für die Voreinstellung des Spiels. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The gameplay config of your server. The file is created on the first start of the server, changes take effect after a restart. The value default stands for the default of the game. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: server_name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+        default: My Server Name
+      - key: player_list_title
+        name: { de: Titel der Spielerliste, en: Player list title }
+        description:
+          de: Der Titel der Spielerliste im Spiel. Mit default wird der Servername verwendet.
+          en: The title of the player list in the game. With default the server name is used.
+        type: STRING
+        default: default
+      - key: serverinfo_pastebin_id
+        name: { de: Pastebin-ID der Serverbeschreibung, en: Pastebin ID of the server description }
+        description:
+          de: Die ID eines Pastebin-Eintrags, dessen Text als Beschreibung deines Servers angezeigt wird.
+          en: The ID of a Pastebin entry whose text is shown as the description of your server.
+        type: STRING
+        default: 7wV681fT
+      - key: contact_email
+        name: { de: Kontakt-E-Mail, en: Contact email }
+        description:
+          de: Die E-Mail-Adresse, über die dich das Team von Northwood Studios erreichen kann.
+          en: The email address at which the Northwood Studios team can reach you.
+        type: STRING
+        default: default
+      - key: max_players
+        name: { de: Maximale Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server sein können.
+          en: How many players can be on the server at the same time.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true, min: 1 }
+      - key: use_reserved_slots
+        name: { de: Reservierte Slots, en: Reserved slots }
+        description:
+          de: Ob reservierte Slots aktiv sind.
+          en: Whether reserved slots are active.
+        type: BOOLEAN
+        default: 'true'
+      - key: lobby_waiting_time
+        name: { de: Wartezeit in der Lobby, en: Lobby waiting time }
+        description:
+          de: Wie viele Sekunden der Bildschirm „Warte auf Spieler“ vor einer Runde angezeigt wird, oder default.
+          en: How many seconds the waiting for players screen is shown before a round, or default.
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-9]+' }
+      - key: server_tickrate
+        name: { de: Tickrate, en: Tick rate }
+        description:
+          de: Die Tickrate des Servers.
+          en: The tick rate of the server.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 1 }
+  - name: { de: Runde, en: Round }
+    fields:
+      - key: friendly_fire
+        name: { de: Friendly Fire, en: Friendly fire }
+        description:
+          de: Ob sich Teammitglieder gegenseitig Schaden zufügen können.
+          en: Whether teammates can damage each other.
+        type: BOOLEAN
+        default: 'false'
+      - key: friendly_fire_multiplier
+        name: { de: Friendly-Fire-Multiplikator, en: Friendly fire multiplier }
+        description:
+          de: Der Faktor, mit dem Schaden an Teammitgliedern multipliziert wird.
+          en: The factor by which damage to teammates is multiplied.
+        type: NUMBER
+        default: '0.4'
+        validation: { min: 0 }
+      - key: late_join_time
+        name: { de: Zeit für späten Beitritt, en: Late join time }
+        description:
+          de: Wie viele Sekunden nach Rundenbeginn ein beitretender Spieler noch gespawnt wird.
+          en: How many seconds after the round start a joining player is still spawned.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: auto_round_restart_time
+        name: { de: Zeit bis zum Rundenneustart, en: Round restart time }
+        description:
+          de: Wie viele Sekunden nach dem Ende einer Runde die nächste Runde beginnt.
+          en: How many seconds after the end of a round the next round starts.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 0 }
+      - key: end_round_on_one_player
+        name: { de: Runde bei einem Spieler beenden, en: End round on one player }
+        description:
+          de: Ob die Runde endet, wenn nur noch ein Spieler übrig ist.
+          en: Whether the round ends when only one player is left.
+        type: BOOLEAN
+        default: 'false'
+      - key: map_seed
+        name: { de: Karten-Seed, en: Map seed }
+        description:
+          de: Der Seed, aus dem die Karte erzeugt wird. Mit -1 wird jede Runde ein zufälliger Seed verwendet.
+          en: The seed from which the map is generated. With -1 a random seed is used every round.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true, min: -1 }
+      - key: player_info_range
+        name: { de: Reichweite der Spielerinformationen, en: Player info range }
+        description:
+          de: Bis zu welcher Entfernung der Informationstext eines Spielers bei anderen Spielern angezeigt wird.
+          en: Up to which distance the information text of a player is shown to other players.
+        type: NUMBER
+        default: '10'
+        validation: { min: 0 }
+      - key: keep_items_after_escaping
+        name: { de: Items nach der Flucht behalten, en: Keep items after escaping }
+        description:
+          de: Ob Spieler ihre Items behalten, wenn sie aus der Einrichtung fliehen.
+          en: Whether players keep their items when they escape from the facility.
+        type: BOOLEAN
+        default: 'true'
+      - key: cuffed_escapee_change_team
+        name: { de: Gefesselte wechseln bei der Flucht das Team, en: Cuffed escapees change team }
+        description:
+          de: Ob gefesselte Spieler bei der Flucht das Team wechseln.
+          en: Whether cuffed players change the team when they escape.
+        type: BOOLEAN
+        default: 'true'
+      - key: allow_disarmed_interaction
+        name: { de: Interaktion für Gefesselte, en: Disarmed interaction }
+        description:
+          de: Ob gefesselte Spieler mit ihrer Umgebung interagieren können.
+          en: Whether disarmed players can interact with their surroundings.
+        type: BOOLEAN
+        default: 'false'
+      - key: disconnect_drop
+        name: { de: Items beim Verlassen fallen lassen, en: Drop items on disconnect }
+        description:
+          de: Ob ein Spieler seine Items fallen lässt, wenn er den Server verlässt.
+          en: Whether a player drops their items when they leave the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: 914_mode
+        name: { de: Modus von SCP-914, en: SCP-914 mode }
+        description:
+          de: Welche Items SCP-914 verarbeitet, zum Beispiel abgelegte Items (Dropped), das gehaltene Item (Held) oder das ganze Inventar (Inventory).
+          en: Which items SCP-914 processes, for example dropped items (Dropped), the held item (Held) or the whole inventory (Inventory).
+        type: STRINGENUM
+        default: default
+        values:
+          - value: default
+            label: { de: Voreinstellung des Spiels, en: Default of the game }
+          - value: Dropped
+            label: { de: Abgelegte Items, en: Dropped items }
+          - value: Held
+            label: { de: Gehaltenes Item, en: Held item }
+          - value: DroppedAndHeld
+            label: { de: Abgelegte Items und gehaltenes Item, en: Dropped items and held item }
+          - value: Inventory
+            label: { de: Inventar, en: Inventory }
+          - value: DroppedAndInventory
+            label: { de: Abgelegte Items und Inventar, en: Dropped items and inventory }
+      - key: pd_exit_count
+        name: { de: Ausgänge der Taschendimension, en: Pocket Dimension exits }
+        description:
+          de: Wie viele Ausgänge der Taschendimension zurück in die Einrichtung führen.
+          en: How many exits of the Pocket Dimension lead back to the facility.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: disable_decontamination
+        name: { de: Dekontamination deaktivieren, en: Disable decontamination }
+        description:
+          de: Ob die Dekontamination der Light Containment Zone deaktiviert ist.
+          en: Whether the decontamination of the Light Containment Zone is disabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: intercom_cooldown
+        name: { de: Abklingzeit des Intercoms, en: Intercom cooldown }
+        description:
+          de: Nach wie vielen Sekunden das Intercom wieder benutzt werden kann.
+          en: After how many seconds the intercom can be used again.
+        type: NUMBER
+        default: '120'
+        validation: { integer: true, min: 0 }
+      - key: intercom_max_speech_time
+        name: { de: Max. Sprechzeit am Intercom, en: Intercom max speech time }
+        description:
+          de: Wie viele Sekunden ein Spieler am Stück über das Intercom sprechen kann.
+          en: How many seconds a player can speak over the intercom at a time.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true, min: 0 }
+  - name: { de: Ausdauer, en: Stamina }
+    fields:
+      - key: stamina_balance_use
+        name: { de: Ausdauerverbrauch, en: Stamina use }
+        description:
+          de: Welcher Anteil der Ausdauer beim Sprinten pro Sekunde verbraucht wird (0.05 = 5 %). 0 deaktiviert die Ausdauer, was zu Problemen mit Statuseffekten führen kann.
+          en: The share of stamina used per second while sprinting (0.05 = 5%). 0 disables stamina, which can cause problems with status effects.
+        type: NUMBER
+        default: '0.05'
+        validation: { min: 0, max: 1 }
+      - key: stamina_balance_immunity
+        name: { de: Sprint ohne Verbrauch nach dem Spawn, en: Sprint without use after spawn }
+        description:
+          de: Wie viele Sekunden frisch gespawnte Spieler sprinten können, ohne Ausdauer zu verbrauchen. Empfohlen sind mindestens 2 Sekunden.
+          en: How many seconds newly spawned players can sprint without using stamina. At least 2 seconds are recommended.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+      - key: stamina_balance_regen_cd
+        name: { de: Wartezeit vor der Regeneration, en: Regeneration cooldown }
+        description:
+          de: Wie viele Sekunden nach dem Sprinten vergehen, bevor sich die Ausdauer regeneriert.
+          en: How many seconds pass after sprinting before stamina starts to regenerate.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: stamina_balance_regen_speed
+        name: { de: Geschwindigkeit der Regeneration, en: Regeneration speed }
+        description:
+          de: Der Faktor, mit dem die Geschwindigkeit der Ausdauerregeneration multipliziert wird.
+          en: The factor by which the speed of stamina regeneration is multiplied.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+  - name: { de: Alpha Warhead, en: Alpha Warhead }
+    fields:
+      - key: warhead_tminus_start_duration
+        name: { de: Dauer des Countdowns, en: Countdown duration }
+        description:
+          de: Wie viele Sekunden der Countdown des Alpha Warheads dauert.
+          en: How many seconds the countdown of the Alpha Warhead takes.
+        type: NUMBER
+        default: '90'
+        validation: { integer: true, min: 0 }
+      - key: lock_gates_on_countdown
+        name: { de: Tore beim Countdown sperren, en: Lock gates on countdown }
+        description:
+          de: Ob die Tore während des Countdowns gesperrt werden.
+          en: Whether the gates are locked during the countdown.
+        type: BOOLEAN
+        default: 'true'
+      - key: isolate_zones_on_countdown
+        name: { de: Zonen beim Countdown abriegeln, en: Isolate zones on countdown }
+        description:
+          de: Ob die Zonen der Einrichtung während des Countdowns voneinander abgeriegelt werden.
+          en: Whether the zones of the facility are isolated from each other during the countdown.
+        type: BOOLEAN
+        default: 'false'
+      - key: open_doors_on_countdown
+        name: { de: Türen beim Countdown öffnen, en: Open doors on countdown }
+        description:
+          de: Ob die Türen während des Countdowns geöffnet werden.
+          en: Whether the doors are opened during the countdown.
+        type: BOOLEAN
+        default: 'true'
+      - key: auto_warhead_start_minutes
+        name: { de: Automatischer Start (Minuten), en: Automatic start (minutes) }
+        description:
+          de: Nach wie vielen Minuten einer Runde der Alpha Warhead automatisch gestartet wird. 0 deaktiviert den automatischen Start.
+          en: After how many minutes of a round the Alpha Warhead is started automatically. 0 disables the automatic start.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: auto_warhead_lock
+        name: { de: Automatischen Start nicht abbrechbar, en: Automatic start cannot be cancelled }
+        description:
+          de: Ob der automatisch gestartete Alpha Warhead nicht mehr abgebrochen werden kann.
+          en: Whether the automatically started Alpha Warhead can no longer be cancelled.
+        type: BOOLEAN
+        default: 'true'
+      - key: auto_warhead_broadcast_enabled
+        name: { de: Durchsage beim automatischen Start, en: Broadcast on automatic start }
+        description:
+          de: Ob beim automatischen Start des Alpha Warheads eine Nachricht an alle Spieler angezeigt wird.
+          en: Whether a message is shown to all players when the Alpha Warhead is started automatically.
+        type: BOOLEAN
+        default: 'true'
+      - key: auto_warhead_broadcast_message
+        name: { de: Text der Durchsage, en: Broadcast message }
+        description:
+          de: Die Nachricht, die beim automatischen Start des Alpha Warheads angezeigt wird.
+          en: The message shown when the Alpha Warhead is started automatically.
+        type: STRING
+        default: Alpha Warhead is being automatically detonated and cannot be cancelled.
+      - key: auto_warhead_broadcast_time
+        name: { de: Dauer der Durchsage, en: Broadcast time }
+        description:
+          de: Wie viele Sekunden die Nachricht angezeigt wird.
+          en: How many seconds the message is shown.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 0 }
+  - name: { de: AFK und Spawn-Schutz, en: AFK and spawn protection }
+    fields:
+      - key: afk_time
+        name: { de: AFK-Zeit, en: AFK time }
+        description:
+          de: Nach wie vielen Sekunden ein Spieler gekickt wird, der an seinem Spawnpunkt untätig bleibt. 0 oder weniger deaktiviert den Kick.
+          en: After how many seconds a player who stays idle at their spawn location is kicked. 0 or lower disables the kick.
+        type: NUMBER
+        default: '90'
+        validation: { integer: true }
+      - key: afk_kick_message
+        name: { de: Nachricht beim AFK-Kick, en: AFK kick message }
+        description:
+          de: Die Nachricht, die ein Spieler sieht, wenn er wegen Untätigkeit gekickt wird.
+          en: The message a player sees when they are kicked for being idle.
+        type: STRING
+        default: AFK
+      - key: spawn_protect_enabled
+        name: { de: Spawn-Schutz, en: Spawn protection }
+        description:
+          de: Ob Spieler direkt nach dem Spawn vor Schaden geschützt sind.
+          en: Whether players are protected from damage right after they spawn.
+        type: STRINGENUM
+        default: default
+        values:
+          - value: default
+            label: { de: Voreinstellung des Spiels, en: Default of the game }
+          - value: 'true'
+            label: { de: Aktiviert, en: Enabled }
+          - value: 'false'
+            label: { de: Deaktiviert, en: Disabled }
+      - key: spawn_protect_time
+        name: { de: Dauer des Spawn-Schutzes, en: Spawn protection time }
+        description:
+          de: Wie viele Sekunden der Spawn-Schutz anhält, oder default.
+          en: How many seconds the spawn protection lasts, or default.
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-9]+' }
+  - name: { de: Item-Limits, en: Item limits }
+    description:
+      de: Wie viele Items einer Kategorie ein Spieler tragen kann. Das Inventar fasst höchstens 8 Items, 8 ist also praktisch unbegrenzt. Mit 0 können Items dieser Kategorie gar nicht aufgehoben werden.
+      en: How many items of a category a player can carry. The inventory holds at most 8 items, so 8 is effectively unlimited. With 0, items of this category cannot be picked up at all.
+    fields:
+      - key: limit_category_grenade
+        name: { de: Granaten, en: Grenades }
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-8]' }
+      - key: limit_category_keycard
+        name: { de: Schlüsselkarten, en: Keycards }
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-8]' }
+      - key: limit_category_medical
+        name: { de: Medizinische Items, en: Medical items }
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-8]' }
+      - key: limit_category_scpitem
+        name: { de: SCP-Items, en: SCP items }
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-8]' }
+      - key: limit_category_firearm
+        name: { de: Schusswaffen, en: Firearms }
+        type: STRING
+        default: default
+        validation: { pattern: 'default|[0-8]' }
+  - name: { de: Teamkill-Erkennung, en: Teamkill detection }
+    description:
+      de: Die Erkennung bestraft Spieler, die genug Teammitglieder töten oder ihnen genug Schaden zufügen. Schwellen, Aktion (kill, kick, ban, noop) und Texte jedes Detektors stellst du im Texteditor ein.
+      en: The detection punishes players who kill enough teammates or deal enough damage to them. You set the thresholds, the action (kill, kick, ban, noop) and the texts of each detector in the text editor.
+    fields:
+      - key: ff_detector_spawn_enabled
+        name: { de: Detektor nach dem Respawn, en: Detector after respawn }
+        description:
+          de: Ob Teamkills in einem Zeitfenster nach dem Respawn erkannt werden.
+          en: Whether teamkills in a time window after the respawn are detected.
+        type: BOOLEAN
+        default: 'true'
+      - key: ff_detector_window_enabled
+        name: { de: Detektor im Zeitfenster, en: Detector in a time window }
+        description:
+          de: Ob Teamkills innerhalb eines festgelegten Zeitfensters erkannt werden.
+          en: Whether teamkills within a specified time window are detected.
+        type: BOOLEAN
+        default: 'false'
+      - key: ff_detector_life_enabled
+        name: { de: Detektor pro Leben, en: Detector per life }
+        description:
+          de: Ob Teamkills pro Leben erkannt werden. Der Zähler wird beim Respawn zurückgesetzt.
+          en: Whether teamkills per life are detected. The counter is reset on respawn.
+        type: BOOLEAN
+        default: 'false'
+      - key: ff_detector_round_enabled
+        name: { de: Detektor pro Runde, en: Detector per round }
+        description:
+          de: Ob Teamkills pro Runde erkannt werden.
+          en: Whether teamkills per round are detected.
+        type: BOOLEAN
+        default: 'false'
+      - key: ff_detector_classD_can_damage_classD
+        name: { de: Klasse D darf Klasse D schaden, en: Class D can damage Class D }
+        description:
+          de: Ob Klasse-D-Personal anderes Klasse-D-Personal verletzen oder töten kann, ohne dafür bestraft zu werden.
+          en: Whether Class D personnel can damage or kill other Class D personnel without being punished for it.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Zugang und Sicherheit, en: Access and security }
+    fields:
+      - key: enable_whitelist
+        name: { de: Whitelist, en: Whitelist }
+        description:
+          de: Ob nur Spieler auf der Whitelist dem Server beitreten können.
+          en: Whether only players on the whitelist can join the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: ip_banning
+        name: { de: IP-Banns, en: IP banning }
+        description:
+          de: Ob bei einem Bann auch die IP-Adresse des Spielers gebannt wird.
+          en: Whether a ban also bans the IP address of the player.
+        type: BOOLEAN
+        default: 'true'
+      - key: enforce_same_ip
+        name: { de: Gleiche IP-Adresse erzwingen, en: Enforce same IP }
+        description:
+          de: Ob Spieler sich mit derselben IP-Adresse verbinden müssen, mit der sie sich authentifiziert haben. Das blockiert Proxys.
+          en: Whether players have to connect with the same IP address they authenticated with. This blocks proxies.
+        type: BOOLEAN
+        default: 'true'
+      - key: geoblocking_mode
+        name: { de: Geoblocking, en: Geoblocking }
+        description:
+          de: Ob Spieler nach ihrem Land zugelassen (whitelist) oder ausgesperrt (blacklist) werden. Die Länderlisten geoblocking_whitelist und geoblocking_blacklist bearbeitest du im Texteditor. Steht dein Server in der öffentlichen Liste, beachte die Regeln für verifizierte Server.
+          en: Whether players are admitted (whitelist) or locked out (blacklist) by their country. You edit the country lists geoblocking_whitelist and geoblocking_blacklist in the text editor. If your server is on the public list, mind the rules for verified servers.
+        type: STRINGENUM
+        default: none
+        values:
+          - value: none
+            label: { de: Aus, en: 'Off' }
+          - value: whitelist
+            label: { de: Nur gelistete Länder, en: Listed countries only }
+          - value: blacklist
+            label: { de: Gelistete Länder aussperren, en: Lock out listed countries }
+      - key: geoblocking_ignore_whitelisted
+        name: { de: Whitelist umgeht Geoblocking, en: Whitelist bypasses geoblocking }
+        description:
+          de: Ob Spieler auf der Whitelist vom Geoblocking ausgenommen sind.
+          en: Whether players on the whitelist are exempt from geoblocking.
+        type: BOOLEAN
+        default: 'true'
+      - key: custom_whitelist
+        name: { de: Eigene Whitelist, en: Custom whitelist }
+        description:
+          de: Aktiviere dies nur, wenn ein Plugin eine eigene Whitelist bereitstellt. Die Einstellung kennzeichnet den Server lediglich in der öffentlichen Liste und ist nur für verifizierte Server relevant.
+          en: Enable this only if a plugin provides a custom whitelist. The setting only marks the server on the public list and is relevant for verified servers only.
+        type: BOOLEAN
+        default: 'false'
+      - key: server_access_restriction
+        name: { de: Zugangsbeschränkung, en: Access restriction }
+        description:
+          de: Aktiviere dies nur, wenn ein Plugin den Zugang zum Server anders als per Whitelist beschränkt, zum Beispiel mit einem Passwort. Die Einstellung kennzeichnet den Server lediglich in der öffentlichen Liste und ist nur für verifizierte Server relevant.
+          en: Enable this only if a plugin restricts access to the server other than by a whitelist, for example with a password. The setting only marks the server on the public list and is relevant for verified servers only.
+        type: BOOLEAN
+        default: 'false'
+      - key: transparently_modded_server
+        name: { de: Transparent gemoddeter Server, en: Transparently modded server }
+        description:
+          de: Aktiviere dies nur, wenn dein Server nach den Regeln für verifizierte Server ein Transparently Modded Server ist. Nur für verifizierte Server relevant.
+          en: Enable this only if your server is a Transparently Modded Server according to the rules for verified servers. Relevant for verified servers only.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Durchsagen bei Kicks und Banns, en: Kick and ban broadcasts }
+    fields:
+      - key: broadcast_kicks
+        name: { de: Kicks durchsagen, en: Broadcast kicks }
+        description:
+          de: Ob allen Spielern eine Nachricht angezeigt wird, wenn ein Spieler gekickt wird.
+          en: Whether a message is shown to all players when a player is kicked.
+        type: BOOLEAN
+        default: 'false'
+      - key: broadcast_kick_text
+        name: { de: Text bei Kicks, en: Kick text }
+        description:
+          de: Die Nachricht bei einem Kick. %nick% wird durch den Namen des Spielers ersetzt.
+          en: The message for a kick. %nick% is replaced by the name of the player.
+        type: STRING
+        default: '%nick% has been kicked from this server.'
+      - key: broadcast_kick_duration
+        name: { de: Anzeigedauer bei Kicks, en: Kick broadcast duration }
+        description:
+          de: Wie viele Sekunden die Nachricht angezeigt wird.
+          en: How many seconds the message is shown.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 0 }
+      - key: broadcast_bans
+        name: { de: Banns durchsagen, en: Broadcast bans }
+        description:
+          de: Ob allen Spielern eine Nachricht angezeigt wird, wenn ein Spieler gebannt wird.
+          en: Whether a message is shown to all players when a player is banned.
+        type: BOOLEAN
+        default: 'true'
+      - key: broadcast_ban_text
+        name: { de: Text bei Banns, en: Ban text }
+        description:
+          de: Die Nachricht bei einem Bann. %nick% wird durch den Namen des Spielers ersetzt.
+          en: The message for a ban. %nick% is replaced by the name of the player.
+        type: STRING
+        default: '%nick% has been banned from this server.'
+      - key: broadcast_ban_duration
+        name: { de: Anzeigedauer bei Banns, en: Ban broadcast duration }
+        description:
+          de: Wie viele Sekunden die Nachricht angezeigt wird.
+          en: How many seconds the message is shown.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 0 }
+  - name: { de: Leerlauf und Neustart, en: Idle mode and restart }
+    fields:
+      - key: idle_mode_enabled
+        name: { de: Leerlaufmodus, en: Idle mode }
+        description:
+          de: Ob der Server in einen sparsamen Leerlaufmodus wechselt, wenn kein Spieler verbunden ist.
+          en: Whether the server switches to an economical idle mode when no player is connected.
+        type: BOOLEAN
+        default: 'true'
+      - key: idle_mode_time
+        name: { de: Zeit bis zum Leerlaufmodus, en: Time until idle mode }
+        description:
+          de: Nach wie vielen Millisekunden der Leerlaufmodus aktiviert wird.
+          en: After how many milliseconds idle mode is enabled.
+        type: NUMBER
+        default: '5000'
+        validation: { integer: true, min: 0 }
+      - key: restart_after_rounds
+        name: { de: Neustart nach Runden, en: Restart after rounds }
+        description:
+          de: Nach wie vielen Runden der Server automatisch neu startet. 0 deaktiviert den automatischen Neustart.
+          en: After how many rounds the server restarts automatically. 0 disables the automatic restart.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: full_restart_rejoin_time
+        name: { de: Zeit bis zum Wiederbeitritt, en: Rejoin time }
+        description:
+          de: Nach wie vielen Sekunden die Clients nach einem vollständigen Neustart des Servers wieder beitreten. Passe den Wert an die Startdauer deines Servers an.
+          en: After how many seconds the clients rejoin after a full restart of the server. Adjust the value to the start time of your server.
+        type: NUMBER
+        default: '25'
+        validation: { integer: true, min: 0 }
+  - name: { de: Spieler-Meldungen, en: Player reports }
+    fields:
+      - key: report_send_using_discord_webhook
+        name: { de: Meldungen an Discord senden, en: Send reports to Discord }
+        description:
+          de: Ob Meldungen von Spielern über einen Discord-Webhook gesendet werden.
+          en: Whether player reports are sent using a Discord webhook.
+        type: BOOLEAN
+        default: 'false'
+      - key: report_discord_webhook_url
+        name: { de: Discord-Webhook-URL, en: Discord webhook URL }
+        description:
+          de: Die Webhook-URL des Discord-Kanals, in den die Meldungen gesendet werden.
+          en: The webhook URL of the Discord channel the reports are sent to.
+        type: HIDDENSTRING
+        default: PleaseSetWebhookUrlHere
+      - key: report_username
+        name: { de: Name des Webhooks, en: Webhook username }
+        description:
+          de: Der Name, unter dem die Meldungen in Discord erscheinen.
+          en: The name under which the reports appear in Discord.
+        type: STRING
+        default: Cheater Report
+      - key: report_server_name
+        name: { de: Servername in der Meldung, en: Server name in the report }
+        description:
+          de: Der Servername, der in der Meldung angezeigt wird.
+          en: The server name shown in the report.
+        type: STRING
+        default: 'My SCP:SL Server'
+      - key: report_header
+        name: { de: Überschrift der Meldung, en: Report header }
+        description:
+          de: Die Überschrift der Meldung in Discord.
+          en: The header of the report in Discord.
+        type: STRING
+        default: Player Report
+      - key: report_content
+        name: { de: Text der Meldung, en: Report content }
+        description:
+          de: Der Text der Meldung in Discord.
+          en: The content of the report in Discord.
+        type: STRING
+        default: Player has just been reported.

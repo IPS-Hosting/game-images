@@ -68,6 +68,12 @@ hooks:
     - symlink:
         target: '.config/SCP Secret Laboratory/LocalAdminLogs/{{ (.Port "game").Container }}'
         link: LocalAdminLogs
+    # The config files are kept per port as well. A stable path lets the config schema
+    # (config-schemas/config_gameplay.txt.schema.yaml) address them; the server creates the directory
+    # and its files on the first start, until then the link dangles.
+    - symlink:
+        target: '.config/SCP Secret Laboratory/config/{{ (.Port "game").Container }}'
+        link: ServerConfig
 
 ports:
   - { identifier: game,  protocol: UDP, default: 7777, group: 0 }
