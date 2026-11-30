@@ -39,6 +39,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -115,10 +117,12 @@ jobs:
 
   # Pushes in a job of its own that runs no code of the repository: the build job runs the cartridge code, its Go
   # modules and the RUN steps of third-party base images, which must never see the Docker Hub credentials.
+  # Only builds of main are pushed, also when the workflow is dispatched on another branch (the docker-hub environment
+  # should allow main only, too).
   push:
     name: Push ${{ matrix.image }} ${{ matrix.variant }}
     needs: [plan, build]
-    if: ${{ !cancelled() && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: docker-hub
@@ -140,11 +144,30 @@ jobs:
           DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
           IMAGE: docker.io/${{ matrix.image }}
           ENTRY: ${{ toJSON(matrix) }}
+          FINGERPRINT: ${{ matrix.fingerprint }}
         run: |
+          archive="oci-archive:$RUNNER_TEMP/image/image.tar"
+          # The artifact must be the image of this entry: the build job runs untrusted code (base image RUN steps).
+          label=$(skopeo inspect "$archive" | jq -r '.Labels["com.ips-hosting.cartridge.fingerprint"] // ""')
+          if [ "$label" != "$FINGERPRINT" ]; then
+            echo "::error::the artifact has fingerprint '$label', the plan expects $FINGERPRINT"
+            exit 1
+          fi
           printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # CalVer tags are never overwritten. The plan picked a free one, but a re-run of an older run (or a private
+          # repository, whose tags the plan cannot see) would push it again and move the moving tags back. Docker Hub
+          # answers "access denied" for a repository that does not exist yet (the first push creates it).
+          calver=$(printf '%s' "$ENTRY" | jq -r '.tags[0]')
+          if output=$(skopeo inspect --raw "docker://$IMAGE:$calver" 2>&1); then
+            echo "::error::$IMAGE:$calver exists already; start a new run instead of re-running this one"
+            exit 1
+          elif ! printf '%s' "$output" | grep -qiE 'manifest unknown|name unknown|not found|requested access to the resource is denied'; then
+            echo "::error::cannot check $IMAGE:$calver: $output"
+            exit 1
+          fi
           # The fingerprint tag goes last: it marks the build as complete for the next plan.
           for tag in $(printf '%s' "$ENTRY" | jq -r '.tags[]'); do
-            skopeo copy --retry-times 3 "oci-archive:$RUNNER_TEMP/image/image.tar" "docker://$IMAGE:$tag"
+            skopeo copy --retry-times 3 "$archive" "docker://$IMAGE:$tag"
           done
           skopeo logout docker.io
 

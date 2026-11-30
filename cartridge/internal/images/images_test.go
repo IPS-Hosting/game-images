@@ -31,7 +31,7 @@ func fingerprintOf(t *testing.T, runImage string, base string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sum, err := fingerprint(t.TempDir(), d, doc, cartridge.BuildTargets(d)[0], "sources")
+	sum, err := fingerprint(t.TempDir(), d, doc, cartridge.BuildTargets(d)[0], "sources", cartridge.DefaultInstallerImage)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestFingerprintOfAContextInTheGameDirectory(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fp, err := fingerprint(root, d, doc, cartridge.BuildTargets(d)[0], "sources")
+		fp, err := fingerprint(root, d, doc, cartridge.BuildTargets(d)[0], "sources", cartridge.DefaultInstallerImage)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -165,5 +165,46 @@ func TestPlanRejectsUnknownGames(t *testing.T) {
 	// A typo in the only input of the workflow must fail instead of planning nothing.
 	if _, err := Plan(root, "terraria,valhiem"); err == nil || !strings.Contains(err.Error(), "valhiem") {
 		t.Fatalf("expected an error for the unknown game, got %v", err)
+	}
+}
+
+func TestResolveImage(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("ab", 32)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v2/namespaces/ipshosting/repositories/installer/tags/v1":
+			w.Write([]byte(`{"name":"v1","digest":"` + digest + `"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	hub := &Hub{client: server.Client(), base: server.URL}
+	ctx := t.Context()
+	if got, err := hub.ResolveImage(ctx, "ipshosting/installer:v1"); err != nil || got != "ipshosting/installer:v1@"+digest {
+		t.Fatalf("resolved %q %v", got, err)
+	}
+	if got, err := hub.ResolveImage(ctx, "ipshosting/installer:v2"); err != nil || got != "ipshosting/installer:v2" {
+		t.Fatalf("unpublished %q %v", got, err)
+	}
+	pinned := "ipshosting/installer:2026.12.01@" + digest
+	if got, err := hub.ResolveImage(ctx, pinned); err != nil || got != pinned {
+		t.Fatalf("pinned %q %v", got, err)
+	}
+	if _, err := hub.ResolveImage(ctx, "ghcr.io/x/y:v1"); err == nil {
+		t.Fatal("non-hub reference accepted")
+	}
+}
+
+func TestFingerprintFollowsTheInstaller(t *testing.T) {
+	doc := []byte(strings.Replace(strings.Replace(fingerprintDefinition, "%s", "ghcr.io/pelican-eggs/yolks:debian@sha256:"+strings.Repeat("1", 64), 1), "%s", "ghcr.io/pelican-eggs/yolks:debian@sha256:"+strings.Repeat("1", 64), 1))
+	d, err := cartridge.Parse(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := fingerprint(t.TempDir(), d, doc, cartridge.BuildTargets(d)[0], "sources", "ipshosting/installer:v1@sha256:"+strings.Repeat("a", 64))
+	b, _ := fingerprint(t.TempDir(), d, doc, cartridge.BuildTargets(d)[0], "sources", "ipshosting/installer:v1@sha256:"+strings.Repeat("b", 64))
+	if a == b {
+		t.Fatal("a new installer build kept the fingerprint")
 	}
 }

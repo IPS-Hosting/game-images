@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
 
   # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
-  # image). Every build gets a new CalVer tag. Until cartridge pins it by digest (DefaultInstallerImage, still the
-  # moving tag v1), a push of v1 reaches the game hosts on their next install.
+  # image). Every build gets a new CalVer tag, which Renovate pins in cartridge (DefaultInstallerImage). Until the
+  # first build is pinned there (the constant is still the moving tag v1), a push of v1 reaches the game hosts on their
+  # next install, and the next game image plan rebuilds the images that copy steamcmd from it.
   push:
     branches:
       - main
@@ -74,9 +75,12 @@ jobs:
 
   # Pushes in a job of its own that runs no code of the repository, so the build (third-party base image RUN steps)
   # never sees the Docker Hub credentials.
+  # Only builds of main are pushed, also when the workflow is dispatched on another branch (the docker-hub environment
+  # should allow main only, too).
   push:
     name: Push the Docker image
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: docker-hub
@@ -94,6 +98,14 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # CalVer tags are never overwritten: a re-run of an older run would push its tag again and move v1 back.
+          if output=$(skopeo inspect --raw "docker://docker.io/$IMAGE:$TAG" 2>&1); then
+            echo "::error::$IMAGE:$TAG exists already; start a new run instead of re-running this one"
+            exit 1
+          elif ! printf '%s' "$output" | grep -qiE 'manifest unknown|name unknown|not found|requested access to the resource is denied'; then
+            echo "::error::cannot check $IMAGE:$TAG: $output"
+            exit 1
+          fi
           for tag in "$TAG" "v$VERSION" latest; do
             skopeo copy --retry-times 3 "oci-archive:$RUNNER_TEMP/image/image.tar" "docker://docker.io/$IMAGE:$tag"
           done

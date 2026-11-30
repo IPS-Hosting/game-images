@@ -209,13 +209,23 @@ func reportImages(out io.Writer, results []registry.Result) error {
 }
 
 // catalogPlan prints the build matrix of the game images whose fingerprint has no image yet.
+//
+// Until DefaultInstallerImage is pinned by digest, the installer is resolved to the digest its tag points at now: the
+// builds of one plan use the same installer, and a new installer build changes the fingerprints.
 func catalogPlan(root string, all bool, only string) error {
-	builds, err := images.Plan(root, only)
+	hub := images.NewHub(&http.Client{Timeout: 20 * time.Second})
+	ctx := context.Background()
+	installer, err := hub.ResolveImage(ctx, cartridge.DefaultInstallerImage)
 	if err != nil {
 		return err
 	}
-	hub := images.NewHub(&http.Client{Timeout: 20 * time.Second})
-	ctx := context.Background()
+	if installer == cartridge.DefaultInstallerImage && !strings.Contains(installer, "@") {
+		fmt.Fprintf(os.Stderr, "warning: %s is not published yet\n", installer)
+	}
+	builds, err := images.PlanWith(root, only, installer)
+	if err != nil {
+		return err
+	}
 	out := []images.Build{}
 	for _, b := range builds {
 		fingerprintTag := b.Tags[len(b.Tags)-1]

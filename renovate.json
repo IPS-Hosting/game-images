@@ -3,6 +3,7 @@
   "extends": [
     "local>IPS-Hosting/renovate-config"
   ],
+  "automerge": false,
   "customManagers": [
     {
       "customType": "regex",
@@ -25,15 +26,15 @@
   ],
   "packageRules": [
     {
-      "description": "Images, Go modules and actions of this repository reach the game hosts and the customers of ipshosting/* images. A human merges every update (no automerge), also digest updates of a moving tag: a compromised upstream image must not reach production on its own.",
+      "description": "Images, Go modules and actions of this repository reach the game hosts and the customers of ipshosting/* images. A human merges every update (no automerge, also set globally above for every other datasource such as the Go version), also digest updates of a moving tag: a compromised upstream image must not reach production on its own.",
       "matchDatasources": ["docker", "go", "github-tags", "github-releases"],
       "automerge": false
     },
     {
-      "description": "Own images have CalVer build tags (YYYY.MM.DD[.N]). A new build reaches game servers only through a new definition revision and its canary rollout, so there is no minimum release age. References that still use the moving major tag vN are left alone until they are switched to a CalVer tag.",
+      "description": "Own images have CalVer build tags (YYYY.MM.DD[.N]; variants <variant>-YYYY.MM.DD[.N], which only update within their variant). A new build reaches game servers only through a new definition revision and its canary rollout, so there is no minimum release age. References that still use the moving major tag vN are left alone until they are switched to a CalVer tag.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ipshosting/**"],
-      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})(?:\\.(?<build>\\d+))?$",
+      "versioning": "regex:^(?:(?<compatibility>[a-z0-9][a-z0-9._-]*)-)?(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})(?:\\.(?<build>\\d+))?$",
       "minimumReleaseAge": "0 days",
       "automerge": false
     }

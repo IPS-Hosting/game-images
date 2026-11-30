@@ -33,7 +33,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|cartridge/|installer/|renovate\.json$|\.github/)'; then
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|cartridge/|installer/|README\.md$|renovate\.json$|\.github/)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nothing to validate."
@@ -45,6 +45,10 @@ jobs:
         with:
           go-version-file: cartridge/go.mod
           cache-dependency-path: cartridge/go.sum
+
+      - name: Check go.mod and go.sum
+        if: steps.changes.outputs.relevant == 'true'
+        run: go mod tidy -diff
 
       - name: Test
         if: steps.changes.outputs.relevant == 'true'

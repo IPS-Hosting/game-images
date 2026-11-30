@@ -117,7 +117,8 @@ Game definitions pin every image by tag and digest (`ghcr.io/pelican-eggs/yolks:
 the pull request for a new base image; after the merge, the workflow rebuilds the affected games and the API syncs a
 new definition revision and rolls it out as canary first. A bad build therefore never reaches all servers at once,
 and a rollback is a revert of the digest. The installer image is pinned the same way in `cartridge`
-(`DefaultInstallerImage`) and reaches the game hosts with an ipsd release.
+(`DefaultInstallerImage`, a CalVer tag and digest after its first published build; until then the moving tag `v1`,
+which the build plan resolves to its digest) and reaches the game hosts with an ipsd release.
 
 ### Base images of a build context
 

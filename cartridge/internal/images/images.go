@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -45,8 +46,15 @@ func CalVerPrefix(b Build) string {
 	return b.Tags[0] + "-"
 }
 
-// Plan returns the builds of all definitions (only: comma-separated game shorts), without CalVer tags.
+// Plan returns the builds of all definitions (only: comma-separated game shorts), without CalVer tags, with the
+// installer image cartridge.DefaultInstallerImage.
 func Plan(root string, only string) ([]Build, error) {
+	return PlanWith(root, only, cartridge.DefaultInstallerImage)
+}
+
+// PlanWith is Plan with the given installer image, e.g. DefaultInstallerImage resolved to a digest (ResolveImage):
+// the installer is part of every fingerprint, so a new installer build rebuilds the images that copy steamcmd from it.
+func PlanWith(root string, only string, installer string) ([]Build, error) {
 	files, err := catalog.Files(root)
 	if err != nil {
 		return nil, err
@@ -85,11 +93,11 @@ func Plan(root string, only string) ([]Build, error) {
 				Spec: build.Spec{
 					Short: d.Short, Variant: target.Variant, Image: cartridge.ImageRepository + d.Short,
 					Base: normalizeRef(target.Base), Context: contextDir(d.Short, target.Context),
-					Installer: cartridge.NormalizeImage(cartridge.DefaultInstallerImage), Steamcmd: slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
+					Installer: cartridge.NormalizeImage(installer), Steamcmd: slices.ContainsFunc(d.Install, func(s cartridge.InstallStage) bool { return s.Kind == cartridge.StageSteamcmd }),
 				},
 				Readme: readme, Description: shortDescription(d),
 			}
-			if entry.Fingerprint, err = fingerprint(root, d, data, target, sources); err != nil {
+			if entry.Fingerprint, err = fingerprint(root, d, data, target, sources, installer); err != nil {
 				return nil, err
 			}
 			short := entry.Fingerprint[:fingerprintLength]
@@ -121,14 +129,14 @@ func selfReference(short string) *regexp.Regexp {
 // fingerprint hashes everything that ends up in a game image: the definition (without references to the image
 // itself, so that the Renovate update of such a reference after a build does not trigger the next build), the base or
 // the build context, the sources of the runner, the generic Dockerfile and the context filter.
-func fingerprint(root string, d *cartridge.Definition, definition []byte, target cartridge.BuildTarget, sources string) (string, error) {
+func fingerprint(root string, d *cartridge.Definition, definition []byte, target cartridge.BuildTarget, sources string, installer string) (string, error) {
 	hash := sha256.New()
 	write := func(parts ...string) {
 		for _, part := range parts {
 			fmt.Fprintf(hash, "%d:%s\n", len(part), part)
 		}
 	}
-	write("cartridge-image-v1", sources, target.Variant, target.Base, target.Context, cartridge.DefaultInstallerImage)
+	write("cartridge-image-v1", sources, target.Variant, target.Base, target.Context, installer)
 	write(selfReference(d.Short).ReplaceAllString(string(definition), "SELF"))
 	// The context filter shapes the image, too (the build code itself is part of the sources).
 	for _, name := range []string{".dockerignore"} {
@@ -240,6 +248,47 @@ func (h *Hub) TagExists(ctx context.Context, repository string, tag string) (boo
 	}
 	return false, fmt.Errorf("Docker Hub answered %s for %s:%s", response.Status, repository, tag)
 }
+
+// ResolveImage pins a Docker Hub reference that has a tag but no digest to the digest the tag points at now
+// (repository:tag@sha256:…). Pinned references and tags that are not published yet are returned unchanged.
+func (h *Hub) ResolveImage(ctx context.Context, ref string) (string, error) {
+	if strings.Contains(ref, "@") {
+		return ref, nil
+	}
+	name, tag, ok := strings.Cut(strings.TrimPrefix(ref, "docker.io/"), ":")
+	if !ok || !strings.Contains(name, "/") || strings.Contains(strings.SplitN(name, "/", 2)[0], ".") {
+		return "", fmt.Errorf("%s: not a Docker Hub reference with a tag", ref)
+	}
+	namespace, repository, _ := strings.Cut(name, "/")
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, h.base+"/v2/namespaces/"+namespace+"/repositories/"+repository+"/tags/"+url.PathEscape(tag), nil)
+	if err != nil {
+		return "", err
+	}
+	response, err := h.client.Do(request)
+	if err != nil {
+		return "", err
+	}
+	defer response.Body.Close()
+	switch response.StatusCode {
+	case http.StatusNotFound:
+		return ref, nil
+	case http.StatusOK:
+	default:
+		return "", fmt.Errorf("Docker Hub answered %s for %s", response.Status, ref)
+	}
+	var body struct {
+		Digest string `json:"digest"`
+	}
+	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&body); err != nil {
+		return "", fmt.Errorf("%s: %w", ref, err)
+	}
+	if !digestPattern.MatchString(body.Digest) {
+		return "", fmt.Errorf("%s: Docker Hub returned no digest", ref)
+	}
+	return ref + "@" + body.Digest, nil
+}
+
+var digestPattern = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 
 // NextCalVer returns the next free CalVer build tag <prefix>YYYY.MM.DD[.N]. Build tags are never overwritten.
 func (h *Hub) NextCalVer(ctx context.Context, repository string, prefix string, now time.Time) (string, error) {

@@ -16,10 +16,14 @@ The image contains:
 - `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
 - a non-root user (uid 1000); the engine runs stages with the uid of the game server
 
-Every build gets a CalVer tag (`YYYY.MM.DD[.N]`) besides `v1` and `latest`. The engine uses the build that
-The game images `ipshosting/<short>` of steamcmd games copy steamcmd from this image (`cartridge/image/Dockerfile`).
+Every build gets a CalVer tag (`YYYY.MM.DD[.N]`, never overwritten) besides `v1` and `latest`. The game images
+`ipshosting/<short>` of steamcmd games copy steamcmd from this image (`cartridge/image/Dockerfile`).
 
-`cartridge` pins by digest (`DefaultInstallerImage`), so a new build reaches the game hosts only with an ipsd release.
+`cartridge` references it as `DefaultInstallerImage`. After the first published build, that constant is a CalVer tag
+pinned by digest (`ipshosting/installer:YYYY.MM.DD@sha256:…`), which Renovate updates: a new build then reaches the
+game hosts only with an ipsd release, and the game images only with the pull request that updates the constant. Until
+then it is the moving tag `v1`; the build plan of the game images resolves it to its current digest, so all images of
+one plan use the same installer and a new installer build rebuilds them.
 Builds follow changes of this directory, including Renovate updates of the pinned Debian base image. steamcmd
 updates itself at runtime.
 
