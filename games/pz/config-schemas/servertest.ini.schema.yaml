@@ -8,8 +8,8 @@ path: Zomboid/Server/servertest.ini
 format: kv
 name: servertest.ini
 description:
-  de: Die Server-Optionen der Konfiguration „servertest“. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Hast du den Servernamen (Konfiguration) geändert, heißt die Datei wie dieser Name und du bearbeitest sie im Texteditor. Einstellungen, die hier nicht aufgeführt sind, kannst du ebenfalls im Texteditor bearbeiten. Das Formular beschreibt Build 42; auf Build 41 weichen einige Werte ab, bearbeite die Datei dort im Texteditor.
-  en: The server options of the config "servertest". The file is created on the first start of the server, changes take effect after a restart. If you changed the server config name, the file is named after it and you edit it in the text editor. You can also edit settings that are not listed here in the text editor. The form describes build 42; some values differ on build 41, edit the file in the text editor there.
+  de: Die Server-Optionen der Konfiguration „servertest“. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Hast du den Servernamen (Konfiguration) geändert, heißt die Datei wie dieser Name und du bearbeitest sie im Texteditor. Einstellungen, die hier nicht aufgeführt sind, kannst du ebenfalls im Texteditor bearbeiten.
+  en: The server options of the config "servertest". The file is created on the first start of the server, changes take effect after a restart. If you changed the server config name, the file is named after it and you edit it in the text editor. You can also edit settings that are not listed here in the text editor.
 categories:
   - name: { de: Allgemein, en: General }
     fields:
