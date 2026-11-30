@@ -384,7 +384,7 @@ image and does not change its fingerprint. Format: `schema/config-schema.v1.json
 |---|---|
 | `apiVersion` | `1` |
 | `path` | The file: a clean literal path relative to `dataPath`, one schema per path. |
-| `format` | How the editor reads and writes the file, see below. A file that the definition manages (`config`, §5.4) has the format of its config entry; a `cfg` schema also fits a `kv` or `lines` entry. |
+| `format` | How the editor reads and writes the file, see below. A file that the definition manages (`config`, §5.4) has the format of its config entry; a `cfg` schema also fits a `lines` entry and a `kv` entry with a blank as delimiter. |
 | `delimiter` | `kv` only: separates key and value, default `=`. |
 | `booleans` | `{ 'true': 'True', 'false': 'False' }` (quote the keys): how the file writes booleans when it is not `true`/`false`. Not for `json` and `yaml`. |
 | `name`, `description` | Localized text (§2.1). |

@@ -163,7 +163,16 @@ func TestConfigSchemas(t *testing.T) {
 	if _, err := ConfigSchemas(dir, managed); err != nil {
 		t.Fatalf("cfg schema of a lines file: %v", err)
 	}
+	managed.Config[0].Format = "kv"
+	if _, err := ConfigSchemas(dir, managed); err == nil {
+		t.Fatal("cfg schema of a kv file with = accepted")
+	}
+	managed.Config[0].Delimiter = " "
+	if _, err := ConfigSchemas(dir, managed); err != nil {
+		t.Fatalf("cfg schema of a kv file with a blank: %v", err)
+	}
 	write("server.properties.schema.yaml", configSchema)
+	managed.Config[0].Delimiter = ""
 	managed.Config[0].Format = "template"
 	if _, err := ConfigSchemas(dir, managed); err != nil {
 		t.Fatalf("template file: %v", err)

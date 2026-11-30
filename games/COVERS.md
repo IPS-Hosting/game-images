@@ -1,9 +1,9 @@
 # Covers
 
-Every `games/<short>/cover.webp` shows artwork of the game it stands for. These images are **the property of their
-respective owners** (the developers and publishers listed below). They are used only to identify the game in a
-catalog of game servers. Covers listed as own artwork were made by IPS Hosting, contain no material of the publisher and
-name the game only to describe what the server runs.
+Every `games/<short>/cover.webp` identifies a game in a catalog of game servers. Covers listed as own artwork were
+made by IPS Hosting, contain no material of the publisher and name the game only to describe what the server runs.
+Every other cover shows artwork of the game and is **the property of its respective owners** (the developers and
+publishers listed below).
 
 - The covers are **not** covered by the [license](../LICENSE) of this repository. The MIT license applies to the code
   and the game definitions only; it grants no rights to the covers, and nobody receives a license to them from IPS

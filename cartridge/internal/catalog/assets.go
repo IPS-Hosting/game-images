@@ -161,8 +161,9 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 			if file.Path != parsed.Path || file.Format == "template" {
 				continue
 			}
-			// A Source engine config has no config format of its own: the definition manages it as kv or lines.
-			if parsed.Format == cartridge.SchemaFormatCfg && (file.Format == "kv" || file.Format == "lines") {
+			// A Source engine config has no config format of its own: the definition manages it as lines, or as kv
+			// with a blank as delimiter.
+			if parsed.Format == cartridge.SchemaFormatCfg && (file.Format == "lines" || (file.Format == "kv" && strings.TrimSpace(file.Delimiter) == "" && file.Delimiter != "")) {
 				continue
 			}
 			if file.Format != parsed.Format || (file.Format == cartridge.SchemaFormatKV && delimiter(file.Delimiter) != delimiter(parsed.Delimiter)) {
