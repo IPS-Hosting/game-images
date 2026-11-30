@@ -62,7 +62,7 @@ file to this repository: no daemon, API or frontend release.
 | `short` | `^[a-z0-9]{1,32}$`, unique, equal to the directory name. The universal key. |
 | `name`, `description` | Localized text (§2.1). Without `description` the platform fills it from Steam. |
 | `steamAppId` | Store app id of the game (not the dedicated server). |
-| `image` | https URL of a cover. Overrides `cover.webp` of the game directory (§2.3); without both, the platform image is kept. |
+| `image` | https URL of a cover (absolute, no credentials, at most 2048 characters). Overrides `cover.webp` of the game directory (§2.3); without both, the platform image is kept. |
 | `tags` | 0–6 unique values from the vocabulary (`cartridge.Tags`, schema `$defs.tag`). |
 | `sources` | Provenance list (§2.2). |
 
@@ -128,7 +128,7 @@ An empty `install` means that the image installs itself. `hooks.postInstall` run
 
 | Kind | Fields | Semantics |
 |---|---|---|
-| `steamcmd` | `appId`, `login` (`anonymous`/`host`), `platform`, `branch` (template) or `beta`, `steamSdk`, `dir` (literal), `extraArgs` (literals); no `env` | Runs `steamcmd +runscript <file>`; the engine writes the runscript (`SteamcmdStage.Runscript`). Credentials and branch passwords never appear in argv or the environment. A rendered branch must match `^[A-Za-z0-9._-]{1,64}. |
+| `steamcmd` | `appId`, `login` (`anonymous`/`host`), `platform`, `branch` (template) or `beta`, `steamSdk`, `dir` (literal), `extraArgs` (literals); no `env` | Runs `steamcmd +runscript <file>`; the engine writes the runscript (`SteamcmdStage.Runscript`). Credentials and branch passwords never appear in argv or the environment. A rendered branch must match `^[A-Za-z0-9._-]{1,64}$`. |
 | `download` | `url` (literal https), `checksum` (required, `sha256:<hex>`; always present in the plan, engines refuse a stage with an empty checksum), `dest`, `extract.format` (`none`, `zip`, `tar`, `tar.gz`, `tar.xz`), `extract.stripComponents` | Verified download. |
 | `script` | `shell`, `env`, `image` (literal) | POSIX `sh` script. The installer image provides `steamcmd`, `curl`, `jq`, `unzip`, `tar`, `$STEAMCMD_DIR`. `shell` is not a template: values come in via `env`. |
 
@@ -202,17 +202,22 @@ A condition is an object with **exactly one operator**:
 | Form | True when |
 |---|---|
 | `{setting: k, equals: "v"}` / `{setting: k, notEquals: "v"}` | value `==` / `!=` v (exact, case-sensitive) |
-| `{setting: k, in: ["a", "b"]}` | value is one of the list (non-empty) |
+| `{setting: k, in: ["a", "b"]}` | value is one of the list (1–64 items) |
 | `{setting: k, truthy: true\|false}` | truthiness of the value equals the operand |
 | `{setting: k, minLength: n}` / `{setting: k, maxLength: n}` | length in Unicode code points `>= n` / `<= n` |
-| `{setting: k, matches: "re"}` | RE2 regex matches anywhere in the value (anchor with `^…$`); an invalid pattern is false |
-| `{setting: k, notContains: other}` | the value of `other` does not contain the value of `k`, case-insensitively; an empty value of `k` is always true |
-| `{all: [c, …]}` / `{any: [c, …]}` / `{not: c}` | non-empty conjunction / disjunction / negation; no `setting` |
+| `{setting: k, matches: "re"}` | RE2 regex (at most 512 characters) matches anywhere in the value (anchor with `^…$`); an invalid pattern is false |
+| `{setting: k, notContains: other}` | the value of `other` does not contain the value of `k`, with the ASCII letters `A`–`Z` compared case-insensitively (no Unicode case folding); an empty value of `k` is always true |
+| `{all: [c, …]}` / `{any: [c, …]}` / `{not: c}` | conjunction / disjunction of 1–16 conditions / negation; no `setting` |
 
 - The value of a setting is its current value, else its default, else `""`. Comparisons are on the string form.
-- **Truthiness:** the trimmed value is false when empty, `0` or `false` (case-insensitive), otherwise true.
+- **Truthiness:** the value with ASCII whitespace (space, `\t`, `\n`, `\v`, `\f`, `\r`) trimmed from both ends is
+  false when empty, `0` or `false` in any ASCII letter case, otherwise true. No Unicode trimming or case folding.
   BOOLEAN settings hold `'0'`/`'1'`.
-- Referenced settings must be declared; nesting depth is at most 8.
+- **Regular expressions** (`matches` here, `validation.pattern` in §7.2) use RE2 syntax and semantics on code points
+  (Go `regexp`). Implementations in other languages must use an RE2 engine or the subset that behaves the same
+  (e.g. JavaScript `RegExp` with the `u` flag rejects some RE2 syntax and accepts backreferences, which RE2 does not).
+- Referenced settings must be declared. Nesting is at most 8 levels: the condition itself is level 1, every `all`,
+  `any` or `not` adds one.
 - Implementations: `cartridge.EvalCondition(cond, settings)` in Go; the platform evaluates the same JSON shape.
 
 ### 5.4 `config`: managed config files
@@ -301,12 +306,15 @@ generated environment names must be unique (`game` and `game_exposed` cannot bot
   `''`); the platform fills a random value at server creation when the value is empty.
 - `validation: {required?, min?, max?, integer?, minLength?, maxLength?, pattern?}`, checked by
   `cartridge.ValidateValue(setting, value)`:
-  0. Every value must be valid UTF-8 without NUL; only MULTILINESTRING may contain `\r`/`\n`.
+  0. Every value is at most 65536 bytes in UTF-8 (`MaxSettingValue`; bytes, not UTF-16 code units), valid UTF-8
+     without NUL; only MULTILINESTRING may contain `\r`/`\n`.
   1. Empty value: invalid if `required`, otherwise valid (no further rules).
-  2. Type: BOOLEAN `'0'`/`'1'`; NUMBER/NUMBERENUM match `^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$`; STRINGLIST a JSON string array; enums with
-     `values` one of them.
-  3. `integer` (no fraction, no exponent), `min`, `max` (numeric types only) on the number; `minLength`, `maxLength` (code points) and
-     `pattern` (RE2, must match the **whole** value) on string types only.
+  2. Type: BOOLEAN `'0'`/`'1'`; NUMBER/NUMBERENUM match `^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$` and are a
+     finite IEEE 754 double (`1e999` is invalid); STRINGLIST a JSON array of at most 1000 strings
+     (`MaxSettingListItems`); enums with `values` one of them.
+  3. `integer` (no fraction, no exponent), `min`, `max` on the number (NUMBER and NUMBERENUM only); `minLength`,
+     `maxLength` (code points) and `pattern` (RE2 as in §5.3, must match the **whole** value) on the string types
+     STRING, HIDDENSTRING, MULTILINESTRING and STRINGENUM only. Rules on other types are validation errors.
   Non-empty defaults must pass `ValidateValue`. MULTILINESTRING settings may not be referenced in config
   `values` (only in `template` files, env and args).
 
@@ -331,7 +339,9 @@ enum value and a new object: existing definitions stay valid.
 | `curseforge` | `curseforge: {gameId}`; mods of another game are refused | `<modId>` (the newest file) or `<modId>:<fileId>` (pinned) |
 | `steamworkshop` | `steamworkshop: {appId, login}`; `login` is `anonymous` (default) or `host` (§3.2); needs a steamcmd install stage; one entry per `appId` | `<itemId>` exactly (no spaces or leading zeros); other entries are folders of the user and are ignored |
 
-At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
+At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `cartridge.ParseModRef`). A curseforge
+entry that is no mod reference and every mod beyond the limit are skipped: `StartPlan.Mods[].skipped` lists them with
+the reason, engines log them as warnings, and the server starts with the other mods.
 
 **CurseForge**
 

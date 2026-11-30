@@ -12,7 +12,7 @@
     "name": { "$ref": "#/$defs/i18n", "description": "Display name." },
     "description": { "$ref": "#/$defs/i18n", "description": "Factual game description. Omitted: filled from Steam when steamAppId is set." },
     "steamAppId": { "type": "integer", "minimum": 1, "description": "Store app id of the game (not the dedicated server)." },
-    "image": { "type": ["string", "null"], "format": "uri", "description": "Logo/cover URL. Omitted or null: keep the platform image." },
+    "image": { "type": ["string", "null"], "format": "uri", "maxLength": 2048, "pattern": "^https://[^\\s@/]+/?[^\\s]*$", "description": "https URL of a cover without credentials (SPEC §2). Omitted or null: cover.webp or the platform image." },
     "tags": { "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/tag" } },
     "sources": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/source" } },
     "run": { "$ref": "#/$defs/run" },

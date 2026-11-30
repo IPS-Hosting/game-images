@@ -2,6 +2,7 @@ package cartridge
 
 import (
 	"fmt"
+	"net/url"
 	"path"
 	"regexp"
 	"slices"
@@ -261,6 +262,9 @@ func (v *validator) checkIdentity() {
 		v.add("/short", "must match %s", shortPattern)
 	}
 	v.requireText("/name", d.Name)
+	if d.Image != nil {
+		v.coverURL("/image", *d.Image)
+	}
 	if len(d.Tags) > 6 {
 		v.add("/tags", "at most 6 tags")
 	}
@@ -284,6 +288,25 @@ func (v *validator) checkIdentity() {
 		if source.ImportedSha256 != "" && !sha256Pattern.MatchString(source.ImportedSha256) {
 			v.add(at+"/importedSha256", "must be a lowercase hex sha256")
 		}
+	}
+}
+
+// MaxCoverURL limits the cover URL (image) of a definition.
+const MaxCoverURL = 2048
+
+// coverURL checks the cover URL of a definition: the panel shows it as a picture, so only an absolute https URL
+// without credentials is allowed (no javascript:, data: or plain http).
+func (v *validator) coverURL(at string, value string) {
+	u, err := url.Parse(value)
+	switch {
+	case len(value) > MaxCoverURL:
+		v.add(at, "at most %d characters", MaxCoverURL)
+	case err != nil || u.Scheme != "https" || u.Host == "" || u.Opaque != "":
+		v.add(at, "must be an https URL")
+	case u.User != nil:
+		v.add(at, "must not contain credentials")
+	case strings.ContainsAny(value, " \t\r\n\x00"):
+		v.add(at, "must not contain whitespace")
 	}
 }
 

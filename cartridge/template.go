@@ -39,7 +39,7 @@ type Values struct {
 	Timezone string `json:"timezone"`
 }
 
-// TemplateContext is the restricted render context for definition templates (SPEC §4.1).
+// TemplateContext is the restricted render context for definition templates (SPEC §5.1).
 // Only the methods and fields defined on it are reachable from templates.
 type TemplateContext struct {
 	definition *Definition

@@ -158,7 +158,7 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 			return nil, fmt.Errorf("%s: must be named %s%s or <prefix>-%s%s after its path %s", name, base, ConfigSchemaSuffix, base, ConfigSchemaSuffix, parsed.Path)
 		}
 		for _, file := range d.Config {
-			if file.Path != parsed.Path || file.Format == "template" {
+			if path.Clean(file.Path) != parsed.Path || file.Format == "template" {
 				continue
 			}
 			// A Source engine config has no config format of its own: the definition manages it as lines, or as kv

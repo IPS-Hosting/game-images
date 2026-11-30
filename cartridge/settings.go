@@ -163,8 +163,10 @@ func (v *validator) checkValidation(at string, setting Setting) {
 	if !numeric && (rules.Min != nil || rules.Max != nil || rules.Integer) {
 		v.add(at, "min, max and integer apply to NUMBER and NUMBERENUM settings only")
 	}
-	if numeric && (rules.MinLength != nil || rules.MaxLength != nil || rules.Pattern != "") {
-		v.add(at, "minLength, maxLength and pattern apply to string settings only")
+	stringType := setting.Type == SettingString || setting.Type == SettingHiddenString ||
+		setting.Type == SettingMultilineString || setting.Type == SettingStringEnum
+	if !stringType && (rules.MinLength != nil || rules.MaxLength != nil || rules.Pattern != "") {
+		v.add(at, "minLength, maxLength and pattern apply to STRING, HIDDENSTRING, MULTILINESTRING and STRINGENUM settings only")
 	}
 	if rules.Min != nil && rules.Max != nil && *rules.Min > *rules.Max {
 		v.add(at, "min must not exceed max")

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -395,7 +396,9 @@ func TestValidateValue(t *testing.T) {
 
 func TestValidationRulesFitType(t *testing.T) {
 	expectError(t, withRun(base+"  - { key: x, name: X, type: STRING, validation: { min: 1 } }\n", ""), "NUMBER and NUMBERENUM")
-	expectError(t, withRun(base+"  - { key: x, name: X, type: NUMBER, validation: { maxLength: 1 } }\n", ""), "string settings only")
+	expectError(t, withRun(base+"  - { key: x, name: X, type: NUMBER, validation: { maxLength: 1 } }\n", ""), "STRINGENUM settings only")
+	expectError(t, withRun(base+"  - { key: x, name: X, type: BOOLEAN, validation: { pattern: '0' } }\n", ""), "STRINGENUM settings only")
+	expectError(t, withRun(base+"  - { key: x, name: X, type: STRINGLIST, validation: { maxLength: 9 } }\n", ""), "STRINGENUM settings only")
 	expectError(t, withRun(base+"  - { key: x, name: X, type: NUMBER, default: '0', validation: { min: 1 } }\n", ""), "/settings/3/default", "at least 1")
 	expectError(t, withRun(base+"  - { key: x, name: X, type: STRING, validation: { pattern: '(' } }\n", ""), "invalid regular expression")
 	expectError(t, withRun(base+"  - { key: x, name: X, type: STRING, validation: 'string|max:5' }\n", ""), "must be an object")
@@ -906,8 +909,20 @@ func TestMods(t *testing.T) {
 	if got := MinEngine(d); got != EngineBaseline {
 		t.Fatalf("min engine %d", got)
 	}
-	if _, err := Render(d, Values{Settings: map[string]string{"mods": `["x"]`}}); err == nil || !strings.Contains(err.Error(), "numeric id") {
-		t.Fatalf("invalid entry: %v", err)
+	// A mistyped entry is skipped with a warning instead of blocking the start.
+	skipped, err := Render(d, Values{Settings: map[string]string{"mods": `["x","12"]`}})
+	if err != nil || len(skipped.Mods) != 1 || !reflect.DeepEqual(skipped.Mods[0].Mods, []ModRef{{ModID: 12}}) ||
+		len(skipped.Mods[0].Skipped) != 1 || !strings.Contains(skipped.Mods[0].Skipped[0], "numeric id") {
+		t.Fatalf("invalid entry: %+v %v", skipped.Mods, err)
+	}
+	many := make([]string, MaxMods+2)
+	for i := range many {
+		many[i] = strconv.Itoa(i + 1)
+	}
+	list, _ := json.Marshal(many)
+	limited, err := Render(d, Values{Settings: map[string]string{"mods": string(list)}})
+	if err != nil || len(limited.Mods[0].Mods) != MaxMods || len(limited.Mods[0].Skipped) != 2 {
+		t.Fatalf("limit: %d mods, %d skipped, %v", len(limited.Mods[0].Mods), len(limited.Mods[0].Skipped), err)
 	}
 	for _, value := range []string{"0", "-1", "1:", ":1", "1:2:3", "12345678901"} {
 		if _, err := ParseModRef(ModProviderCurseForge, value); err == nil {
@@ -924,6 +939,7 @@ func TestMods(t *testing.T) {
 	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: .cartridge/x, curseforge: { gameId: 1 } }]\n", "/mods/0/dir")
 	expectError(t, doc+"mods: [{ provider: modrinth, settings: [mods], dir: mods }]\n", "/mods/0/provider")
 	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: a, curseforge: { gameId: 1 } }, { provider: curseforge, settings: [mods], dir: a, curseforge: { gameId: 1 } }]\n", "another mods entry")
+	expectError(t, doc+"mods: [{ provider: curseforge, settings: [mods], dir: a, curseforge: { gameId: 1 } }, { provider: curseforge, settings: [mods], dir: ./a/, curseforge: { gameId: 1 } }]\n", "another mods entry")
 }
 
 func TestHTTPQueryAuthAndPlayers(t *testing.T) {
@@ -1035,5 +1051,37 @@ func TestSteamWorkshopReviewRules(t *testing.T) {
 	}
 	if _, err := Parse([]byte(withRun(modsBase, "") + "mods: [" + strings.Join(entries, ", ") + "]\n")); err == nil || !strings.Contains(err.Error(), "/mods") {
 		t.Fatalf("5 mods entries: %v", err)
+	}
+}
+
+func TestCoverURL(t *testing.T) {
+	doc := withRun(base, "")
+	mustParse(t, doc+"image: https://cdn.example.com/covers/a.webp?v=2\n")
+	for _, value := range []string{"'javascript:alert(1)'", "http://example.com/a.png", "not-a-url", "'https://user:pw@example.com/a.png'", "'https:example.com'", "'data:image/png;base64,AAAA'"} {
+		expectError(t, doc+"image: "+value+"\n", "/image")
+	}
+}
+
+func TestPortableTruthinessAndConditions(t *testing.T) {
+	for value, want := range map[string]bool{"": false, " 0 ": false, "FaLsE": false, "\tfalse\n": false, "falſe": true, "\u00a0false": true, "\ufefffalse": true, "1": true, "no": true} {
+		if got := Truthy(value); got != want {
+			t.Errorf("Truthy(%q) = %v", value, got)
+		}
+	}
+	notContains := Condition{Setting: "password", NotContains: "name"}
+	for password, want := range map[string]bool{"SECRET": false, "secrét": true, "İ": true, "": true} {
+		if got := EvalCondition(notContains, map[string]string{"password": password, "name": "my secret server i"}); got != want {
+			t.Errorf("notContains %q = %v", password, got)
+		}
+	}
+	nested := "{ setting: name, truthy: true }"
+	for i := 0; i < 7; i++ {
+		nested = "{ not: " + nested + " }"
+	}
+	doc := withRun(base, "") + "preconditions:\n  - { message: m, check: %s }\n"
+	mustParse(t, fmt.Sprintf(doc, nested)) // 8 levels
+	expectError(t, fmt.Sprintf(doc, "{ not: "+nested+" }"), "deeper than 8")
+	if err := ValidateValue(Setting{Type: SettingNumber}, "1e999"); err == nil {
+		t.Error("1e999 accepted")
 	}
 }

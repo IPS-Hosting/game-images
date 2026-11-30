@@ -98,11 +98,16 @@ func LinkWorkshop(root *os.Root, plan cartridge.PlanMods, logf func(format strin
 			continue
 		case err == nil:
 			current, err := root.Readlink(link)
-			if err == nil && current == target {
+			// A link that cannot be read (e.g. replaced by a file since Lstat) is not ours to remove.
+			if err != nil {
+				result.Errors = append(result.Errors, fmt.Errorf("workshop item %s: %w", name, err))
+				continue
+			}
+			if current == target {
 				result.Installed = append(result.Installed, File{ModID: ref.ModID})
 				continue
 			}
-			if err == nil && !managed(current) {
+			if !managed(current) {
 				result.Errors = append(result.Errors, fmt.Errorf("workshop item %s: %s exists and is not managed, keeping it", name, link))
 				continue
 			}

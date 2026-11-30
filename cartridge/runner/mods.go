@@ -23,6 +23,9 @@ func installMods(ctx context.Context, d *cartridge.Definition, plans []cartridge
 	var dirs []mods.Dir
 	listed := 0
 	for _, plan := range plans {
+		for _, skipped := range plan.Skipped {
+			log.Warn("cartridge: mod skipped: " + skipped)
+		}
 		if plan.Provider == cartridge.ModProviderSteamWorkshop {
 			if err := installWorkshop(ctx, d, plan, root, log); err != nil {
 				return err
@@ -102,6 +105,11 @@ func installWorkshop(ctx context.Context, d *cartridge.Definition, plan cartridg
 		steamcmd := *stage.Steamcmd
 		stage.Steamcmd = &steamcmd
 		for attempt := 1; attempt <= cartridge.WorkshopAttempts && len(steamcmd.WorkshopItems) > 0; attempt++ {
+			// A stop between two attempts ends the install: the game has not started yet, so nobody else would
+			// see the signal.
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			log.Info(fmt.Sprintf("cartridge: downloading %d Steam Workshop item(s) (attempt %d/%d)", len(steamcmd.WorkshopItems), attempt, cartridge.WorkshopAttempts))
 			if err := runStage(ctx, d, stage, root); err != nil {
 				if ctx.Err() != nil {
@@ -115,7 +123,7 @@ func installWorkshop(ctx context.Context, d *cartridge.Definition, plan cartridg
 	if err := linkWorkshop(root, plan, log); err != nil {
 		log.Warn("cartridge: Steam Workshop mods: " + err.Error())
 	}
-	return nil
+	return ctx.Err()
 }
 
 // linkWorkshop links the downloaded Steam Workshop items of a plan and logs what could not be linked.

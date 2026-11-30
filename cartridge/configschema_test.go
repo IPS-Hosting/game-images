@@ -121,3 +121,13 @@ func TestConfigSchemaFormats(t *testing.T) {
 		t.Error("ini keys differing in case accepted")
 	}
 }
+
+func TestConfigSchemaKeysUseConfigPathSyntax(t *testing.T) {
+	for format, key := range map[string]string{"json": "a..b", "yaml": ".a", "xml": "A.B["} {
+		doc := strings.NewReplacer("path: garrysmod/cfg/server.cfg", "path: server."+format, "format: cfg", "format: "+format,
+			"key: hostname", "key: '"+key+"'").Replace(configSchemaDoc)
+		if _, err := ParseConfigSchema([]byte(doc)); err == nil || !strings.Contains(err.Error(), "/key") {
+			t.Errorf("%s key %q: %v", format, key, err)
+		}
+	}
+}

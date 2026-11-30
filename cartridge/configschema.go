@@ -217,6 +217,9 @@ func (s *ConfigSchema) validate() []Error {
 			fields++
 			if !keyPattern.MatchString(field.Key) {
 				add(at+"/key", "must match %s", keyPattern)
+			} else if err := checkConfigKey(s.Format, field.Key); err != nil {
+				// Keys are addressed like config[].values (SPEC §5.4): the same path syntax.
+				add(at+"/key", "%v", err)
 			}
 			// Keys of the line formats and of INI files are case-insensitive for the games that read them.
 			lower := field.Key

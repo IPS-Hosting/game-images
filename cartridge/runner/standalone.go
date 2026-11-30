@@ -80,6 +80,13 @@ func Run(log *slog.Logger) (int, error) {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
 
+	// The environment of PID 1 holds STEAM_PASSWORD and CURSEFORGE_API_KEY, which the children never get (childEnv).
+	// A container started with --user keeps PID 1 dumpable, so any process of the same uid (the game, its mods and
+	// plugins) could read them from /proc/1/environ. Not dumpable, /proc/1 belongs to root.
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_DUMPABLE, 0, 0); errno != 0 {
+		return 0, fmt.Errorf("prctl(PR_SET_DUMPABLE): %w", errno)
+	}
+
 	file := os.Getenv(envDefinition)
 	if file == "" {
 		file = cartridge.DefinitionInImage
@@ -152,6 +159,11 @@ func Run(log *slog.Logger) (int, error) {
 			return stoppedCode, nil
 		}
 		return 0, err
+	}
+	// A stop that arrived while the mods were installed: the game is not started, as supervise would never see the
+	// signal (it subscribes when the game starts).
+	if ctx.Err() != nil {
+		return stoppedCode, nil
 	}
 	initPlan := &Plan{DataPath: dataPath, WorkingDir: plan.WorkingDir, Command: command, Config: plan.Config, Hooks: plan.PreStart}
 	if err := prepare(initPlan, log); err != nil {

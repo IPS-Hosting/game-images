@@ -12,7 +12,7 @@ import (
 	"errors"
 )
 
-// functionWhitelist is the complete set of template function names (SPEC §4.2). Functions
+// functionWhitelist is the complete set of template function names (SPEC §5.1). Functions
 // that exist as text/template builtins (eq, ne, lt, le, gt, ge, printf) are shadowed with
 // numeric-tolerant implementations in funcMap; everything else the stdlib provides is
 // rejected by the static check.
@@ -60,7 +60,7 @@ var functionWhitelist = map[string]struct{}{
 	"bcrypt": {},
 }
 
-// funcMap is the restricted function whitelist for manifest templates (SPEC §4.2). No
+// funcMap is the restricted function whitelist for definition templates (SPEC §5.1). No
 // sprig, no OS access. Builtins are shadowed only where the behavior needs to deviate.
 var funcMap = texttemplate.FuncMap{
 	"bcrypt":  bcryptFunc,
@@ -99,7 +99,7 @@ var funcMap = texttemplate.FuncMap{
 	"hasSuffix": hasSuffixFunc,
 }
 
-// truthy implements the manifest truthiness rule (SPEC §4.3): falsy are empty strings,
+// truthy implements the truthiness rule (SPEC §5.3): falsy are empty strings,
 // "0", "false" (case-insensitive), false, nil and zero numbers. Everything else is truthy.
 func truthy(value any) bool {
 	switch v := value.(type) {
@@ -108,8 +108,7 @@ func truthy(value any) bool {
 	case bool:
 		return v
 	case string:
-		trimmed := strings.TrimSpace(v)
-		return trimmed != "" && trimmed != "0" && !strings.EqualFold(trimmed, "false")
+		return Truthy(v)
 	case *string:
 		return v != nil && truthy(*v)
 	case []string:
@@ -453,23 +452,44 @@ func trimFunc(value any) string {
 }
 
 // quoteFunc wraps the value in double quotes. No escaping is applied: quoting is the
-// template's responsibility, the engine never rewrites rendered values (SPEC §4.4).
+// template's responsibility, the engine never rewrites rendered values (SPEC §5.2).
 func quoteFunc(value any) string {
 	return "\"" + toString(value) + "\""
 }
 
 // replaceFunc replaces all occurrences of old with new. Pipe usage:
 // {{ .Setting "key" | replace "old" "new" }}.
-func replaceFunc(old any, new any, value any) string {
-	return strings.ReplaceAll(toString(value), toString(old), toString(new))
+// The size of the result is checked before it is built: rendered fields are capped (MaxRenderedField), but only
+// after a function returned, and replacing in a long setting value with another one would build gigabytes first.
+func replaceFunc(old any, new any, value any) (string, error) {
+	o, n, v := toString(old), toString(new), toString(value)
+	count := strings.Count(v, o)
+	if size := len(v) + count*(len(n)-len(o)); count > 0 && size > MaxRenderedField {
+		return "", fmt.Errorf("replace: the result would exceed %d bytes", MaxRenderedField)
+	}
+	return strings.ReplaceAll(v, o, n), nil
 }
 
 // printfFunc formats like the stdlib printf, except that float operands passed to integer
-// verbs are truncated to integers. The manifest arithmetic helpers return floats as soon
-// as one operand is float-typed (SPEC §4.2), and the manifest examples rely on
+// verbs are truncated to integers. The arithmetic helpers return floats as soon
+// as one operand is float-typed (SPEC §5.1), and definitions rely on
 // {{ printf "%dM" (div ...) }} style integer formatting of such float results.
+//
+// Widths and precisions count against MaxRenderedField before formatting: fmt allows up to 1e6 each, so a format with
+// many padded verbs would build a huge string before the size check of the rendered field.
 func printfFunc(format any, args ...any) (string, error) {
-	return fmt.Sprintf(toString(format), coerceIntegerVerbArgs(toString(format), args)...), nil
+	f := toString(format)
+	coerced, padding := coerceIntegerVerbArgs(f, args)
+	size := len(f) + padding
+	for _, arg := range args {
+		if s, ok := arg.(string); ok {
+			size += len(s)
+		}
+	}
+	if size > MaxRenderedField {
+		return "", fmt.Errorf("printf: the result would exceed %d bytes", MaxRenderedField)
+	}
+	return fmt.Sprintf(f, coerced...), nil
 }
 
 // integerVerbs are the fmt verbs that require integer operands.
@@ -478,9 +498,28 @@ const integerVerbs = "bdoxXc"
 // coerceIntegerVerbArgs walks the format string and truncates float arguments to int64
 // where the corresponding verb is an integer verb. "*" width and precision arguments are
 // respected while mapping verbs to arguments.
-func coerceIntegerVerbArgs(format string, args []any) []any {
+//
+// It also returns the sum of all widths and precisions ("*" ones from their argument), which bounds the padding of
+// the result.
+func coerceIntegerVerbArgs(format string, args []any) ([]any, int) {
 	coerced := make([]any, len(args))
 	copy(coerced, args)
+	padding := 0
+	// number adds a literal width or precision; star adds the one taken from the argument at argIndex.
+	number := func(digits string) {
+		if n, err := strconv.Atoi(digits); err == nil {
+			padding += n
+		} else if digits != "" {
+			padding += MaxRenderedField + 1
+		}
+	}
+	star := func(argIndex int) {
+		if argIndex < len(args) {
+			if f, err := strconv.ParseFloat(fmt.Sprint(args[argIndex]), 64); err == nil && f > 0 {
+				padding += int(min(f, float64(MaxRenderedField+1)))
+			}
+		}
+	}
 
 	argIndex := 0
 	for i := 0; i < len(format); i++ {
@@ -512,10 +551,13 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 		}
 		// Width.
 		index()
+		start := j
 		for j < len(format) && format[j] >= '0' && format[j] <= '9' {
 			j++
 		}
+		number(format[start:j])
 		if j < len(format) && format[j] == '*' {
+			star(argIndex)
 			argIndex++
 			j++
 		}
@@ -523,10 +565,13 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 		if j < len(format) && format[j] == '.' {
 			j++
 			index()
+			start = j
 			for j < len(format) && format[j] >= '0' && format[j] <= '9' {
 				j++
 			}
+			number(format[start:j])
 			if j < len(format) && format[j] == '*' {
+				star(argIndex)
 				argIndex++
 				j++
 			}
@@ -548,7 +593,7 @@ func coerceIntegerVerbArgs(format string, args []any) []any {
 		i = j
 	}
 
-	return coerced
+	return coerced, padding
 }
 
 // containsFunc reports whether value contains substr. Pipe usage:

@@ -83,6 +83,9 @@ type PlanMods struct {
 	// Stage downloads the Steam Workshop items. Engines run it like a steamcmd install stage, again with
 	// Steamcmd.WorkshopItems reduced to mods.RetryWorkshopItems, at most WorkshopAttempts runs in total.
 	Stage *PlanStage `json:"stage,omitempty"`
+	// Skipped lists the entries that are no mod reference (curseforge) or exceed MaxMods, with the reason. Engines log
+	// them as warnings; the server starts with the other mods.
+	Skipped []string `json:"skipped,omitempty"`
 }
 
 // renderMods parses the mods settings. A mod listed twice keeps its first entry.
@@ -107,17 +110,22 @@ func renderMods(d *Definition, values Values, settings map[string]string) ([]Pla
 				if workshop && (err != nil || ref.String() != entry) {
 					continue
 				}
+				// A mistyped entry must not keep the server offline (the value of a STRINGLIST has no rule per entry
+				// that the panel could check): it is skipped with a warning, like a mod that CurseForge does not know.
 				if err != nil {
-					return nil, fmt.Errorf("/mods/%d: setting %s: %w", i, key, err)
+					plan.Skipped = append(plan.Skipped, fmt.Sprintf("setting %s: %v", key, err))
+					continue
 				}
-				if !seen[ref.ModID] {
-					seen[ref.ModID] = true
-					plan.Mods = append(plan.Mods, ref)
+				if seen[ref.ModID] {
+					continue
 				}
+				if len(plan.Mods) == MaxMods {
+					plan.Skipped = append(plan.Skipped, fmt.Sprintf("setting %s: mod %q: more than %d mods", key, entry, MaxMods))
+					continue
+				}
+				seen[ref.ModID] = true
+				plan.Mods = append(plan.Mods, ref)
 			}
-		}
-		if len(plan.Mods) > MaxMods {
-			return nil, fmt.Errorf("/mods/%d: more than %d mods", i, MaxMods)
 		}
 		if workshop && mods.SteamWorkshop != nil {
 			plan.AppID = mods.SteamWorkshop.AppID
@@ -196,10 +204,11 @@ func (v *validator) checkMods() {
 		if clean := path.Clean(mods.Dir); clean == "." || clean == ".cartridge" || strings.HasPrefix(clean, ".cartridge/") {
 			v.add(at+"/dir", "must not be the data directory or inside .cartridge")
 		}
-		if dirs[mods.Dir] {
+		// Compared clean: "mods" and "./mods/" are the same directory, whose managed links each entry would remove.
+		if dirs[path.Clean(mods.Dir)] {
 			v.add(at+"/dir", "used by another mods entry")
 		}
-		dirs[mods.Dir] = true
+		dirs[path.Clean(mods.Dir)] = true
 	}
 }
 

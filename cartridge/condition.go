@@ -28,11 +28,40 @@ type Condition struct {
 // maxConditionDepth bounds nesting so that evaluation stays cheap in every implementation.
 const maxConditionDepth = 8
 
-// Truthy reports the truthiness of a setting value: trimmed, empty, "0" and "false"
-// (case-insensitive) are false, everything else is true.
+// asciiSpace is the whitespace that Truthy trims: ASCII only, so that every implementation trims the same (Unicode
+// trimming differs between languages, e.g. for U+0085 and U+FEFF).
+const asciiSpace = " \t\n\v\f\r"
+
+// Truthy reports the truthiness of a setting value (SPEC §5.3): after trimming ASCII whitespace, empty, "0" and
+// "false" (ASCII case-insensitive) are false, everything else is true.
 func Truthy(value string) bool {
-	trimmed := strings.TrimSpace(value)
-	return trimmed != "" && trimmed != "0" && !strings.EqualFold(trimmed, "false")
+	trimmed := strings.Trim(value, asciiSpace)
+	return trimmed != "" && trimmed != "0" && !isASCIIFalse(trimmed)
+}
+
+// asciiLower lowers the ASCII letters A-Z only. Unicode lowering differs between languages (Go and JavaScript map
+// e.g. U+0130 differently), so conditions compare case-insensitively in ASCII only.
+func asciiLower(value string) string {
+	return strings.Map(func(r rune) rune {
+		if r >= 'A' && r <= 'Z' {
+			return r + ('a' - 'A')
+		}
+		return r
+	}, value)
+}
+
+// isASCIIFalse reports whether value is "false" in any ASCII letter case. strings.EqualFold would also accept
+// Unicode folds such as "falſe", which other implementations do not.
+func isASCIIFalse(value string) bool {
+	if len(value) != 5 {
+		return false
+	}
+	for i := 0; i < 5; i++ {
+		if value[i]|0x20 != "false"[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // EvalCondition evaluates a condition. settings holds the resolved setting values (current
@@ -80,8 +109,8 @@ func EvalCondition(c Condition, settings map[string]string) bool {
 		re, err := regexp.Compile(*c.Matches)
 		return err == nil && re.MatchString(value)
 	case c.NotContains != "":
-		other := strings.ToLower(settings[c.NotContains])
-		return value == "" || !strings.Contains(other, strings.ToLower(value))
+		other := asciiLower(settings[c.NotContains])
+		return value == "" || !strings.Contains(other, asciiLower(value))
 	}
 	return false
 }
@@ -110,7 +139,7 @@ func (c Condition) operators() []string {
 
 // checkCondition validates the structure and the setting references of a condition.
 func (v *validator) checkCondition(at string, c Condition, depth int) {
-	if depth > maxConditionDepth {
+	if depth >= maxConditionDepth {
 		v.add(at, "conditions must not be nested deeper than %d levels", maxConditionDepth)
 		return
 	}

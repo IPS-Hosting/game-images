@@ -1,6 +1,9 @@
 package cartridge
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestPrintfCoercesFloatsForIntegerVerbs(t *testing.T) {
 	for _, tc := range []struct {
@@ -24,5 +27,27 @@ func TestPrintfCoercesFloatsForIntegerVerbs(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("printf %q %v = %q, want %q", tc.format, tc.args, got, tc.want)
 		}
+	}
+}
+
+func TestReplaceAndPrintfSizeLimit(t *testing.T) {
+	long := strings.Repeat("a", 60000)
+	if _, err := replaceFunc("a", long, long); err == nil {
+		t.Fatal("replace: huge result accepted")
+	}
+	if got, err := replaceFunc("a", "bb", "xa"); err != nil || got != "xbb" {
+		t.Fatalf("replace: %q %v", got, err)
+	}
+	if got, err := replaceFunc("zz", long, long); err != nil || got != long {
+		t.Fatalf("replace without match: %v", err)
+	}
+	if _, err := printfFunc(strings.Repeat("%999999d", 3), 1, 2, 3); err == nil {
+		t.Fatal("printf: huge widths accepted")
+	}
+	if _, err := printfFunc("%*d", 1000000, 1); err == nil {
+		t.Fatal("printf: huge * width accepted")
+	}
+	if got, err := printfFunc("%05.1f|%d|%*d", 3.5, 3.0, 3, 7); err != nil || got != "003.5|3|  7" {
+		t.Fatalf("printf: %q %v", got, err)
 	}
 }
