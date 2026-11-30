@@ -50,7 +50,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `PASSWORD` |  | Server password |
 | `MAX_PLAYERS` | `8` | Max players (1–8) |
 | `GAME_MODE` | `Normal` | Game mode: `Normal`, `Hard`, `HardSurvival`, `Peaceful`, `Custom` |
-| `SAVE_MODE` | `Continue` | Save mode: `Continue`, `Overwrite` |
+| `SAVE_MODE` | `Continue` | Save mode: `Continue`, `New` |
 | `SAVE_SLOT` | `1` | Save slot (1–9999999999) |
 | `SAVE_INTERVAL` | `600` | Save interval (seconds) (60–) |
 | `TREE_REGROWTH` | `1` | Tree regrowth: `1` or `0` |

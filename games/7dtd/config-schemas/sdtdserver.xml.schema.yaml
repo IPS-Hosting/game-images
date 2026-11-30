@@ -1,0 +1,527 @@
+# Properties of the 7 Days to Die server config (the serverconfig.xml shipped with the server, copied to
+# sdtdserver.xml). Defaults are the values of the shipped file. Since V3.0 the gameplay options (difficulty,
+# blood moon, loot, zombie speed, day length, ...) are no longer properties of this file: SandboxCode holds them.
+apiVersion: 1
+path: sdtdserver.xml
+format: xml
+name: sdtdserver.xml
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Schwierigkeit, Blutmond, Loot und weitere Spielregeln stellst du seit V3.0 im Spiel unter Sandbox Options ein und trägst den erzeugten Code bei SandboxCode ein. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. Since V3.0 you set difficulty, blood moon, loot and other game rules in the game under Sandbox Options and enter the generated code at SandboxCode. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: ServerSettings.property[name=ServerName]@value
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+      - key: ServerSettings.property[name=ServerDescription]@value
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers, die im Server Browser angezeigt wird.
+          en: The description of your server that is shown in the server browser.
+        type: STRING
+      - key: ServerSettings.property[name=ServerWebsiteURL]@value
+        name: { de: Webseite, en: Website }
+        description:
+          de: Die URL einer Webseite, die im Server Browser als anklickbarer Link angezeigt wird.
+          en: The URL of a website that is shown as a clickable link in the server browser.
+        type: STRING
+        default: ''
+      - key: ServerSettings.property[name=ServerPassword]@value
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: ServerSettings.property[name=ServerLoginConfirmationText]@value
+        name: { de: Hinweis beim Beitritt, en: Login confirmation text }
+        description:
+          de: Ein Text, den Spieler beim Beitritt sehen und bestätigen müssen, z. B. die Serverregeln. Leerlassen, um keinen Hinweis anzuzeigen.
+          en: A text that players see and have to confirm when joining, e.g. the server rules. Leave empty to show no text.
+        type: STRING
+        default: ''
+      - key: ServerSettings.property[name=Region]@value
+        name: Region
+        description:
+          de: Die Region, in der dein Server steht. Spieler können im Server Browser danach filtern.
+          en: The region your server is located in. Players can filter by it in the server browser.
+        type: STRINGENUM
+        values:
+          - value: NorthAmericaEast
+            label: { de: Nordamerika Ost, en: North America East }
+          - value: NorthAmericaWest
+            label: { de: Nordamerika West, en: North America West }
+          - value: CentralAmerica
+            label: { de: Mittelamerika, en: Central America }
+          - value: SouthAmerica
+            label: { de: Südamerika, en: South America }
+          - value: Europe
+            label: { de: Europa, en: Europe }
+          - value: Russia
+            label: { de: Russland, en: Russia }
+          - value: Asia
+            label: { de: Asien, en: Asia }
+          - value: MiddleEast
+            label: { de: Naher Osten, en: Middle East }
+          - value: Africa
+            label: { de: Afrika, en: Africa }
+          - value: Oceania
+            label: { de: Ozeanien, en: Oceania }
+      - key: ServerSettings.property[name=Language]@value
+        name: { de: Sprache, en: Language }
+        description:
+          de: Die Hauptsprache der Spieler auf deinem Server als englischer Name, z. B. German. Spieler können im Server Browser danach suchen.
+          en: The primary language of the players on your server as its English name, e.g. German. Players can search for it in the server browser.
+        type: STRING
+  - name: { de: Spielerplätze, en: Slots }
+    fields:
+      - key: ServerSettings.property[name=ServerMaxPlayerCount]@value
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '8'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=ServerReservedSlots]@value
+        name: { de: Reservierte Plätze, en: Reserved slots }
+        description:
+          de: Wie viele der Spielerplätze nur von Spielern mit einer bestimmten Berechtigungsstufe genutzt werden können.
+          en: How many of the player slots can only be used by players with a specific permission level.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=ServerReservedSlotsPermission]@value
+        name: { de: Berechtigungsstufe für reservierte Plätze, en: Reserved slots permission level }
+        description:
+          de: Die Berechtigungsstufe, die ein Spieler benötigt, um einen reservierten Platz zu nutzen.
+          en: The permission level a player needs to use a reserved slot.
+        type: NUMBER
+        default: '100'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=ServerAdminSlots]@value
+        name: { de: Admin-Plätze, en: Admin slots }
+        description:
+          de: Wie viele Admins dem Server noch beitreten können, wenn er voll ist.
+          en: How many admins can still join the server when it is full.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=ServerAdminSlotsPermission]@value
+        name: { de: Berechtigungsstufe für Admin-Plätze, en: Admin slots permission level }
+        description:
+          de: Die Berechtigungsstufe, die ein Spieler benötigt, um einen Admin-Platz zu nutzen.
+          en: The permission level a player needs to use an admin slot.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: ServerSettings.property[name=GameWorld]@value
+        name: { de: Welt, en: World }
+        description:
+          de: Die Welt, die geladen wird. RWG erzeugt eine zufällige Welt aus Seed und Größe, sonst der Name einer vorhandenen Welt wie Navezgane.
+          en: The world that is loaded. RWG generates a random world from seed and size, otherwise the name of an existing world such as Navezgane.
+        type: STRING
+        default: Navezgane
+      - key: ServerSettings.property[name=WorldGenSeed]@value
+        name: { de: Seed der Zufallswelt, en: Random world seed }
+        description:
+          de: Der Seed, aus dem eine Zufallswelt (RWG) erzeugt wird. Existiert die Welt zu diesem Seed bereits, wird sie geladen.
+          en: The seed from which a random world (RWG) is generated. If the world for this seed already exists, it is loaded.
+        type: STRING
+        default: asdf
+      - key: ServerSettings.property[name=WorldGenSize]@value
+        name: { de: Größe der Zufallswelt, en: Random world size }
+        description:
+          de: Die Breite und Höhe einer Zufallswelt (RWG). Offiziell unterstützt werden Größen von 6144 bis 10240, die ein Vielfaches von 2048 sind.
+          en: The width and height of a random world (RWG). Officially supported are sizes from 6144 to 10240 that are a multiple of 2048.
+        type: NUMBER
+        default: '6144'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=GameName]@value
+        name: { de: Spielstand, en: Save name }
+        description:
+          de: Der Name des Spielstands. Ein neuer Name beginnt einen neuen Spielstand.
+          en: The name of the save game. A new name starts a new save game.
+        type: STRING
+        default: My Game
+      - key: ServerSettings.property[name=SandboxCode]@value
+        name: { de: Sandbox-Code, en: Sandbox code }
+        description:
+          de: Der Code aller Spielregeln (Schwierigkeit, Blutmond, Loot, Zombies, Tageslänge und mehr). Stelle die Regeln im Spiel unter Sandbox Options ein und kopiere den erzeugten Code hierher. Der Standardwert entspricht der früheren Schwierigkeit Abenteurer.
+          en: The code of all game rules (difficulty, blood moon, loot, zombies, day length and more). Set the rules in the game under Sandbox Options and copy the generated code here. The default matches the former difficulty Adventurer.
+        type: STRING
+        default: AAAJABJACJADJARFBNC
+      - key: ServerSettings.property[name=BuildCreate]@value
+        name: { de: Cheat-Modus, en: Cheat mode }
+        description:
+          de: Ob der Cheat-Modus mit dem Kreativmenü aktiv ist.
+          en: Whether cheat mode with the creative menu is active.
+        type: BOOLEAN
+        default: 'false'
+      - key: ServerSettings.property[name=MaxChunkAge]@value
+        name: { de: Max. Alter von Chunks, en: Max chunk age }
+        description:
+          de: Nach wie vielen Tagen im Spiel ein nicht mehr besuchter und nicht geschützter Chunk in seinen ursprünglichen Zustand zurückgesetzt wird. -1 deaktiviert das Zurücksetzen.
+          en: After how many in-game days a chunk that is no longer visited and not protected is reset to its original state. -1 disables the reset.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=SaveDataLimit]@value
+        name: { de: Speicherlimit des Spielstands, en: Save data limit }
+        description:
+          de: Wie viel Speicherplatz in MB ein Spielstand höchstens belegen darf. Ist das Limit erreicht, werden gespeicherte Chunks zurückgesetzt. Negative Werte deaktivieren das Limit.
+          en: How much disk space in MB a save game may use at most. When the limit is reached, saved chunks are reset. Negative values disable the limit.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true }
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: ServerSettings.property[name=PlayerKillingMode]@value
+        name: PvP
+        description:
+          de: Welche Spieler sich gegenseitig töten können.
+          en: Which players can kill each other.
+        type: STRINGENUM
+        default: '3'
+        values:
+          - value: '0'
+            label: { de: Kein PvP, en: No killing }
+          - value: '1'
+            label: { de: Nur Verbündete, en: Kill allies only }
+          - value: '2'
+            label: { de: Nur Fremde, en: Kill strangers only }
+          - value: '3'
+            label: { de: Alle, en: Kill everyone }
+      - key: ServerSettings.property[name=PartySharedKillRange]@value
+        name: { de: Reichweite für geteilte Kills, en: Party shared kill range }
+        description:
+          de: In welcher Entfernung Gruppenmitglieder Erfahrung und Questfortschritt für Kills der Gruppe erhalten.
+          en: The distance within which party members get experience and quest credit for kills of the party.
+        type: NUMBER
+        default: '100'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=PlayerSafeZoneLevel]@value
+        name: { de: Schutzzone bis Level, en: Safe zone up to level }
+        description:
+          de: Bis zu welchem Level ein Spieler beim Spawnen eine Schutzzone ohne Gegner erhält.
+          en: Up to which level a player gets a safe zone without enemies when spawning.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=PlayerSafeZoneHours]@value
+        name: { de: Dauer der Schutzzone, en: Safe zone duration }
+        description:
+          de: Wie viele Stunden in Spielzeit die Schutzzone bestehen bleibt.
+          en: How many hours of in-game time the safe zone lasts.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=BedrollDeadZoneSize]@value
+        name: { de: Schutzbereich um Schlafsäcke, en: Bedroll dead zone size }
+        description:
+          de: In welchem Abstand um einen Schlafsack keine Zombies spawnen.
+          en: The distance around a bedroll in which no zombies spawn.
+        type: NUMBER
+        default: '15'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=BedrollExpiryTime]@value
+        name: { de: Ablauf von Schlafsäcken, en: Bedroll expiry time }
+        description:
+          de: Wie viele echte Tage ein Schlafsack aktiv bleibt, nachdem sein Besitzer zuletzt online war.
+          en: How many real days a bedroll stays active after its owner was last online.
+        type: NUMBER
+        default: '45'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=PersistentPlayerProfiles]@value
+        name: { de: Feste Spielerprofile, en: Persistent player profiles }
+        description:
+          de: Ob Spieler immer mit dem Profil beitreten, mit dem sie zuletzt gespielt haben. Wenn deaktiviert, können sie mit jedem Profil beitreten.
+          en: Whether players always join with the profile they last played with. If turned off, they can join with any profile.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Landansprüche, en: Land claims }
+    fields:
+      - key: ServerSettings.property[name=LandClaimCount]@value
+        name: { de: Landansprüche pro Spieler, en: Land claims per player }
+        description:
+          de: Wie viele Landansprüche ein Spieler höchstens haben kann.
+          en: How many land claims a player can have at most.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=LandClaimSize]@value
+        name: { de: Größe eines Landanspruchs, en: Land claim size }
+        description:
+          de: Die Größe des Bereichs in Blöcken, den ein Landanspruchsblock schützt.
+          en: The size of the area in blocks that a land claim block protects.
+        type: NUMBER
+        default: '41'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=LandClaimDeadZone]@value
+        name: { de: Abstand zwischen Landansprüchen, en: Land claim dead zone }
+        description:
+          de: Wie viele Blöcke Landansprüche voneinander entfernt sein müssen, außer die Spieler sind befreundet.
+          en: How many blocks land claims must be apart, unless the players are friends.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=LandClaimExpiryTime]@value
+        name: { de: Ablauf von Landansprüchen, en: Land claim expiry time }
+        description:
+          de: Wie viele echte Tage ein Spieler offline sein kann, bevor seine Landansprüche verfallen.
+          en: How many real days a player can be offline before their land claims expire.
+        type: NUMBER
+        default: '7'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=LandClaimDecayMode]@value
+        name: { de: Verfall des Schutzes, en: Land claim decay mode }
+        description:
+          de: Wie der Schutz der Landansprüche von Spielern abnimmt, die offline sind.
+          en: How the protection of land claims of offline players decays.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Langsam (linear), en: Slow (linear) }
+          - value: '1'
+            label: { de: Schnell (exponentiell), en: Fast (exponential) }
+          - value: '2'
+            label: { de: Kein Verfall bis zum Ablauf, en: None until the claim expires }
+      - key: ServerSettings.property[name=LandClaimOnlineDurabilityModifier]@value
+        name: { de: Blockhärte (Besitzer online), en: Block hardness (owner online) }
+        description:
+          de: Um welchen Faktor Blöcke im geschützten Bereich härter sind, wenn der Besitzer online ist. 0 bedeutet unzerstörbar.
+          en: By which factor blocks in the protected area are harder when the owner is online. 0 means indestructible.
+        type: NUMBER
+        default: '4'
+        validation: { min: 0 }
+      - key: ServerSettings.property[name=LandClaimOfflineDurabilityModifier]@value
+        name: { de: Blockhärte (Besitzer offline), en: Block hardness (owner offline) }
+        description:
+          de: Um welchen Faktor Blöcke im geschützten Bereich härter sind, wenn der Besitzer offline ist. 0 bedeutet unzerstörbar.
+          en: By which factor blocks in the protected area are harder when the owner is offline. 0 means indestructible.
+        type: NUMBER
+        default: '4'
+        validation: { min: 0 }
+      - key: ServerSettings.property[name=LandClaimOfflineDelay]@value
+        name: { de: Verzögerung nach dem Ausloggen, en: Offline delay }
+        description:
+          de: Nach wie vielen Minuten nach dem Ausloggen des Besitzers die Blockhärte für offline gilt.
+          en: After how many minutes after the owner logs out the block hardness for offline applies.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+  - name: Performance
+    fields:
+      - key: ServerSettings.property[name=MaxSpawnedZombies]@value
+        name: { de: Max. Zombies, en: Max spawned zombies }
+        description:
+          de: Wie viele Zombies es gleichzeitig auf der gesamten Karte geben kann. Der Wert hat großen Einfluss auf die Performance.
+          en: How many zombies can exist on the whole map at the same time. The value has a huge impact on performance.
+        type: NUMBER
+        default: '64'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=MaxSpawnedAnimals]@value
+        name: { de: Max. Tiere, en: Max spawned animals }
+        description:
+          de: Wie viele Tiere es gleichzeitig auf der gesamten Karte geben kann. Bei vielen verteilten Spielern kannst du den Wert erhöhen.
+          en: How many animals can exist on the whole map at the same time. You can raise the value if there are many players spread out.
+        type: NUMBER
+        default: '50'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=ServerMaxAllowedViewDistance]@value
+        name: { de: Max. Sichtweite, en: Max view distance }
+        description:
+          de: Die höchste Sichtweite, die ein Spieler einstellen kann (6 bis 12). Der Wert hat großen Einfluss auf Arbeitsspeicher und Performance.
+          en: The highest view distance a player may set (6 to 12). The value has a high impact on memory usage and performance.
+        type: NUMBER
+        default: '12'
+        validation: { integer: true, min: 6, max: 12 }
+      - key: ServerSettings.property[name=MaxQueuedMeshLayers]@value
+        name: { de: Max. Mesh-Ebenen in der Warteschlange, en: Max queued mesh layers }
+        description:
+          de: Wie viele Mesh-Ebenen von Chunks beim Erzeugen höchstens in der Warteschlange stehen. Ein kleinerer Wert spart Arbeitsspeicher, kann das Erzeugen von Chunks aber verlangsamen.
+          en: How many chunk mesh layers can be queued at most during mesh generation. A lower value saves memory but may slow down chunk generation.
+        type: NUMBER
+        default: '1000'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=MaxUncoveredMapChunksPerPlayer]@value
+        name: { de: Max. aufgedeckte Karten-Chunks pro Spieler, en: Max uncovered map chunks per player }
+        description:
+          de: Wie viele Chunks jeder Spieler auf der Karte im Spiel höchstens aufdecken kann. Der Standardwert entspricht 32 km².
+          en: How many chunks each player can uncover at most on the in-game map. The default equals 32 km².
+        type: NUMBER
+        default: '131072'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=DynamicMeshEnabled]@value
+        name: Dynamic Mesh
+        description:
+          de: Ob das Dynamic-Mesh-System aktiv ist, das Gebäude der Spieler auch in der Ferne darstellt.
+          en: Whether the dynamic mesh system is active, which shows player-built structures in the distance.
+        type: BOOLEAN
+        default: 'true'
+      - key: ServerSettings.property[name=DynamicMeshLandClaimOnly]@value
+        name: { de: Dynamic Mesh nur in Landansprüchen, en: Dynamic mesh in land claims only }
+        description:
+          de: Ob das Dynamic-Mesh-System nur in Landansprüchen von Spielern aktiv ist.
+          en: Whether the dynamic mesh system is only active in land claims of players.
+        type: BOOLEAN
+        default: 'true'
+      - key: ServerSettings.property[name=DynamicMeshLandClaimBuffer]@value
+        name: { de: Dynamic-Mesh-Radius um Landansprüche, en: Dynamic mesh land claim buffer }
+        description:
+          de: Der Radius in Chunks um einen Landanspruch, in dem das Dynamic-Mesh-System aktiv ist.
+          en: The radius in chunks around a land claim in which the dynamic mesh system is active.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=DynamicMeshMaxItemCache]@value
+        name: { de: Dynamic-Mesh-Cache, en: Dynamic mesh item cache }
+        description:
+          de: Wie viele Elemente das Dynamic-Mesh-System gleichzeitig verarbeitet. Höhere Werte brauchen mehr Arbeitsspeicher.
+          en: How many items the dynamic mesh system processes at the same time. Higher values use more memory.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true }
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: ServerSettings.property[name=ServerPort]@value
+        name: Port
+        description:
+          de: Der Port, auf dem der Server erreichbar ist.
+          en: The port on which the server can be reached.
+        type: NUMBER
+        default: '26900'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: ServerSettings.property[name=ServerVisibility]@value
+        name: { de: Sichtbarkeit, en: Visibility }
+        description:
+          de: Ob der Server im Server Browser angezeigt wird.
+          en: Whether the server is shown in the server browser.
+        type: STRINGENUM
+        default: '2'
+        values:
+          - value: '2'
+            label: { de: Öffentlich, en: Public }
+          - value: '1'
+            label: { de: Nur Freunde, en: Friends only }
+          - value: '0'
+            label: { de: Nicht gelistet, en: Not listed }
+      - key: ServerSettings.property[name=ServerAllowCrossplay]@value
+        name: Crossplay
+        description:
+          de: Ob Spieler auf Konsolen dem Server beitreten können. Crossplay benötigt höchstens 8 Spielerplätze, aktives Easy Anti-Cheat und einen Server ohne Mods.
+          en: Whether console players can join the server. Crossplay needs at most 8 player slots, Easy Anti-Cheat turned on and a server without mods.
+        type: BOOLEAN
+      - key: ServerSettings.property[name=ServerDisabledNetworkProtocols]@value
+        name: { de: Deaktivierte Netzwerkprotokolle, en: Disabled network protocols }
+        description:
+          de: Durch Komma getrennte Netzwerkprotokolle, die der Server nicht verwendet. Mögliche Werte sind LiteNetLib und SteamNetworking.
+          en: Comma-separated network protocols the server does not use. Possible values are LiteNetLib and SteamNetworking.
+        type: STRING
+        default: SteamNetworking
+      - key: ServerSettings.property[name=ServerMaxWorldTransferSpeedKiBs]@value
+        name: { de: Max. Übertragungsrate der Welt, en: Max world transfer speed }
+        description:
+          de: Mit wie vielen KiB/s die Welt höchstens an einen Spieler übertragen wird, der sie noch nicht hat. Mehr als etwa 1300 KiB/s sind nicht möglich.
+          en: The maximum speed in KiB/s at which the world is transferred to a player who does not have it yet. More than about 1300 KiB/s is not possible.
+        type: NUMBER
+        default: '512'
+        validation: { integer: true }
+  - name: { de: Administration, en: Administration }
+    fields:
+      - key: ServerSettings.property[name=EACEnabled]@value
+        name: Easy Anti-Cheat
+        description:
+          de: Ob Easy Anti-Cheat aktiv ist. Für viele Mods muss es deaktiviert werden.
+          en: Whether Easy Anti-Cheat is active. Many mods require it to be turned off.
+        type: BOOLEAN
+        default: 'true'
+      - key: ServerSettings.property[name=IgnoreEOSSanctions]@value
+        name: { de: EOS-Sperren ignorieren, en: Ignore EOS sanctions }
+        description:
+          de: Ob Spieler beitreten können, die über die Epic Online Services gesperrt sind. Für Crossplay muss die Option deaktiviert sein.
+          en: Whether players who are sanctioned through Epic Online Services can join. Crossplay requires this option to be turned off.
+        type: BOOLEAN
+      - key: ServerSettings.property[name=AdminFileName]@value
+        name: { de: Admin-Datei, en: Admin file }
+        description:
+          de: Der Name der Datei mit Admins, Whitelist und Bans, relativ zum Ordner der Spielstände.
+          en: The name of the file with admins, whitelist and bans, relative to the save game folder.
+        type: STRING
+        default: serveradmin.xml
+      - key: ServerSettings.property[name=HideCommandExecutionLog]@value
+        name: { de: Befehle im Log verbergen, en: Hide command execution log }
+        description:
+          de: Für wen die Ausführung von Befehlen nicht protokolliert wird.
+          en: For whom the execution of commands is not logged.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Alles anzeigen, en: Show everything }
+          - value: '1'
+            label: { de: Nur vor Telnet und Web Dashboard verbergen, en: Hide only from Telnet and web dashboard }
+          - value: '2'
+            label: { de: Auch vor Spielern verbergen, en: Also hide from game clients }
+          - value: '3'
+            label: { de: Alles verbergen, en: Hide everything }
+      - key: ServerSettings.property[name=TelnetEnabled]@value
+        name: Telnet
+        description:
+          de: Ob die Telnet-Konsole aktiv ist. Die Konsole im Panel verwendet sie.
+          en: Whether the Telnet console is active. The console in the panel uses it.
+        type: BOOLEAN
+        default: 'true'
+      - key: ServerSettings.property[name=TelnetPort]@value
+        name: { de: Telnet-Port, en: Telnet port }
+        description:
+          de: Der Port der Telnet-Konsole.
+          en: The port of the Telnet console.
+        type: NUMBER
+        default: '8081'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: ServerSettings.property[name=TelnetPassword]@value
+        name: { de: Telnet-Passwort, en: Telnet password }
+        description:
+          de: Das Passwort der Telnet-Konsole. Ohne Passwort ist sie nur lokal auf dem Server erreichbar.
+          en: The password of the Telnet console. Without a password it can only be reached locally on the server.
+        type: HIDDENSTRING
+        default: ''
+      - key: ServerSettings.property[name=WebDashboardEnabled]@value
+        name: Web Dashboard
+        description:
+          de: Ob das Web Dashboard des Servers aktiv ist.
+          en: Whether the web dashboard of the server is active.
+        type: BOOLEAN
+        default: 'false'
+      - key: ServerSettings.property[name=TerminalWindowEnabled]@value
+        name: { de: Terminalfenster, en: Terminal window }
+        description:
+          de: Ob ein Terminalfenster für Logausgabe und Befehle angezeigt wird (nur Windows).
+          en: Whether a terminal window for log output and commands is shown (Windows only).
+        type: BOOLEAN
+        default: 'true'
+  - name: Twitch
+    fields:
+      - key: ServerSettings.property[name=TwitchServerPermission]@value
+        name: { de: Berechtigungsstufe für Twitch, en: Twitch permission level }
+        description:
+          de: Die Berechtigungsstufe, die ein Spieler benötigt, um die Twitch-Integration auf dem Server zu nutzen.
+          en: The permission level a player needs to use the Twitch integration on the server.
+        type: NUMBER
+        default: '90'
+        validation: { integer: true }
+      - key: ServerSettings.property[name=TwitchBloodMoonAllowed]@value
+        name: { de: Twitch-Aktionen bei Blutmond, en: Twitch actions during blood moon }
+        description:
+          de: Ob Twitch-Aktionen während eines Blutmonds erlaubt sind. Zusätzliche Zombies können dann zu Lags führen.
+          en: Whether Twitch actions are allowed during a blood moon. Additional zombies can cause server lag then.
+        type: BOOLEAN
+        default: 'false'

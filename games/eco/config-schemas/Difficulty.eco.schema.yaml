@@ -1,0 +1,179 @@
+# Keys of the Eco Configs/Difficulty.eco. Defaults are those of the Difficulty.eco.template that ships with
+# the server. The server creates Difficulty.eco from the template; until then the file does not exist.
+apiVersion: 1
+path: Configs/Difficulty.eco
+format: json
+name: Difficulty.eco
+description:
+  de: Einstellungen für Schwierigkeit und Spielgeschwindigkeit. Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Settings for difficulty and game speed. Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: GameSettings.CollaborationLevel
+        name: { de: Zusammenarbeit, en: Collaboration level }
+        description:
+          de: Wie stark Spieler zusammenarbeiten müssen. Die Stufe bestimmt, wie schnell Spieler Fertigkeitspunkte erhalten.
+          en: How much players have to collaborate. The level decides how quickly players gain skill points.
+        type: STRINGENUM
+        default: 'MediumCollaboration'
+        values:
+          - value: 'NoCollaboration'
+            label: { de: Keine, en: None }
+          - value: 'LowCollaboration'
+            label: { de: Niedrig, en: Low }
+          - value: 'MediumCollaboration'
+            label: { de: Mittel, en: Medium }
+          - value: 'HighCollaboration'
+            label: { de: Hoch, en: High }
+      - key: GameSettings.ExhaustionEnabled
+        name: { de: Erschöpfung, en: Exhaustion }
+        description:
+          de: Ob die tägliche Spielzeit der Spieler durch Erschöpfung begrenzt wird.
+          en: Whether the daily playtime of players is limited by exhaustion.
+        type: BOOLEAN
+        default: 'true'
+      - key: GameSettings.HasMeteor
+        name: Meteor
+        description:
+          de: Ob ein Meteor die Welt bedroht. Ändere diese Option nur zusammen mit einer neu erzeugten Welt.
+          en: Whether a meteor threatens the world. Only change this together with a newly generated world.
+        type: BOOLEAN
+        default: 'true'
+      - key: GameSettings.AdvancedGameSettings.MeteorImpactInDays
+        name: { de: Tage bis zum Meteoriteneinschlag, en: Meteor impact in days }
+        description:
+          de: Nach wie vielen Tagen der Meteor einschlägt.
+          en: After how many days the meteor hits.
+        type: NUMBER
+        default: '30.0'
+        validation: { min: 0 }
+      - key: PlayerCanDrownWhenSwimming
+        name: { de: Ertrinken beim Schwimmen, en: Drowning when swimming }
+        description:
+          de: Ob Spieler beim Schwimmen ertrinken können.
+          en: Whether players can drown when swimming.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Fertigkeiten, en: Skills }
+    fields:
+      - key: GameSettings.AdvancedGameSettings.MaxProfessionsPerCitizen
+        name: { de: Max. Berufe pro Spieler, en: Max professions per citizen }
+        description:
+          de: Wie viele Berufe ein Spieler höchstens erlernen kann.
+          en: The maximum number of professions a player can learn.
+        type: NUMBER
+        default: '10.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.MaxSpecialtiesPerCitizen
+        name: { de: Max. Spezialisierungen pro Spieler, en: Max specialties per citizen }
+        description:
+          de: Wie viele Spezialisierungen ein Spieler höchstens erlernen kann.
+          en: The maximum number of specialties a player can learn.
+        type: NUMBER
+        default: '33.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.SkillCostMultiplier
+        name: { de: Fertigkeitskosten, en: Skill cost multiplier }
+        description:
+          de: Faktor für die Kosten von Fertigkeiten.
+          en: Factor for the cost of skills.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.CanAbandonSpecialties
+        name: { de: Spezialisierungen aufgeben, en: Abandon specialties }
+        description:
+          de: Ob Spieler erlernte Spezialisierungen wieder aufgeben können.
+          en: Whether players can abandon specialties they have learned.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Herstellung und Gegenstände, en: Crafting and items }
+    fields:
+      - key: GameSettings.AdvancedGameSettings.CraftResourceMultiplier
+        name: { de: Herstellungskosten, en: Craft resource multiplier }
+        description:
+          de: Faktor für die Ressourcen, die das Herstellen von Gegenständen kostet.
+          en: Factor for the resources needed to craft items.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.CraftTimeMultiplier
+        name: { de: Herstellungszeit, en: Craft time multiplier }
+        description:
+          de: Faktor für die Zeit, die das Herstellen von Gegenständen dauert.
+          en: Factor for the time it takes to craft items.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.StackSizeMultiplier
+        name: { de: Stapelgröße, en: Stack size multiplier }
+        description:
+          de: Faktor für die Stapelgröße von Gegenständen.
+          en: Factor for the stack size of items.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.WeightMultiplier
+        name: { de: Gewicht, en: Weight multiplier }
+        description:
+          de: Faktor für das Gewicht von Gegenständen.
+          en: Factor for the weight of items.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.FuelEfficiencyMultiplier
+        name: { de: Brennstoff-Effizienz, en: Fuel efficiency multiplier }
+        description:
+          de: Faktor für die Effizienz von Brennstoffen.
+          en: Factor for the efficiency of fuel.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.ShelfLifeMultiplier
+        name: { de: Haltbarkeit, en: Shelf life multiplier }
+        description:
+          de: Faktor für die Haltbarkeit von Lebensmitteln.
+          en: Factor for the shelf life of food.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: GameSettings.AdvancedGameSettings.GrowthRateMultiplier
+        name: { de: Pflanzenwachstum, en: Growth rate multiplier }
+        description:
+          de: Faktor für die Wachstumsgeschwindigkeit von Pflanzen.
+          en: Factor for the growth rate of plants.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.ConnectionRangeMultiplier
+        name: { de: Verbindungsreichweite, en: Connection range multiplier }
+        description:
+          de: Faktor für die Reichweite von Verbindungen zwischen Objekten.
+          en: Factor for the range of connections between objects.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GameSettings.AdvancedGameSettings.AllowDeepOceanBuilding
+        name: { de: Bauen in der Tiefsee, en: Deep ocean building }
+        description:
+          de: Ob Spieler in der Tiefsee bauen können.
+          en: Whether players can build in the deep ocean.
+        type: BOOLEAN
+        default: 'false'
+      - key: GameSettings.AdvancedGameSettings.RequireSkillsToReplaceParts
+        name: { de: Fertigkeit für Ersatzteile nötig, en: Require skills to replace parts }
+        description:
+          de: Ob Spieler die passende Fertigkeit benötigen, um Teile auszutauschen.
+          en: Whether players need the matching skill to replace parts.
+        type: BOOLEAN
+        default: 'true'
+      - key: GameSettings.AdvancedGameSettings.BrokenPartsWillDisableVehicles
+        name: { de: Defekte Teile legen Fahrzeuge still, en: Broken parts disable vehicles }
+        description:
+          de: Ob Fahrzeuge mit defekten Teilen nicht mehr benutzt werden können.
+          en: Whether vehicles with broken parts can no longer be used.
+        type: BOOLEAN
+        default: 'true'

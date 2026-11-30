@@ -1,0 +1,478 @@
+# World settings (session settings) of the Space Engineers world in Sandbox_config.sbc. The keys are those of
+# the config template of the dedicated server. No defaults: the game takes missing values from its own
+# defaults, which change between versions.
+apiVersion: 1
+path: config/Saves/World/Sandbox_config.sbc
+format: xml
+name: Sandbox_config.sbc
+description:
+  de: Die Spielregeln deiner Welt. Stoppe den Server, bevor du die Datei bearbeitest, da er sie beim Speichern überschreibt. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The game rules of your world. Stop the server before you edit the file, because the server overwrites it when it saves. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.GameMode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus der Welt.
+          en: The game mode of the world.
+        type: STRINGENUM
+        values:
+          - value: Survival
+            label: { de: Überleben, en: Survival }
+          - value: Creative
+            label: { de: Kreativ, en: Creative }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.OnlineMode
+        name: { de: Sichtbarkeit, en: Visibility }
+        description:
+          de: Wer dem Server beitreten kann.
+          en: Who can join the server.
+        type: STRINGENUM
+        values:
+          - value: PUBLIC
+            label: { de: Öffentlich, en: Public }
+          - value: FRIENDS
+            label: { de: Nur Freunde, en: Friends only }
+          - value: PRIVATE
+            label: { de: Privat, en: Private }
+          - value: OFFLINE
+            label: Offline
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableSaving
+        name: { de: Speichern, en: Saving }
+        description:
+          de: Ob die Welt gespeichert wird.
+          en: Whether the world is saved.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AutoSaveInMinutes
+        name: { de: Autosave-Intervall, en: Autosave interval }
+        description:
+          de: Alle wie viele Minuten die Welt automatisch gespeichert wird. 0 deaktiviert das automatische Speichern.
+          en: Every how many minutes the world is saved automatically. 0 disables autosave.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxBackupSaves
+        name: { de: Max. Sicherungen, en: Max backup saves }
+        description:
+          de: Wie viele ältere Speicherstände der Welt im Ordner Backup aufbewahrt werden.
+          en: How many older saves of the world are kept in the Backup folder.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.ExperimentalMode
+        name: { de: Experimenteller Modus, en: Experimental mode }
+        description:
+          de: Ob der experimentelle Modus aktiv ist. Mods und Ingame-Skripte benötigen ihn.
+          en: Whether experimental mode is active. Mods and in-game scripts need it.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableIngameScripts
+        name: { de: Ingame-Skripte, en: In-game scripts }
+        description:
+          de: Ob programmierbare Blöcke Skripte ausführen können.
+          en: Whether programmable blocks can run scripts.
+        type: BOOLEAN
+  - name: { de: Multiplikatoren, en: Multipliers }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.InventorySizeMultiplier
+        name: { de: Inventargröße der Spieler, en: Character inventory size }
+        description:
+          de: Der Multiplikator für die Größe des Inventars der Spieler.
+          en: The multiplier for the size of the character inventory.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.BlocksInventorySizeMultiplier
+        name: { de: Inventargröße der Blöcke, en: Block inventory size }
+        description:
+          de: Der Multiplikator für die Größe der Inventare von Blöcken wie Frachtcontainern.
+          en: The multiplier for the size of the inventories of blocks such as cargo containers.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AssemblerSpeedMultiplier
+        name: { de: Geschwindigkeit der Assembler, en: Assembler speed }
+        description:
+          de: Der Multiplikator für die Geschwindigkeit von Assemblern.
+          en: The multiplier for the speed of assemblers.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AssemblerEfficiencyMultiplier
+        name: { de: Effizienz der Assembler, en: Assembler efficiency }
+        description:
+          de: Der Multiplikator für die Effizienz von Assemblern. Höhere Werte verbrauchen weniger Material.
+          en: The multiplier for the efficiency of assemblers. Higher values use less material.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.RefinerySpeedMultiplier
+        name: { de: Geschwindigkeit der Raffinerien, en: Refinery speed }
+        description:
+          de: Der Multiplikator für die Geschwindigkeit von Raffinerien.
+          en: The multiplier for the speed of refineries.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.WelderSpeedMultiplier
+        name: { de: Schweißgeschwindigkeit, en: Welding speed }
+        description:
+          de: Der Multiplikator für die Geschwindigkeit beim Schweißen.
+          en: The multiplier for the welding speed.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.GrinderSpeedMultiplier
+        name: { de: Schleifgeschwindigkeit, en: Grinding speed }
+        description:
+          de: Der Multiplikator für die Geschwindigkeit beim Abschleifen.
+          en: The multiplier for the grinding speed.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.HackSpeedMultiplier
+        name: { de: Hack-Geschwindigkeit, en: Hacking speed }
+        description:
+          de: Der Multiplikator für die Geschwindigkeit, mit der fremde Blöcke gehackt werden.
+          en: The multiplier for the speed at which blocks of others are hacked.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.HarvestRatioMultiplier
+        name: { de: Erzausbeute, en: Harvest ratio }
+        description:
+          de: Der Multiplikator für die Menge an Erz, die beim Bohren gewonnen wird.
+          en: The multiplier for the amount of ore gained when drilling.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.SpawnShipTimeMultiplier
+        name: { de: Wartezeit für Respawn-Schiffe, en: Respawn ship cooldown }
+        description:
+          de: Der Multiplikator für die Wartezeit, bis ein Spieler erneut ein Respawn-Schiff erhält. 0 deaktiviert die Wartezeit.
+          en: The multiplier for the time until a player can get a respawn ship again. 0 disables the cooldown.
+        type: NUMBER
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AutoHealing
+        name: { de: Automatische Heilung, en: Auto healing }
+        description:
+          de: Ob sich Spieler mit der Zeit automatisch heilen.
+          en: Whether players heal automatically over time.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableJetpack
+        name: Jetpack
+        description:
+          de: Ob Spieler das Jetpack verwenden können.
+          en: Whether players can use the jetpack.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.SpawnWithTools
+        name: { de: Mit Werkzeugen spawnen, en: Spawn with tools }
+        description:
+          de: Ob Spieler beim Spawnen Werkzeuge im Inventar haben.
+          en: Whether players have tools in their inventory when they spawn.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.Enable3rdPersonView
+        name: { de: Dritte Person, en: Third person view }
+        description:
+          de: Ob Spieler die Ansicht aus der dritten Person verwenden können.
+          en: Whether players can use the third person view.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableSpectator
+        name: { de: Zuschauermodus, en: Spectator mode }
+        description:
+          de: Ob Spieler den Zuschauermodus verwenden können.
+          en: Whether players can use spectator mode.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableCopyPaste
+        name: { de: Kopieren und Einfügen, en: Copy and paste }
+        description:
+          de: Ob Spieler Schiffe und Stationen kopieren und einfügen können.
+          en: Whether players can copy and paste ships and stations.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.ShowPlayerNamesOnHud
+        name: { de: Spielernamen anzeigen, en: Show player names }
+        description:
+          de: Ob die Namen anderer Spieler im HUD angezeigt werden.
+          en: Whether the names of other players are shown on the HUD.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.PermanentDeath
+        name: { de: Permanenter Tod, en: Permanent death }
+        description:
+          de: Ob ein Spieler beim Tod ohne medizinischen Raum seinen Besitz und seine Fraktion verliert.
+          en: Whether a player loses their ownership and faction when dying without a medical room.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableRespawnShips
+        name: { de: Respawn-Schiffe, en: Respawn ships }
+        description:
+          de: Ob Spieler in einem Respawn-Schiff spawnen können.
+          en: Whether players can spawn in a respawn ship.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.RespawnShipDelete
+        name: { de: Respawn-Schiffe löschen, en: Delete respawn ships }
+        description:
+          de: Ob das Respawn-Schiff eines Spielers gelöscht wird, wenn er den Server verlässt.
+          en: Whether the respawn ship of a player is deleted when they leave the server.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableAutorespawn
+        name: { de: Automatischer Respawn, en: Auto respawn }
+        description:
+          de: Ob Spieler nach dem Tod automatisch im letzten medizinischen Raum oder in der letzten Überlebensausrüstung spawnen.
+          en: Whether players respawn automatically at their last medical room or survival kit after dying.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableResearch
+        name: { de: Fortschritt, en: Progression }
+        description:
+          de: Ob Blöcke erst durch Fortschritt freigeschaltet werden müssen.
+          en: Whether blocks have to be unlocked through progression first.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AFKTimeountMin
+        name: { de: AFK-Timeout, en: AFK timeout }
+        description:
+          de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Timeout.
+          en: After how many minutes of inactivity a player is kicked from the server. 0 disables the timeout.
+        type: NUMBER
+        validation: { integer: true }
+  - name: { de: Kampf und Schaden, en: Combat and damage }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.WeaponsEnabled
+        name: { de: Waffen, en: Weapons }
+        description:
+          de: Ob Waffen verwendet werden können.
+          en: Whether weapons can be used.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.InfiniteAmmo
+        name: { de: Unendlich Munition, en: Infinite ammo }
+        description:
+          de: Ob Waffen keine Munition verbrauchen.
+          en: Whether weapons use no ammunition.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableTurretsFriendlyFire
+        name: { de: Geschütze treffen eigene Blöcke, en: Turret friendly fire }
+        description:
+          de: Ob Geschütze Blöcke des eigenen Schiffs oder der eigenen Station beschädigen können.
+          en: Whether turrets can damage blocks of their own ship or station.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.ThrusterDamage
+        name: { de: Triebwerksschaden, en: Thruster damage }
+        description:
+          de: Ob Triebwerke Blöcke und Spieler in ihrem Abgasstrahl beschädigen.
+          en: Whether thrusters damage blocks and players in their exhaust.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.DestructibleBlocks
+        name: { de: Zerstörbare Blöcke, en: Destructible blocks }
+        description:
+          de: Ob Blöcke zerstört werden können.
+          en: Whether blocks can be destroyed.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableVoxelDestruction
+        name: { de: Zerstörbares Gelände, en: Voxel destruction }
+        description:
+          de: Ob Asteroiden und Planeten abgebaut und verformt werden können.
+          en: Whether asteroids and planets can be mined and deformed.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnvironmentHostility
+        name: { de: Meteoriten, en: Environment hostility }
+        description:
+          de: Wie häufig und heftig Meteoritenschauer auftreten.
+          en: How frequent and severe meteor storms are.
+        type: STRINGENUM
+        values:
+          - value: SAFE
+            label: { de: Sicher, en: Safe }
+          - value: NORMAL
+            label: Normal
+          - value: CATACLYSM
+            label: { de: Kataklysmus, en: Cataclysm }
+          - value: CATACLYSM_UNREAL
+            label: Armageddon
+  - name: { de: Welt, en: World }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.WorldSizeKm
+        name: { de: Weltgröße, en: World size }
+        description:
+          de: Die Größe der Welt in Kilometern. 0 bedeutet unbegrenzt.
+          en: The size of the world in kilometres. 0 means unlimited.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.ViewDistance
+        name: { de: Sichtweite, en: View distance }
+        description:
+          de: Die Sichtweite in Metern.
+          en: The view distance in metres.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.SyncDistance
+        name: { de: Synchronisationsweite, en: Sync distance }
+        description:
+          de: Bis zu welcher Entfernung in Metern Objekte an die Spieler übertragen werden. Höhere Werte belasten Server und Netzwerk stärker.
+          en: Up to which distance in metres objects are synchronized to the players. Higher values put more load on server and network.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableSunRotation
+        name: { de: Sonnenrotation, en: Sun rotation }
+        description:
+          de: Ob sich die Sonne um die Welt dreht und so Tag und Nacht entstehen.
+          en: Whether the sun rotates around the world, which creates day and night.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.SunRotationIntervalMinutes
+        name: { de: Länge eines Tages, en: Day duration }
+        description:
+          de: Wie viele Minuten eine vollständige Sonnenrotation dauert.
+          en: How many minutes a full sun rotation takes.
+        type: NUMBER
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableOxygen
+        name: { de: Sauerstoff, en: Oxygen }
+        description:
+          de: Ob Spieler Sauerstoff zum Überleben benötigen.
+          en: Whether players need oxygen to survive.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableOxygenPressurization
+        name: { de: Druckausgleich, en: Airtightness }
+        description:
+          de: Ob geschlossene Räume mit Sauerstoff gefüllt werden können.
+          en: Whether enclosed rooms can be pressurized with oxygen.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.WeatherSystem
+        name: { de: Wetter, en: Weather }
+        description:
+          de: Ob es auf Planeten Wetter gibt.
+          en: Whether there is weather on planets.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.RealisticSound
+        name: { de: Realistischer Sound, en: Realistic sound }
+        description:
+          de: Ob Geräusche im Vakuum gedämpft werden.
+          en: Whether sounds are muffled in a vacuum.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.CargoShipsEnabled
+        name: { de: Frachtschiffe, en: Cargo ships }
+        description:
+          de: Ob Frachtschiffe von NPCs in der Welt erscheinen.
+          en: Whether NPC cargo ships appear in the world.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableEncounters
+        name: { de: Zufällige Begegnungen, en: Random encounters }
+        description:
+          de: Ob zufällige Begegnungen mit Schiffen und Stationen von NPCs erscheinen.
+          en: Whether random encounters with NPC ships and stations appear.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableDrones
+        name: { de: Drohnen, en: Drones }
+        description:
+          de: Ob Drohnen von NPCs erscheinen.
+          en: Whether NPC drones appear.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxDrones
+        name: { de: Max. Drohnen, en: Max drones }
+        description:
+          de: Wie viele Drohnen es gleichzeitig geben kann.
+          en: How many drones can exist at the same time.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableWolfs
+        name: { de: Wölfe, en: Wolves }
+        description:
+          de: Ob Wölfe auf Planeten erscheinen.
+          en: Whether wolves appear on planets.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableSpiders
+        name: { de: Spinnen, en: Spiders }
+        description:
+          de: Ob Spinnen auf Planeten erscheinen.
+          en: Whether spiders appear on planets.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableContainerDrops
+        name: { de: Versorgungskapseln, en: Drop containers }
+        description:
+          de: Ob Versorgungskapseln mit Belohnungen in der Welt erscheinen.
+          en: Whether drop containers with rewards appear in the world.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableEconomy
+        name: { de: Wirtschaft, en: Economy }
+        description:
+          de: Ob das Wirtschaftssystem mit Handelsstationen und Verträgen aktiv ist.
+          en: Whether the economy with trading stations and contracts is active.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableBountyContracts
+        name: { de: Kopfgeld-Verträge, en: Bounty contracts }
+        description:
+          de: Ob Kopfgeld-Verträge verfügbar sind.
+          en: Whether bounty contracts are available.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.EnableConvertToStation
+        name: { de: In Station umwandeln, en: Convert to station }
+        description:
+          de: Ob Spieler Schiffe in Stationen umwandeln können.
+          en: Whether players can convert ships to stations.
+        type: BOOLEAN
+  - name: { de: Limits und Performance, en: Limits and performance }
+    fields:
+      - key: MyObjectBuilder_WorldConfiguration.Settings.BlockLimitsEnabled
+        name: { de: Blocklimits, en: Block limits }
+        description:
+          de: Für wen die Limits für PCU und Blöcke gelten.
+          en: To whom the PCU and block limits apply.
+        type: STRINGENUM
+        values:
+          - value: NONE
+            label: { de: Keine Limits, en: No limits }
+          - value: GLOBALLY
+            label: { de: Für die ganze Welt, en: Globally }
+          - value: PER_FACTION
+            label: { de: Pro Fraktion, en: Per faction }
+          - value: PER_PLAYER
+            label: { de: Pro Spieler, en: Per player }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.TotalPCU
+        name: { de: PCU-Limit, en: PCU limit }
+        description:
+          de: Wie viele PCU (Performance Cost Units) insgesamt verbaut werden können.
+          en: How many PCU (performance cost units) can be built in total.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxGridSize
+        name: { de: Max. Blöcke pro Schiff, en: Max blocks per grid }
+        description:
+          de: Wie viele Blöcke ein Schiff oder eine Station höchstens haben kann. 0 bedeutet unbegrenzt.
+          en: How many blocks a ship or station can have at most. 0 means unlimited.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxBlocksPerPlayer
+        name: { de: Max. Blöcke pro Spieler, en: Max blocks per player }
+        description:
+          de: Wie viele Blöcke ein Spieler höchstens bauen kann. 0 bedeutet unbegrenzt.
+          en: How many blocks a player can build at most. 0 means unlimited.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.MaxFloatingObjects
+        name: { de: Max. schwebende Objekte, en: Max floating objects }
+        description:
+          de: Wie viele schwebende Objekte wie Erz und Trümmer es gleichzeitig geben kann. Die ältesten werden zuerst entfernt.
+          en: How many floating objects such as ore and debris can exist at the same time. The oldest are removed first.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.AdaptiveSimulationQuality
+        name: { de: Adaptive Simulationsqualität, en: Adaptive simulation quality }
+        description:
+          de: Ob der Server die Qualität der Simulation bei hoher Last automatisch verringert.
+          en: Whether the server reduces the simulation quality automatically under high load.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.TrashRemovalEnabled
+        name: { de: Schrott entfernen, en: Trash removal }
+        description:
+          de: Ob der Server Schiffe und Stationen, die als Schrott gelten, automatisch entfernt.
+          en: Whether the server removes ships and stations that count as trash automatically.
+        type: BOOLEAN
+      - key: MyObjectBuilder_WorldConfiguration.Settings.BlockCountThreshold
+        name: { de: Schrott ab weniger Blöcken als, en: Trash block count threshold }
+        description:
+          de: Schiffe und Stationen mit weniger Blöcken als diesem Wert gelten als Schrott.
+          en: Ships and stations with fewer blocks than this value count as trash.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.PlayerDistanceThreshold
+        name: { de: Schrott ab Entfernung zum Spieler, en: Trash player distance threshold }
+        description:
+          de: Schrott wird nur entfernt, wenn kein Spieler näher als diese Entfernung in Metern ist.
+          en: Trash is only removed when no player is closer than this distance in metres.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.PlayerInactivityThreshold
+        name: { de: Schrott nach Inaktivität des Besitzers, en: Trash player inactivity threshold }
+        description:
+          de: Nach wie vielen Stunden Inaktivität des Besitzers seine Schiffe und Stationen als Schrott gelten. 0 deaktiviert die Prüfung.
+          en: After how many hours of inactivity of the owner their ships and stations count as trash. 0 disables the check.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyObjectBuilder_WorldConfiguration.Settings.VoxelTrashRemovalEnabled
+        name: { de: Gelände zurücksetzen, en: Voxel reverting }
+        description:
+          de: Ob verändertes Gelände, das weit von Spielern und Schiffen entfernt ist, mit der Zeit zurückgesetzt wird.
+          en: Whether modified terrain that is far from players and ships is reverted over time.
+        type: BOOLEAN

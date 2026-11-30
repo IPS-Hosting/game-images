@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/ips-hosting/game-images/cartridge/schema"
@@ -17,8 +19,10 @@ import (
 const (
 	// CoverFile is the cover of the game (SPEC §2.3).
 	CoverFile = "cover.webp"
-	// FileSchemaDir holds the file schemas of the game (SPEC §7.5).
-	FileSchemaDir = "files"
+	// ConfigSchemaDir holds the config schemas of the game (SPEC §7.5).
+	ConfigSchemaDir = "config-schemas"
+	// ConfigSchemaSuffix ends the name of a config schema: <name of the config file>.schema.yaml.
+	ConfigSchemaSuffix = ".schema.yaml"
 	// ReadmeFile is generated from the definition.
 	ReadmeFile = "README.md"
 )
@@ -32,13 +36,36 @@ const (
 
 // InImage reports whether a file of a game directory (rel: its slash path inside the directory) can end up in the
 // game image when the directory is the build context. The definition is hashed on its own; the README, the cover and
-// the file schemas are for the platform and must not rebuild the image.
+// the config schemas are for the platform and must not rebuild the image.
 func InImage(rel string) bool {
 	switch rel {
 	case DefinitionFile, ReadmeFile, CoverFile:
 		return false
 	}
-	return filepath.ToSlash(filepath.Dir(rel)) != FileSchemaDir
+	return filepath.ToSlash(filepath.Dir(rel)) != ConfigSchemaDir
+}
+
+// CoverCreditsFile lists the owner and the source of every cover (games/COVERS.md).
+const CoverCreditsFile = "COVERS.md"
+
+// CheckCoverCredit requires a table row "| <short> |" in CoverCreditsFile next to the game directory when the game
+// has a cover: covers are third-party artwork, and the file says whose.
+func CheckCoverCredit(gameDir string) error {
+	if _, err := os.Stat(filepath.Join(gameDir, CoverFile)); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	credits := filepath.Join(filepath.Dir(gameDir), CoverCreditsFile)
+	data, err := os.ReadFile(credits)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	row := "| " + filepath.Base(gameDir) + " |"
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, row) {
+			return nil
+		}
+	}
+	return fmt.Errorf("%s: %s needs a row %q with the rights holder and the source of the cover", CoverFile, filepath.ToSlash(filepath.Join("games", CoverCreditsFile)), row+" …")
 }
 
 // CheckCover checks the cover of a game directory: a WebP image of at most MaxCoverSize bytes with sides between
@@ -90,11 +117,11 @@ func webpSize(data []byte) (int, int, error) {
 	return 0, 0, errors.New("unknown WebP format")
 }
 
-// FileSchemas reads and checks the file schemas of a game directory (files/*.yaml), sorted by file name. Every
-// schema passes the JSON schema and cartridge.ParseFileSchema, every path has one schema, and managedBy names a
+// ConfigSchemas reads and checks the config schemas of a game directory (config-schemas/*.schema.yaml), sorted by file name. Every
+// schema passes the JSON schema and cartridge.ParseConfigSchema, every path has one schema, and managedBy names a
 // setting of the definition.
-func FileSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.FileSchema, error) {
-	dir := filepath.Join(gameDir, FileSchemaDir)
+func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.ConfigSchema, error) {
+	dir := filepath.Join(gameDir, ConfigSchemaDir)
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -103,26 +130,44 @@ func FileSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.FileSche
 		return nil, err
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
-	if len(entries) > cartridge.MaxFileSchemas {
-		return nil, fmt.Errorf("%s: at most %d file schemas", FileSchemaDir, cartridge.MaxFileSchemas)
+	if len(entries) > cartridge.MaxConfigSchemas {
+		return nil, fmt.Errorf("%s: at most %d config schemas", ConfigSchemaDir, cartridge.MaxConfigSchemas)
 	}
-	var schemas []*cartridge.FileSchema
+	var schemas []*cartridge.ConfigSchema
 	paths := map[string]string{}
 	for _, entry := range entries {
-		name := FileSchemaDir + "/" + entry.Name()
-		if entry.IsDir() || filepath.Ext(entry.Name()) != ".yaml" {
-			return nil, fmt.Errorf("%s: only .yaml file schemas belong here", name)
+		name := ConfigSchemaDir + "/" + entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ConfigSchemaSuffix) {
+			return nil, fmt.Errorf("%s: only config schemas (<file>%s) belong here", name, ConfigSchemaSuffix)
 		}
 		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
 		if err != nil {
 			return nil, err
 		}
-		if err := schema.ValidateFileSchema(data); err != nil {
+		if err := schema.ValidateConfigSchema(data); err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
-		parsed, err := cartridge.ParseFileSchema(data)
+		parsed, err := cartridge.ParseConfigSchema(data)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		// The name says which file the schema describes: server.properties.schema.yaml, or with a prefix when two
+		// files of the game have the same name (caves-server.ini.schema.yaml).
+		base := path.Base(parsed.Path)
+		if stem := strings.TrimSuffix(entry.Name(), ConfigSchemaSuffix); stem != base && !strings.HasSuffix(stem, "-"+base) {
+			return nil, fmt.Errorf("%s: must be named %s%s or <prefix>-%s%s after its path %s", name, base, ConfigSchemaSuffix, base, ConfigSchemaSuffix, parsed.Path)
+		}
+		for _, file := range d.Config {
+			if file.Path != parsed.Path || file.Format == "template" {
+				continue
+			}
+			// A Source engine config has no config format of its own: the definition manages it as kv or lines.
+			if parsed.Format == cartridge.SchemaFormatCfg && (file.Format == "kv" || file.Format == "lines") {
+				continue
+			}
+			if file.Format != parsed.Format || (file.Format == cartridge.SchemaFormatKV && delimiter(file.Delimiter) != delimiter(parsed.Delimiter)) {
+				return nil, fmt.Errorf("%s: the definition manages %s with format %s, the schema must use the same format and delimiter", name, parsed.Path, file.Format)
+			}
 		}
 		if other, taken := paths[parsed.Path]; taken {
 			return nil, fmt.Errorf("%s: %s already has the schema %s", name, parsed.Path, other)
@@ -138,4 +183,11 @@ func FileSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.FileSche
 		schemas = append(schemas, parsed)
 	}
 	return schemas, nil
+}
+
+func delimiter(value string) string {
+	if value == "" {
+		return "="
+	}
+	return value
 }

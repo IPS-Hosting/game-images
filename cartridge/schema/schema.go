@@ -23,13 +23,13 @@ import (
 //go:embed game-definition.v1.json
 var schemaJSON []byte
 
-//go:embed file-schema.v1.json
-var fileSchemaJSON []byte
+//go:embed config-schema.v1.json
+var configSchemaJSON []byte
 
-// URL is the $id of the schema of game definitions, FileSchemaURL that of file schemas.
+// URL is the $id of the schema of game definitions, ConfigSchemaURL that of config schemas.
 const (
-	URL           = "https://github.com/IPS-Hosting/game-images/cartridge/schema/game-definition.v1.json"
-	FileSchemaURL = "https://github.com/IPS-Hosting/game-images/cartridge/schema/file-schema.v1.json"
+	URL             = "https://github.com/IPS-Hosting/game-images/cartridge/schema/game-definition.v1.json"
+	ConfigSchemaURL = "https://github.com/IPS-Hosting/game-images/cartridge/schema/config-schema.v1.json"
 )
 
 // JSON returns the JSON schema of the definition format.
@@ -37,9 +37,9 @@ func JSON() []byte {
 	return bytes.Clone(schemaJSON)
 }
 
-// FileSchemaJSON returns the JSON schema of file schemas (games/<short>/files/*.yaml).
-func FileSchemaJSON() []byte {
-	return bytes.Clone(fileSchemaJSON)
+// ConfigSchemaJSON returns the JSON schema of config schemas (games/<short>/config-schemas/*.schema.yaml).
+func ConfigSchemaJSON() []byte {
+	return bytes.Clone(configSchemaJSON)
 }
 
 func compileSchema(url string, source []byte) func() (*jsonschema.Schema, error) {
@@ -57,8 +57,8 @@ func compileSchema(url string, source []byte) func() (*jsonschema.Schema, error)
 }
 
 var (
-	compile           = compileSchema(URL, schemaJSON)
-	compileFileSchema = compileSchema(FileSchemaURL, fileSchemaJSON)
+	compile             = compileSchema(URL, schemaJSON)
+	compileConfigSchema = compileSchema(ConfigSchemaURL, configSchemaJSON)
 )
 
 var printer = message.NewPrinter(language.English)
@@ -69,9 +69,9 @@ func ValidateSchema(data []byte) error {
 	return validate(compile, data)
 }
 
-// ValidateFileSchema validates a file schema document against its JSON schema, like ValidateSchema.
-func ValidateFileSchema(data []byte) error {
-	return validate(compileFileSchema, data)
+// ValidateConfigSchema validates a config schema document against its JSON schema, like ValidateSchema.
+func ValidateConfigSchema(data []byte) error {
+	return validate(compileConfigSchema, data)
 }
 
 func validate(compile func() (*jsonschema.Schema, error), data []byte) error {

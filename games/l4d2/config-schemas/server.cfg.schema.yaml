@@ -1,0 +1,450 @@
+# Convars of the Left 4 Dead 2 server.cfg. Defaults are those of the game. Convars that the definition
+# passes on the command line from a setting (hostname, sv_password, rcon_password, mp_gamemode,
+# z_difficulty, sv_allow_lobby_connect_only, sv_setsteamaccount) and convars with the cheat flag are
+# left out.
+apiVersion: 1
+path: left4dead2/cfg/server.cfg
+format: cfg
+name: server.cfg
+description:
+  de: Die server.cfg wird bei jedem Kartenwechsel ausgeführt. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The server.cfg is executed on every map change. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: sv_tags
+        name: { de: Server-Tags, en: Server tags }
+        description:
+          de: Durch Kommas getrennte Tags, mit denen Spieler deinen Server im Server Browser finden können.
+          en: Comma-separated tags that help players find your server in the server browser.
+        type: STRING
+        default: ''
+      - key: sv_contact
+        name: { de: Kontakt, en: Contact }
+        description:
+          de: Die E-Mail-Adresse des Server-Betreibers.
+          en: The contact email address of the server operator.
+        type: STRING
+        default: ''
+      - key: sv_visiblemaxplayers
+        name: { de: Angezeigte max. Spieler, en: Visible max players }
+        description:
+          de: Überschreibt die maximale Spielerzahl, die Spielern angezeigt wird. -1 zeigt die tatsächliche Anzahl.
+          en: Overrides the maximum number of players shown to players. -1 shows the real number.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true, min: -1 }
+      - key: sv_cheats
+        name: Cheats
+        description:
+          de: Ob Cheats aktiviert sein sollen.
+          en: Whether cheats are enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_pausable
+        name: { de: Pausieren erlauben, en: Allow pausing }
+        description:
+          de: Ob das Spiel auf dem Server pausiert werden kann.
+          en: Whether the game on the server can be paused.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_hibernate_when_empty
+        name: { de: Ruhezustand ohne Spieler, en: Hibernate when empty }
+        description:
+          de: Ob der Server in einen Modus mit sehr geringer CPU-Last wechselt, wenn keine Spieler verbunden sind.
+          en: Whether the server switches to a mode with very low CPU usage when no players are connected.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_consistency
+        name: { de: Dateien prüfen, en: File consistency }
+        description:
+          de: Ob der Server prüft, dass wichtige Spieldateien der Spieler unverändert sind.
+          en: Whether the server enforces that critical game files of the players are unmodified.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_pure_kick_clients
+        name: { de: Bei abweichenden Dateien kicken, en: Kick on mismatching files }
+        description:
+          de: Ob Spieler mit abweichenden Dateien gekickt werden. Sonst erhalten sie nur eine Warnung.
+          en: Whether players with mismatching files are kicked. Otherwise they only get a warning.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_timeout
+        name: Timeout
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort die Verbindung zu einem Spieler getrennt wird.
+          en: After how many seconds without a response the connection to a player is dropped.
+        type: NUMBER
+        default: '65'
+        validation: { min: 0 }
+  - name: { de: Lobby und Steam-Gruppe, en: Lobby and Steam group }
+    fields:
+      - key: sv_steamgroup
+        name: { de: Steam-Gruppe, en: Steam group }
+        description:
+          de: Die ID der Steam Gruppe, zu der dieser Server gehört. Du findest sie auf der Admin-Seite der Gruppe in der Steam Community.
+          en: The ID of the Steam group this server belongs to. You can find it on the admin page of the group in the Steam community.
+        type: STRING
+        default: ''
+      - key: sv_steamgroup_exclusive
+        name: { de: Nur für Steam-Gruppe, en: Steam group only }
+        description:
+          de: Ob nur Mitglieder der Steam Gruppe dem leeren Server beitreten können. Andere Spieler können erst beitreten, wenn bereits jemand spielt.
+          en: Whether only members of the Steam group can join the empty server. Other players can only join once someone is playing.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_search_key
+        name: { de: Suchschlüssel, en: Search key }
+        description:
+          de: Lobbys finden bei der Serversuche nur Server mit demselben Suchschlüssel. So kannst du deinen Server gezielt aus einer Lobby auswählen.
+          en: Lobbies searching for a server only find servers with the same search key. This lets you pick your server from a lobby.
+        type: STRING
+        default: ''
+      - key: sv_gametypes
+        name: { de: Erlaubte Spielmodi, en: Allowed game types }
+        description:
+          de: Durch Kommas getrennte Liste der Spielmodi, für die Lobbys diesen Server verwenden können.
+          en: Comma-separated list of the game modes that lobbies can use this server for.
+        type: STRING
+        default: coop,realism,survival,versus,scavenge,dash,holdout,shootzones
+      - key: sv_reservation_timeout
+        name: { de: Timeout der Lobby-Reservierung, en: Lobby reservation timeout }
+        description:
+          de: Nach wie vielen Sekunden die Reservierung des Servers durch eine Lobby abläuft.
+          en: After how many seconds the reservation of the server by a lobby expires.
+        type: NUMBER
+        default: '120'
+        validation: { min: 0 }
+  - name: { de: Kommunikation, en: Communication }
+    fields:
+      - key: sv_voiceenable
+        name: { de: Voice-Chat, en: Voice chat }
+        description:
+          de: Ob Spieler den Voice-Chat verwenden können.
+          en: Whether players can use voice chat.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_alltalk
+        name: Alltalk
+        description:
+          de: Ob Spieler den Voice-Chat aller anderen Spieler hören, unabhängig vom Team.
+          en: Whether players hear the voice chat of all other players, regardless of team.
+        type: BOOLEAN
+        default: '0'
+      - key: motd_enabled
+        name: { de: MOTD anzeigen, en: Show MOTD }
+        description:
+          de: Ob Spielern beim Verbinden die Nachricht des Tages angezeigt wird.
+          en: Whether the message of the day is shown to players when they connect.
+        type: BOOLEAN
+        default: '1'
+      - key: motdfile
+        name: { de: MOTD-Datei, en: MOTD file }
+        description:
+          de: Die Datei mit der Nachricht des Tages.
+          en: The file with the message of the day.
+        type: STRING
+        default: motd.txt
+      - key: hostfile
+        name: { de: Host-Datei, en: Host file }
+        description:
+          de: Die Datei mit dem Banner des Server-Betreibers, das Spielern angezeigt wird.
+          en: The file with the banner of the server operator that is shown to players.
+        type: STRING
+        default: host.txt
+  - name: { de: Spiel, en: Game }
+    fields:
+      - key: director_afk_timeout
+        name: { de: AFK-Timeout, en: AFK timeout }
+        description:
+          de: Nach wie vielen Sekunden Inaktivität ein Spieler zum Zuschauer wird.
+          en: After how many seconds of idling a player is moved to spectator mode.
+        type: NUMBER
+        default: '45'
+        validation: { min: 0 }
+      - key: allow_all_bot_survivor_team
+        name: { de: Überlebenden-Team nur aus Bots, en: All-bot survivor team }
+        description:
+          de: Ob das Team der Überlebenden nur aus Bots bestehen darf. Damit das Spiel läuft, müssen trotzdem menschliche Spieler verbunden sein.
+          en: Whether the survivor team may consist of bots only. Human players are still required for the game to be active.
+        type: BOOLEAN
+        default: '0'
+      - key: z_survivor_respawn_health
+        name: { de: Leben nach Rettung, en: Health after rescue }
+        description:
+          de: Wie viel Leben ein Überlebender hat, nachdem er wieder ins Spiel gekommen ist.
+          en: How much health a respawned survivor gets.
+        type: NUMBER
+        default: '50'
+        validation: { min: 1 }
+      - key: survivor_respawn_with_guns
+        name: { de: Waffen nach Rettung, en: Weapons after rescue }
+        description:
+          de: Welche Waffen ein Überlebender hat, nachdem er wieder ins Spiel gekommen ist.
+          en: Which weapons a respawned survivor gets.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Nur eine Pistole, en: Just a pistol }
+          - value: '1'
+            label: { de: Schwächere Version der letzten Hauptwaffe, en: Downgrade of the last primary weapon }
+          - value: '2'
+            label: { de: Letzte Hauptwaffe, en: Last primary weapon }
+      - key: sv_disable_glow_survivors
+        name: { de: Umrisse der Überlebenden ausblenden, en: Disable survivor glows }
+        description:
+          de: Ob die leuchtenden Umrisse der Überlebenden deaktiviert sind.
+          en: Whether the glows around survivors are disabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_disable_glow_faritems
+        name: { de: Umrisse entfernter Gegenstände ausblenden, en: Disable far item glows }
+        description:
+          de: Ob die leuchtenden Umrisse von Gegenständen deaktiviert sind, die zu weit entfernt sind, um sie aufzuheben.
+          en: Whether the glows around items that are too far away to pick up are disabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_gravity
+        name: { de: Schwerkraft, en: Gravity }
+        description:
+          de: Die Schwerkraft der Spielwelt.
+          en: The gravity of the game world.
+        type: NUMBER
+        default: '800'
+  - name: Versus
+    fields:
+      - key: versus_force_start_time
+        name: { de: Erzwungener Start, en: Forced start }
+        description:
+          de: Nach wie vielen Sekunden eine Versus-Runde startet, auch wenn die Überlebenden noch im Schutzraum sind.
+          en: After how many seconds a versus round starts, even if the survivors are still inside the safe room.
+        type: NUMBER
+        default: '90'
+        validation: { min: 0 }
+      - key: director_vs_convert_pills
+        name: { de: Schmerztabletten zu Verbandskästen, en: Pills to health kits }
+        description:
+          de: Welcher Anteil der Schmerztabletten im Versus-Modus durch Verbandskästen ersetzt wird (0 bis 1).
+          en: What fraction of pain pills is converted to health kits in versus mode (0 to 1).
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0, max: 1 }
+  - name: { de: Abstimmungen, en: Votes }
+    fields:
+      - key: sv_vote_issue_kick_allowed
+        name: { de: Kick-Abstimmungen, en: Kick votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, einen Spieler vom Server zu kicken.
+          en: Whether players can vote to kick a player from the server.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_kick_ban_duration
+        name: { de: Sperre nach Kick-Abstimmung, en: Ban after kick vote }
+        description:
+          de: Wie viele Minuten ein per Abstimmung gekickter Spieler vom Server gesperrt bleibt.
+          en: How many minutes a player kicked by a vote stays banned from the server.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0 }
+      - key: sv_vote_issue_change_difficulty_allowed
+        name: { de: Abstimmungen über Schwierigkeit, en: Difficulty votes }
+        description:
+          de: Ob Spieler über die Schwierigkeit abstimmen können.
+          en: Whether players can vote to change the difficulty.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_change_map_now_allowed
+        name: { de: Abstimmungen über Kartenwechsel, en: Map change votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, die Karte sofort zu wechseln.
+          en: Whether players can vote to change the map immediately.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_change_mission_allowed
+        name: { de: Abstimmungen über Kampagne, en: Campaign votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, die Kampagne zu wechseln.
+          en: Whether players can vote to change the campaign.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_restart_game_allowed
+        name: { de: Neustart-Abstimmungen, en: Restart votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, das Spiel neu zu starten.
+          en: Whether players can vote to restart the game.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_timer_duration
+        name: { de: Dauer einer Abstimmung, en: Vote duration }
+        description:
+          de: Wie viele Sekunden Spieler Zeit haben, um abzustimmen.
+          en: How many seconds players have to cast their vote.
+        type: NUMBER
+        default: '15'
+        validation: { min: 1 }
+  - name: Downloads
+    fields:
+      - key: sv_downloadurl
+        name: { de: FastDL-URL, en: FastDL URL }
+        description:
+          de: Die URL, von der Spieler fehlende Dateien herunterladen. Leerlassen, wenn FastDL nicht genutzt wird.
+          en: The URL that players download missing files from. Leave empty if FastDL is not used.
+        type: STRING
+        default: ''
+      - key: sv_allowdownload
+        name: { de: Downloads vom Server erlauben, en: Allow downloads from the server }
+        description:
+          de: Ob Spieler Dateien direkt vom Server herunterladen können.
+          en: Whether players can download files directly from the server.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_allowupload
+        name: { de: Uploads erlauben, en: Allow uploads }
+        description:
+          de: Ob Spieler eigene Inhalte (wie Sprays) auf den Server hochladen können.
+          en: Whether players can upload their own content (such as sprays) to the server.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: sv_minrate
+        name: { de: Min. Bandbreite, en: Min rate }
+        description:
+          de: Die minimale Bandbreite pro Spieler in Bytes pro Sekunde. 0 bedeutet unbegrenzt.
+          en: The minimum bandwidth per player in bytes per second. 0 means unlimited.
+        type: NUMBER
+        default: '5000'
+        validation: { integer: true, min: 0 }
+      - key: sv_maxrate
+        name: { de: Max. Bandbreite, en: Max rate }
+        description:
+          de: Die maximale Bandbreite pro Spieler in Bytes pro Sekunde. 0 bedeutet unbegrenzt.
+          en: The maximum bandwidth per player in bytes per second. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: sv_minupdaterate
+        name: { de: Min. Updaterate, en: Min update rate }
+        description:
+          de: Wie viele Updates pro Sekunde der Server mindestens an Spieler sendet.
+          en: The minimum number of updates per second that the server sends to players.
+        type: NUMBER
+        default: '10'
+        validation: { min: 0 }
+      - key: sv_maxupdaterate
+        name: { de: Max. Updaterate, en: Max update rate }
+        description:
+          de: Wie viele Updates pro Sekunde der Server höchstens an Spieler sendet.
+          en: The maximum number of updates per second that the server sends to players.
+        type: NUMBER
+        default: '60'
+        validation: { min: 0 }
+      - key: sv_mincmdrate
+        name: { de: Min. Cmdrate, en: Min command rate }
+        description:
+          de: Der kleinste Wert, den Spieler für cl_cmdrate verwenden können. 0 bedeutet unbegrenzt.
+          en: The lowest value players can use for cl_cmdrate. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: sv_maxcmdrate
+        name: { de: Max. Cmdrate, en: Max command rate }
+        description:
+          de: Der größte Wert, den Spieler für cl_cmdrate verwenden können. Gilt nur, wenn die Min. Cmdrate größer als 0 ist.
+          en: The highest value players can use for cl_cmdrate. Only applies if the min command rate is greater than 0.
+        type: NUMBER
+        default: '40'
+        validation: { min: 0 }
+  - name: SourceTV
+    fields:
+      - key: tv_enable
+        name: { de: SourceTV aktivieren, en: Enable SourceTV }
+        description:
+          de: Ob SourceTV auf dem Server aktiv ist. Die Änderung wird nach einem Kartenwechsel wirksam.
+          en: Whether SourceTV is active on the server. The change takes effect after a map change.
+        type: BOOLEAN
+        default: '0'
+      - key: tv_name
+        name: { de: SourceTV-Name, en: SourceTV name }
+        description:
+          de: Der Name, unter dem SourceTV auf dem Server erscheint.
+          en: The name under which SourceTV appears on the server.
+        type: STRING
+        default: SourceTV
+      - key: tv_delay
+        name: { de: Verzögerung, en: Delay }
+        description:
+          de: Um wie viele Sekunden die Übertragung verzögert wird.
+          en: By how many seconds the broadcast is delayed.
+        type: NUMBER
+        default: '30'
+        validation: { min: 0 }
+      - key: tv_password
+        name: { de: SourceTV-Passwort, en: SourceTV password }
+        description:
+          de: Das Passwort, welches Zuschauer für SourceTV benötigen. Leerlassen für kein Passwort.
+          en: The password spectators need for SourceTV. Leave empty for no password.
+        type: HIDDENSTRING
+        default: ''
+      - key: tv_maxclients
+        name: { de: Max. SourceTV-Zuschauer, en: Max SourceTV clients }
+        description:
+          de: Wie viele Zuschauer sich gleichzeitig mit SourceTV verbinden können.
+          en: How many spectators can connect to SourceTV at the same time.
+        type: NUMBER
+        default: '128'
+        validation: { integer: true, min: 0 }
+      - key: tv_autorecord
+        name: { de: Automatisch aufnehmen, en: Auto record }
+        description:
+          de: Ob alle Spiele automatisch als SourceTV Demo aufgenommen werden.
+          en: Whether all games are recorded automatically as SourceTV demos.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: Logs und RCON, en: Logs and RCON }
+    fields:
+      - key: sv_logfile
+        name: { de: In Logdatei schreiben, en: Write log file }
+        description:
+          de: Ob Serverinformationen in eine Logdatei geschrieben werden, wenn das Logging aktiv ist.
+          en: Whether server information is written to a log file when logging is active.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_log_onefile
+        name: { de: Nur eine Logdatei, en: Single log file }
+        description:
+          de: Ob alle Serverinformationen in nur eine Logdatei geschrieben werden.
+          en: Whether all server information is written to only one log file.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_logbans
+        name: { de: Bans loggen, en: Log bans }
+        description:
+          de: Ob Bans in den Server Logs festgehalten werden.
+          en: Whether bans are recorded in the server logs.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_logecho
+        name: { de: Logs in der Konsole, en: Echo logs to console }
+        description:
+          de: Ob Log-Einträge auch in der Konsole ausgegeben werden.
+          en: Whether log entries are also printed to the console.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_rcon_banpenalty
+        name: { de: RCON-Sperrdauer, en: RCON ban penalty }
+        description:
+          de: Wie viele Minuten Nutzer gesperrt werden, deren RCON-Anmeldung zu oft fehlschlägt.
+          en: How many minutes users are banned when their RCON authentication fails too often.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: sv_rcon_maxfailures
+        name: { de: Max. RCON-Fehlversuche, en: Max RCON failures }
+        description:
+          de: Nach wie vielen fehlgeschlagenen RCON-Anmeldungen ein Nutzer gesperrt wird.
+          en: After how many failed RCON authentications a user is banned.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 1 }

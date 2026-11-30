@@ -1,0 +1,603 @@
+# Keys of the V Rising ServerGameSettings.json in the Settings folder of the persistent data path.
+# Defaults are those of the ServerGameSettings.json that ships with the server (1.1).
+apiVersion: 1
+path: data/Settings/ServerGameSettings.json
+format: json
+name: ServerGameSettings.json
+description:
+  de: Einstellungen für das Spielgeschehen. Änderungen werden nach einem Neustart des Servers übernommen. Ist in der ServerHostSettings.json eine Voreinstellung gewählt, hat diese Vorrang. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Settings for the gameplay. Changes take effect after a server restart. A preset selected in ServerHostSettings.json wins over this file. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Spielmodus, en: Game mode }
+    fields:
+      - key: GameModeType
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Ob Spieler anderen Spielern und deren Schlössern Schaden zufügen können.
+          en: Whether players can damage other players and their castles.
+        type: STRINGENUM
+        default: 'PvP'
+        values:
+          - value: 'PvP'
+            label: PvP
+          - value: 'PvE'
+            label: PvE
+      - key: GameDifficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        description:
+          de: Wie anspruchsvoll die Kämpfe gegen V Blood Bosse sind.
+          en: How demanding the fights against V Blood bosses are.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Relaxed'
+            label: { de: Entspannt, en: Relaxed }
+          - value: 'Normal'
+            label: Normal
+          - value: 'Hard'
+            label: Brutal
+      - key: PlayerDamageMode
+        name: { de: Schaden an Spielern, en: Player damage }
+        description:
+          de: Wann Spieler im PvP anderen Spielern Schaden zufügen können. Die Zeitfenster stehen unter PlayerInteractionSettings.
+          en: When players can damage other players in PvP. The time windows are set under PlayerInteractionSettings.
+        type: STRINGENUM
+        default: 'Always'
+        values:
+          - value: 'Always'
+            label: { de: Immer, en: Always }
+          - value: 'TimeRestricted'
+            label: { de: Nur in den Zeitfenstern, en: Time restricted }
+      - key: CastleDamageMode
+        name: { de: Schaden an Schlössern, en: Castle damage }
+        description:
+          de: Wann Spieler im PvP die Schlösser anderer Spieler beschädigen können. Die Zeitfenster stehen unter PlayerInteractionSettings.
+          en: When players can damage the castles of other players in PvP. The time windows are set under PlayerInteractionSettings.
+        type: STRINGENUM
+        default: 'Never'
+        values:
+          - value: 'Never'
+            label: { de: Nie, en: Never }
+          - value: 'Always'
+            label: { de: Immer, en: Always }
+          - value: 'TimeRestricted'
+            label: { de: Nur in den Zeitfenstern, en: Time restricted }
+      - key: CastleHeartDamageMode
+        name: { de: Schaden an Schlossherzen, en: Castle heart damage }
+        description:
+          de: Ob Spieler die Schlossherzen anderer Spieler zerstören oder übernehmen können.
+          en: Whether players can destroy or seize the castle hearts of other players.
+        type: STRINGENUM
+        default: 'CanBeDestroyedByPlayers'
+        values:
+          - value: 'CanBeDestroyedOnlyWhenDecaying'
+            label: { de: 'Nur zerstörbar, wenn das Schloss verfällt', en: 'Can be destroyed only when decaying' }
+          - value: 'CanBeDestroyedByPlayers'
+            label: { de: Zerstörbar, en: Can be destroyed }
+          - value: 'CanBeSeizedOrDestroyedByPlayers'
+            label: { de: Übernehmbar oder zerstörbar, en: Can be seized or destroyed }
+      - key: PvPProtectionMode
+        name: { de: PvP-Schutz für neue Spieler, en: New player PvP protection }
+        description:
+          de: Wie lange neu erstellte Vampire vor PvP-Schaden geschützt sind.
+          en: How long newly created vampires are protected against PvP damage.
+        type: STRINGENUM
+        default: 'Medium'
+        values:
+          - value: 'Disabled'
+            label: { de: Deaktiviert, en: Disabled }
+          - value: 'VeryShort'
+            label: { de: Sehr kurz, en: Very short }
+          - value: 'Short'
+            label: { de: Kurz, en: Short }
+          - value: 'Medium'
+            label: { de: Mittel, en: Medium }
+          - value: 'Long'
+            label: { de: Lang, en: Long }
+      - key: DeathContainerPermission
+        name: { de: Zugriff auf Todesbeutel, en: Death container permission }
+        description:
+          de: Wer die Beute eines gestorbenen Spielers aufheben darf.
+          en: Who may loot the items a player drops on death.
+        type: STRINGENUM
+        default: 'Anyone'
+        values:
+          - value: 'Anyone'
+            label: { de: Jeder, en: Anyone }
+          - value: 'ClanMembers'
+            label: { de: Clan-Mitglieder, en: Clan members }
+          - value: 'OnlySelf'
+            label: { de: Nur der Spieler selbst, en: Only the player }
+      - key: RelicSpawnType
+        name: { de: Seelensplitter, en: Soul Shards }
+        description:
+          de: Ob es jeden Seelensplitter nur einmal oder mehrfach in der Welt geben kann.
+          en: Whether each Soul Shard can exist only once or several times in the world.
+        type: STRINGENUM
+        default: 'Unique'
+        values:
+          - value: 'Unique'
+            label: { de: Einzigartig, en: Unique }
+          - value: 'Plentiful'
+            label: { de: Mehrfach, en: Plentiful }
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: ClanSize
+        name: { de: Clangröße, en: Clan size }
+        description:
+          de: Wie viele Spieler ein Clan höchstens haben kann.
+          en: The maximum number of players in a clan.
+        type: NUMBER
+        default: '4'
+        validation: { integer: true, min: 1, max: 50 }
+      - key: AllowGlobalChat
+        name: { de: Globaler Chat, en: Global chat }
+        description:
+          de: Ob der globale Chat für alle Spieler verfügbar ist.
+          en: Whether the global chat is available to all players.
+        type: BOOLEAN
+        default: 'true'
+      - key: AllWaypointsUnlocked
+        name: { de: Alle Wegpunkte freigeschaltet, en: All waypoints unlocked }
+        description:
+          de: Ob alle Wegpunkte von Anfang an für alle Spieler freigeschaltet sind.
+          en: Whether all waypoints are unlocked for all players from the start.
+        type: BOOLEAN
+        default: 'false'
+      - key: CanLootEnemyContainers
+        name: { de: Fremde Behälter plündern, en: Loot enemy containers }
+        description:
+          de: Ob Spieler die Truhen und Werkbänke anderer Spieler plündern können.
+          en: Whether players can loot the chests and workstations of other players.
+        type: BOOLEAN
+        default: 'true'
+      - key: BloodBoundEquipment
+        name: { de: Blutgebundene Ausrüstung, en: Blood bound equipment }
+        description:
+          de: Ob Spieler ihre Ausrüstung beim Tod behalten.
+          en: Whether players keep their equipment when they die.
+        type: BOOLEAN
+        default: 'true'
+      - key: TeleportBoundItems
+        name: { de: Teleport-gebundene Gegenstände, en: Teleport bound items }
+        description:
+          de: Ob bestimmte Gegenstände verhindern, dass Spieler Wegpunkte benutzen können.
+          en: Whether certain items prevent players from using waypoints.
+        type: BOOLEAN
+        default: 'true'
+      - key: BatBoundItems
+        name: { de: Fledermaus-gebundene Gegenstände, en: Bat bound items }
+        description:
+          de: Ob bestimmte Gegenstände verhindern, dass sich Spieler in eine Fledermaus verwandeln können.
+          en: Whether certain items prevent players from turning into a bat.
+        type: BOOLEAN
+        default: 'false'
+      - key: StartingProgressionLevel
+        name: { de: Start-Ausrüstungsstufe, en: Starting progression level }
+        description:
+          de: Alle Quests und Forschungen unterhalb dieser Ausrüstungsstufe sind für neue Charaktere bereits abgeschlossen.
+          en: All quests and research below this gear level are already completed for new characters.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: InactivityKillEnabled
+        name: { de: Inaktive Vampire entfernen, en: Inactivity kill }
+        description:
+          de: Ob Vampire von Spielern entfernt werden, die zu lange offline waren.
+          en: Whether vampires of players who have been offline for too long are removed.
+        type: BOOLEAN
+        default: 'true'
+      - key: DisconnectedSunImmunityTime
+        name: { de: Sonnenschutz nach Trennung, en: Sun immunity after disconnect }
+        description:
+          de: Wie lange in Sekunden ein Vampir nach dem Trennen der Verbindung vor der Sonne geschützt ist.
+          en: How long in seconds a vampire is protected from the sun after disconnecting.
+        type: NUMBER
+        default: '300.0'
+        validation: { min: 0 }
+  - name: { de: Beute und Ressourcen, en: Loot and resources }
+    fields:
+      - key: InventoryStacksModifier
+        name: { de: Stapelgröße, en: Inventory stacks }
+        description:
+          de: Faktor für die maximale Stapelgröße von Gegenständen im Inventar.
+          en: Factor for the maximum stack size of items in the inventory.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: DropTableModifier_General
+        name: { de: Beute, en: Loot }
+        description:
+          de: Faktor für die Beute von Gegnern und aus Behältern.
+          en: Factor for loot dropped by enemies and found in containers.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: DropTableModifier_Missions
+        name: { de: Beute von Diener-Jagden, en: Servant hunt loot }
+        description:
+          de: Faktor für die Beute, die Diener von Jagden mitbringen.
+          en: Factor for the loot servants bring back from hunts.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: MaterialYieldModifier_Global
+        name: { de: Material-Ausbeute, en: Material yield }
+        description:
+          de: Faktor für die Ressourcen beim Abbauen von Bäumen, Mineralien und Pflanzen.
+          en: Factor for the resources gained from harvesting trees, minerals and plants.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: BloodEssenceYieldModifier
+        name: { de: Blutessenz-Ausbeute, en: Blood essence yield }
+        description:
+          de: Faktor für die Blutessenz, die besiegte Gegner hinterlassen.
+          en: Factor for the blood essence gained from defeated enemies.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: PvPVampireRespawnModifier
+        name: { de: Respawn-Zeit im PvP, en: PvP respawn time }
+        description:
+          de: Faktor für die Wartezeit bis zum Respawn nach einem Tod im PvP.
+          en: Factor for the respawn timer after being killed in PvP.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+  - name: { de: Vampire, en: Vampires }
+    fields:
+      - key: BloodDrainModifier
+        name: { de: Blutverbrauch, en: Blood drain }
+        description:
+          de: Faktor dafür, wie schnell der Blutvorrat eines Vampirs sinkt.
+          en: Factor for how quickly the blood pool of a vampire drains.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: SunDamageModifier
+        name: { de: Sonnenschaden, en: Sun damage }
+        description:
+          de: Faktor für den Schaden, den Vampire in der Sonne erleiden.
+          en: Factor for the damage vampires take from the sun.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: GarlicAreaStrengthModifier
+        name: { de: Stärke von Knoblauch, en: Garlic strength }
+        description:
+          de: Faktor für die Wirkung von Knoblauch auf Vampire.
+          en: Factor for the effect of garlic on vampires.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: HolyAreaStrengthModifier
+        name: { de: Stärke heiliger Gebiete, en: Holy area strength }
+        description:
+          de: Faktor für die Wirkung heiliger Strahlung auf Vampire.
+          en: Factor for the effect of holy radiation on vampires.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: SilverStrengthModifier
+        name: { de: Stärke von Silber, en: Silver strength }
+        description:
+          de: Faktor für den Schaden durch mitgeführtes Silber.
+          en: Factor for the damage from carrying silver.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: DurabilityDrainModifier
+        name: { de: Haltbarkeitsverlust, en: Durability loss }
+        description:
+          de: Faktor für die Abnutzung von Ausrüstung.
+          en: Factor for the durability loss of equipment.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: Death_DurabilityFactorLoss
+        name: { de: Haltbarkeitsverlust beim Tod, en: Durability loss on death }
+        description:
+          de: Welchen Anteil ihrer Haltbarkeit die Ausrüstung beim Tod verliert.
+          en: The share of durability that equipment loses on death.
+        type: NUMBER
+        default: '0.125'
+        validation: { min: 0, max: 1 }
+      - key: VampireStatModifiers.MaxHealthModifier
+        name: { de: Leben, en: Health }
+        description:
+          de: Faktor für die maximale Lebensenergie aller Vampire.
+          en: Factor for the maximum health of all vampires.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: VampireStatModifiers.PhysicalPowerModifier
+        name: { de: Physische Kraft, en: Physical power }
+        description:
+          de: Faktor für den physischen Schaden aller Vampire.
+          en: Factor for the physical damage of all vampires.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: VampireStatModifiers.SpellPowerModifier
+        name: { de: Zauberkraft, en: Spell power }
+        description:
+          de: Faktor für den Zauberschaden aller Vampire.
+          en: Factor for the spell damage of all vampires.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: VampireStatModifiers.ResourcePowerModifier
+        name: { de: Abbaukraft, en: Resource power }
+        description:
+          de: Faktor für den Schaden aller Vampire an Ressourcen.
+          en: Factor for the damage of all vampires against resources.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: VampireStatModifiers.DamageReceivedModifier
+        name: { de: Erlittener Schaden, en: Damage received }
+        description:
+          de: Faktor für den Schaden, den Vampire erleiden.
+          en: Factor for the damage vampires receive.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+  - name: { de: Gegner, en: Enemies }
+    fields:
+      - key: UnitStatModifiers_Global.MaxHealthModifier
+        name: { de: Leben der Gegner, en: Enemy health }
+        description:
+          de: Faktor für die Lebensenergie aller normalen Gegner.
+          en: Factor for the health of all regular enemies.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: UnitStatModifiers_Global.PowerModifier
+        name: { de: Schaden der Gegner, en: Enemy power }
+        description:
+          de: Faktor für den Schaden aller normalen Gegner.
+          en: Factor for the damage of all regular enemies.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: UnitStatModifiers_VBlood.MaxHealthModifier
+        name: { de: Leben der V Blood Bosse, en: V Blood boss health }
+        description:
+          de: Faktor für die Lebensenergie der V Blood Bosse.
+          en: Factor for the health of V Blood bosses.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: UnitStatModifiers_VBlood.PowerModifier
+        name: { de: Schaden der V Blood Bosse, en: V Blood boss power }
+        description:
+          de: Faktor für den Schaden der V Blood Bosse.
+          en: Factor for the damage of V Blood bosses.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+  - name: { de: Bauen und Herstellen, en: Building and crafting }
+    fields:
+      - key: BuildCostModifier
+        name: { de: Baukosten, en: Build cost }
+        description:
+          de: Faktor für die Materialkosten beim Bauen.
+          en: Factor for the material cost of building.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: RecipeCostModifier
+        name: { de: Rezeptkosten, en: Recipe cost }
+        description:
+          de: Faktor für die Materialkosten beim Herstellen von Gegenständen.
+          en: Factor for the material cost of crafting items.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: CraftRateModifier
+        name: { de: Herstellungsgeschwindigkeit, en: Crafting rate }
+        description:
+          de: Faktor für die Geschwindigkeit beim Herstellen. Höhere Werte sind schneller.
+          en: Factor for the crafting speed. Higher values are faster.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: ResearchCostModifier
+        name: { de: Forschungskosten, en: Research cost }
+        description:
+          de: Faktor für die Kosten von Forschungen.
+          en: Factor for the cost of research.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: RefinementCostModifier
+        name: { de: Veredelungskosten, en: Refinement cost }
+        description:
+          de: Faktor für die Materialkosten beim Veredeln.
+          en: Factor for the material cost of refining.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: RefinementRateModifier
+        name: { de: Veredelungsgeschwindigkeit, en: Refinement rate }
+        description:
+          de: Faktor für die Geschwindigkeit beim Veredeln. Höhere Werte sind schneller.
+          en: Factor for the refinement speed. Higher values are faster.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: DismantleResourceModifier
+        name: { de: Ressourcen beim Abreißen, en: Dismantle resources }
+        description:
+          de: Welcher Anteil der Ressourcen beim Abreißen von Bauteilen zurückgegeben wird.
+          en: The share of resources returned when dismantling structures.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 1 }
+      - key: ServantConvertRateModifier
+        name: { de: Geschwindigkeit der Diener-Umwandlung, en: Servant convert rate }
+        description:
+          de: Faktor für die Geschwindigkeit, mit der Menschen in Diener umgewandelt werden.
+          en: Factor for the speed at which humans are converted into servants.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: RepairCostModifier
+        name: { de: Reparaturkosten, en: Repair cost }
+        description:
+          de: Faktor für die Materialkosten beim Reparieren von Ausrüstung.
+          en: Factor for the material cost of repairing equipment.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+  - name: { de: Schlösser und Belagerung, en: Castles and sieges }
+    fields:
+      - key: CastleDecayRateModifier
+        name: { de: Verfallsrate, en: Decay rate }
+        description:
+          de: Faktor dafür, wie schnell ein Schloss verfällt, wenn das Schlossherz keine Blutessenz mehr hat.
+          en: Factor for how fast a castle decays when its castle heart has run out of blood essence.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: CastleBloodEssenceDrainModifier
+        name: { de: Blutessenz-Verbrauch, en: Blood essence drain }
+        description:
+          de: Faktor dafür, wie schnell das Schlossherz Blutessenz verbraucht.
+          en: Factor for how fast the castle heart consumes blood essence.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0 }
+      - key: CastleSiegeTimer
+        name: { de: Belagerungsdauer, en: Castle siege timer }
+        description:
+          de: Wie lange in Sekunden ein Schloss nach einem Durchbruch als belagert gilt.
+          en: How long in seconds a castle counts as under siege after a breach.
+        type: NUMBER
+        default: '420.0'
+        validation: { min: 0 }
+      - key: CastleUnderAttackTimer
+        name: { de: Dauer des Angriffsstatus, en: Castle under attack timer }
+        description:
+          de: Wie lange in Sekunden ein Schloss nach dem letzten Angriff als angegriffen gilt.
+          en: How long in seconds a castle counts as under attack after the last hit.
+        type: NUMBER
+        default: '60.0'
+        validation: { min: 0 }
+      - key: CastleRaidTimer
+        name: { de: Raid-Dauer, en: Castle raid timer }
+        description:
+          de: Wie lange in Sekunden ein Raid auf ein Schloss dauert.
+          en: How long in seconds a castle raid lasts.
+        type: NUMBER
+        default: '600.0'
+        validation: { min: 0 }
+      - key: CastleRaidProtectionTime
+        name: { de: Raid-Schutzzeit, en: Castle raid protection time }
+        description:
+          de: Wie lange in Sekunden ein Schloss nach einem Raid vor weiteren Raids geschützt ist.
+          en: How long in seconds a castle is protected from further raids after a raid.
+        type: NUMBER
+        default: '1800.0'
+        validation: { min: 0 }
+      - key: CastleRelocationEnabled
+        name: { de: Schloss-Umzug, en: Castle relocation }
+        description:
+          de: Ob Spieler ihr Schloss in ein anderes Gebiet umziehen können.
+          en: Whether players can relocate their castle to another territory.
+        type: BOOLEAN
+        default: 'true'
+      - key: CastleRelocationCooldown
+        name: { de: Abklingzeit für Schloss-Umzug, en: Castle relocation cooldown }
+        description:
+          de: Wie lange in Sekunden Spieler warten müssen, bevor sie ihr Schloss erneut umziehen können.
+          en: How long in seconds players have to wait before they can relocate their castle again.
+        type: NUMBER
+        default: '10800.0'
+        validation: { min: 0 }
+      - key: AnnounceSiegeWeaponSpawn
+        name: { de: Belagerungsgolem ankündigen, en: Announce siege golem }
+        description:
+          de: Ob eine Nachricht an alle Spieler gesendet wird, wenn ein Belagerungsgolem beschworen wird.
+          en: Whether a message is sent to all players when a siege golem is summoned.
+        type: BOOLEAN
+        default: 'true'
+      - key: ShowSiegeWeaponMapIcon
+        name: { de: Belagerungsgolem auf der Karte, en: Show siege golem on map }
+        description:
+          de: Ob aktive Belagerungsgolems für alle Spieler auf der Karte angezeigt werden.
+          en: Whether active siege golems are shown on the map for all players.
+        type: BOOLEAN
+        default: 'false'
+      - key: FreeCastleRaid
+        name: { de: Kostenloser Raid, en: Free castle raid }
+        description:
+          de: Ob das Angreifen eines fremden Schlosses keine Materialien kostet.
+          en: 'Whether raiding another player''s castle costs no materials.'
+        type: BOOLEAN
+        default: 'false'
+      - key: FreeCastleClaim
+        name: { de: Kostenlose Übernahme, en: Free castle claim }
+        description:
+          de: Ob das Übernehmen eines fremden Schlossherzens keine Materialien kostet.
+          en: 'Whether seizing another player''s castle heart costs no materials.'
+        type: BOOLEAN
+        default: 'false'
+      - key: FreeCastleDestroy
+        name: { de: Kostenlose Zerstörung, en: Free castle destroy }
+        description:
+          de: Ob das Zerstören eines fremden Schlossherzens keine Materialien kostet.
+          en: 'Whether destroying another player''s castle heart costs no materials.'
+        type: BOOLEAN
+        default: 'false'
+      - key: CastleStatModifiers_Global.CastleLimit
+        name: { de: Schlösser pro Spieler, en: Castle limit }
+        description:
+          de: Wie viele Schlösser ein Spieler höchstens besitzen kann.
+          en: The maximum number of castles a player can own.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 1 }
+  - name: { de: Tageszeit, en: Game time }
+    fields:
+      - key: GameTimeModifiers.DayDurationInSeconds
+        name: { de: Tageslänge, en: Day duration }
+        description:
+          de: Die Länge eines Tages im Spiel in Sekunden.
+          en: The length of one in-game day in seconds.
+        type: NUMBER
+        default: '1080.0'
+        validation: { min: 60 }
+      - key: GameTimeModifiers.DayStartHour
+        name: { de: Beginn des Tages (Stunde), en: Day start hour }
+        description:
+          de: Die Stunde, zu der der Tag und damit der Sonnenschaden beginnt.
+          en: The hour at which daytime and therefore sun damage begins.
+        type: NUMBER
+        default: '9'
+        validation: { integer: true, min: 0, max: 23 }
+      - key: GameTimeModifiers.DayEndHour
+        name: { de: Ende des Tages (Stunde), en: Day end hour }
+        description:
+          de: Die Stunde, zu der der Tag endet.
+          en: The hour at which daytime ends.
+        type: NUMBER
+        default: '17'
+        validation: { integer: true, min: 0, max: 23 }
+      - key: GameTimeModifiers.BloodMoonFrequency_Min
+        name: { de: Blutmond frühestens nach Tagen, en: Blood moon minimum days }
+        description:
+          de: Wie viele Tage im Spiel mindestens zwischen zwei Blutmonden liegen.
+          en: The minimum number of in-game days between two blood moons.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 1 }
+      - key: GameTimeModifiers.BloodMoonFrequency_Max
+        name: { de: Blutmond spätestens nach Tagen, en: Blood moon maximum days }
+        description:
+          de: Wie viele Tage im Spiel höchstens zwischen zwei Blutmonden liegen.
+          en: The maximum number of in-game days between two blood moons.
+        type: NUMBER
+        default: '18'
+        validation: { integer: true, min: 1 }

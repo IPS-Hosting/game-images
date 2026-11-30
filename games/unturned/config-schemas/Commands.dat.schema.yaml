@@ -1,0 +1,155 @@
+# Commands of the Unturned Commands.dat that take a value (unturned.wiki.gg/wiki/Commands). Commands without a
+# value (Cheats, PvE, Gold, Filter, Hide_Admins, Sync, Whitelisted) are single words on a line and cannot be
+# described as key and value. Defaults are those of the game.
+apiVersion: 1
+path: Servers/IPS/Server/Commands.dat
+format: kv
+delimiter: ' '
+name: Commands.dat
+description:
+  de: Die Befehle werden bei jedem Start des Servers ausgeführt. Befehle ohne Wert wie Cheats oder PvE sowie alle hier nicht aufgeführten Befehle kannst du im Texteditor als eigene Zeile eintragen.
+  en: The commands are run at every server start. You can add commands without a value such as Cheats or PvE and all commands that are not listed here as a line of their own in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: Name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+        default: Unturned
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Verwende kein Passwort, das du auch woanders nutzt.
+          en: The password needed to join the server. Do not use a password that you also use elsewhere.
+        type: HIDDENSTRING
+      - key: MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '8'
+        validation: { integer: true, min: 1, max: 200 }
+      - key: Queue_Size
+        name: { de: Größe der Warteschlange, en: Queue size }
+        description:
+          de: Wie viele Spieler höchstens in der Warteschlange auf einen freien Platz warten können.
+          en: How many players at most can wait in the queue for a free slot.
+        type: NUMBER
+        validation: { integer: true, min: 0, max: 64 }
+      - key: Welcome
+        name: { de: Begrüßungsnachricht, en: Welcome message }
+        description:
+          de: Die Nachricht, die Spielern nach dem Beitritt im Chat angezeigt wird.
+          en: The message shown to players in the chat after they join.
+        type: STRING
+      - key: Owner
+        name: { de: Besitzer, en: Owner }
+        description:
+          de: Die SteamID64 des Besitzers des Servers. Der Besitzer hat Administratorrechte.
+          en: The SteamID64 of the owner of the server. The owner has administrator privileges.
+        type: STRING
+        validation: { pattern: '[0-9]{17}' }
+  - name: { de: Spiel, en: Gameplay }
+    fields:
+      - key: Map
+        name: { de: Karte, en: Map }
+        description:
+          de: Die Karte, die beim Start geladen wird, z. B. PEI, Washington, Yukon, Russia oder Germany. Groß- und Kleinschreibung beachten.
+          en: The map that is loaded at start, e.g. PEI, Washington, Yukon, Russia or Germany. The name is case-sensitive.
+        type: STRING
+        default: PEI
+      - key: Mode
+        name: { de: Schwierigkeit, en: Difficulty }
+        description:
+          de: Die Schwierigkeit des Servers.
+          en: The difficulty of the server.
+        type: STRINGENUM
+        default: Normal
+        values:
+          - value: Easy
+            label: { de: Leicht, en: Easy }
+          - value: Normal
+            label: Normal
+          - value: Hard
+            label: { de: Schwer, en: Hard }
+      - key: Perspective
+        name: { de: Perspektive, en: Perspective }
+        description:
+          de: Welche Kameraperspektiven die Spieler verwenden können.
+          en: Which camera perspectives the players can use.
+        type: STRINGENUM
+        values:
+          - value: Both
+            label: { de: Erste und dritte Person, en: First and third person }
+          - value: First
+            label: { de: Nur erste Person, en: First person only }
+          - value: Third
+            label: { de: Nur dritte Person, en: Third person only }
+          - value: Vehicle
+            label: { de: Dritte Person nur in Fahrzeugen, en: Third person in vehicles only }
+      - key: Cycle
+        name: { de: Länge eines Tages, en: Day length }
+        description:
+          de: Die Länge eines Tag-Nacht-Zyklus in Sekunden.
+          en: The length of a day/night cycle in seconds.
+        type: NUMBER
+        default: '3600'
+        validation: { integer: true }
+      - key: Loadout
+        name: { de: Startausrüstung, en: Loadout }
+        description:
+          de: 'Die Gegenstände, die Spieler beim Spawnen erhalten, im Format Skillset-ID/Item-ID/Item-ID. Die Skillset-ID 255 gilt für alle Skillsets.'
+          en: 'The items players get when they spawn, in the format skillset ID/item ID/item ID. The skillset ID 255 applies to all skillsets.'
+        type: STRING
+      - key: Votify
+        name: { de: Abstimmungen, en: Voting }
+        description:
+          de: 'Die Einstellungen für Abstimmungen im Format Erlaubt (Y/N)/Wartezeit nach Erfolg/Wartezeit nach Fehlschlag/Dauer/Anteil/Mindestspieler. Ohne diesen Befehl sind Abstimmungen deaktiviert.'
+          en: 'The voting options in the format allowed (Y/N)/pass cooldown/fail cooldown/duration/percentage/players. Without this command voting is disabled.'
+        type: STRING
+  - name: { de: Chat und Protokoll, en: Chat and log }
+    fields:
+      - key: Chatrate
+        name: { de: Chat-Wartezeit, en: Chat cooldown }
+        description:
+          de: Wie viele Sekunden ein Spieler zwischen zwei Chatnachrichten warten muss.
+          en: How many seconds a player has to wait between two chat messages.
+        type: NUMBER
+        default: '0.25'
+        validation: { min: 0, max: 60 }
+      - key: Log
+        name: { de: Konsolenprotokoll, en: Console log }
+        description:
+          de: 'Was in der Konsole protokolliert wird, im Format Chat/Beitritte/Tode/Anticheat mit jeweils Y oder N, z. B. Y/Y/N/N.'
+          en: 'What is logged to the console, in the format chat/joins/deaths/anticheat with Y or N each, e.g. Y/Y/N/N.'
+        type: STRING
+        default: N/N/N/N
+        validation: { pattern: '[YN]/[YN]/[YN]/[YN]' }
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: Port
+        name: Port
+        description:
+          de: Der erste der beiden aufeinanderfolgenden Ports, die der Server verwendet.
+          en: The first of the two consecutive ports the server uses.
+        type: NUMBER
+        default: '27015'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: Timeout
+        name: { de: Max. Ping, en: Max ping }
+        description:
+          de: Ab welchem Ping in Millisekunden ein Spieler vom Server geworfen wird.
+          en: The ping in milliseconds above which a player is kicked from the server.
+        type: NUMBER
+        default: '750'
+        validation: { integer: true, min: 50, max: 10000 }
+      - key: GSLT
+        name: Game Server Login Token
+        description:
+          de: Der Game Server Login Token deines Steam Accounts. Internet-Server benötigen ihn.
+          en: The game server login token of your Steam account. Internet servers need it.
+        type: HIDDENSTRING

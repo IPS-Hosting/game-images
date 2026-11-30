@@ -167,7 +167,7 @@ settings:
     category: world
     values:
       - { value: Continue, label: { de: Fortsetzen, en: Continue } }
-      - { value: Overwrite, label: { de: Neu beginnen (überschreibt den Slot), en: Start over (overwrites the slot) } }
+      - { value: New, label: { de: Neu beginnen (überschreibt den Slot), en: Start over (overwrites the slot) } }
   - key: saveSlot
     name: { de: Speicherplatz, en: Save slot }
     description:

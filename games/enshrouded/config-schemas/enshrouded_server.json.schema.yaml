@@ -1,0 +1,584 @@
+# Keys of the Enshrouded enshrouded_server.json. Defaults are those of the file the server creates on its
+# first start. User groups are addressed by their position: 0 = Admin, 1 = Friend, 2 = Guest.
+apiVersion: 1
+path: enshrouded_server.json
+format: json
+name: enshrouded_server.json
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Die Werte unter Spieleinstellungen gelten nur, wenn als Schwierigkeit "Custom" gewählt ist. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. The values under game settings only apply when the difficulty preset is "Custom". You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+        default: 'Enshrouded Server'
+      - key: slotCount
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können. Jeder Spieler erhöht die Last des Servers.
+          en: How many players can play on the server at the same time. Every player increases the load of the server.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true, min: 1, max: 16 }
+      - key: gameSettingsPreset
+        name: { de: Schwierigkeit, en: Difficulty preset }
+        description:
+          de: Die Voreinstellung für die Schwierigkeit. Nur mit "Custom" gelten die einzelnen Spieleinstellungen.
+          en: The difficulty preset. The individual game settings only apply with "Custom".
+        type: STRINGENUM
+        default: 'Default'
+        values:
+          - value: 'Default'
+            label: { de: Standard, en: Default }
+          - value: 'Relaxed'
+            label: { de: Entspannt, en: Relaxed }
+          - value: 'Hard'
+            label: { de: Schwer, en: Hard }
+          - value: 'Survival'
+            label: Survival
+          - value: 'Custom'
+            label: { de: Benutzerdefiniert, en: Custom }
+      - key: enableTextChat
+        name: { de: Textchat, en: Text chat }
+        description:
+          de: Ob der Textchat auf dem Server verfügbar ist.
+          en: Whether text chat is available on the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: enableVoiceChat
+        name: { de: Sprachchat, en: Voice chat }
+        description:
+          de: Ob der Sprachchat auf dem Server verfügbar ist.
+          en: Whether voice chat is available on the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: voiceChatMode
+        name: { de: Sprachchat-Modus, en: Voice chat mode }
+        description:
+          de: Ob Spieler nur andere Spieler in der Nähe oder alle Spieler auf dem Server hören.
+          en: Whether players hear only nearby players or all players on the server.
+        type: STRINGENUM
+        default: 'Proximity'
+        values:
+          - value: 'Proximity'
+            label: { de: In der Nähe, en: Proximity }
+          - value: 'Global'
+            label: Global
+  - name: { de: Netzwerk und Verzeichnisse, en: Network and directories }
+    fields:
+      - key: ip
+        name: { de: IP-Adresse, en: IP address }
+        description:
+          de: Die IP-Adresse, an die sich der Server bindet.
+          en: The IP address the server binds to.
+        type: STRING
+        default: '0.0.0.0'
+      - key: queryPort
+        name: { de: Query-Port, en: Query port }
+        description:
+          de: Der Port, über den der Server in der Serverliste gefunden und abgefragt wird.
+          en: The port used to find and query the server in the server list.
+        type: NUMBER
+        default: '15637'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: saveDirectory
+        name: { de: Spielstand-Verzeichnis, en: Save directory }
+        description:
+          de: Das Verzeichnis, in dem die Welt gespeichert wird.
+          en: The directory the world is saved in.
+        type: STRING
+        default: './savegame'
+      - key: logDirectory
+        name: { de: Log-Verzeichnis, en: Log directory }
+        description:
+          de: Das Verzeichnis, in dem die Logdateien gespeichert werden.
+          en: The directory the log files are stored in.
+        type: STRING
+        default: './logs'
+  - name: { de: Benutzergruppe Admin, en: User group Admin }
+    fields:
+      - key: userGroups.0.password
+        name: { de: Passwort, en: Password }
+        description:
+          de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.
+          en: Players who join the server with this password get the permissions of this group.
+        type: HIDDENSTRING
+      - key: userGroups.0.canKickBan
+        name: { de: Kicken und Bannen, en: Kick and ban }
+        description:
+          de: Ob Spieler dieser Gruppe andere Spieler kicken und bannen können.
+          en: Whether players of this group can kick and ban other players.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.0.canAccessInventories
+        name: { de: Truhen benutzen, en: Access inventories }
+        description:
+          de: Ob Spieler dieser Gruppe Truhen und andere Behälter benutzen können.
+          en: Whether players of this group can use chests and other containers.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.0.canEditBase
+        name: { de: Basen bearbeiten, en: Edit bases }
+        description:
+          de: Ob Spieler dieser Gruppe in Basen bauen, abbauen und das Gelände verändern können.
+          en: Whether players of this group can build, remove and terraform inside bases.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.0.canExtendBase
+        name: { de: Basen erweitern, en: Extend bases }
+        description:
+          de: Ob Spieler dieser Gruppe Flammenaltäre platzieren, verbessern und entfernen können.
+          en: Whether players of this group can place, upgrade and remove Flame Altars.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.0.reservedSlots
+        name: { de: Reservierte Slots, en: Reserved slots }
+        description:
+          de: Wie viele Spielerplätze für diese Gruppe freigehalten werden. Für Spieler anderer Gruppen gilt der Server dann früher als voll.
+          en: How many player slots are kept free for this group. For players of other groups the server then counts as full earlier.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: Benutzergruppe Friend, en: User group Friend }
+    fields:
+      - key: userGroups.1.password
+        name: { de: Passwort, en: Password }
+        description:
+          de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.
+          en: Players who join the server with this password get the permissions of this group.
+        type: HIDDENSTRING
+      - key: userGroups.1.canKickBan
+        name: { de: Kicken und Bannen, en: Kick and ban }
+        description:
+          de: Ob Spieler dieser Gruppe andere Spieler kicken und bannen können.
+          en: Whether players of this group can kick and ban other players.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.1.canAccessInventories
+        name: { de: Truhen benutzen, en: Access inventories }
+        description:
+          de: Ob Spieler dieser Gruppe Truhen und andere Behälter benutzen können.
+          en: Whether players of this group can use chests and other containers.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.1.canEditBase
+        name: { de: Basen bearbeiten, en: Edit bases }
+        description:
+          de: Ob Spieler dieser Gruppe in Basen bauen, abbauen und das Gelände verändern können.
+          en: Whether players of this group can build, remove and terraform inside bases.
+        type: BOOLEAN
+        default: 'true'
+      - key: userGroups.1.canExtendBase
+        name: { de: Basen erweitern, en: Extend bases }
+        description:
+          de: Ob Spieler dieser Gruppe Flammenaltäre platzieren, verbessern und entfernen können.
+          en: Whether players of this group can place, upgrade and remove Flame Altars.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.1.reservedSlots
+        name: { de: Reservierte Slots, en: Reserved slots }
+        description:
+          de: Wie viele Spielerplätze für diese Gruppe freigehalten werden. Für Spieler anderer Gruppen gilt der Server dann früher als voll.
+          en: How many player slots are kept free for this group. For players of other groups the server then counts as full earlier.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: Benutzergruppe Gast, en: User group Guest }
+    fields:
+      - key: userGroups.2.password
+        name: { de: Passwort, en: Password }
+        description:
+          de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.
+          en: Players who join the server with this password get the permissions of this group.
+        type: HIDDENSTRING
+      - key: userGroups.2.canKickBan
+        name: { de: Kicken und Bannen, en: Kick and ban }
+        description:
+          de: Ob Spieler dieser Gruppe andere Spieler kicken und bannen können.
+          en: Whether players of this group can kick and ban other players.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.2.canAccessInventories
+        name: { de: Truhen benutzen, en: Access inventories }
+        description:
+          de: Ob Spieler dieser Gruppe Truhen und andere Behälter benutzen können.
+          en: Whether players of this group can use chests and other containers.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.2.canEditBase
+        name: { de: Basen bearbeiten, en: Edit bases }
+        description:
+          de: Ob Spieler dieser Gruppe in Basen bauen, abbauen und das Gelände verändern können.
+          en: Whether players of this group can build, remove and terraform inside bases.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.2.canExtendBase
+        name: { de: Basen erweitern, en: Extend bases }
+        description:
+          de: Ob Spieler dieser Gruppe Flammenaltäre platzieren, verbessern und entfernen können.
+          en: Whether players of this group can place, upgrade and remove Flame Altars.
+        type: BOOLEAN
+        default: 'false'
+      - key: userGroups.2.reservedSlots
+        name: { de: Reservierte Slots, en: Reserved slots }
+        description:
+          de: Wie viele Spielerplätze für diese Gruppe freigehalten werden. Für Spieler anderer Gruppen gilt der Server dann früher als voll.
+          en: How many player slots are kept free for this group. For players of other groups the server then counts as full earlier.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: 'Spieleinstellungen: Spieler', en: 'Game settings: players' }
+    fields:
+      - key: gameSettings.playerHealthFactor
+        name: { de: Leben, en: Health }
+        description:
+          de: Faktor für die maximale Lebensenergie der Spieler.
+          en: Factor for the maximum health of players.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 4 }
+      - key: gameSettings.playerManaFactor
+        name: { de: Mana, en: Mana }
+        description:
+          de: Faktor für das maximale Mana der Spieler.
+          en: Factor for the maximum mana of players.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 4 }
+      - key: gameSettings.playerStaminaFactor
+        name: { de: Ausdauer, en: Stamina }
+        description:
+          de: Faktor für die maximale Ausdauer der Spieler.
+          en: Factor for the maximum stamina of players.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 4 }
+      - key: gameSettings.playerBodyHeatFactor
+        name: { de: Körperwärme, en: Body heat }
+        description:
+          de: Faktor für die Körperwärme der Spieler. Je höher der Wert, desto länger halten sie es in sehr kalten Gebieten aus. Erlaubt sind 0.5, 1, 1.5 und 2.
+          en: Factor for the body heat of players. The higher the value, the longer they can stay in very cold areas. Allowed are 0.5, 1, 1.5 and 2.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.playerDivingTimeFactor
+        name: { de: Tauchzeit, en: Diving time }
+        description:
+          de: Faktor für den Sauerstoffvorrat der Spieler und damit die Zeit unter Wasser.
+          en: Factor for the oxygen supply of players and therefore the time under water.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.shroudTimeFactor
+        name: { de: Zeit im Miasma, en: Shroud time }
+        description:
+          de: Faktor dafür, wie lange Spieler im Miasma bleiben können.
+          en: Factor for how long players can stay inside the Shroud.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.enableDurability
+        name: { de: Haltbarkeit, en: Durability }
+        description:
+          de: Ob Waffen sich abnutzen und kaputtgehen können.
+          en: Whether weapons wear out and can break.
+        type: BOOLEAN
+        default: 'true'
+      - key: gameSettings.enableStarvingDebuff
+        name: { de: Hunger und Verhungern, en: Hunger and starvation }
+        description:
+          de: Ob Spieler hungern können. Beim Verhungern verlieren sie regelmäßig Leben, bis sie etwas essen oder trinken.
+          en: Whether players can starve. While starving they lose health periodically until they eat or drink.
+        type: BOOLEAN
+        default: 'false'
+      - key: gameSettings.foodBuffDurationFactor
+        name: { de: Dauer von Nahrungseffekten, en: Food buff duration }
+        description:
+          de: Faktor für die Dauer der Effekte von Nahrung.
+          en: Factor for the duration of food buffs.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.fromHungerToStarving
+        name: { de: Dauer des Hungers, en: Hungry state duration }
+        description:
+          de: Wie lange Spieler hungrig sind, bevor sie verhungern, in Nanosekunden. 600000000000 entspricht 10 Minuten. Erlaubt sind 5 bis 20 Minuten.
+          en: How long players are hungry before they start starving, in nanoseconds. 600000000000 equals 10 minutes. Allowed are 5 to 20 minutes.
+        type: NUMBER
+        default: '600000000000'
+        validation: { integer: true, min: 300000000000, max: 1200000000000 }
+      - key: gameSettings.enableGliderTurbulences
+        name: { de: Turbulenzen beim Gleiten, en: Glider turbulences }
+        description:
+          de: Ob der Gleiter von Luftturbulenzen beeinflusst wird.
+          en: Whether the glider is affected by air turbulences.
+        type: BOOLEAN
+        default: 'true'
+      - key: gameSettings.tombstoneMode
+        name: { de: Grabstein-Modus, en: Tombstone mode }
+        description:
+          de: Was Spieler beim Tod aus ihrem Rucksack verlieren. Verlorene Gegenstände liegen im Grabstein und können dort wieder abgeholt werden.
+          en: What players lose from their backpack when they die. Lost items are stored in a tombstone and can be recovered there.
+        type: STRINGENUM
+        default: 'AddBackpackMaterials'
+        values:
+          - value: 'AddBackpackMaterials'
+            label: { de: Nur Materialien, en: Materials only }
+          - value: 'Everything'
+            label: { de: Alles, en: Everything }
+          - value: 'NoTombstone'
+            label: { de: Nichts, en: Nothing }
+      - key: gameSettings.curseModifier
+        name: { de: Miasma-Fluch, en: Shroud curse }
+        description:
+          de: Wie wahrscheinlich Spieler bei Angriffen bestimmter Gegner den Miasma-Fluch erhalten.
+          en: How likely players receive the Shroud curse when attacked by certain enemies.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Easy'
+            label: { de: 'Aus', en: 'Off' }
+          - value: 'Normal'
+            label: { de: Normal, en: Normal }
+          - value: 'Hard'
+            label: { de: Doppelte Wahrscheinlichkeit, en: Double chance }
+  - name: { de: 'Spieleinstellungen: Welt und Fortschritt', en: 'Game settings: world and progress' }
+    fields:
+      - key: gameSettings.dayTimeDuration
+        name: { de: Länge des Tages, en: Daytime duration }
+        description:
+          de: Die Länge des Tages in Nanosekunden. 1800000000000 entspricht 30 Minuten. Erlaubt sind 2 bis 60 Minuten.
+          en: The length of the day in nanoseconds. 1800000000000 equals 30 minutes. Allowed are 2 to 60 minutes.
+        type: NUMBER
+        default: '1800000000000'
+        validation: { integer: true, min: 120000000000, max: 3600000000000 }
+      - key: gameSettings.nightTimeDuration
+        name: { de: Länge der Nacht, en: Nighttime duration }
+        description:
+          de: Die Länge der Nacht in Nanosekunden. 720000000000 entspricht 12 Minuten. Erlaubt sind 2 bis 60 Minuten.
+          en: The length of the night in nanoseconds. 720000000000 equals 12 minutes. Allowed are 2 to 60 minutes.
+        type: NUMBER
+        default: '720000000000'
+        validation: { integer: true, min: 120000000000, max: 3600000000000 }
+      - key: gameSettings.weatherFrequency
+        name: { de: Wetterereignisse, en: Weather frequency }
+        description:
+          de: Wie oft neue Wetterereignisse in der Welt auftreten.
+          en: How often new weather phenomena appear in the world.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Disabled'
+            label: { de: Deaktiviert, en: Disabled }
+          - value: 'Rare'
+            label: { de: Selten, en: Rare }
+          - value: 'Normal'
+            label: { de: Normal, en: Normal }
+          - value: 'Often'
+            label: { de: Häufig, en: Often }
+      - key: gameSettings.fishingDifficulty
+        name: { de: Angel-Schwierigkeit, en: Fishing difficulty }
+        description:
+          de: Wie stark die Fische beim Angeln sind. Je stärker ein Fisch ist, desto länger dauert das Angeln.
+          en: How strong fish are while fishing. The stronger a fish is, the longer fishing takes.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'VeryEasy'
+            label: { de: Sehr leicht, en: Very easy }
+          - value: 'Easy'
+            label: { de: Leicht, en: Easy }
+          - value: 'Normal'
+            label: { de: Normal, en: Normal }
+          - value: 'Hard'
+            label: { de: Schwer, en: Hard }
+          - value: 'VeryHard'
+            label: { de: Sehr schwer, en: Very hard }
+      - key: gameSettings.miningDamageFactor
+        name: { de: Abbau-Effektivität, en: Mining effectiveness }
+        description:
+          de: Faktor für den Schaden beim Abbauen. Ein höherer Wert verändert das Gelände stärker und bringt mehr Ressourcen pro Schlag.
+          en: Factor for mining damage. A higher value terraforms more and yields more resources per hit.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.plantGrowthSpeedFactor
+        name: { de: Pflanzenwachstum, en: Plant growth speed }
+        description:
+          de: Faktor für die Wachstumsgeschwindigkeit von Pflanzen.
+          en: Factor for the growth speed of plants.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+      - key: gameSettings.resourceDropStackAmountFactor
+        name: { de: Ressourcen-Ausbeute, en: Resource gain }
+        description:
+          de: Faktor für die Menge an Materialien pro Stapel in Truhen und bei besiegten Gegnern.
+          en: Factor for the amount of materials per loot stack in chests and from defeated enemies.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+      - key: gameSettings.factoryProductionSpeedFactor
+        name: { de: Werkstatt-Effektivität, en: Workstation effectiveness }
+        description:
+          de: Faktor für die Produktionszeit von Gegenständen in Werkstätten.
+          en: Factor for the production time of workshop items.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+      - key: gameSettings.perkUpgradeRecyclingFactor
+        name: { de: Runen beim Zerlegen, en: Weapon recycling yield }
+        description:
+          de: Welcher Anteil der Runen beim Zerlegen verbesserter Waffen zurückgegeben wird.
+          en: The share of Runes that is returned when salvaging upgraded weapons.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0, max: 1 }
+      - key: gameSettings.perkCostFactor
+        name: { de: Kosten für Waffenverbesserungen, en: Weapon upgrading costs }
+        description:
+          de: Faktor für die Menge an Runen, die das Verbessern von Waffen kostet.
+          en: Factor for the amount of Runes required for upgrading weapons.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+      - key: gameSettings.experienceCombatFactor
+        name: { de: Kampf-Erfahrung, en: Combat experience }
+        description:
+          de: Faktor für die Erfahrung, die Spieler im Kampf erhalten.
+          en: Factor for the experience players receive through combat.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+      - key: gameSettings.experienceMiningFactor
+        name: { de: Abbau-Erfahrung, en: Mining experience }
+        description:
+          de: Faktor für die Erfahrung, die Spieler beim Abbauen von Ressourcen erhalten.
+          en: Factor for the experience players receive by mining resources.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0, max: 2 }
+      - key: gameSettings.experienceExplorationQuestsFactor
+        name: { de: Erkundungs- und Quest-Erfahrung, en: Exploration and quest experience }
+        description:
+          de: Faktor für die Erfahrung, die Spieler durch Erkunden und abgeschlossene Quests erhalten.
+          en: Factor for the experience players receive by exploring and completing quests.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 2 }
+  - name: { de: 'Spieleinstellungen: Gegner', en: 'Game settings: enemies' }
+    fields:
+      - key: gameSettings.randomSpawnerAmount
+        name: { de: Anzahl der Gegner, en: Enemy amount }
+        description:
+          de: Wie viele Gegner es in der Welt gibt.
+          en: The amount of enemies in the world.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Few'
+            label: { de: Wenige, en: Few }
+          - value: 'Normal'
+            label: { de: Normal, en: Normal }
+          - value: 'Many'
+            label: { de: Viele, en: Many }
+          - value: 'Extreme'
+            label: { de: Extrem, en: Extreme }
+      - key: gameSettings.aggroPoolAmount
+        name: { de: Gleichzeitige Angreifer, en: Simultaneous attackers }
+        description:
+          de: Wie viele Gegner gleichzeitig angreifen dürfen.
+          en: How many enemies are allowed to attack at the same time.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Few'
+            label: { de: Wenige, en: Few }
+          - value: 'Normal'
+            label: { de: Normal, en: Normal }
+          - value: 'Many'
+            label: { de: Viele, en: Many }
+          - value: 'Extreme'
+            label: { de: Extrem, en: Extreme }
+      - key: gameSettings.enemyDamageFactor
+        name: { de: Gegnerschaden, en: Enemy damage }
+        description:
+          de: Faktor für den Schaden aller Gegner außer Bossen.
+          en: Factor for the damage of all enemies except bosses.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 5 }
+      - key: gameSettings.enemyHealthFactor
+        name: { de: Gegnerleben, en: Enemy health }
+        description:
+          de: Faktor für die Lebensenergie aller Gegner außer Bossen.
+          en: Factor for the health of all enemies except bosses.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 4 }
+      - key: gameSettings.enemyStaminaFactor
+        name: { de: Ausdauer der Gegner, en: Enemy stamina }
+        description:
+          de: Faktor für die Ausdauer aller Gegner außer Bossen. Mit einem höheren Wert dauert es länger, Gegner zu betäuben.
+          en: Factor for the stamina of all enemies except bosses. With a higher value it takes longer to stun enemies.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.enemyPerceptionRangeFactor
+        name: { de: Wahrnehmung der Gegner, en: Enemy perception }
+        description:
+          de: Faktor dafür, wie weit Gegner außer Bossen Spieler sehen und hören können.
+          en: Factor for how far enemies except bosses can see and hear players.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.5, max: 2 }
+      - key: gameSettings.threatBonus
+        name: { de: Angriffshäufigkeit der Gegner, en: Enemy attack frequency }
+        description:
+          de: Faktor dafür, wie häufig Gegner außer Bossen angreifen.
+          en: Factor for how often enemies except bosses attack.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.25, max: 4 }
+      - key: gameSettings.pacifyAllEnemies
+        name: { de: Friedliche Gegner, en: Pacified enemies }
+        description:
+          de: Ob Gegner außer Bossen Spieler erst angreifen, wenn sie selbst angegriffen werden.
+          en: Whether enemies except bosses only attack players after being attacked themselves.
+        type: BOOLEAN
+        default: 'false'
+      - key: gameSettings.bossDamageFactor
+        name: { de: Boss-Schaden, en: Boss damage }
+        description:
+          de: Faktor für den Schaden von Boss-Angriffen.
+          en: Factor for the damage of boss attacks.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.2, max: 5 }
+      - key: gameSettings.bossHealthFactor
+        name: { de: Boss-Leben, en: Boss health }
+        description:
+          de: Faktor für die Lebensenergie von Bossen.
+          en: Factor for the health of bosses.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0.2, max: 5 }
+      - key: gameSettings.tamingStartleRepercussion
+        name: { de: Aufgeschreckte Tiere beim Zähmen, en: Taming startle repercussion }
+        description:
+          de: Was mit dem Fortschritt beim Zähmen passiert, wenn ein Spieler das Tier aufschreckt.
+          en: What happens to the taming progress when a player startles the animal.
+        type: STRINGENUM
+        default: 'LoseSomeProgress'
+        values:
+          - value: 'KeepProgress'
+            label: { de: Fortschritt behalten, en: Keep progress }
+          - value: 'LoseSomeProgress'
+            label: { de: Etwas Fortschritt verlieren, en: Lose some progress }
+          - value: 'LoseAllProgress'
+            label: { de: Gesamten Fortschritt verlieren, en: Lose all progress }

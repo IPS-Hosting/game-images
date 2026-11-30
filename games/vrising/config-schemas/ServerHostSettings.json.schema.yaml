@@ -1,0 +1,206 @@
+# Keys of the V Rising ServerHostSettings.json in the Settings folder of the persistent data path.
+# Defaults are those of the ServerHostSettings.json that ships with the server (1.1). The ports and the
+# bind address are always set on the command line and are left out.
+apiVersion: 1
+path: data/Settings/ServerHostSettings.json
+format: json
+name: ServerHostSettings.json
+description:
+  de: Einstellungen für den Betrieb des Servers. Änderungen werden nach einem Neustart des Servers übernommen. Servername, Spielstand, maximale Spieler und Admin-Plätze aus den Server-Einstellungen im Panel haben Vorrang vor dieser Datei, wenn sie dort gesetzt sind.
+  en: Settings for hosting the server. Changes take effect after a server restart. Server name, save name, max players and admin slots from the server settings in the panel win over this file when they are set there.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: Name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+        default: 'V Rising Server'
+      - key: Description
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Eine kurze Beschreibung deines Servers. Sie wird in den Details der Serverliste und beim Verbinden im Chat angezeigt.
+          en: A short description of your server. It is shown in the details panel of the server list and in chat when connecting.
+        type: STRING
+        default: ''
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: MaxConnectedUsers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '40'
+        validation: { integer: true, min: 1, max: 128 }
+      - key: MaxConnectedAdmins
+        name: { de: Zusätzliche Admin-Plätze, en: Admin slots }
+        description:
+          de: Wie viele Admins auch dann beitreten können, wenn der Server voll ist.
+          en: How many admins can join even when the server is full.
+        type: NUMBER
+        default: '4'
+        validation: { integer: true, min: 0 }
+      - key: GameSettingsPreset
+        name: { de: Voreinstellung der Spieleinstellungen, en: Game settings preset }
+        description:
+          de: Der Name einer Voreinstellung aus dem Ordner VRisingServer_Data/StreamingAssets/GameSettingPresets, z. B. StandardPvP. Leerlassen, um die ServerGameSettings.json zu verwenden.
+          en: The name of a preset from the folder VRisingServer_Data/StreamingAssets/GameSettingPresets, e.g. StandardPvP. Leave empty to use the ServerGameSettings.json.
+        type: STRING
+        default: ''
+      - key: GameDifficultyPreset
+        name: { de: Voreinstellung der Schwierigkeit, en: Game difficulty preset }
+        description:
+          de: Der Name einer Voreinstellung aus dem Ordner VRisingServer_Data/StreamingAssets/GameDifficultyPresets, z. B. Difficulty_Easy, Difficulty_Normal oder Difficulty_Brutal.
+          en: The name of a preset from the folder VRisingServer_Data/StreamingAssets/GameDifficultyPresets, e.g. Difficulty_Easy, Difficulty_Normal or Difficulty_Brutal.
+        type: STRING
+        default: ''
+  - name: { de: Serverliste, en: Server list }
+    fields:
+      - key: ListOnSteam
+        name: { de: In Steam-Serverliste anzeigen, en: List on Steam }
+        description:
+          de: Ob der Server in der Steam Serverliste eingetragen wird.
+          en: Whether the server is registered in the Steam server list.
+        type: BOOLEAN
+        default: 'false'
+      - key: ListOnEOS
+        name: { de: In EOS-Serverliste anzeigen, en: List on EOS }
+        description:
+          de: Ob der Server in der EOS Serverliste eingetragen wird. Das Spiel sucht standardmäßig dort nach Servern.
+          en: Whether the server is registered in the EOS server list. The game looks for servers there by default.
+        type: BOOLEAN
+        default: 'false'
+      - key: HideIPAddress
+        name: { de: IP-Adresse verbergen, en: Hide IP address }
+        description:
+          de: Ob die IP-Adresse in der EOS Serverliste verborgen wird. Spieler verbinden sich dann über Relay-Server.
+          en: Whether the IP address is hidden in the EOS server list. Players then connect through relay servers.
+        type: BOOLEAN
+      - key: Secure
+        name: VAC
+        description:
+          de: Ob der VAC-Schutz aktiv ist. Spieler mit VAC-Bann können dem Server dann nicht beitreten.
+          en: Whether VAC protection is enabled. VAC banned players then cannot join the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: LanMode
+        name: { de: LAN-Modus, en: LAN mode }
+        description:
+          de: Ob der Server im LAN-Modus läuft.
+          en: Whether the server runs in LAN mode.
+        type: BOOLEAN
+  - name: { de: Spielstand, en: Saves }
+    fields:
+      - key: SaveName
+        name: { de: Spielstand, en: Save name }
+        description:
+          de: Der Name des Spielstands. Muss ein gültiger Verzeichnisname sein.
+          en: The name of the save. Must be a valid directory name.
+        type: STRING
+        default: 'world1'
+      - key: AutoSaveInterval
+        name: { de: Autosave-Intervall, en: Autosave interval }
+        description:
+          de: In welchem Abstand in Sekunden der Server automatisch speichert.
+          en: The interval in seconds between automatic saves.
+        type: NUMBER
+        default: '120'
+        validation: { integer: true, min: 1 }
+      - key: AutoSaveCount
+        name: { de: Anzahl Autosaves, en: Autosave count }
+        description:
+          de: Wie viele automatische Spielstände insgesamt aufbewahrt werden.
+          en: The total number of automatic saves to keep.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true, min: 1 }
+      - key: AutoSaveSmartKeep
+        name: { de: Autosaves über längere Zeit behalten, en: Autosave smart keep }
+        description:
+          de: Legt fest, welche Spielstände über längere Zeit aufbewahrt werden. Format A:B:C, mehrere Einträge mit Komma getrennt. A ist der Zeitraum in Minuten, B die Anzahl der neuesten und C die Anzahl der ältesten Spielstände, die in diesem Zeitraum behalten werden.
+          en: Decides which saves are kept over time. Format A:B:C, several entries separated by commas. A is the time frame in minutes, B the number of newest and C the number of oldest saves to keep within that time frame.
+        type: STRING
+      - key: CompressSaveFiles
+        name: { de: Spielstände komprimieren, en: Compress save files }
+        description:
+          de: Ob Spielstände komprimiert gespeichert werden.
+          en: Whether save files are stored compressed.
+        type: BOOLEAN
+        default: 'true'
+      - key: ResetDaysInterval
+        name: { de: Tage zwischen Resets, en: Days between resets }
+        description:
+          de: Nach wie vielen Tagen der Server beim Start automatisch mit einem neuen Spielstand beginnt. Der alte Spielstand wird gesichert. 0 deaktiviert den automatischen Reset.
+          en: After how many days the server automatically starts a new save when it starts. The previous save is backed up. 0 disables the scheduled reset.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: DayOfReset
+        name: { de: Wochentag des Resets, en: Day of reset }
+        description:
+          de: An welchem Wochentag der automatische Reset stattfindet, sobald die Tage zwischen den Resets vergangen sind.
+          en: The weekday on which the scheduled reset happens once the days between resets have passed.
+        type: STRINGENUM
+        default: 'Any'
+        values:
+          - value: 'Any'
+            label: { de: Beliebig, en: Any }
+          - value: 'Monday'
+            label: { de: Montag, en: Monday }
+          - value: 'Tuesday'
+            label: { de: Dienstag, en: Tuesday }
+          - value: 'Wednesday'
+            label: { de: Mittwoch, en: Wednesday }
+          - value: 'Thursday'
+            label: { de: Donnerstag, en: Thursday }
+          - value: 'Friday'
+            label: { de: Freitag, en: Friday }
+          - value: 'Saturday'
+            label: { de: Samstag, en: Saturday }
+          - value: 'Sunday'
+            label: { de: Sonntag, en: Sunday }
+  - name: { de: Leistung und Verbindung, en: Performance and connection }
+    fields:
+      - key: ServerFps
+        name: { de: Server-FPS, en: Server FPS }
+        description:
+          de: Die FPS, mit denen der Server läuft.
+          en: The target FPS of the server.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 1 }
+      - key: LowerFPSWhenEmpty
+        name: { de: Weniger FPS ohne Spieler, en: Lower FPS when empty }
+        description:
+          de: Ob der Server mit weniger FPS läuft, solange kein Spieler verbunden ist.
+          en: Whether the server runs at a lower frame rate while no player is connected.
+        type: BOOLEAN
+      - key: LowerFPSWhenEmptyValue
+        name: { de: FPS ohne Spieler, en: FPS when empty }
+        description:
+          de: Die FPS, mit denen der Server läuft, solange kein Spieler verbunden ist.
+          en: The target FPS of the server while no player is connected.
+        type: NUMBER
+        validation: { integer: true, min: 1 }
+      - key: SafeReconnectTime
+        name: { de: Zeit für Wiederverbindung, en: Safe reconnect time }
+        description:
+          de: Wie lange in Sekunden ein Platz für kürzlich getrennte Spieler freigehalten wird.
+          en: How long in seconds a slot is kept for recently disconnected players.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: SafeReconnectSlots
+        name: { de: Plätze für Wiederverbindung, en: Safe reconnect slots }
+        description:
+          de: Wie viele Plätze für kürzlich getrennte Spieler freigehalten werden, damit sie wieder beitreten können, bevor der Server voll ist.
+          en: How many slots are kept for recently disconnected players, so they can rejoin before the server fills up.
+        type: NUMBER
+        validation: { integer: true, min: 0 }

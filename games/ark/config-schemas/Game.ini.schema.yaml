@@ -1,0 +1,442 @@
+# Keys of the ARK: Survival Evolved Game.ini of a dedicated server. Keys and defaults are those of the
+# official wiki (ark.wiki.gg, Server configuration). Options that occur several times or carry lists
+# (engram, level and spawn overrides) are not described here.
+apiVersion: 1
+path: ShooterGame/Saved/Config/LinuxServer/Game.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: Game.ini
+description:
+  de: Erweiterte Spielregeln. Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Advanced game rules. Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Zucht, en: Breeding }
+    fields:
+      - key: /script/shootergame.shootergamemode.MatingIntervalMultiplier
+        name: { de: Paarungsintervall, en: Mating interval }
+        description:
+          de: Multiplikator für die Wartezeit zwischen zwei Paarungen. Ein niedrigerer Wert verkürzt die Wartezeit.
+          en: Multiplier for the waiting time between two matings. A lower value shortens the waiting time.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.MatingSpeedMultiplier
+        name: { de: Paarungsgeschwindigkeit, en: Mating speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der sich Kreaturen paaren.
+          en: Multiplier for the speed at which creatures mate.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.EggHatchSpeedMultiplier
+        name: { de: Brutgeschwindigkeit, en: Egg hatch speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der Eier ausgebrütet werden. Ein höherer Wert verkürzt die Brutzeit.
+          en: Multiplier for the speed at which eggs hatch. A higher value shortens the hatch time.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.BabyMatureSpeedMultiplier
+        name: { de: Wachstum von Babys, en: Baby mature speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der Babys heranwachsen. Ein höherer Wert verkürzt die Zeit.
+          en: Multiplier for the speed at which babies mature. A higher value shortens the time.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.BabyImprintingStatScaleMultiplier
+        name: { de: Wirkung der Prägung, en: Imprinting stat scale }
+        description:
+          de: Wie stark sich die Prägungsqualität auf die Werte einer Kreatur auswirkt. 0 schaltet die Wirkung ab.
+          en: How much the imprinting quality affects the stats of a creature. 0 disables the effect.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.LayEggIntervalMultiplier
+        name: { de: Intervall beim Eierlegen, en: Lay egg interval }
+        description:
+          de: Multiplikator für die Zeit zwischen zwei gelegten Eiern. Ein höherer Wert verlängert die Zeit.
+          en: Multiplier for the time between two laid eggs. A higher value increases the time.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.bDisableDinoBreeding
+        name: { de: Zucht abschalten, en: Disable breeding }
+        description:
+          de: Ob gezähmte Kreaturen sich nicht paaren können.
+          en: Whether tamed creatures cannot breed.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Erfahrung, en: Experience }
+    fields:
+      - key: /script/shootergame.shootergamemode.KillXPMultiplier
+        name: { de: Erfahrung für Kills, en: XP for kills }
+        description:
+          de: Multiplikator für die Erfahrungspunkte für Kills.
+          en: Multiplier for the XP earned from kills.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.HarvestXPMultiplier
+        name: { de: Erfahrung fürs Ernten, en: XP for harvesting }
+        description:
+          de: Multiplikator für die Erfahrungspunkte für das Ernten.
+          en: Multiplier for the XP earned from harvesting.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.CraftXPMultiplier
+        name: { de: Erfahrung fürs Herstellen, en: XP for crafting }
+        description:
+          de: Multiplikator für die Erfahrungspunkte für das Herstellen.
+          en: Multiplier for the XP earned from crafting.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.GenericXPMultiplier
+        name: { de: Erfahrung über Zeit, en: XP over time }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler automatisch mit der Zeit erhalten.
+          en: Multiplier for the XP players earn automatically over time.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.SpecialXPMultiplier
+        name: { de: Erfahrung für besondere Ereignisse, en: XP for special events }
+        description:
+          de: Multiplikator für die Erfahrungspunkte für besondere Ereignisse.
+          en: Multiplier for the XP earned from special events.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.bAutoUnlockAllEngrams
+        name: { de: Alle Engramme freischalten, en: Auto unlock all engrams }
+        description:
+          de: Ob Spieler alle verfügbaren Engramme automatisch freischalten.
+          en: Whether players unlock all available engrams automatically.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bAllowUnlimitedRespecs
+        name: { de: Unbegrenzt umskillen, en: Unlimited respecs }
+        description:
+          de: Ob das Mindwipe Tonic ohne Abklingzeit beliebig oft verwendet werden kann.
+          en: Whether the Mindwipe Tonic can be used repeatedly without cooldown.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Spielregeln, en: Game rules }
+    fields:
+      - key: /script/shootergame.shootergamemode.bUseSingleplayerSettings
+        name: { de: Einzelspieler-Einstellungen, en: Singleplayer settings }
+        description:
+          de: Ob angepasste Einstellungen gelten, die für wenige Spieler ausbalanciert sind.
+          en: Whether adjusted settings apply that are balanced for a small number of players.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bAllowFlyerSpeedLeveling
+        name: { de: Fluggeschwindigkeit leveln, en: Flyer speed leveling }
+        description:
+          de: Ob Flugkreaturen ihre Bewegungsgeschwindigkeit leveln können.
+          en: Whether flyers can level their movement speed.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bAllowCustomRecipes
+        name: { de: Eigene Rezepte, en: Custom recipes }
+        description:
+          de: Ob Spieler eigene Rezepte erstellen können.
+          en: Whether players can create custom recipes.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.bUseCorpseLocator
+        name: { de: Leichen-Lichtstrahl, en: Corpse locator }
+        description:
+          de: Ob ein grüner Lichtstrahl die Position der eigenen Leiche anzeigt.
+          en: Whether a green light beam shows the position of your own corpse.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.bDisableFriendlyFire
+        name: { de: Eigenbeschuss abschalten, en: Disable friendly fire }
+        description:
+          de: Ob Stammesmitglieder, ihre Kreaturen und Gebäude sich nicht gegenseitig verletzen können.
+          en: Whether tribe mates, their creatures and structures cannot damage each other.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bPvEDisableFriendlyFire
+        name: { de: Eigenbeschuss im PvE abschalten, en: Disable friendly fire in PvE }
+        description:
+          de: Ob Eigenbeschuss auf PvE-Servern abgeschaltet ist.
+          en: Whether friendly fire is disabled on PvE servers.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bDisableDinoRiding
+        name: { de: Reiten abschalten, en: Disable dino riding }
+        description:
+          de: Ob Spieler gezähmte Kreaturen nicht reiten können.
+          en: Whether players cannot ride tamed creatures.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bDisableDinoTaming
+        name: { de: Zähmen abschalten, en: Disable dino taming }
+        description:
+          de: Ob Spieler wilde Kreaturen nicht zähmen können.
+          en: Whether players cannot tame wild creatures.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bAllowUnclaimDinos
+        name: { de: Kreaturen freigeben, en: Allow unclaiming dinos }
+        description:
+          de: Ob Spieler gezähmte Kreaturen freigeben können.
+          en: Whether players can unclaim tamed creatures.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.bShowCreativeMode
+        name: { de: Kreativmodus-Schalter, en: Show creative mode }
+        description:
+          de: Ob im Pausenmenü ein Schalter für den Kreativmodus erscheint.
+          en: Whether a button to toggle creative mode appears in the pause menu.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bDisableLootCrates
+        name: { de: Versorgungskisten abschalten, en: Disable loot crates }
+        description:
+          de: Ob keine Versorgungskisten erscheinen. Artefaktkisten erscheinen weiterhin.
+          en: Whether no loot crates spawn. Artifact crates still spawn.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.MaxNumberOfPlayersInTribe
+        name: { de: Maximale Stammesgröße, en: Max players in tribe }
+        description:
+          de: Wie viele Spieler ein Stamm höchstens haben kann. 0 bedeutet unbegrenzt.
+          en: The maximum number of players in a tribe. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: /script/shootergame.shootergamemode.MaxTribeLogs
+        name: { de: Einträge im Stammeslog, en: Max tribe logs }
+        description:
+          de: Wie viele Einträge das Stammeslog anzeigt.
+          en: How many entries the tribe log shows.
+        type: NUMBER
+        default: '400'
+        validation: { integer: true }
+      - key: /script/shootergame.shootergamemode.bPvEAllowTribeWar
+        name: { de: Stammeskriege im PvE, en: Tribe wars in PvE }
+        description:
+          de: Ob Stämme sich im PvE gegenseitig den Krieg erklären können.
+          en: Whether tribes can declare war on each other in PvE.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.bPvEAllowTribeWarCancel
+        name: { de: Stammeskriege abbrechen, en: Cancel tribe wars }
+        description:
+          de: Ob ein vereinbarter Krieg abgebrochen werden kann, bevor er beginnt.
+          en: Whether an agreed war can be cancelled before it starts.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Raten, en: Rates }
+    fields:
+      - key: /script/shootergame.shootergamemode.GlobalSpoilingTimeMultiplier
+        name: { de: Haltbarkeit verderblicher Gegenstände, en: Spoiling time }
+        description:
+          de: Multiplikator für die Zeit, bis verderbliche Gegenstände verderben. Ein höherer Wert verlängert die Haltbarkeit.
+          en: Multiplier for the time until perishables spoil. A higher value makes them last longer.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.GlobalItemDecompositionTimeMultiplier
+        name: { de: Liegezeit fallen gelassener Gegenstände, en: Item decomposition time }
+        description:
+          de: Multiplikator für die Zeit, bis fallen gelassene Gegenstände und Beutesäcke verschwinden.
+          en: Multiplier for the time until dropped items and loot bags disappear.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.GlobalCorpseDecompositionTimeMultiplier
+        name: { de: Liegezeit von Leichen, en: Corpse decomposition time }
+        description:
+          de: Multiplikator für die Zeit, bis Leichen verschwinden.
+          en: Multiplier for the time until corpses disappear.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.CropGrowthSpeedMultiplier
+        name: { de: Pflanzenwachstum, en: Crop growth speed }
+        description:
+          de: Multiplikator für die Wachstumsgeschwindigkeit von Pflanzen in Beeten.
+          en: Multiplier for the growth speed of crops in plots.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.CropDecaySpeedMultiplier
+        name: { de: Pflanzenverfall, en: Crop decay speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der Pflanzen in Beeten verfallen.
+          en: Multiplier for the speed at which crops in plots decay.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.FuelConsumptionIntervalMultiplier
+        name: { de: Brennstoffverbrauch, en: Fuel consumption interval }
+        description:
+          de: Multiplikator für das Intervall, in dem Brennstoff verbraucht wird. Ein höherer Wert lässt Brennstoff länger halten.
+          en: Multiplier for the interval at which fuel is consumed. A higher value makes fuel last longer.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.DinoHarvestingDamageMultiplier
+        name: { de: Ernteschaden von Kreaturen, en: Dino harvesting damage }
+        description:
+          de: Multiplikator für den Schaden, den gezähmte Kreaturen beim Ernten verursachen. Ein höherer Wert bringt mehr Ertrag pro Schlag.
+          en: Multiplier for the damage tamed creatures deal when harvesting. A higher value yields more per hit.
+        type: NUMBER
+        default: '3.2'
+      - key: /script/shootergame.shootergamemode.PlayerHarvestingDamageMultiplier
+        name: { de: Ernteschaden von Spielern, en: Player harvesting damage }
+        description:
+          de: Multiplikator für den Schaden, den Spieler beim Ernten verursachen. Ein höherer Wert bringt mehr Ertrag pro Schlag.
+          en: Multiplier for the damage players deal when harvesting. A higher value yields more per hit.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.SupplyCrateLootQualityMultiplier
+        name: { de: Qualität aus Versorgungskisten, en: Supply crate loot quality }
+        description:
+          de: Multiplikator für die Qualität der Gegenstände aus Versorgungskisten. Gültig sind Werte von 1.0 bis 5.0.
+          en: Multiplier for the quality of items from supply crates. Valid values range from 1.0 to 5.0.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.FishingLootQualityMultiplier
+        name: { de: Qualität beim Angeln, en: Fishing loot quality }
+        description:
+          de: Multiplikator für die Qualität der Gegenstände beim Angeln. Gültig sind Werte von 1.0 bis 5.0.
+          en: Multiplier for the quality of items from fishing. Valid values range from 1.0 to 5.0.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.TamedDinoCharacterFoodDrainMultiplier
+        name: { de: Hunger gezähmter Kreaturen, en: Tamed dino food drain }
+        description:
+          de: Multiplikator dafür, wie schnell gezähmte Kreaturen Nahrung verbrauchen.
+          en: Multiplier for how fast tamed creatures consume food.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.WildDinoCharacterFoodDrainMultiplier
+        name: { de: Hunger wilder Kreaturen, en: Wild dino food drain }
+        description:
+          de: Multiplikator dafür, wie schnell wilde Kreaturen Nahrung verbrauchen.
+          en: Multiplier for how fast wild creatures consume food.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.PassiveTameIntervalMultiplier
+        name: { de: Intervall beim passiven Zähmen, en: Passive tame interval }
+        description:
+          de: Multiplikator dafür, wie oft passiv gezähmte Kreaturen Futter verlangen.
+          en: Multiplier for how often passively tamed creatures request food.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.PoopIntervalMultiplier
+        name: { de: Kot-Intervall, en: Poop interval }
+        description:
+          de: Multiplikator dafür, wie oft Spieler koten können. Ein höherer Wert verlängert das Intervall.
+          en: Multiplier for how often players can poop. A higher value lengthens the interval.
+        type: NUMBER
+        default: '1.0'
+      - key: /script/shootergame.shootergamemode.HairGrowthSpeedMultiplier
+        name: { de: Haarwachstum, en: Hair growth speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der Haare wachsen.
+          en: Multiplier for the speed at which hair grows.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Gebäude, en: Structures }
+    fields:
+      - key: /script/shootergame.shootergamemode.bDisableStructurePlacementCollision
+        name: { de: Platzierungskollision abschalten, en: Disable structure placement collision }
+        description:
+          de: Ob Gebäudeteile beim Platzieren ins Gelände ragen dürfen.
+          en: Whether structures can clip into the terrain when placed.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bAllowPlatformSaddleMultiFloors
+        name: { de: Mehrere Etagen auf Plattformsätteln, en: Multiple floors on platform saddles }
+        description:
+          de: Ob auf Plattformsätteln mehrere Etagen gebaut werden können.
+          en: Whether multiple floors can be built on platform saddles.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.bPassiveDefensesDamageRiderlessDinos
+        name: { de: Stachelwände verletzen reiterlose Kreaturen, en: Passive defenses damage riderless dinos }
+        description:
+          de: Ob Stachelwände wilde Kreaturen und Kreaturen ohne Reiter verletzen.
+          en: Whether spike walls damage wild creatures and creatures without a rider.
+        type: BOOLEAN
+        default: 'False'
+      - key: /script/shootergame.shootergamemode.StructureDamageRepairCooldown
+        name: { de: Wartezeit vor Reparatur, en: Structure repair cooldown }
+        description:
+          de: Wie viele Sekunden nach einem Treffer ein Gebäudeteil wieder repariert werden kann. 0 schaltet die Wartezeit ab.
+          en: How many seconds after being damaged a structure can be repaired again. 0 disables the cooldown.
+        type: NUMBER
+        default: '180'
+        validation: { integer: true }
+      - key: /script/shootergame.shootergamemode.PvPZoneStructureDamageMultiplier
+        name: { de: Gebäudeschaden in Höhlen, en: Structure damage in caves }
+        description:
+          de: Multiplikator für den Schaden, den Gebäude in Höhlen erleiden.
+          en: Multiplier for the damage structures take inside caves.
+        type: NUMBER
+        default: '6.0'
+      - key: /script/shootergame.shootergamemode.FastDecayInterval
+        name: { de: Schneller Verfall, en: Fast decay interval }
+        description:
+          de: Nach wie vielen Sekunden Gebäudeteile mit schnellem Verfall verfallen, z. B. einzeln stehende Fundamente und Säulen.
+          en: After how many seconds structures with fast decay decay, e.g. unsnapped foundations and pillars.
+        type: NUMBER
+        default: '43200'
+        validation: { integer: true }
+      - key: /script/shootergame.shootergamemode.bLimitTurretsInRange
+        name: { de: Geschütze im Umkreis begrenzen, en: Limit turrets in range }
+        description:
+          de: Ob die Anzahl automatischer Geschütze in einem Umkreis begrenzt ist.
+          en: Whether the number of automated turrets within a range is limited.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.LimitTurretsNum
+        name: { de: Maximale Geschütze im Umkreis, en: Max turrets in range }
+        description:
+          de: Wie viele Geschütze im Umkreis höchstens erlaubt sind.
+          en: The maximum number of turrets allowed within the range.
+        type: NUMBER
+        default: '100'
+        validation: { integer: true }
+      - key: /script/shootergame.shootergamemode.LimitTurretsRange
+        name: { de: Umkreis für das Geschützlimit, en: Turret limit range }
+        description:
+          de: Der Umkreis in Unreal-Einheiten, in dem Geschütze für das Limit gezählt werden.
+          en: The range in Unreal units in which turrets are counted for the limit.
+        type: NUMBER
+        default: '10000.0'
+      - key: /script/shootergame.shootergamemode.bHardLimitTurretsInRange
+        name: { de: Geschützlimit rückwirkend erzwingen, en: Hard limit turrets in range }
+        description:
+          de: Ob das Geschützlimit auch für bereits gebaute Geschütze erzwungen wird.
+          en: Whether the turret limit is also enforced for turrets that are already built.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: PvP, en: PvP }
+    fields:
+      - key: /script/shootergame.shootergamemode.bIncreasePvPRespawnInterval
+        name: { de: Längere Respawn-Zeit im PvP, en: Increase PvP respawn interval }
+        description:
+          de: Ob sich die Respawn-Zeit verlängert, wenn ein Spieler im PvP mehrfach hintereinander getötet wird.
+          en: Whether the respawn time increases when a player is killed repeatedly in PvP.
+        type: BOOLEAN
+        default: 'True'
+      - key: /script/shootergame.shootergamemode.IncreasePvPRespawnIntervalCheckPeriod
+        name: { de: Prüfzeitraum, en: PvP respawn interval check period }
+        description:
+          de: In welchem Zeitraum in Sekunden Kills durch ein Team für die längere Respawn-Zeit gezählt werden.
+          en: The period in seconds in which kills by a team count towards the increased respawn time.
+        type: NUMBER
+        default: '300.0'
+      - key: /script/shootergame.shootergamemode.IncreasePvPRespawnIntervalMultiplier
+        name: { de: Multiplikator der Respawn-Zeit, en: PvP respawn interval multiplier }
+        description:
+          de: Multiplikator, mit dem sich die zusätzliche Respawn-Zeit erhöht.
+          en: Multiplier by which the additional respawn time increases.
+        type: NUMBER
+        default: '2.0'
+      - key: /script/shootergame.shootergamemode.IncreasePvPRespawnIntervalBaseAmount
+        name: { de: Zusätzliche Respawn-Zeit, en: PvP respawn interval base amount }
+        description:
+          de: Die zusätzliche Respawn-Zeit im PvP in Sekunden.
+          en: The additional respawn time in PvP in seconds.
+        type: NUMBER
+        default: '60.0'
+      - key: /script/shootergame.shootergamemode.PreventOfflinePvPConnectionInvincibleInterval
+        name: { de: Unverwundbarkeit nach Login, en: Invincibility after login }
+        description:
+          de: Wie viele Sekunden ein Spieler nach dem Einloggen keinen Schaden nimmt.
+          en: How many seconds a player cannot take damage after logging in.
+        type: NUMBER
+        default: '5.0'

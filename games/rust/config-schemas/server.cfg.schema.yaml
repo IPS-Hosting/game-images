@@ -1,0 +1,502 @@
+# Convars of the Rust server.cfg (server identity "ips-hosting"). Defaults are those of the game. The game
+# does not create this file; it reads it at startup and its values take priority over the command line.
+# Convars that the definition passes on the command line from a setting (server.hostname,
+# server.maxplayers, server.worldsize, rcon.password, ...) are left out.
+apiVersion: 1
+path: server/ips-hosting/cfg/server.cfg
+format: cfg
+booleans: { 'true': 'true', 'false': 'false' }
+name: server.cfg
+description:
+  de: Die server.cfg wird beim Start des Servers geladen. Änderungen werden nach einem Neustart übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The server.cfg is loaded when the server starts. Changes take effect after a restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Spiel, en: Game }
+    fields:
+      - key: server.pve
+        name: PvE
+        description:
+          de: Ob der PvE-Modus aktiviert ist, in dem sich Spieler gegenseitig keinen Schaden zufügen.
+          en: Whether PvE mode is enabled, in which players do not damage each other.
+        type: BOOLEAN
+        default: 'false'
+      - key: server.radiation
+        name: { de: Strahlung, en: Radiation }
+        description:
+          de: Ob Strahlung aktiviert ist.
+          en: Whether radiation is enabled.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.stability
+        name: { de: Stabilität, en: Stability }
+        description:
+          de: Ob Gebäude eine Stabilität haben und ohne ausreichende Stützen einstürzen.
+          en: Whether buildings have stability and collapse without sufficient support.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.events
+        name: Events
+        description:
+          de: Ob automatische Events wie Airdrops und der Patrouillen-Helikopter stattfinden.
+          en: Whether automatic events such as airdrops and the patrol helicopter take place.
+        type: BOOLEAN
+        default: 'true'
+      - key: craft.instant
+        name: { de: Sofortiges Herstellen, en: Instant crafting }
+        description:
+          de: Ob Gegenstände ohne Wartezeit hergestellt werden.
+          en: Whether items are crafted without waiting time.
+        type: BOOLEAN
+        default: 'false'
+      - key: server.woundingenabled
+        name: { de: Verwundung, en: Wounding }
+        description:
+          de: Ob Spieler nach tödlichem Schaden zunächst verwundet am Boden liegen.
+          en: Whether players can be wounded after receiving fatal damage.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.crawlingenabled
+        name: { de: Kriechen, en: Crawling }
+        description:
+          de: Ob verwundete Spieler kriechen können.
+          en: Whether wounded players go into the crawling state.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.woundedrecoverchance
+        name: { de: Erholungschance beim Kriechen, en: Recovery chance while crawling }
+        description:
+          de: Die Grundchance (0 bis 1), dass sich ein kriechender Spieler von selbst erholt.
+          en: The base chance (0 to 1) that a crawling player recovers on their own.
+        type: NUMBER
+        default: '0.2'
+        validation: { min: 0, max: 1 }
+      - key: server.incapacitatedrecoverchance
+        name: { de: Erholungschance am Boden, en: Recovery chance while incapacitated }
+        description:
+          de: Die Grundchance (0 bis 1), dass sich ein am Boden liegender Spieler von selbst erholt.
+          en: The base chance (0 to 1) that an incapacitated player recovers on their own.
+        type: NUMBER
+        default: '0.1'
+        validation: { min: 0, max: 1 }
+      - key: server.bulletdamage
+        name: { de: Schaden von Schusswaffen, en: Bullet damage }
+        description:
+          de: Multiplikator für den Schaden von Schusswaffen.
+          en: Multiplier for the damage of firearms.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: server.arrowdamage
+        name: { de: Schaden von Pfeilen, en: Arrow damage }
+        description:
+          de: Multiplikator für den Schaden von Pfeilen.
+          en: Multiplier for the damage of arrows.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: server.meleedamage
+        name: { de: Schaden im Nahkampf, en: Melee damage }
+        description:
+          de: Multiplikator für den Schaden von Nahkampfwaffen.
+          en: Multiplier for the damage of melee weapons.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+  - name: { de: Leichen und Gegenstände, en: Corpses and items }
+    fields:
+      - key: server.corpses
+        name: { de: Leichen, en: Corpses }
+        description:
+          de: Ob beim Tod eines Spielers eine Leiche entsteht.
+          en: Whether a corpse is created when a player dies.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.dropitems
+        name: { de: Gegenstände fallen lassen, en: Drop items }
+        description:
+          de: Ob Spieler beim Tod ihre Gegenstände fallen lassen.
+          en: Whether players drop their items when they die.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.corpsedespawn
+        name: { de: Leichen entfernen nach, en: Corpse despawn time }
+        description:
+          de: Nach wie vielen Sekunden Leichen entfernt werden.
+          en: After how many seconds corpses are removed.
+        type: NUMBER
+        default: '300'
+        validation: { min: 0 }
+      - key: server.itemdespawn
+        name: { de: Gegenstände entfernen nach, en: Item despawn time }
+        description:
+          de: Nach wie vielen Sekunden fallen gelassene Gegenstände entfernt werden.
+          en: After how many seconds dropped items are removed.
+        type: NUMBER
+        default: '300'
+        validation: { min: 0 }
+      - key: global.disablebagdropping
+        name: { de: Keine Rucksäcke nach Leichen, en: No backpacks after corpses }
+        description:
+          de: Ob die Rucksäcke deaktiviert sind, die erscheinen, nachdem eine Leiche entfernt wurde.
+          en: Whether the backpacks that appear after a corpse times out are disabled.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Verfall und Unterhalt, en: Decay and upkeep }
+    fields:
+      - key: decay.scale
+        name: { de: Verfallsgeschwindigkeit, en: Decay scale }
+        description:
+          de: Multiplikator für den Verfall von Gebäuden. 0 deaktiviert den Verfall.
+          en: Multiplier for the decay of buildings. 0 disables decay.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: decay.upkeep
+        name: { de: Unterhalt, en: Upkeep }
+        description:
+          de: Ob Gebäude Unterhalt über den Werkzeugschrank benötigen.
+          en: Whether buildings need upkeep through the tool cupboard.
+        type: BOOLEAN
+        default: 'true'
+      - key: decay.upkeep_period_minutes
+        name: { de: Unterhaltszeitraum, en: Upkeep period }
+        description:
+          de: Für wie viele Minuten die Unterhaltskosten reichen. 1440 entspricht 24 Stunden.
+          en: How many minutes the upkeep cost lasts. 1440 equals 24 hours.
+        type: NUMBER
+        default: '1440'
+        validation: { min: 0 }
+      - key: decay.upkeep_grief_protection
+        name: { de: Schutz nach Zerstörung des Werkzeugschranks, en: Protection after tool cupboard destruction }
+        description:
+          de: Für wie viele Minuten der bezahlte Unterhalt weiter gilt, nachdem der Werkzeugschrank zerstört wurde.
+          en: How many minutes the paid upkeep still lasts after the tool cupboard was destroyed.
+        type: NUMBER
+        default: '1440'
+        validation: { min: 0 }
+      - key: decay.upkeep_heal_scale
+        name: { de: Reparatur durch Unterhalt, en: Upkeep heal scale }
+        description:
+          de: Wie schnell sich Gebäude bei bezahltem Unterhalt selbst reparieren. Bei 1 so schnell, wie sie verfallen.
+          en: How fast buildings heal when upkeep is paid. With 1 as fast as they decay.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: decay.duration_twig
+        name: { de: Verfallsdauer Zweige, en: Decay duration twig }
+        description:
+          de: Wie viele Stunden Bauteile aus Zweigen ohne Unterhalt bis zum Verfall brauchen.
+          en: How many hours twig building parts take to decay without upkeep.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: decay.duration_wood
+        name: { de: Verfallsdauer Holz, en: Decay duration wood }
+        description:
+          de: Wie viele Stunden Bauteile aus Holz ohne Unterhalt bis zum Verfall brauchen.
+          en: How many hours wooden building parts take to decay without upkeep.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+      - key: decay.duration_stone
+        name: { de: Verfallsdauer Stein, en: Decay duration stone }
+        description:
+          de: Wie viele Stunden Bauteile aus Stein ohne Unterhalt bis zum Verfall brauchen.
+          en: How many hours stone building parts take to decay without upkeep.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0 }
+      - key: decay.duration_metal
+        name: { de: Verfallsdauer Metall, en: Decay duration metal }
+        description:
+          de: Wie viele Stunden Bauteile aus Metall ohne Unterhalt bis zum Verfall brauchen.
+          en: How many hours metal building parts take to decay without upkeep.
+        type: NUMBER
+        default: '8'
+        validation: { min: 0 }
+      - key: decay.duration_toptier
+        name: { de: Verfallsdauer Panzerung, en: Decay duration armored }
+        description:
+          de: Wie viele Stunden Bauteile der höchsten Stufe ohne Unterhalt bis zum Verfall brauchen.
+          en: How many hours building parts of the top tier take to decay without upkeep.
+        type: NUMBER
+        default: '12'
+        validation: { min: 0 }
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: server.idlekick
+        name: { de: Kick bei Inaktivität, en: Idle kick }
+        description:
+          de: Nach wie vielen Minuten Inaktivität ein Spieler gekickt wird.
+          en: After how many minutes of idling a player is kicked.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 0 }
+      - key: server.idlekickmode
+        name: { de: Modus für Kick bei Inaktivität, en: Idle kick mode }
+        description:
+          de: Wann inaktive Spieler gekickt werden.
+          en: When idle players are kicked.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Nie, en: Never }
+          - value: '1'
+            label: { de: 'Nur, wenn der Server voll ist', en: Only when the server is full }
+          - value: '2'
+            label: { de: Immer, en: Always }
+      - key: server.idlekickadmins
+        name: { de: Auch Admins kicken, en: Kick admins too }
+        description:
+          de: Ob auch inaktive Admins gekickt werden (1) oder nicht (0).
+          en: Whether idle admins are kicked too (1) or not (0).
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 1 }
+      - key: server.playertimeout
+        name: Timeout
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort die Verbindung zu einem Spieler getrennt wird.
+          en: After how many seconds without a response the connection to a player is dropped.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 0 }
+      - key: server.censorplayerlist
+        name: { de: Spielerliste zensieren, en: Censor player list }
+        description:
+          de: Ob die Spielerliste in Steam zensiert wird, um das Verfolgen von Spielern zu erschweren.
+          en: Whether the Steam player list is censored to make player tracking more difficult.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.showholstereditems
+        name: { de: Weggesteckte Waffen anzeigen, en: Show holstered items }
+        description:
+          de: Ob weggesteckte Waffen und Werkzeuge am Spieler sichtbar sind.
+          en: Whether holstered weapons and tools are visible on the player.
+        type: BOOLEAN
+        default: 'true'
+  - name: Chat
+    fields:
+      - key: chat.enabled
+        name: { de: Chat aktivieren, en: Enable chat }
+        description:
+          de: Ob der Chat aktiviert ist.
+          en: Whether chat is enabled.
+        type: BOOLEAN
+        default: 'true'
+      - key: chat.serverlog
+        name: { de: Chat loggen, en: Log chat }
+        description:
+          de: Ob Chat-Nachrichten in der Konsole und im Log des Servers ausgegeben werden.
+          en: Whether chat messages are printed to the console and log of the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: server.printreportstoconsole
+        name: { de: Meldungen in der Konsole, en: Print reports to console }
+        description:
+          de: Ob Meldungen, die Spieler mit F7 abschicken, in der Konsole ausgegeben werden.
+          en: Whether F7 reports from players are printed to the console.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Events und NPCs, en: Events and NPCs }
+    fields:
+      - key: ai.npc_enable
+        name: { de: NPCs aktivieren, en: Enable NPCs }
+        description:
+          de: Ob NPCs auf dem Server erscheinen.
+          en: Whether NPCs spawn on the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: bradley.enabled
+        name: Bradley APC
+        description:
+          de: Ob der Bradley Panzer erscheint.
+          en: Whether the Bradley APC spawns.
+        type: BOOLEAN
+        default: 'true'
+      - key: bradley.respawndelayminutes
+        name: { de: Bradley Respawn-Zeit, en: Bradley respawn delay }
+        description:
+          de: Nach wie vielen Minuten der Bradley Panzer nach seiner Zerstörung wieder erscheint.
+          en: After how many minutes the Bradley APC respawns after it was destroyed.
+        type: NUMBER
+        default: '60'
+        validation: { min: 0 }
+      - key: heli.lifetimeminutes
+        name: { de: Flugzeit des Helikopters, en: Helicopter lifetime }
+        description:
+          de: Wie viele Minuten der Patrouillen-Helikopter auf der Karte bleibt.
+          en: How many minutes the patrol helicopter stays on the map.
+        type: NUMBER
+        default: '30'
+        validation: { min: 0 }
+      - key: heli.bulletdamagescale
+        name: { de: Schaden des Helikopters, en: Helicopter bullet damage }
+        description:
+          de: Multiplikator für den Schaden der Geschosse des Patrouillen-Helikopters.
+          en: Multiplier for the bullet damage of the patrol helicopter.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: cargoship.event_enabled
+        name: { de: Frachtschiff, en: Cargo ship }
+        description:
+          de: Ob das Frachtschiff-Event stattfindet.
+          en: Whether the cargo ship event takes place.
+        type: BOOLEAN
+        default: 'true'
+      - key: cargoship.event_duration_minutes
+        name: { de: Dauer des Frachtschiff-Events, en: Cargo ship event duration }
+        description:
+          de: Wie viele Minuten das Frachtschiff-Event dauert.
+          en: How many minutes the cargo ship event lasts.
+        type: NUMBER
+        default: '50'
+        validation: { min: 0 }
+      - key: hackablelockedcrate.requiredhackseconds
+        name: { de: Hack-Dauer verschlossener Kisten, en: Locked crate hack time }
+        description:
+          de: Wie viele Sekunden es dauert, bis sich eine verschlossene Kiste öffnet.
+          en: How many seconds it takes for a locked crate to unlock.
+        type: NUMBER
+        default: '900'
+        validation: { min: 0 }
+      - key: hackablelockedcrate.decayseconds
+        name: { de: Lebensdauer verschlossener Kisten, en: Locked crate lifetime }
+        description:
+          de: Nach wie vielen Sekunden eine verschlossene Kiste verschwindet, wenn niemand versucht, sie zu hacken.
+          en: After how many seconds a locked crate is destroyed without any hack attempts.
+        type: NUMBER
+        default: '7200'
+        validation: { min: 0 }
+      - key: sentry.targetall
+        name: { de: Geschütze greifen alle an, en: Turrets target everyone }
+        description:
+          de: Ob automatische Geschütze jeden angreifen, unabhängig von der Autorisierung.
+          en: Whether auto turrets target everyone regardless of authorization.
+        type: BOOLEAN
+        default: 'false'
+      - key: halloween.enabled
+        name: Halloween
+        description:
+          de: Ob das Halloween-Event aktiviert ist.
+          en: Whether the Halloween event is enabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: xmas.enabled
+        name: { de: Weihnachten, en: Christmas }
+        description:
+          de: Ob das Weihnachts-Event aktiviert ist.
+          en: Whether the Christmas event is enabled.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Fahrzeuge und Tiere, en: Vehicles and animals }
+    description:
+      de: Wie viele Fahrzeuge und Tiere auf der Karte erscheinen. Bei Tieren gilt der Wert pro Quadratkilometer.
+      en: How many vehicles and animals spawn on the map. For animals the value applies per square kilometre.
+    fields:
+      - key: minicopter.population
+        name: Minicopter
+        description:
+          de: Die Anzahl der Minicopter, die auf der Karte erscheinen.
+          en: The population of minicopters that spawn on the map.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: scraptransporthelicopter.population
+        name: { de: Schrott-Transporthelikopter, en: Scrap transport helicopter }
+        description:
+          de: Die Anzahl der Schrott-Transporthelikopter, die auf der Karte erscheinen.
+          en: The population of scrap transport helicopters that spawn on the map.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: modularcar.population
+        name: { de: Modulare Autos, en: Modular cars }
+        description:
+          de: Die Anzahl der modularen Autos, die auf der Karte erscheinen.
+          en: The population of modular cars that spawn on the map.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+      - key: motorrowboat.population
+        name: { de: Ruderboote, en: Rowboats }
+        description:
+          de: Die Anzahl der Ruderboote, die auf der Karte erscheinen.
+          en: The population of rowboats that spawn on the map.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: rhib.rhibpopulation
+        name: RHIB
+        description:
+          de: Die Anzahl der RHIB Boote, die auf der Karte erscheinen.
+          en: The population of RHIB boats that spawn on the map.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: hotairballoon.population
+        name: { de: Heißluftballons, en: Hot air balloons }
+        description:
+          de: Die Anzahl der Heißluftballons, die auf der Karte erscheinen.
+          en: The population of hot air balloons that spawn on the map.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: ridablehorse.population
+        name: { de: Pferde, en: Horses }
+        description:
+          de: Die Anzahl der Pferde pro Quadratkilometer.
+          en: The population of horses per square kilometre.
+        type: NUMBER
+        default: '2'
+        validation: { min: 0 }
+      - key: bear.population
+        name: { de: Bären, en: Bears }
+        description:
+          de: Die Anzahl der Bären pro Quadratkilometer.
+          en: The population of bears per square kilometre.
+        type: NUMBER
+        default: '2'
+        validation: { min: 0 }
+      - key: boar.population
+        name: { de: Wildschweine, en: Boars }
+        description:
+          de: Die Anzahl der Wildschweine pro Quadratkilometer.
+          en: The population of boars per square kilometre.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0 }
+      - key: stag.population
+        name: { de: Hirsche, en: Stags }
+        description:
+          de: Die Anzahl der Hirsche pro Quadratkilometer.
+          en: The population of stags per square kilometre.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+      - key: chicken.population
+        name: { de: Hühner, en: Chickens }
+        description:
+          de: Die Anzahl der Hühner pro Quadratkilometer.
+          en: The population of chickens per square kilometre.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+  - name: { de: Sonstiges, en: Other }
+    fields:
+      - key: server.autouploadmap
+        name: { de: Karte automatisch hochladen, en: Auto upload map }
+        description:
+          de: Ob generierte Karten automatisch hochgeladen werden, damit Spieler sie herunterladen können, statt sie selbst zu generieren.
+          en: Whether generated maps are uploaded automatically so that players download them instead of generating them themselves.
+        type: BOOLEAN
+        default: 'true'
+      - key: app.notifications
+        name: { de: Rust+ Benachrichtigungen, en: Rust+ notifications }
+        description:
+          de: Ob Push-Benachrichtigungen an die Rust+ App gesendet werden.
+          en: Whether push notifications are sent to the Rust+ app.
+        type: BOOLEAN
+        default: 'true'

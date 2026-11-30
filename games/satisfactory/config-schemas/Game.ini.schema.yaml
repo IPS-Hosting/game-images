@@ -1,0 +1,21 @@
+# Keys of the Satisfactory dedicated server Game.ini. Keys and defaults are those of the official wiki
+# (satisfactory.wiki.gg, Dedicated servers/Configuration files).
+apiVersion: 1
+path: FactoryGame/Saved/Config/LinuxServer/Game.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: Game.ini
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Die meisten Einstellungen des Servers änderst du im Spiel über den Server-Manager.
+  en: Changes take effect after a server restart. You change most settings of the server in the game with the server manager.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: /Script/Engine.GameSession.MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können. Mehr als 4 Spieler können Stabilität und Leistung beeinträchtigen.
+          en: How many players can play on the server at the same time. More than 4 players can affect stability and performance.
+        type: NUMBER
+        default: '4'
+        validation: { integer: true }

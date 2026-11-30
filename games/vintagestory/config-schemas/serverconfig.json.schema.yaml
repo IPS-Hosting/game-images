@@ -1,0 +1,380 @@
+# Keys of the Vintage Story serverconfig.json (wiki.vintagestory.at/Server_Config). Defaults are the values the
+# server writes to a new file.
+apiVersion: 1
+path: data/serverconfig.json
+format: json
+name: serverconfig.json
+description:
+  de: Der Server schreibt die Datei beim ersten Start. Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind (z. B. Rollen), kannst du im Texteditor bearbeiten.
+  en: The server writes the file on its first start. Changes take effect after a server restart. You can edit settings that are not listed here (e.g. roles) in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: ServerName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der öffentlichen Serverliste angezeigt wird.
+          en: The name of your server as shown in the public server list.
+        type: STRING
+        default: Vintage Story Server
+      - key: ServerDescription
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers in der öffentlichen Serverliste. Du kannst VTML verwenden, z. B. <br> für einen Zeilenumbruch.
+          en: The description of your server in the public server list. You can use VTML, e.g. <br> for a line break.
+        type: STRING
+      - key: WelcomeMessage
+        name: { de: Begrüßungsnachricht, en: Welcome message }
+        description:
+          de: 'Die Nachricht, die Spielern beim Beitritt angezeigt wird. Der Platzhalter {0} wird durch den Namen des Spielers ersetzt.'
+          en: 'The message shown to players when they join. The placeholder {0} is replaced with the name of the player.'
+        type: STRING
+        default: 'Welcome {0}, may you survive well and prosper'
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten.
+          en: The password needed to join the server.
+        type: HIDDENSTRING
+      - key: AdvertiseServer
+        name: { de: In Serverliste anzeigen, en: Show in server list }
+        description:
+          de: Ob der Server in der öffentlichen Vintage-Story-Serverliste angezeigt wird.
+          en: Whether the server is listed in the public Vintage Story server list.
+        type: BOOLEAN
+        default: 'false'
+      - key: ServerLanguage
+        name: { de: Sprache, en: Language }
+        description:
+          de: Die Sprache der Servermeldungen als zweistelliger Sprachcode, z. B. de.
+          en: The language of the server messages as a two-letter language code, e.g. de.
+        type: STRING
+        default: en
+      - key: StartupCommands
+        name: { de: Befehle beim Start, en: Startup commands }
+        description:
+          de: Ein Befehl, der bei jedem Start des Servers ausgeführt wird, z. B. /time.
+          en: A command that is run at every server start, e.g. /time.
+        type: STRING
+  - name: { de: Spieler und Zugang, en: Players and access }
+    fields:
+      - key: MaxClients
+        managedBy: maxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true }
+      - key: MaxClientsInQueue
+        name: { de: Größe der Warteschlange, en: Queue size }
+        description:
+          de: Wie viele Spieler höchstens in der Warteschlange warten können, wenn der Server voll ist.
+          en: How many players at most can wait in the queue when the server is full.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: WhitelistMode
+        name: { de: Whitelist-Modus, en: Whitelist mode }
+        description:
+          de: 'Ob nur Spieler auf der Whitelist beitreten können: 0 = Standard (auf einem dedizierten Server an), 1 = aus, 2 = an.'
+          en: 'Whether only whitelisted players can join: 0 = default (on for a dedicated server), 1 = off, 2 = on.'
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2 }
+      - key: VerifyPlayerAuth
+        name: { de: Spieler-Account prüfen, en: Verify player account }
+        description:
+          de: Ob der Server beim Beitritt prüft, dass der Spieler mit einem gültigen, gekauften Account angemeldet ist.
+          en: Whether the server verifies on join that the player is logged in with a valid account that owns the game.
+        type: BOOLEAN
+        default: 'true'
+      - key: DefaultRoleCode
+        name: { de: Standardrolle, en: Default role }
+        description:
+          de: Der Code der Rolle, die neue Spieler erhalten, z. B. suplayer (Überleben) oder crplayer (Kreativ).
+          en: The code of the role new players get, e.g. suplayer (survival) or crplayer (creative).
+        type: STRING
+        default: suplayer
+      - key: LoginFloodProtection
+        name: { de: Schutz vor Login-Flut, en: Login flood protection }
+        description:
+          de: Ob der Server begrenzt, wie schnell Spieler nacheinander beitreten können.
+          en: Whether the server limits how quickly players can join one after another.
+        type: BOOLEAN
+        default: 'false'
+      - key: WarnClientsAfterAfkSeconds
+        name: { de: AFK-Warnung, en: AFK warning }
+        description:
+          de: Nach wie vielen Sekunden Inaktivität ein Spieler gewarnt wird.
+          en: After how many seconds of inactivity a player is warned.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: KickClientsAfterAfkSeconds
+        name: { de: AFK-Timeout, en: AFK timeout }
+        description:
+          de: Nach wie vielen Sekunden Inaktivität ein Spieler vom Server geworfen wird.
+          en: After how many seconds of inactivity a player is kicked from the server.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: ChatRateLimitMs
+        name: { de: Chat-Wartezeit, en: Chat rate limit }
+        description:
+          de: Wie viele Millisekunden ein Spieler zwischen zwei Chatnachrichten warten muss.
+          en: How many milliseconds a player has to wait between two chat messages.
+        type: NUMBER
+        default: '1000'
+        validation: { integer: true }
+      - key: MaxOwnedGroupChannelsPerUser
+        name: { de: Max. eigene Gruppen pro Spieler, en: Max owned groups per player }
+        description:
+          de: Wie viele Gruppenkanäle ein Spieler höchstens erstellen kann.
+          en: How many group channels a player can create at most.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true }
+  - name: { de: Spiel, en: Gameplay }
+    fields:
+      - key: AllowPvP
+        name: PvP
+        description:
+          de: Ob sich Spieler gegenseitig Schaden zufügen können.
+          en: Whether players can damage each other.
+        type: BOOLEAN
+        default: 'true'
+      - key: AllowFireSpread
+        name: { de: Feuerausbreitung, en: Fire spread }
+        description:
+          de: Ob sich Feuer ausbreiten kann.
+          en: Whether fire can spread.
+        type: BOOLEAN
+        default: 'true'
+      - key: AllowFallingBlocks
+        name: { de: Fallende Blöcke, en: Falling blocks }
+        description:
+          de: Ob Blöcke wie Sand und Kies herunterfallen können.
+          en: Whether blocks such as sand and gravel can fall.
+        type: BOOLEAN
+        default: 'true'
+      - key: PassTimeWhenEmpty
+        name: { de: Zeit läuft ohne Spieler weiter, en: Pass time when empty }
+        description:
+          de: Ob die Zeit im Spiel weiterläuft, wenn kein Spieler online ist.
+          en: Whether in-game time keeps passing when no players are online.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Welt, en: World }
+    description:
+      de: Die meisten dieser Einstellungen werden nur beim Erzeugen einer neuen Welt verwendet.
+      en: Most of these settings are only used when a new world is created.
+    fields:
+      - key: WorldConfig.WorldName
+        name: { de: Weltname, en: World name }
+        description:
+          de: Der Name einer neu erzeugten Welt.
+          en: The name of a newly created world.
+        type: STRING
+        default: A new world
+      - key: WorldConfig.SaveFileLocation
+        name: { de: Weltdatei, en: Save file }
+        description:
+          de: Der Pfad der Weltdatei (.vcdbs), die beim Start geladen oder neu erzeugt wird.
+          en: The path of the world file (.vcdbs) that is loaded at start or newly created.
+        type: STRING
+      - key: WorldConfig.Seed
+        name: Seed
+        description:
+          de: Der Seed einer neu erzeugten Welt.
+          en: The seed of a newly created world.
+        type: STRING
+      - key: WorldConfig.PlayStyle
+        name: { de: Spielstil, en: Play style }
+        description:
+          de: Die Voreinstellung der Spielregeln einer neu erzeugten Welt.
+          en: The preset of game rules of a newly created world.
+        type: STRINGENUM
+        default: surviveandbuild
+        values:
+          - value: surviveandbuild
+            label: { de: Standard (Überleben und Bauen), en: Standard (survive and build) }
+          - value: exploration
+            label: { de: Erkundung, en: Exploration }
+          - value: wildernesssurvival
+            label: { de: Wildnis-Überleben, en: Wilderness survival }
+          - value: homosapiens
+            label: Homo Sapiens
+          - value: creativebuilding
+            label: { de: Kreativ, en: Creative building }
+      - key: WorldConfig.WorldType
+        name: { de: Welttyp, en: World type }
+        description:
+          de: Die Art der Weltgenerierung einer neu erzeugten Welt.
+          en: The kind of world generation of a newly created world.
+        type: STRINGENUM
+        default: standard
+        values:
+          - value: standard
+            label: Standard
+          - value: superflat
+            label: { de: Flach, en: Superflat }
+      - key: WorldConfig.AllowCreativeMode
+        name: { de: Kreativmodus erlauben, en: Allow creative mode }
+        description:
+          de: Ob der Wechsel in den Kreativmodus in dieser Welt erlaubt ist, auch für Admins.
+          en: Whether switching to creative mode is allowed in this world, also for admins.
+        type: BOOLEAN
+        default: 'true'
+      - key: MapSizeX
+        name: { de: Weltbreite, en: World width }
+        description:
+          de: Die Breite einer neu erzeugten Welt in Blöcken.
+          en: The width of a newly created world in blocks.
+        type: NUMBER
+        default: '1024000'
+        validation: { integer: true }
+      - key: MapSizeZ
+        name: { de: Weltlänge, en: World length }
+        description:
+          de: Die Länge einer neu erzeugten Welt in Blöcken.
+          en: The length of a newly created world in blocks.
+        type: NUMBER
+        default: '1024000'
+        validation: { integer: true }
+      - key: MapSizeY
+        name: { de: Welthöhe, en: World height }
+        description:
+          de: Die Höhe einer neu erzeugten Welt in Blöcken.
+          en: The height of a newly created world in blocks.
+        type: NUMBER
+        default: '256'
+        validation: { integer: true }
+  - name: Performance
+    fields:
+      - key: MaxChunkRadius
+        name: { de: Max. Sichtweite, en: Max view distance }
+        description:
+          de: Die höchste Sichtweite in Chunks, die ein Spieler haben kann. Höhere Werte brauchen mehr Arbeitsspeicher.
+          en: The highest view distance in chunks a player may have. Higher values need more memory.
+        type: NUMBER
+        default: '12'
+        validation: { integer: true }
+      - key: TickTime
+        name: { de: Tick-Dauer, en: Tick time }
+        description:
+          de: Wie viele Millisekunden zwischen zwei Server-Ticks liegen sollen. Der Standardwert entspricht 30 Ticks pro Sekunde.
+          en: The desired number of milliseconds between two server ticks. The default equals 30 ticks per second.
+        type: NUMBER
+        default: '33.333332'
+      - key: SpawnCapPlayerScaling
+        name: { de: Kreaturen-Limit pro Spieler, en: Spawn cap player scaling }
+        description:
+          de: Wie stark das Limit für Kreaturen mit der Anzahl der Spieler wächst. Bei 0 ist das Limit unabhängig von der Spielerzahl.
+          en: How much the creature cap grows with the number of players. With 0 the cap is the same no matter how many players are online.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0 }
+      - key: RandomBlockTicksPerChunk
+        name: { de: Zufällige Block-Ticks pro Chunk, en: Random block ticks per chunk }
+        description:
+          de: Wie viele zufällige Block-Ticks pro Chunk ausgeführt werden. Ein höherer Wert lässt z. B. Gras schneller nachwachsen.
+          en: How many random block ticks are executed per chunk. A higher value makes grass grow back faster, for example.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true }
+      - key: BlockTickChunkRange
+        name: { de: Reichweite der Block-Ticks, en: Block tick chunk range }
+        description:
+          de: Bis zu welcher Entfernung vom Spieler in Chunks Blöcke zufällige Ticks erhalten.
+          en: Up to which distance from the player in chunks blocks receive random ticks.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true }
+      - key: BlockTickInterval
+        name: { de: Intervall der Block-Ticks, en: Block tick interval }
+        description:
+          de: Wie viele Millisekunden zwischen zwei Durchläufen der zufälligen Block-Ticks liegen.
+          en: How many milliseconds lie between two runs of the random block ticks.
+        type: NUMBER
+        default: '300'
+        validation: { integer: true }
+      - key: MaxMainThreadBlockTicks
+        name: { de: Max. Block-Ticks pro Server-Tick, en: Max block ticks per server tick }
+        description:
+          de: Wie viele Blöcke pro Server-Tick höchstens einen Tick erhalten.
+          en: How many blocks at most are ticked per server tick.
+        type: NUMBER
+        default: '10000'
+        validation: { integer: true }
+      - key: ClientConnectionTimeout
+        name: { de: Verbindungs-Timeout, en: Connection timeout }
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort die Verbindung eines Spielers getrennt wird.
+          en: After how many seconds without a response a player is disconnected.
+        type: NUMBER
+        default: '150'
+        validation: { integer: true }
+      - key: CompressPackets
+        name: { de: Pakete komprimieren, en: Compress packets }
+        description:
+          de: Ob die Daten komprimiert an die Spieler gesendet werden.
+          en: Whether data is compressed when it is sent to the players.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Sicherheit und Protokoll, en: Safety and logging }
+    fields:
+      - key: CorruptionProtection
+        name: { de: Schutz vor beschädigten Weltdaten, en: Corruption protection }
+        description:
+          de: Ob zusätzliche Daten in die Weltdatei geschrieben werden, um beschädigte Weltdaten zu erkennen.
+          en: Whether redundant data is written to the world file to detect corrupt world data.
+        type: BOOLEAN
+        default: 'true'
+      - key: RegenerateCorruptChunks
+        name: { de: Beschädigte Chunks neu erzeugen, en: Regenerate corrupt chunks }
+        description:
+          de: Ob beschädigte Chunks als natürliche Chunks neu erzeugt werden. Bauwerke in diesen Chunks gehen dabei verloren.
+          en: Whether corrupt chunks are regenerated as natural chunks. Buildings in these chunks are lost.
+        type: BOOLEAN
+        default: 'false'
+      - key: LogBlockBreakPlace
+        name: { de: Blockänderungen protokollieren, en: Log block changes }
+        description:
+          de: Ob der Server jedes Setzen und Abbauen eines Blocks protokolliert.
+          en: Whether the server logs every block place and break event.
+        type: BOOLEAN
+        default: 'false'
+      - key: LogFileSplitAfterLine
+        name: { de: Logdatei teilen nach Zeilen, en: Split log file after lines }
+        description:
+          de: Nach wie vielen Zeilen eine neue Logdatei begonnen wird.
+          en: After how many lines a new log file is started.
+        type: NUMBER
+        default: '500000'
+        validation: { integer: true }
+      - key: DieBelowDiskSpaceMb
+        name: { de: Herunterfahren bei wenig Speicherplatz, en: Shut down below disk space }
+        description:
+          de: Der Server fährt herunter, wenn weniger als so viele MB Speicherplatz frei sind.
+          en: The server shuts down when less than this many MB of disk space are left.
+        type: NUMBER
+        default: '400'
+        validation: { integer: true }
+      - key: DieAboveMemoryUsageMb
+        name: { de: Herunterfahren bei hohem Arbeitsspeicherverbrauch, en: Shut down above memory usage }
+        description:
+          de: Der Server fährt herunter, wenn er mehr als so viele MB Arbeitsspeicher belegt.
+          en: The server shuts down when it uses more than this many MB of memory.
+        type: NUMBER
+        default: '50000'
+        validation: { integer: true }
+      - key: DieAboveErrorCount
+        name: { de: Herunterfahren bei vielen Fehlern, en: Shut down above error count }
+        description:
+          de: Der Server fährt herunter, wenn so viele Fehler aufgetreten sind.
+          en: The server shuts down when this many errors have occurred.
+        type: NUMBER
+        default: '100000'
+        validation: { integer: true }

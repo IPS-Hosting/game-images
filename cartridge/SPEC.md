@@ -84,7 +84,9 @@ repository's `THIRD_PARTY_NOTICES.md`, one section per upstream repository.
 `games/<short>/cover.webp` is the picture of the game in the catalog of the platform: WebP, at most 300 KiB, every side
 300 to 2048 pixels (`catalog.CheckCover`). The platform crops it (cards 4:5, order page 4:3), so the subject belongs
 in the middle. The cover is not part of the game image and does not change its fingerprint. Use artwork that the
-publisher provides for this purpose (store or press kit); it stays the property of its owner.
+publisher provides for this purpose (store or press kit); it stays the property of its owner. Every cover needs a row in
+`games/COVERS.md` (short, game, rights holder, source; `catalog.CheckCoverCredit`); covers are not covered by the
+license of the repository.
 
 ## 3. Run and install
 
@@ -351,6 +353,10 @@ At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `ca
 
 **Steam Workshop**
 
+The provider is for games whose server cannot download Workshop items itself (Arma 3). Most games can
+(`+host_workshop_collection` of Garry's Mod, `-automanagedmods` of ARK): their definitions pass the ids to the game
+and have no `mods` entry, which costs no steamcmd run before the start.
+
 - **Download**: `StartPlan.Mods[].stage` is a steamcmd stage (§3.2, absent when no item is listed) whose runscript
   downloads every item (`workshop_download_item <appId> <itemId>`) into
   `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`. A failed item does not stop
@@ -366,26 +372,44 @@ At most 256 mods per entry; the first entry of a mod wins (`StartPlan.Mods`, `ca
 - **Login**: `login: host` uses the Steam account of the platform, standalone `STEAM_USERNAME` and `STEAM_PASSWORD`;
   the credentials never reach the game process.
 
-### 7.5 File schemas
+### 7.5 Config schemas
 
-`games/<short>/files/<name>.yaml` (at most 16) describes the known keys of one config file, so that the panel can
-show a form next to its text editor. A file schema is documentation: engines ignore it, it is not part of the game
-image and does not change its fingerprint. Format: `schema/file-schema.v1.json`, `cartridge.ParseFileSchema`.
+`games/<short>/config-schemas/<file>.schema.yaml` (at most 16) describes the known keys of one config file, so that
+the panel can show a form next to its text editor. The name says which file it is: `<file>` is the file name of
+`path` (`server.properties.schema.yaml`), with a prefix when two files of the game have the same name
+(`caves-server.ini.schema.yaml`). A config schema is documentation: engines ignore it, it is not part of the game
+image and does not change its fingerprint. Format: `schema/config-schema.v1.json`, `cartridge.ParseConfigSchema`.
 
 | Field | Meaning |
 |---|---|
 | `apiVersion` | `1` |
 | `path` | The file: a clean literal path relative to `dataPath`, one schema per path. |
-| `format` | `properties` (Java `.properties`, `key=value`, booleans `true`/`false`) or `cfg` (Source engine config, `key "value"`, booleans `1`/`0`). |
+| `format` | How the editor reads and writes the file, see below. A file that the definition manages (`config`, §5.4) has the format of its config entry; a `cfg` schema also fits a `kv` or `lines` entry. |
+| `delimiter` | `kv` only: separates key and value, default `=`. |
+| `booleans` | `{ 'true': 'True', 'false': 'False' }` (quote the keys): how the file writes booleans when it is not `true`/`false`. Not for `json` and `yaml`. |
 | `name`, `description` | Localized text (§2.1). |
-| `categories` | 1–32 groups `{name, description, fields}`; at most 256 fields, keys unique case-insensitively. |
+| `categories` | 1–32 groups `{name, description, fields}`; at most 256 fields with unique keys. |
+
+| Format | File | Keys | Booleans |
+|---|---|---|---|
+| `properties` | Java `.properties`, `key=value` | `key` | `true`/`false` |
+| `cfg` | Source engine config, `key "value"` | `key` | `1`/`0` |
+| `kv` | `key<delimiter>value` lines | `key` | `true`/`false` |
+| `ini` | INI file with sections | `Section.key` (split at the last dot), `key` = before the first section | `true`/`false` |
+| `json`, `yaml` | JSON or YAML document | dot path, `\.` for a literal dot, array elements by index (`listeners.0.motd`) | JSON/YAML booleans |
+| `xml` | XML document | element path as in §5.4: `A.B`, `A.B@attr`, `A.b[attr=value]@attr` | `true`/`false` |
+
+Keys are addressed exactly as in `config[].values` (§5.4), so a key of a schema and a managed key of the same file
+are the same key. Keys of `properties`, `cfg` and `kv` match `[A-Za-z0-9_.-]{1,128}`; keys of `properties`,
+`cfg`, `kv` and `ini` are unique without regard to case. In `json` and `yaml` a NUMBER is written as a number, a
+BOOLEAN as a boolean and every other type as a string.
 
 A field is `{key, name, description, type, default, values, validation, managedBy}` with the meaning of a setting (§7.2):
 `type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`); `validation` takes `min`,
 `max`, `integer` (NUMBER) and `minLength`, `maxLength`, `pattern` (strings); `default` is the value the game uses
 when the key is missing, as written in the file.
 
-The editor changes only the lines of changed values and keeps everything else of the file. **Managed keys** are
+The editor changes only the values that were changed and keeps everything else of the file. **Managed keys** are
 read-only in the panel, because a start overwrites them: keys that the definition manages in the same file
 (`config[].values`, §5.4; every key of a `template` file), and fields with `managedBy: <setting key>`, for keys that
 the game or its image writes from a setting without a config entry (e.g. from the environment).
@@ -459,7 +483,7 @@ plan and mounts the runner). The images are generated from the definitions;
      pipe), else `stop.signal`. `run.machineId` is not supported standalone.
 - **Builds** (`.github/workflows/images.yml`, `internal/build`; docker or podman): `cartridge catalog plan`
   computes a fingerprint per image over the definition (with references to the image itself blanked), the base
-  or build context (a context that is the game directory without the definition, the README, the cover and the file schemas), the runner and build sources and the Dockerfile, and plans only images whose fingerprint tag
+  or build context (a context that is the game directory without the definition, the README, the cover and the config schemas), the runner and build sources and the Dockerfile, and plans only images whose fingerprint tag
   (`fp-<16 hex>`, `<tag>-fp-<16 hex>`) is not published; the fingerprint is also the label
   `com.ips-hosting.cartridge.fingerprint`. Every build gets a new CalVer tag (`YYYY.MM.DD[.N]`,
   `<tag>-YYYY.MM.DD[.N]`), the moving tag and, last, the fingerprint tag. A Renovate update of a base image thus

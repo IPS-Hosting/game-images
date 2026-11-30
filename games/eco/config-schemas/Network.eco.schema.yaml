@@ -1,0 +1,98 @@
+# Keys of the Eco Configs/Network.eco. Defaults are those of the Network.eco.template that ships with the server.
+apiVersion: 1
+path: Configs/Network.eco
+format: json
+name: Network.eco
+description:
+  de: Einstellungen für die Serverliste und das Netzwerk. Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Settings for the server list and the network. Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Serverliste, en: Server list }
+    fields:
+      - key: PublicServer
+        name: { de: Öffentlich, en: Public }
+        description:
+          de: Ob der Server im Server Browser von Eco angezeigt wird.
+          en: Whether the server is listed in the Eco server browser.
+        type: BOOLEAN
+        default: 'false'
+      - key: Name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+        default: ''
+      - key: DetailedDescription
+        name: { de: Beschreibung, en: Detailed description }
+        description:
+          de: Die ausführliche Beschreibung deines Servers, die Spieler sehen, wenn sie ihn im Server Browser anklicken. Mit einer Beschreibung wird der Server im Browser besser gefunden.
+          en: The long description of your server that players see when they click on it in the server browser. A description helps the server show up more prominently in the browser.
+        type: STRING
+        default: ''
+      - key: ServerCategory
+        name: { de: Kategorie, en: Category }
+        description:
+          de: Die Kategorie, unter der Spieler den Server finden, wenn sie in Eco auf Neues Spiel klicken.
+          en: The category under which players find the server when they click on New Game in Eco.
+        type: STRINGENUM
+        default: 'None'
+        values:
+          - value: 'None'
+            label: { de: Keine, en: None }
+          - value: 'Beginner'
+            label: Beginner
+          - value: 'Established'
+            label: Established
+          - value: 'BeginnerHard'
+            label: BeginnerHard
+          - value: 'Strange'
+            label: Strange
+      - key: Playtime
+        name: { de: Spielzeiten, en: Playtime }
+        description:
+          de: Der Zeitplan der bevorzugten Spielzeiten als eine Zeichenkette ohne Leerzeichen, 24 Ziffern pro Wochentag (0 = selten, 1 = manchmal, 2 = regelmäßig). Am einfachsten legst du ihn im Spiel über Set Playtime fest und kopierst den Wert aus der playtime.eco.
+          en: The timetable of preferred playtimes as one string without spaces, 24 digits per weekday (0 = rarely, 1 = sometimes, 2 = regular). The easiest way is to set it in game with Set Playtime and copy the value from playtime.eco.
+        type: STRING
+        default: ''
+      - key: DiscordAddress
+        name: Discord
+        description:
+          de: Die ID der Einladung zu deinem Discord Server, also der Teil nach discord.gg/.
+          en: The invite id of your Discord server, that is the part after discord.gg/.
+        type: STRING
+        default: ''
+  - name: { de: Zugang, en: Access }
+    fields:
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann. Spieler auf der Whitelist benötigen kein Passwort.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password. Players on the whitelist do not need a password.
+        type: HIDDENSTRING
+        default: ''
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: GameServerPort
+        name: { de: Spiel-Port, en: Game port }
+        description:
+          de: Der UDP-Port, über den Spieler dem Server beitreten.
+          en: The UDP port players use to join the server.
+        type: NUMBER
+        default: '3000'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: WebServerPort
+        name: { de: Web-Port, en: Web port }
+        description:
+          de: Der TCP-Port des Webservers des Servers.
+          en: The TCP port of the web server of the server.
+        type: NUMBER
+        default: '3001'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: UPnPEnabled
+        name: UPnP
+        description:
+          de: Ob der Server versucht, seine Ports per UPnP am Router freizugeben. Auf einem gemieteten Server wird das nicht benötigt.
+          en: Whether the server tries to open its ports on the router with UPnP. This is not needed on a hosted server.
+        type: BOOLEAN
+        default: 'true'

@@ -60,9 +60,40 @@ func TestCheckCover(t *testing.T) {
 	}
 }
 
+func TestCheckCoverCredit(t *testing.T) {
+	games := t.TempDir()
+	dir := filepath.Join(games, "valheim")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckCoverCredit(dir); err != nil {
+		t.Fatalf("a game without a cover needs no row: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, CoverFile), lossy(600, 900, 1000), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckCoverCredit(dir); err == nil || !strings.Contains(err.Error(), "needs a row") {
+		t.Fatalf("no %s: %v", CoverCreditsFile, err)
+	}
+	credits := func(table string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(games, CoverCreditsFile), []byte(table), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	credits("| Short | Game |\n|---|---|\n| valheimplus | x |\n| rust | Rust |\n")
+	if err := CheckCoverCredit(dir); err == nil || !strings.Contains(err.Error(), "| valheim |") {
+		t.Fatalf("row of another game: %v", err)
+	}
+	credits("| Short | Game |\n|---|---|\n| valheim | Valheim | Iron Gate AB | Steam |\n")
+	if err := CheckCoverCredit(dir); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestInImage(t *testing.T) {
 	for rel, want := range map[string]bool{
-		"game.yaml": false, "README.md": false, "cover.webp": false, "files/server.properties.yaml": false,
+		"game.yaml": false, "README.md": false, "cover.webp": false, "config-schemas/server.properties.schema.yaml": false,
 		"Dockerfile": true, "entrypoint.sh": true, "docker/files/x": true,
 	} {
 		if InImage(rel) != want {
@@ -71,7 +102,7 @@ func TestInImage(t *testing.T) {
 	}
 }
 
-const fileSchema = `apiVersion: 1
+const configSchema = `apiVersion: 1
 path: server.properties
 format: properties
 name: server.properties
@@ -82,13 +113,13 @@ categories:
       - { key: pvp, name: PvP, type: BOOLEAN, default: 'true' }
 `
 
-func TestFileSchemas(t *testing.T) {
+func TestConfigSchemas(t *testing.T) {
 	dir := t.TempDir()
 	definition := &cartridge.Definition{Settings: []cartridge.Setting{{Key: "motd"}}}
-	if schemas, err := FileSchemas(dir, definition); err != nil || schemas != nil {
+	if schemas, err := ConfigSchemas(dir, definition); err != nil || schemas != nil {
 		t.Fatalf("no schemas: %v %v", schemas, err)
 	}
-	files := filepath.Join(dir, FileSchemaDir)
+	files := filepath.Join(dir, ConfigSchemaDir)
 	if err := os.Mkdir(files, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -98,30 +129,56 @@ func TestFileSchemas(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("server.properties.yaml", fileSchema)
-	schemas, err := FileSchemas(dir, definition)
+	write("server.properties.schema.yaml", configSchema)
+	schemas, err := ConfigSchemas(dir, definition)
 	if err != nil || len(schemas) != 1 || schemas[0].Categories[0].Fields[1].Key != "pvp" {
 		t.Fatalf("schemas %+v %v", schemas, err)
 	}
-	write("other.yaml", fileSchema)
-	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "already has the schema") {
+	write("eu-server.properties.schema.yaml", configSchema)
+	if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "already has the schema") {
 		t.Fatalf("two schemas of one path: %v", err)
 	}
-	write("other.yaml", strings.Replace(fileSchema, "path: server.properties", "path: ../x", 1))
-	if _, err := FileSchemas(dir, definition); err == nil {
+	write("eu-server.properties.schema.yaml", strings.Replace(configSchema, "path: server.properties", "path: ../server.properties", 1))
+	if _, err := ConfigSchemas(dir, definition); err == nil {
 		t.Fatal("escaping path accepted")
 	}
-	write("other.yaml", strings.Replace(strings.Replace(fileSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: pvp,", 1))
-	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "managedBy pvp") {
+	os.Remove(filepath.Join(files, "eu-server.properties.schema.yaml"))
+	// The file is named after the config file it describes.
+	for _, name := range []string{"other.schema.yaml", "xserver.properties.schema.yaml"} {
+		os.Remove(filepath.Join(files, "server.properties.schema.yaml"))
+		write(name, configSchema)
+		if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "must be named") {
+			t.Fatalf("%s: %v", name, err)
+		}
+		os.Remove(filepath.Join(files, name))
+	}
+	write("server.properties.schema.yaml", configSchema)
+	// A file that the definition manages has the format of its config entry.
+	managed := &cartridge.Definition{Settings: definition.Settings, Config: []cartridge.ConfigFile{{Path: "server.properties", Format: "kv"}}}
+	if _, err := ConfigSchemas(dir, managed); err == nil || !strings.Contains(err.Error(), "format kv") {
+		t.Fatalf("format differs from the config entry: %v", err)
+	}
+	managed.Config[0].Format = "lines"
+	write("server.properties.schema.yaml", strings.NewReplacer("format: properties", "format: cfg", "default: 'true'", "default: '1'").Replace(configSchema))
+	if _, err := ConfigSchemas(dir, managed); err != nil {
+		t.Fatalf("cfg schema of a lines file: %v", err)
+	}
+	write("server.properties.schema.yaml", configSchema)
+	managed.Config[0].Format = "template"
+	if _, err := ConfigSchemas(dir, managed); err != nil {
+		t.Fatalf("template file: %v", err)
+	}
+	write("other.properties.schema.yaml", strings.Replace(strings.Replace(configSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: pvp,", 1))
+	if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "managedBy pvp") {
 		t.Fatalf("managedBy of an unknown setting: %v", err)
 	}
-	write("other.yaml", strings.Replace(strings.Replace(fileSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: motd,", 1))
-	if schemas, err := FileSchemas(dir, definition); err != nil || schemas[0].Categories[0].Fields[0].ManagedBy != "motd" {
+	write("other.properties.schema.yaml", strings.Replace(strings.Replace(configSchema, "path: server.properties", "path: other.properties", 1), "key: motd,", "key: motd, managedBy: motd,", 1))
+	if schemas, err := ConfigSchemas(dir, definition); err != nil || schemas[0].Categories[0].Fields[0].ManagedBy != "motd" {
 		t.Fatalf("managedBy: %v", err)
 	}
-	os.Remove(filepath.Join(files, "other.yaml"))
+	os.Remove(filepath.Join(files, "other.properties.schema.yaml"))
 	write("notes.txt", "x")
-	if _, err := FileSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "only .yaml") {
+	if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "only config schemas") {
 		t.Fatalf("foreign file: %v", err)
 	}
 }

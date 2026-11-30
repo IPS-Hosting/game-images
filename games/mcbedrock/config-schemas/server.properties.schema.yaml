@@ -1,0 +1,310 @@
+# Keys of the server.properties of the Bedrock Dedicated Server. Defaults are those of the server.properties
+# that ships with the server. The image writes the keys marked with managedBy from the environment at every
+# start; level-seed is only written when the seed setting is not empty.
+apiVersion: 1
+path: server.properties
+format: properties
+name: server.properties
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: server-name
+        managedBy: name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird. Darf kein Semikolon enthalten.
+          en: The name of your server as shown in the server list. Must not contain a semicolon.
+        type: STRING
+        default: 'Dedicated Server'
+      - key: max-players
+        managedBy: maxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 1 }
+      - key: online-mode
+        managedBy: onlineMode
+        name: { de: Online-Modus, en: Online mode }
+        description:
+          de: Ob alle Spieler bei Xbox Live angemeldet sein müssen. Für Server, die über das Internet erreichbar sind, sollte diese Option aktiviert bleiben.
+          en: Whether all players must be authenticated to Xbox Live. Keep this enabled for servers that are reachable from the internet.
+        type: BOOLEAN
+        default: 'true'
+      - key: allow-list
+        managedBy: allowList
+        name: Allowlist
+        description:
+          de: Ob nur Spieler beitreten können, die in der Datei allowlist.json eingetragen sind.
+          en: Whether only players listed in the allowlist.json file can join.
+        type: BOOLEAN
+        default: 'true'
+      - key: default-player-permission-level
+        managedBy: defaultPermission
+        name: { de: Standard-Berechtigung, en: Default permission level }
+        description:
+          de: Die Berechtigungsstufe von Spielern, die dem Server zum ersten Mal beitreten.
+          en: The permission level of players who join the server for the first time.
+        type: STRINGENUM
+        default: member
+        values:
+          - value: visitor
+            label: { de: Besucher, en: Visitor }
+          - value: member
+            label: { de: Mitglied, en: Member }
+          - value: operator
+            label: Operator
+      - key: player-idle-timeout
+        name: { de: Inaktivitäts-Timeout, en: Idle timeout }
+        description:
+          de: Nach wie vielen Minuten Inaktivität ein Spieler gekickt wird. Bei 0 werden inaktive Spieler nicht gekickt.
+          en: After how many minutes of idling a player is kicked. With 0, idle players are not kicked.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 0 }
+      - key: allow-player-joining
+        name: { de: Beitritt erlauben, en: Allow player joining }
+        description:
+          de: Ob Spieler dem Server beitreten können. Ist die Option deaktiviert, können Spieler nur beitreten, wenn ein Script es ausdrücklich erlaubt.
+          en: Whether players can join the server. When disabled, players can only join if a script explicitly allows it.
+        type: BOOLEAN
+        default: 'true'
+      - key: enable-lan-visibility
+        name: { de: Im LAN sichtbar, en: LAN visibility }
+        description:
+          de: Ob der Server auf Geräte antwortet, die im lokalen Netzwerk nach Servern suchen.
+          en: Whether the server responds to devices that are looking for servers on the local network.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Welt, en: World }
+    fields:
+      - key: level-name
+        managedBy: worldName
+        name: { de: Name der Welt, en: World name }
+        description:
+          de: Der Name der Welt und ihres Ordners in worlds. Ein neuer Name erzeugt eine neue Welt.
+          en: The name of the world and of its folder in worlds. A new name creates a new world.
+        type: STRING
+        default: 'Bedrock level'
+      - key: level-seed
+        name: Seed
+        description:
+          de: Der Seed, mit dem eine neue Welt erzeugt wird. Leerlassen für einen zufälligen Seed. Ist in den Einstellungen des Servers ein Seed eingetragen, überschreibt er diesen Wert bei jedem Start.
+          en: The seed used to generate a new world. Leave empty for a random seed. A seed entered in the settings of the server overwrites this value at every start.
+        type: STRING
+        default: ''
+      - key: gamemode
+        managedBy: gameMode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus für neue Spieler.
+          en: The game mode for new players.
+        type: STRINGENUM
+        default: survival
+        values:
+          - value: survival
+            label: { de: Überleben, en: Survival }
+          - value: creative
+            label: { de: Kreativ, en: Creative }
+          - value: adventure
+            label: { de: Abenteuer, en: Adventure }
+      - key: force-gamemode
+        name: { de: Spielmodus erzwingen, en: Force game mode }
+        description:
+          de: Ob der hier eingestellte Spielmodus auch dann an Spieler gesendet wird, wenn die Welt mit einem anderen Spielmodus erstellt wurde.
+          en: Whether the game mode set here is also sent to players when the world was created with a different game mode.
+        type: BOOLEAN
+        default: 'false'
+      - key: difficulty
+        managedBy: difficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        description:
+          de: Die Schwierigkeit der Welt.
+          en: The difficulty of the world.
+        type: STRINGENUM
+        default: easy
+        values:
+          - value: peaceful
+            label: { de: Friedlich, en: Peaceful }
+          - value: easy
+            label: { de: Einfach, en: Easy }
+          - value: normal
+            label: Normal
+          - value: hard
+            label: { de: Schwer, en: Hard }
+      - key: allow-cheats
+        managedBy: allowCheats
+        name: { de: Cheats erlauben, en: Allow cheats }
+        description:
+          de: Ob Cheats wie Befehle verwendet werden können.
+          en: Whether cheats like commands can be used.
+        type: BOOLEAN
+        default: 'false'
+      - key: texturepack-required
+        name: { de: Texturenpaket erzwingen, en: Require texture pack }
+        description:
+          de: Ob Spieler die Texturenpakete der Welt verwenden müssen.
+          en: Whether players are forced to use the texture packs of the world.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Leistung, en: Performance }
+    fields:
+      - key: view-distance
+        managedBy: viewDistance
+        name: { de: Sichtweite, en: View distance }
+        description:
+          de: Die maximal erlaubte Sichtweite in Chunks.
+          en: The maximum allowed view distance in chunks.
+        type: NUMBER
+        default: '32'
+        validation: { integer: true, min: 5 }
+      - key: tick-distance
+        managedBy: tickDistance
+        name: { de: Simulationsdistanz, en: Tick distance }
+        description:
+          de: Bis zu wie vielen Chunks Entfernung von einem Spieler die Welt simuliert wird.
+          en: The world is ticked this many chunks away from any player.
+        type: NUMBER
+        default: '4'
+        validation: { integer: true, min: 4, max: 12 }
+      - key: max-threads
+        name: { de: Max. Threads, en: Max threads }
+        description:
+          de: Wie viele Threads der Server höchstens verwendet. Bei 0 verwendet er so viele wie möglich.
+          en: The maximum number of threads the server tries to use. With 0 it uses as many as possible.
+        type: NUMBER
+        default: '8'
+        validation: { integer: true, min: 0 }
+      - key: client-side-chunk-generation-enabled
+        name: { de: Chunks auf dem Gerät erzeugen, en: Client-side chunk generation }
+        description:
+          de: Ob die Geräte der Spieler weit entfernte Chunks für die Darstellung selbst erzeugen dürfen.
+          en: Whether the devices of the players may generate distant chunks for display themselves.
+        type: BOOLEAN
+        default: 'true'
+      - key: compression-threshold
+        name: { de: Komprimierungs-Schwelle, en: Compression threshold }
+        description:
+          de: Ab welcher Größe in Bytes Netzwerkpakete komprimiert werden.
+          en: The smallest size in bytes of a network payload that is compressed.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0, max: 65535 }
+      - key: compression-algorithm
+        name: { de: Komprimierungs-Algorithmus, en: Compression algorithm }
+        description:
+          de: Der Algorithmus, mit dem Netzwerkpakete komprimiert werden.
+          en: The algorithm used to compress network payloads.
+        type: STRINGENUM
+        default: zlib
+        values:
+          - value: zlib
+            label: zlib
+          - value: snappy
+            label: Snappy
+  - name: { de: Chat und Spieler, en: Chat and players }
+    fields:
+      - key: chat-restriction
+        name: { de: Chat-Einschränkung, en: Chat restriction }
+        description:
+          de: Wie stark der Chat für Spieler eingeschränkt ist.
+          en: How much the chat is restricted for players.
+        type: STRINGENUM
+        default: None
+        values:
+          - value: None
+            label: { de: Keine Einschränkung, en: No restriction }
+          - value: Dropped
+            label: { de: Nachrichten werden verworfen, en: Messages are dropped }
+          - value: Disabled
+            label: { de: 'Chat ausgeblendet, außer für Operatoren', en: Chat hidden except for operators }
+      - key: disable-player-interaction
+        name: { de: Interaktion zwischen Spielern deaktivieren, en: Disable player interaction }
+        description:
+          de: Ob die Geräte der Spieler andere Spieler bei Interaktionen mit der Welt ignorieren sollen.
+          en: Whether the devices of the players should ignore other players when interacting with the world.
+        type: BOOLEAN
+        default: 'false'
+      - key: disable-custom-skins
+        name: { de: Eigene Skins deaktivieren, en: Disable custom skins }
+        description:
+          de: Ob Skins deaktiviert sind, die nicht aus dem Minecraft Store oder dem Spiel stammen.
+          en: Whether skins that do not come from the Minecraft store or the game are disabled.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Schutz vor Cheatern, en: Anti-cheat }
+    fields:
+      - key: server-authoritative-movement-strict
+        name: { de: Strenge Positionsprüfung, en: Strict movement check }
+        description:
+          de: Ob der Server die Position der Spieler strenger prüft. Spieler mit hoher Latenz werden dadurch häufiger zurückgesetzt.
+          en: Whether the server checks the position of players more strictly. Players with high latency are corrected more often.
+        type: BOOLEAN
+        default: 'false'
+      - key: server-authoritative-dismount-strict
+        name: { de: Strenge Prüfung beim Absteigen, en: Strict dismount check }
+        description:
+          de: Ob der Server die Position beim Absteigen strenger prüft.
+          en: Whether the server checks the dismount position of players more strictly.
+        type: BOOLEAN
+        default: 'false'
+      - key: server-authoritative-entity-interactions-strict
+        name: { de: Strenge Prüfung von Interaktionen, en: Strict entity interaction check }
+        description:
+          de: Ob der Server Interaktionen mit Kreaturen und anderen Spielern strenger prüft.
+          en: Whether the server checks interactions with entities and other players more strictly.
+        type: BOOLEAN
+        default: 'false'
+      - key: player-position-acceptance-threshold
+        name: { de: Toleranz der Spielerposition, en: Player position tolerance }
+        description:
+          de: Wie stark die Position eines Spielers auf dem Gerät und auf dem Server abweichen darf, bevor der Server sie korrigiert. Werte über 1.0 erleichtern Cheaten.
+          en: How much the position of a player on the device and on the server may differ before the server corrects it. Values above 1.0 make cheating easier.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0 }
+      - key: player-movement-action-direction-threshold
+        name: { de: Toleranz der Angriffsrichtung, en: Attack direction tolerance }
+        description:
+          de: Wie stark Angriffs- und Blickrichtung eines Spielers abweichen dürfen. Bei 1 müssen sie genau übereinstimmen, bei 0 dürfen sie um bis zu 90 Grad abweichen.
+          en: How much the attack direction and the look direction of a player may differ. With 1 they must match exactly, with 0 they may differ by up to 90 degrees.
+        type: NUMBER
+        default: '0.85'
+        validation: { min: 0, max: 1 }
+  - name: Logs
+    fields:
+      - key: content-log-file-enabled
+        name: { de: Inhaltsfehler in Datei loggen, en: Content log file }
+        description:
+          de: Ob Fehler in Inhalten (z. B. Add-ons) in eine Datei geschrieben werden.
+          en: Whether content errors (e.g. of add-ons) are logged to a file.
+        type: BOOLEAN
+        default: 'false'
+      - key: content-log-console-output-enabled
+        name: { de: Inhaltsfehler in der Konsole, en: Content log in console }
+        description:
+          de: Ob Fehler in Inhalten in der Konsole ausgegeben werden.
+          en: Whether content errors are printed to the console.
+        type: BOOLEAN
+        default: 'false'
+      - key: content-log-level
+        name: { de: Log-Level für Inhalte, en: Content log level }
+        description:
+          de: Ab welcher Stufe Meldungen zu Inhalten geloggt werden.
+          en: The minimum level of content messages that are logged.
+        type: STRINGENUM
+        default: info
+        values:
+          - value: verbose
+            label: Verbose
+          - value: info
+            label: Info
+          - value: warning
+            label: { de: Warnung, en: Warning }
+          - value: error
+            label: { de: Fehler, en: Error }

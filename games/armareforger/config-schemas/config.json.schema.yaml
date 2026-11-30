@@ -1,0 +1,239 @@
+# Keys of the Arma Reforger server config.json. Defaults are those of the game when a key is missing.
+apiVersion: 1
+path: config.json
+format: json
+name: config.json
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Mods, Admins und weitere Listen kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit mods, admins and other lists in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: game.name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+      - key: game.password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+      - key: game.passwordAdmin
+        name: { de: Admin-Passwort, en: Admin password }
+        description:
+          de: 'Das Passwort, mit dem sich Admins im Chat mit #login anmelden können. Leerzeichen sind nicht erlaubt.'
+          en: 'The password admins use to log in with #login in the chat. Spaces are not allowed.'
+        type: HIDDENSTRING
+      - key: game.scenarioId
+        name: { de: Szenario, en: Scenario }
+        description:
+          de: Der Pfad zur .conf Datei des Szenarios, z. B. {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Die verfügbaren Szenarien stehen beim Start im Log.
+          en: The path of the scenario .conf file, e.g. {ECC61978EDCC2B5A}Missions/23_Campaign.conf. The available scenarios are listed in the log at start.
+        type: STRING
+      - key: game.maxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '64'
+        validation: { integer: true, min: 1, max: 128 }
+      - key: game.visible
+        name: { de: Im Server Browser anzeigen, en: Show in server browser }
+        description:
+          de: Ob der Server im Server Browser angezeigt wird.
+          en: Whether the server is visible in the server browser.
+        type: BOOLEAN
+        default: 'true'
+      - key: game.crossPlatform
+        name: Crossplay
+        description:
+          de: Ob Spieler von Konsolen dem Server beitreten können. PlayStation wird auf Servern mit Mods nicht hinzugefügt.
+          en: Whether console players can join the server. PlayStation is not added on modded servers.
+        type: BOOLEAN
+        default: 'false'
+      - key: game.modsRequiredByDefault
+        name: { de: Mods standardmäßig erforderlich, en: Mods required by default }
+        description:
+          de: Ob Mods ohne eigene Angabe zum Starten des Servers erforderlich sind. Nicht erforderliche Mods werden übersprungen, wenn sie nicht heruntergeladen werden können.
+          en: Whether mods without their own setting are required for the server to start. Mods that are not required are skipped when they cannot be downloaded.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Spieleinstellungen, en: Game properties }
+    fields:
+      - key: game.gameProperties.serverMaxViewDistance
+        name: { de: Max. Sichtweite, en: Max view distance }
+        description:
+          de: Die maximale Sichtweite in Metern.
+          en: The maximum view distance in meters.
+        type: NUMBER
+        default: '1600'
+        validation: { integer: true, min: 500, max: 10000 }
+      - key: game.gameProperties.serverMinGrassDistance
+        name: { de: Min. Grasdistanz, en: Min grass distance }
+        description:
+          de: Die Grasdistanz in Metern, die Spieler mindestens eingestellt haben müssen. Erlaubt sind 0 oder 50 bis 150. Mit 0 wird keine Distanz erzwungen.
+          en: The minimum grass distance in meters that is forced upon players. Allowed are 0 or 50 to 150. With 0 no distance is forced.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 150 }
+      - key: game.gameProperties.networkViewDistance
+        name: { de: Netzwerk-Sichtweite, en: Network view distance }
+        description:
+          de: Die maximale Entfernung in Metern, bis zu der Objekte an Spieler übertragen werden.
+          en: The maximum range in meters up to which entities are streamed to players.
+        type: NUMBER
+        default: '1500'
+        validation: { integer: true, min: 500, max: 5000 }
+      - key: game.gameProperties.disableThirdPerson
+        name: { de: Third-Person deaktivieren, en: Disable third person }
+        description:
+          de: Ob Spieler nur in der First-Person-Ansicht spielen können.
+          en: Whether players are forced to use the first-person view.
+        type: BOOLEAN
+        default: 'false'
+      - key: game.gameProperties.battlEye
+        name: BattlEye
+        description:
+          de: Ob der BattlEye Anti-Cheat aktiv ist.
+          en: Whether the BattlEye anti-cheat is enabled.
+        type: BOOLEAN
+        default: 'true'
+      - key: game.gameProperties.fastValidation
+        name: { de: Schnelle Validierung, en: Fast validation }
+        description:
+          de: Ob beim Beitritt nur die nötigsten Daten zwischen Server und Spieler abgeglichen werden. Lasse diese Option auf einem öffentlichen Server immer aktiviert.
+          en: Whether only the minimum data is compared between server and player on join. Always keep this enabled on a public server.
+        type: BOOLEAN
+        default: 'true'
+      - key: game.gameProperties.VONDisableUI
+        name: { de: Sprachchat-Anzeige ausblenden, en: Disable VON UI }
+        description:
+          de: Ob die Anzeige des Sprachchats bei allen Spielern ausgeblendet wird.
+          en: Whether the voice chat UI is hidden for all players.
+        type: BOOLEAN
+        default: 'false'
+      - key: game.gameProperties.VONDisableDirectSpeechUI
+        name: { de: Anzeige für direkte Sprache ausblenden, en: Disable VON direct speech UI }
+        description:
+          de: Ob die Anzeige für direkte Sprache bei allen Spielern ausgeblendet wird.
+          en: Whether the direct speech UI of the voice chat is hidden for all players.
+        type: BOOLEAN
+        default: 'false'
+      - key: game.gameProperties.VONCanTransmitCrossFaction
+        name: { de: Funk über Fraktionen hinweg, en: Cross faction radio }
+        description:
+          de: Ob Spieler auf den Funkgeräten anderer Fraktionen senden können. Deaktiviert können sie dort nur zuhören.
+          en: Whether players can transmit on the radios of other factions. When disabled they can only listen there.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Betrieb, en: Operating }
+    fields:
+      - key: operating.joinQueue.maxSize
+        name: { de: Warteschlange, en: Join queue size }
+        description:
+          de: Wie viele Spieler gleichzeitig in der Warteschlange für den Server stehen können. 0 deaktiviert die Warteschlange.
+          en: How many players can wait in the join queue of the server at the same time. 0 disables the queue.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 50 }
+      - key: operating.slotReservationTimeout
+        name: { de: Slot-Reservierung, en: Slot reservation timeout }
+        description:
+          de: Wie lange in Sekunden der Platz eines gekickten Spielers für ihn freigehalten wird.
+          en: How long in seconds the slot of a kicked player is reserved for them.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 5, max: 300 }
+      - key: operating.playerSaveTime
+        name: { de: Speicherintervall der Spieler, en: Player save time }
+        description:
+          de: In welchem Abstand in Sekunden die Daten der Spieler gespeichert werden.
+          en: The interval in seconds at which player data is saved.
+        type: NUMBER
+        default: '120'
+        validation: { integer: true }
+      - key: operating.aiLimit
+        name: { de: KI-Limit, en: AI limit }
+        description:
+          de: Wie viele KI-Einheiten es höchstens gleichzeitig geben kann. Ein negativer Wert bedeutet kein Limit.
+          en: The maximum number of AI units at the same time. A negative value means no limit.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true }
+      - key: operating.disableAI
+        name: { de: KI deaktivieren, en: Disable AI }
+        description:
+          de: Ob die KI auf dem Server vollständig deaktiviert wird.
+          en: Whether AI is completely disabled on the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: operating.lobbyPlayerSynchronise
+        name: { de: Spielerzahl synchronisieren, en: Lobby player synchronise }
+        description:
+          de: Ob die Liste der Spieler regelmäßig an das Backend gesendet wird, damit die angezeigte Spielerzahl stimmt.
+          en: Whether the list of players is sent to the backend regularly, so that the reported player count is correct.
+        type: BOOLEAN
+        default: 'true'
+      - key: operating.disableCrashReporter
+        name: { de: Absturzberichte deaktivieren, en: Disable crash reporter }
+        description:
+          de: Ob das automatische Senden von Absturzberichten des Servers deaktiviert wird.
+          en: Whether the automatic crash reports of the server are disabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: operating.disableServerShutdown
+        name: { de: Nicht bei Verbindungsverlust beenden, en: Disable server shutdown }
+        description:
+          de: Ob der Server weiterläuft, wenn die Verbindung zum Backend verloren geht.
+          en: Whether the server keeps running when the connection to the backend is lost.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: bindAddress
+        name: { de: Bind-Adresse, en: Bind address }
+        description:
+          de: Die IP-Adresse, an die sich der Server bindet.
+          en: The IP address the server socket is bound to.
+        type: STRING
+        default: '0.0.0.0'
+      - key: bindPort
+        name: { de: Bind-Port, en: Bind port }
+        description:
+          de: Der UDP-Port, an den sich der Server bindet.
+          en: The UDP port the server socket is bound to.
+        type: NUMBER
+        default: '2001'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: publicAddress
+        name: { de: Öffentliche Adresse, en: Public address }
+        description:
+          de: Die öffentliche IP-Adresse, über die Spieler den Server erreichen.
+          en: The public IP address players use to reach the server.
+        type: STRING
+      - key: publicPort
+        name: { de: Öffentlicher Port, en: Public port }
+        description:
+          de: Der öffentliche UDP-Port, über den Spieler den Server erreichen.
+          en: The public UDP port players use to reach the server.
+        type: NUMBER
+        default: '2001'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: a2s.address
+        name: { de: Query-Adresse, en: Query address }
+        description:
+          de: Die IP-Adresse, an die sich die Steam Query (A2S) bindet.
+          en: The IP address the Steam query (A2S) socket is bound to.
+        type: STRING
+      - key: a2s.port
+        name: { de: Query-Port, en: Query port }
+        description:
+          de: Der UDP-Port für die Steam Query (A2S).
+          en: The UDP port for Steam queries (A2S).
+        type: NUMBER
+        default: '17777'
+        validation: { integer: true, min: 1, max: 65535 }
