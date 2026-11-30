@@ -1,4 +1,4 @@
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
 
 # mono-runtime is required by SCP:SL
 # libGDI+ is required by some popular plugins like https://umod.org/plugins/sign-artist

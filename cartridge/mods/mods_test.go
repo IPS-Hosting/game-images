@@ -347,6 +347,13 @@ func TestLinkWorkshop(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Partial downloads: of the listed item 33 (kept to continue) and of the unlisted item 98 (removed).
+	downloads := filepath.Join(dir, ".cartridge/mods/steamworkshop/steamapps/workshop/downloads/107410")
+	for _, id := range []string{"33", "98"} {
+		if err := os.MkdirAll(filepath.Join(downloads, id), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if missing := MissingWorkshopItems(root, plan); !reflect.DeepEqual(missing, []int{33}) {
 		t.Fatalf("missing %v", missing)
 	}
@@ -378,6 +385,12 @@ func TestLinkWorkshop(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(legacy, "77")); err != nil {
 		t.Fatalf("production download removed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(downloads, "98")); err == nil {
+		t.Fatal("partial download of an unlisted item kept")
+	}
+	if _, err := os.Stat(filepath.Join(downloads, "33")); err != nil {
+		t.Fatalf("partial download of a listed item removed: %v", err)
 	}
 
 	// Applying again changes nothing; an empty list removes the managed links and downloads only.

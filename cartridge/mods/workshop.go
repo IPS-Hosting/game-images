@@ -143,20 +143,24 @@ func LinkWorkshop(root *os.Root, plan cartridge.PlanMods, logf func(format strin
 			logf("mods: removed workshop item %s", entry.Name())
 		}
 	}
-	// Remove the downloads of items that are no longer listed. steamcmd downloads an item again when it is listed
-	// again, although its workshop manifest still knows it.
+	// Remove the downloads of items that are no longer listed, complete (content) and partial (downloads: steamcmd
+	// keeps them to continue a big item later), so they do not fill the disk. steamcmd downloads an item again when it
+	// is listed again, although its workshop manifest still knows it.
 	content := path.Dir(cartridge.WorkshopItemDir(plan.AppID, 1))
-	if !realDir(root, content) {
-		return result, nil
-	}
-	items, err := readDir(root, content)
-	if err != nil {
-		result.Errors = append(result.Errors, err)
-	}
-	for _, item := range items {
-		if !listed[item.Name()] {
-			if err := root.RemoveAll(path.Join(content, item.Name())); err != nil {
-				result.Errors = append(result.Errors, err)
+	partial := path.Join(cartridge.WorkshopStashDir, "steamapps", "workshop", "downloads", strconv.Itoa(plan.AppID))
+	for _, dir := range []string{content, partial} {
+		if !realDir(root, dir) {
+			continue
+		}
+		items, err := readDir(root, dir)
+		if err != nil {
+			result.Errors = append(result.Errors, err)
+		}
+		for _, item := range items {
+			if !listed[item.Name()] {
+				if err := root.RemoveAll(path.Join(dir, item.Name())); err != nil {
+					result.Errors = append(result.Errors, err)
+				}
 			}
 		}
 	}
