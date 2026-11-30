@@ -70,7 +70,7 @@ const defaultID = 1000
 //  3. run the install stages on the first start, after a change of the definition, and with CARTRIDGE_UPDATE=1
 //     (default for steamcmd games: every start updates the game);
 //  4. render the start plan, install its mods (with the user's own CurseForge API key, CURSEFORGE_API_KEY), apply
-//     the config files and hooks and run the game as PID 1. docker stop is translated into the stop of the
+//     the config files and hooks and supervise the game as PID 1. docker stop is translated into the stop of the
 //     definition (stop command on stdin or stop signal).
 //
 // It returns the exit code of the game.

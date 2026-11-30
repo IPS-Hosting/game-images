@@ -97,7 +97,12 @@ func PlanWith(root string, only string, installer string) ([]Build, error) {
 				},
 				Readme: readme, Description: shortDescription(d),
 			}
-			if entry.Fingerprint, err = fingerprint(root, d, data, target, sources, installer); err != nil {
+			// Only images of steamcmd games copy steamcmd from the installer: a new installer build rebuilds only them.
+			fingerprintInstaller := ""
+			if entry.Steamcmd {
+				fingerprintInstaller = installer
+			}
+			if entry.Fingerprint, err = fingerprint(root, d, data, target, sources, fingerprintInstaller); err != nil {
 				return nil, err
 			}
 			short := entry.Fingerprint[:fingerprintLength]

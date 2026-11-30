@@ -18,7 +18,7 @@ import (
 )
 
 // Init is `cartridge init <plan>`, the entrypoint of game containers of an engine: it applies
-// the config files and pre-start hooks of the plan file, then runs the game process as PID 1
+// the config files and pre-start hooks of the plan file, then runs the game process as its child while it stays PID 1
 // and returns its exit code.
 func Init(planFile string, log *slog.Logger) (int, error) {
 	plan, err := ReadPlan(planFile)

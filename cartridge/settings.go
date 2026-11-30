@@ -90,7 +90,8 @@ func ValidateValue(setting Setting, value string) error {
 		number = parsed
 	case SettingStringList:
 		var list []string
-		if err := json.Unmarshal([]byte(value), &list); err != nil {
+		// json.Unmarshal reads null into a nil slice; a STRINGLIST value is an array.
+		if err := json.Unmarshal([]byte(value), &list); err != nil || list == nil {
 			return errors.New("must be a JSON array of strings")
 		}
 		if len(list) > MaxSettingListItems {
@@ -229,6 +230,10 @@ func (v *validator) checkSettings() {
 		}
 		keys[lower] = setting.Key
 		v.requireText(at+"/name", setting.Name)
+		v.optionalText(at+"/description", setting.Description)
+		for j, value := range setting.Values {
+			v.optionalText(fmt.Sprintf("%s/values/%d/label", at, j), value.Label)
+		}
 		v.oneOf(at+"/type", setting.Type, settingTypes...)
 		if !isCategory(setting.Category) {
 			v.add(at+"/category", "unknown category %q", setting.Category)

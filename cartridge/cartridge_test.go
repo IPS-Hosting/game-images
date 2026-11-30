@@ -1085,3 +1085,15 @@ func TestPortableTruthinessAndConditions(t *testing.T) {
 		t.Error("1e999 accepted")
 	}
 }
+
+func TestRenderedNULAndNullList(t *testing.T) {
+	expectError(t, withRun(base, "")+"hooks:\n  preStart:\n    - writeFile: { path: a.txt, content: '{{ printf \"%c\" 0 }}' }\n", "NUL byte")
+	if err := ValidateValue(Setting{Type: SettingStringList}, "null"); err == nil {
+		t.Fatal("null accepted as STRINGLIST")
+	}
+}
+
+func TestOptionalTextsMustNotBeBlank(t *testing.T) {
+	expectError(t, withRun(base, "")+"description: { de: ' ', en: x }\n", "/description")
+	expectError(t, withRun(base+"  - { key: x, name: X, type: STRING, description: { de: a, en: '' } }\n", ""), "/settings/3/description")
+}

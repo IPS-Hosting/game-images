@@ -171,6 +171,13 @@ func (v *validator) requireText(at string, text I18n) {
 	}
 }
 
+// optionalText checks a text that may be missing: when present, like requireText (texts must not be blank, §2.1).
+func (v *validator) optionalText(at string, text *I18n) {
+	if text != nil {
+		v.requireText(at, *text)
+	}
+}
+
 // literal rejects template syntax in fields that are not templates.
 func (v *validator) literal(at string, value string) bool {
 	if strings.Contains(value, "{{") {
@@ -262,6 +269,7 @@ func (v *validator) checkIdentity() {
 		v.add("/short", "must match %s", shortPattern)
 	}
 	v.requireText("/name", d.Name)
+	v.optionalText("/description", d.Description)
 	if d.Image != nil {
 		v.coverURL("/image", *d.Image)
 	}
@@ -318,6 +326,7 @@ func (v *validator) checkPorts() {
 	envNames := map[string]string{}
 	for i, port := range v.definition.Ports {
 		at := fmt.Sprintf("/ports/%d", i)
+		v.optionalText(at+"/name", port.Name)
 		if !portIDPattern.MatchString(port.Identifier) {
 			v.add(at+"/identifier", "must match %s", portIDPattern)
 		}

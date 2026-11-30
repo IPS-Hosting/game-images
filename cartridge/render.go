@@ -176,6 +176,9 @@ func (r *renderer) text(at string, value string) (string, error) {
 		return "", fmt.Errorf("%s: rendered value exceeds %d bytes", at, MaxRenderedField)
 	case r.rendered > MaxRenderedPlan:
 		return "", fmt.Errorf("%s: rendered plan exceeds %d bytes", at, MaxRenderedPlan)
+	// No rendered value may contain NUL (SPEC §5.2): argv, environment and C strings of the game end at it.
+	case strings.IndexByte(rendered, 0) >= 0:
+		return "", fmt.Errorf("%s: rendered value contains a NUL byte", at)
 	}
 	return rendered, nil
 }
