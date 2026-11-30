@@ -169,7 +169,7 @@ settings:
       - { value: '3', label: { de: Alle, en: Kill everyone } }
   - key: betaBranch
     name: { de: Beta-Branch, en: Beta branch }
-    description: { de: 'Steam-Branch, z. B. latest_experimental. Beim Wechsel können Server-Dateien überschrieben werden.', en: 'Steam branch, e.g. latest_experimental. Switching may overwrite server files.' }
+    description: { de: 'Steam-Branch, z. B. latest_experimental. Beim Wechsel können Server-Dateien überschrieben werden. Die Einstellungen sind für Version 3.0: Auf älteren Branches (V2.x) gilt der Sandbox-Code nicht, Spielregeln wie Schwierigkeit oder Blutmond bearbeitest du dort in sdtdserver.xml.', en: 'Steam branch, e.g. latest_experimental. Switching may overwrite server files. The settings are for version 3.0: on older branches (V2.x) the sandbox code does not apply, edit game rules such as difficulty or blood moon in sdtdserver.xml there.' }
     type: STRING
     default: public
     category: steamBeta

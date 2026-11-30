@@ -5,14 +5,16 @@
 # of that file and https://techwiki.scpslgame.com/books/server-guides/page/2-gameplay-config-setup.
 # The file looks like YAML but is not (ipv6_bind_ip: ::, values starting with %), so it is read as lines of
 # "key: value". List keys (port_queue, geoblocking_whitelist, ...) span several lines and are not described.
+# Keys whose template value differs from the techwiki default (auto_warhead_broadcast_*, spawn_protect_*,
+# idle_mode_enabled) have no default here: which one the game uses when the key is missing is not confirmed.
 apiVersion: 1
 path: ServerConfig/config_gameplay.txt
 format: kv
 delimiter: ': '
 name: config_gameplay.txt
 description:
-  de: Die Gameplay-Konfiguration deines Servers. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Der Wert default steht für die Voreinstellung des Spiels. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
-  en: The gameplay config of your server. The file is created on the first start of the server, changes take effect after a restart. The value default stands for the default of the game. You can edit settings that are not listed here in the text editor.
+  de: Die Gameplay-Konfiguration deines Servers. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Der Wert default steht für die Voreinstellung des Spiels. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten. Das Formular erscheint für die Datei im Ordner ServerConfig, der nach dem nächsten Start auf .config/SCP Secret Laboratory/config/<Port> verweist.
+  en: The gameplay config of your server. The file is created on the first start of the server, changes take effect after a restart. The value default stands for the default of the game. You can edit settings that are not listed here in the text editor. The form appears for the file in the folder ServerConfig, which links to .config/SCP Secret Laboratory/config/<port> after the next start.
 categories:
   - name: { de: Allgemein, en: General }
     fields:
@@ -296,14 +298,12 @@ categories:
           de: Ob beim automatischen Start des Alpha Warheads eine Nachricht an alle Spieler angezeigt wird.
           en: Whether a message is shown to all players when the Alpha Warhead is started automatically.
         type: BOOLEAN
-        default: 'true'
       - key: auto_warhead_broadcast_message
         name: { de: Text der Durchsage, en: Broadcast message }
         description:
           de: Die Nachricht, die beim automatischen Start des Alpha Warheads angezeigt wird.
           en: The message shown when the Alpha Warhead is started automatically.
         type: STRING
-        default: Alpha Warhead is being automatically detonated and cannot be cancelled.
       - key: auto_warhead_broadcast_time
         name: { de: Dauer der Durchsage, en: Broadcast time }
         description:
@@ -335,7 +335,6 @@ categories:
           de: Ob Spieler direkt nach dem Spawn vor Schaden geschützt sind.
           en: Whether players are protected from damage right after they spawn.
         type: STRINGENUM
-        default: default
         values:
           - value: default
             label: { de: Voreinstellung des Spiels, en: Default of the game }
@@ -349,7 +348,6 @@ categories:
           de: Wie viele Sekunden der Spawn-Schutz anhält, oder default.
           en: How many seconds the spawn protection lasts, or default.
         type: STRING
-        default: default
         validation: { pattern: 'default|[0-9]+' }
   - name: { de: Item-Limits, en: Item limits }
     description:
@@ -540,7 +538,6 @@ categories:
           de: Ob der Server in einen sparsamen Leerlaufmodus wechselt, wenn kein Spieler verbunden ist.
           en: Whether the server switches to an economical idle mode when no player is connected.
         type: BOOLEAN
-        default: 'true'
       - key: idle_mode_time
         name: { de: Zeit bis zum Leerlaufmodus, en: Time until idle mode }
         description:
