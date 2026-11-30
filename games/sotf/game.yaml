@@ -1,6 +1,6 @@
 # Sons of the Forest — new game, Windows-only dedicated server under Wine, based on the Pelican egg.
-# STATUS: boot-tested (2026-11-28); production needs the Wine runtime and the M3 installer
-# (winetricks stage)
+# STATUS: boot-tested (2026-11-28) with saveMode Continue; the value New (start over, 2026-11-30) is not
+# boot-tested yet. Production needs the Wine runtime and the M3 installer (winetricks stage)
 #
 # Runs under the pelican wine_latest yolk. Start arguments, ports, ready line and the config file
 # follow the pelican egg; the winetricks setup of the yolk entrypoint runs once as an install stage.
