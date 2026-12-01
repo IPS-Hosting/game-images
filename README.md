@@ -84,7 +84,8 @@ cartridge build games/valheim     # build ipshosting/valheim:dev with docker or 
 cartridge test games/valheim      # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
 cartridge import egg egg.json    # draft games/<short>/game.yaml from a Pelican egg, with TODO(import) comments
 cartridge catalog generate        # regenerate the READMEs after a change of a definition
-cartridge catalog check           # everything CI checks
+cartridge catalog check           # definitions, build contexts, covers, config schemas, generated READMEs
+cartridge catalog images -check   # every pinned image exists in its registry (without pulling)
 ```
 
 Games with steamcmd stages copy steamcmd from `ipshosting/installer`. Until it is published, build it locally first:
