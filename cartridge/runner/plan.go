@@ -54,6 +54,32 @@ type Plan struct {
 	// Mods are the Steam Workshop mods of the start plan whose items the driver has downloaded (PlanMods.Stage): the
 	// runner links them before the hooks. Mods of other providers are installed by the driver.
 	Mods []cartridge.PlanMods `json:"mods,omitempty"`
+	// Stop is the graceful stop of the definition (SPEC §12): the runner turns the first SIGTERM or SIGINT into it and
+	// kills the game after Stop.TimeoutSeconds. Nil forwards every signal unchanged (post-install hooks).
+	Stop *cartridge.Stop `json:"stop,omitempty"`
+	// Console is the console of the start plan. With rcon, the stop command goes over RCON.
+	Console *cartridge.PlanConsole `json:"console,omitempty"`
+}
+
+// StartPlan returns the plan of the runner for a start plan: every driver starts the runner with it. command is the
+// argv of the game (the command of the start plan, or the base command of the image when it has none).
+//
+// Mods holds the Steam Workshop entries without their download stage: the driver downloads the items before the
+// start (lifecycle.DownloadWorkshop), the runner links them. CurseForge mods are installed by the driver.
+func StartPlan(plan *cartridge.StartPlan, command []string) *Plan {
+	stop := plan.Stop
+	console := plan.Console
+	var workshop []cartridge.PlanMods
+	for _, mods := range plan.Mods {
+		if mods.Provider == cartridge.ModProviderSteamWorkshop {
+			mods.Stage = nil
+			workshop = append(workshop, mods)
+		}
+	}
+	return &Plan{
+		DataPath: plan.DataPath, WorkingDir: plan.WorkingDir, Command: command,
+		Config: plan.Config, Hooks: plan.PreStart, Mods: workshop, Stop: &stop, Console: &console,
+	}
 }
 
 // ReadPlan reads and checks a plan file.

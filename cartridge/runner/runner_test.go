@@ -233,7 +233,7 @@ func TestReadPlanChecksPaths(t *testing.T) {
 
 func TestRunAsInitReturnsTheExitCode(t *testing.T) {
 	dir := t.TempDir()
-	code, err := runAsInit(&Plan{DataPath: dir, WorkingDir: dir, Command: []string{"/bin/sh", "-c", "sleep 0.1 & exit 7"}})
+	code, err := runAsInit(&Plan{DataPath: dir, WorkingDir: dir, Command: []string{"/bin/sh", "-c", "sleep 0.1 & exit 7"}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +257,7 @@ func TestRunAsInitForwardsSignals(t *testing.T) {
 	}()
 	code, err := runAsInit(&Plan{DataPath: dir, WorkingDir: dir, Command: []string{
 		"/bin/sh", "-c", `trap 'exit 42' TERM; touch ready; while :; do sleep 0.05; done`,
-	}})
+	}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

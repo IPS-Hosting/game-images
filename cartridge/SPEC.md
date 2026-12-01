@@ -105,12 +105,15 @@ the repository and its CI are organized.
 |---|---|
 | **Library** | The Go packages of this module. `cartridge.Parse` parses and validates (§15). `cartridge.Render` and `cartridge.RenderInstall` render the plans. `configfile`, `fetch`, `mods` and `query` execute parts of a plan. `lifecycle` runs the steps that every driver runs the same way. |
 | **Plan** | The rendered result for one server and its setting values (§9.2). It has no templates and no conditions left. The *start plan* starts the game, the *install plan* installs it. |
-| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. |
+| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. It also does the graceful stop (§12). |
 | **Driver** | The program that runs a game server with the library, from installation to stop. |
 
 **What a driver does.** A driver renders the plans, runs the install, installs the mods and starts the game container
-with the runner. It also runs everything that needs to watch the server from the outside: the console, the stop
-timeout, ready detection, player counting and the query (§12).
+with the runner. It also runs everything that needs to watch the server from the outside: the console, ready
+detection, player counting and the query (§12). To stop the server, a driver only sends SIGTERM; the runner does the
+rest.
+Every driver builds the plan of the runner from the start plan with `runner.StartPlan`: config files, hooks, Steam
+Workshop links, the command, the stop and the console.
 
 **What all drivers share.** The package `lifecycle` contains the steps that must behave the same in every driver:
 
@@ -141,7 +144,7 @@ depends on where the server runs:
 | `ResolveMods` | The API, with the CurseForge key of the platform. | CurseForge, with the key of the user. |
 | `Log` | The console of the panel. | The container log. |
 | Console, ready, players, query | ipsd. | Not available. |
-| Stop timeout | ipsd. | Docker's stop timeout. |
+| Stop | SIGTERM to the container (`docker stop`). | SIGTERM from the container runtime (`docker stop`, Ctrl+C). |
 
 ipsd uses cartridge in two ways: as a Go library on the host and as the runner binary in the container. The host Steam
 login of ipsd never enters a container that runs customer code.
@@ -733,8 +736,8 @@ the game and need no `mods` entry, which saves a steamcmd run before every start
 
 ## 12. Console, stop, ready, players, query
 
-The driver runs these parts (§2). ipsd supports all of them. `cartridge run` supports only the stop; the generated
-README shows the ports.
+The runner does the stop, the same way for every driver. The driver runs the other parts (§2): ipsd supports all of
+them, `cartridge run` none of them; the generated README shows the ports.
 
 **Console** (`run.console.via`)
 
@@ -751,11 +754,22 @@ README shows the ports.
   `none`.
 - `timeoutSeconds` is 1 to 600, default 10.
 
-| | ipsd | `cartridge run` |
-|---|---|---|
-| Command | Over the console channel: stdin or RCON. | Always to the stdin of the game, also with `console.via: rcon`. |
-| Signal | To the runner, which forwards it to the game. | The first SIGTERM or SIGINT of the container becomes the stop. |
-| Timeout | ipsd kills the server after `timeoutSeconds`. | Docker's stop timeout decides. The generated README sets it to `timeoutSeconds` + 5. |
+How the stop works:
+
+1. The driver sends SIGTERM to the container: `docker stop`, the deletion of a Kubernetes pod or Ctrl+C. SIGINT
+   works the same.
+2. The runner turns the first SIGTERM or SIGINT into the stop of the definition:
+   - `via: signal`: it sends `signal` to the game.
+   - `via: command` with `console.via: stdin`: it writes `command` and a line break to the stdin of the game. The
+     console of the container is copied into the same stdin, so the panel console keeps working.
+   - `via: command` with `console.via: rcon`: it sends `command` over RCON to `127.0.0.1` and the container port of the
+     RCON port, with the password of the plan. When the command cannot be sent (no connection, failed login), it
+     sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
+3. When the game has not exited after `timeoutSeconds`, the runner kills it with SIGKILL. The exit code is then 137.
+4. Further signals are forwarded unchanged.
+
+A driver must give the container more time than `timeoutSeconds` before it kills it itself. ipsd and the generated
+README use `timeoutSeconds` + 5.
 
 **Ready** (`run.ready.pattern`): an RE2 expression, at most 512 characters, matched against console lines. A match
 switches the server from starting to running. The boot test uses it, too.
@@ -1004,8 +1018,8 @@ exits with 143. It works in four steps:
    - It installs the mods (§11, with `CURSEFORGE_API_KEY`).
    - It applies the `preStart` hooks and the config files (§10.1, §10.2).
    - It supervises the game as its child (§9.2): signals are forwarded, zombies reaped.
-   - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition (§12): `stop.command` on
-     the stdin of the game, else `stop.signal`. The container console is copied into the same stdin.
+   - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition, exactly as with
+     `cartridge init` (§12).
    - `run.machineId` is not supported.
 
 **Builds** (`.github/workflows/images.yml`, `internal/build`). docker and podman both work; CI uses podman.

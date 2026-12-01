@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/query"
 )
 
 // Init is `cartridge init <plan>`, the entrypoint of game containers of a driver: it applies
@@ -28,7 +29,7 @@ func Init(planFile string, log *slog.Logger) (int, error) {
 	if err := prepare(plan, log); err != nil {
 		return 0, fmt.Errorf("failed to prepare the data directory: %w", err)
 	}
-	code, err := runAsInit(plan)
+	code, err := runAsInit(plan, log)
 	if err != nil {
 		return 0, fmt.Errorf("failed to run the game process: %w", err)
 	}
@@ -72,10 +73,10 @@ func prepare(plan *Plan, log *slog.Logger) error {
 	return root.MkdirAll(workingDir, 0o755)
 }
 
-// runAsInit starts the command of the plan and waits for it as PID 1 (see supervise). The driver (ipsd) sends the
-// stop command itself, so signals are forwarded unchanged.
-func runAsInit(plan *Plan) (int, error) {
-	return supervise(process{Command: plan.Command, Dir: plan.WorkingDir, Env: os.Environ()})
+// runAsInit starts the command of the plan and waits for it as PID 1 (see supervise). The runner also does the graceful
+// stop of the definition, so a driver only sends SIGTERM (SPEC §12).
+func runAsInit(plan *Plan, log *slog.Logger) (int, error) {
+	return supervise(process{Command: plan.Command, Dir: plan.WorkingDir, Env: os.Environ(), Stop: plan.Stop, Console: plan.Console, Log: log})
 }
 
 // process is a child process of the runner.
@@ -83,9 +84,26 @@ type process struct {
 	Command []string
 	Dir     string
 	Env     []string
-	// Stop translates the first SIGTERM or SIGINT (docker stop, Ctrl+C) into the graceful stop of the definition:
-	// the stop signal, or the stop command written to the stdin of the process. nil forwards every signal unchanged.
+	// Stop turns the first SIGTERM or SIGINT (docker stop, a Kubernetes pod deletion, Ctrl+C) into the graceful stop of
+	// the definition: the stop command over the console (stdin or RCON) or the stop signal. After Stop.TimeoutSeconds
+	// the process is killed. nil forwards every signal unchanged.
 	Stop *cartridge.Stop
+	// Console is where the stop command goes: stdin of the process, or RCON on its container port.
+	Console *cartridge.PlanConsole
+	Log     *slog.Logger
+}
+
+// stopCommandOnStdin reports whether the stop command of p goes to the stdin of the process.
+func (p process) stopCommandOnStdin() bool {
+	return p.Stop != nil && p.Stop.Via == cartridge.StopCommand && (p.Console == nil || p.Console.Via != cartridge.ConsoleRcon)
+}
+
+// stopTimeout is the time the process gets for its graceful stop.
+func (p process) stopTimeout() time.Duration {
+	if p.Stop == nil || p.Stop.TimeoutSeconds <= 0 {
+		return 10 * time.Second
+	}
+	return time.Duration(p.Stop.TimeoutSeconds) * time.Second
 }
 
 // stopSignals maps the stop signals of the schema.
@@ -113,9 +131,12 @@ func supervise(p process) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if p.Log == nil {
+		p.Log = slog.Default()
+	}
 	files := []*os.File{os.Stdin, os.Stdout, os.Stderr}
 	var stdin *os.File
-	if p.Stop != nil && p.Stop.Via == cartridge.StopCommand {
+	if p.stopCommandOnStdin() {
 		// The stop command needs a writable stdin of the process. The console of the container (docker attach) is
 		// copied into the same pipe. The pipe stays open at the end of the console input: some servers stop on EOF.
 		reader, writer, err := os.Pipe()
@@ -140,12 +161,19 @@ func supervise(p process) (int, error) {
 	defer ticker.Stop()
 
 	stopping := false
+	var kill <-chan time.Time
 	for {
 		var sig os.Signal
 		select {
 		case sig = <-signals:
 		case <-ticker.C:
 			sig = syscall.SIGCHLD
+		case <-kill:
+			// The game did not stop in time (SPEC §12).
+			p.Log.Warn(fmt.Sprintf("cartridge: the game did not stop within %s, killing it", p.stopTimeout()))
+			_ = child.Signal(syscall.SIGKILL)
+			kill = nil
+			continue
 		}
 		switch {
 		case sig == syscall.SIGCHLD:
@@ -156,18 +184,58 @@ func supervise(p process) (int, error) {
 			// Used by the Go runtime for goroutine preemption, never meant for the process.
 		case p.Stop != nil && !stopping && (sig == syscall.SIGTERM || sig == syscall.SIGINT):
 			stopping = true
-			if stdin != nil {
-				_, _ = io.WriteString(stdin, p.Stop.Command+"\n")
-			} else if translated, ok := stopSignals[p.Stop.Signal]; ok {
-				_ = child.Signal(translated)
-			} else {
-				_ = child.Signal(sig)
-			}
+			kill = time.After(p.stopTimeout())
+			p.stop(child, stdin, sig)
 		default:
 			_ = child.Signal(sig)
 		}
 	}
 }
+
+// stop starts the graceful stop of the definition: the stop command over the console, or the stop signal. A stop
+// command that cannot be sent (RCON not reachable, wrong password) falls back to the stop signal, so the game still
+// gets the chance to save.
+func (p process) stop(child *os.Process, stdin *os.File, received os.Signal) {
+	signalStop := func() {
+		if translated, ok := stopSignals[p.Stop.Signal]; ok {
+			_ = child.Signal(translated)
+		} else {
+			_ = child.Signal(received)
+		}
+	}
+	if p.Stop.Via != cartridge.StopCommand {
+		signalStop()
+		return
+	}
+	if stdin != nil {
+		_, _ = io.WriteString(stdin, p.Stop.Command+"\n")
+		return
+	}
+	// RCON listens in the same network namespace: the container port on the loopback address. The game may close the
+	// connection while it stops, so only a failed connection counts as failure.
+	go func() {
+		if err := sendRcon(p.Console, p.Stop.Command); err != nil {
+			p.Log.Warn("cartridge: the stop command could not be sent over RCON, sending " + p.Stop.Signal + " instead: " + err.Error())
+			signalStop()
+		}
+	}()
+}
+
+// sendRcon sends a command over the RCON console of the start plan. Only an error before the command was sent counts:
+// the game may close the connection while it stops.
+func sendRcon(console *cartridge.PlanConsole, command string) error {
+	if console == nil || console.Port == nil || console.Port.Container <= 0 || console.Port.Container > 65535 {
+		return errors.New("no RCON port")
+	}
+	err := rconSend("127.0.0.1", uint16(console.Port.Container), console.Password, command)
+	if err != nil && errors.Is(err, query.ErrRconNotSent) {
+		return err
+	}
+	return nil
+}
+
+// rconSend sends one RCON command (a variable for tests).
+var rconSend = query.SendRcon
 
 // reap collects all exited child processes. It reports the exit code once the game process exited.
 func reap(pid int) (int, bool) {

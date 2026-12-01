@@ -68,17 +68,17 @@ func (curseForgeResolver) ResolveMods(ctx context.Context, plans []cartridge.Pla
 }
 
 // installMods installs the mods of the start plan before the game starts (SPEC §11): the Steam Workshop items are
-// downloaded with steamcmd of the image and linked, the CurseForge mods are resolved with the key of the user. Problems
+// downloaded with steamcmd of the image (prepare links them), the CurseForge mods are resolved with the key of the user. Problems
 // are warnings, so the server starts with the other mods; the only error is the error of ctx (a stop meanwhile).
 func installMods(ctx context.Context, d *cartridge.Definition, plans []cartridge.PlanMods, root *os.Root, dataPath string, log *slog.Logger) error {
 	logger := slogLog{log}
 	lifecycle.LogSkipped(plans, logger)
 	driver := standaloneDriver{definition: d, root: root, log: log}
 	for _, plan := range lifecycle.WorkshopEntries(plans) {
+		// The runner links the items before the hooks, like with `cartridge init` (prepare).
 		if err := lifecycle.DownloadWorkshop(ctx, root, plan, driver, logger, lifecycle.WorkshopOptions{}); err != nil {
 			return err
 		}
-		linkWorkshop(root, plan, logger)
 	}
 	return lifecycle.InstallCurseForge(ctx, fetch.DefaultClient, root, plans, curseForgeResolver{}, freeBytes(dataPath), logger)
 }

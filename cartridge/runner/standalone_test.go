@@ -3,16 +3,19 @@
 package runner
 
 import (
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
 	"time"
 
 	"github.com/ips-hosting/game-images/cartridge"
+	"github.com/ips-hosting/game-images/cartridge/query"
 )
 
 const standaloneDefinition = `
@@ -179,5 +182,81 @@ func TestChownTreeStaysInsideTheTree(t *testing.T) {
 	}
 	if err := chownTree(filepath.Join(dir, "missing"), os.Getuid(), os.Getgid()); err == nil {
 		t.Fatal("a missing tree must fail")
+	}
+}
+
+func TestSuperviseStopsOverRconFallsBackAndKills(t *testing.T) {
+	dir := t.TempDir()
+	sendTerm := func(ready string) {
+		for range 100 {
+			if _, err := os.Stat(ready); err == nil {
+				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}
+	saved := rconSend
+	t.Cleanup(func() { rconSend = saved })
+	console := &cartridge.PlanConsole{Via: cartridge.ConsoleRcon, Port: &cartridge.PortInfo{Container: 25575}, Password: "secret"}
+
+	// via: command with an RCON console: the command goes over RCON to the container port on the loopback address.
+	sent := make(chan string, 1)
+	rconSend = func(host string, port uint16, password string, command string) error {
+		sent <- host + ":" + strconv.Itoa(int(port)) + " " + password + " " + command
+		_ = os.WriteFile(filepath.Join(dir, "stop"), nil, 0o644)
+		return nil
+	}
+	go sendTerm(filepath.Join(dir, "ready"))
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; touch ready; while [ ! -e stop ]; do sleep 0.05; done; exit 5`},
+		Dir:     dir, Env: os.Environ(), Console: console,
+		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit", Signal: "SIGINT", TimeoutSeconds: 10},
+	})
+	if err != nil || code != 5 || <-sent != "127.0.0.1:25575 secret save-and-quit" {
+		t.Fatalf("rcon stop: code %d, %v", code, err)
+	}
+
+	// RCON not reachable: the stop signal of the definition instead.
+	rconSend = func(string, uint16, string, string) error {
+		return fmt.Errorf("%w: connection refused", query.ErrRconNotSent)
+	}
+	go sendTerm(filepath.Join(dir, "ready2"))
+	code, err = supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; trap 'exit 6' INT; touch ready2; while :; do sleep 0.05; done`},
+		Dir:     dir, Env: os.Environ(), Console: console,
+		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit", Signal: "SIGINT", TimeoutSeconds: 10},
+	})
+	if err != nil || code != 6 {
+		t.Fatalf("rcon fallback: code %d, %v", code, err)
+	}
+
+	// A game that ignores the stop is killed after the timeout.
+	go sendTerm(filepath.Join(dir, "ready3"))
+	start := time.Now()
+	code, err = supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; touch ready3; while :; do sleep 0.05; done`},
+		Dir:     dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopSignal, Signal: "SIGTERM", TimeoutSeconds: 1},
+	})
+	if err != nil || code != 137 || time.Since(start) > 8*time.Second {
+		t.Fatalf("kill after timeout: code %d, %v after %s", code, err, time.Since(start))
+	}
+}
+
+func TestStartPlan(t *testing.T) {
+	plan := &cartridge.StartPlan{
+		DataPath: "/data", WorkingDir: "/data/bin", Stop: cartridge.Stop{Via: cartridge.StopCommand, Command: "quit"},
+		Console: cartridge.PlanConsole{Via: cartridge.ConsoleStdin},
+		Mods: []cartridge.PlanMods{
+			{Provider: cartridge.ModProviderCurseForge, Dir: "mods"},
+			{Provider: cartridge.ModProviderSteamWorkshop, Dir: "workshop", Stage: &cartridge.PlanStage{Kind: cartridge.StageSteamcmd}},
+		},
+	}
+	got := StartPlan(plan, []string{"./server"})
+	if got.Stop == nil || got.Stop.Command != "quit" || got.Console == nil || got.Console.Via != cartridge.ConsoleStdin {
+		t.Fatalf("stop %+v console %+v", got.Stop, got.Console)
+	}
+	if len(got.Mods) != 1 || got.Mods[0].Dir != "workshop" || got.Mods[0].Stage != nil || plan.Mods[1].Stage == nil {
+		t.Fatalf("mods %+v", got.Mods)
 	}
 }

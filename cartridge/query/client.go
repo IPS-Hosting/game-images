@@ -217,6 +217,25 @@ func applyPattern(result *Result, pattern string, output string, withPlayers boo
 	return nil
 }
 
+// ErrRconNotSent marks an RCON error that happened before the command was sent: no password, no connection, a failed
+// login. Errors after that (the game closed the connection while it stops) may come after the command arrived.
+var ErrRconNotSent = errors.New("rcon: command not sent")
+
+// SendRcon sends one command over RCON, for the stop command of a definition (SPEC §12). It returns an error wrapping
+// ErrRconNotSent when the command was certainly not sent.
+func SendRcon(host string, port uint16, password string, command string) error {
+	if password == "" {
+		return fmt.Errorf("%w: the rcon password is not set", ErrRconNotSent)
+	}
+	conn, err := rcon.Dial(net.JoinHostPort(host, strconv.Itoa(int(port))), password, rcon.SetDialTimeout(Timeout), rcon.SetDeadline(Timeout))
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrRconNotSent, err)
+	}
+	defer conn.Close()
+	_, err = conn.Execute(command)
+	return err
+}
+
 func executeRcon(host string, port uint16, password string, command string) (string, error) {
 	if password == "" {
 		return "", errors.New("the rcon password is not set")

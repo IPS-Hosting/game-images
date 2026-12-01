@@ -2,6 +2,7 @@ package query
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -68,5 +69,20 @@ func TestRunHTTPWithBasicAuth(t *testing.T) {
 	}
 	if _, err := Run(context.Background(), host, &cartridge.PlanQuery{Protocol: cartridge.QueryNone}); err != ErrNoQuery {
 		t.Fatalf("expected ErrNoQuery, got %v", err)
+	}
+}
+
+func TestSendRconReportsWhatWasNotSent(t *testing.T) {
+	if err := SendRcon("127.0.0.1", 1, "", "stop"); !errors.Is(err, ErrRconNotSent) {
+		t.Fatalf("no password: %v", err)
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := listener.Addr().(*net.TCPAddr).Port
+	listener.Close()
+	if err := SendRcon("127.0.0.1", uint16(port), "secret", "stop"); !errors.Is(err, ErrRconNotSent) {
+		t.Fatalf("closed port: %v", err)
 	}
 }

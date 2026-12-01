@@ -167,12 +167,14 @@ func Run(log *slog.Logger) (int, error) {
 	if ctx.Err() != nil {
 		return stoppedCode, nil
 	}
-	initPlan := &Plan{DataPath: dataPath, WorkingDir: plan.WorkingDir, Command: command, Config: plan.Config, Hooks: plan.PreStart}
+	// The same plan and the same supervision as with `cartridge init`: config files, hooks, Workshop links and the
+	// graceful stop (SPEC §12).
+	initPlan := StartPlan(plan, command)
 	if err := prepare(initPlan, log); err != nil {
 		return 0, err
 	}
 	log.Info("cartridge: starting " + d.Name.Text("en"))
-	return supervise(process{Command: command, Dir: plan.WorkingDir, Env: childEnv(plan.Env), Stop: &plan.Stop})
+	return supervise(process{Command: initPlan.Command, Dir: initPlan.WorkingDir, Env: childEnv(plan.Env), Stop: initPlan.Stop, Console: initPlan.Console, Log: log})
 }
 
 // targetIDs returns PUID and PGID (default 1000).
