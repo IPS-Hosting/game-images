@@ -12,8 +12,8 @@ Normative specification of the IPS Hosting game definition (`games/<short>/game.
   `render [-set key=value] [-install]`, `build` (game image with docker or podman, prints the run command), `test`
   (builds the image and boot-tests it: start with installation, ready, query, graceful stop, restart, ready, stop) and
   `import egg` (draft from a Pterodactyl/Pelican egg); for the repository `catalog check`, `catalog generate` (READMEs,
-  §10), `catalog images [-check]` (pinned image references), `catalog plan` and `catalog build` (build matrix and
-  builds, §10), `schema`; inside containers `run`, `init`, `hooks` and `snapshot-env` (§1.2, §10).
+  §10), `catalog images` (pinned image references), `catalog images check` (they exist in their registries),
+  `catalog plan` and `catalog build` (build matrix and builds, §10), `schema`; inside containers `run`, `init`, `hooks` and `snapshot-env` (§1.2, §10).
 
 ## 1. Purpose and principles
 
@@ -608,7 +608,7 @@ and starts the container with `cartridge init <plan>`). The images are generated
 - The `cartridge` workflow ("Test and validate", a required check) runs on every pull request and does its work when
   `games/`, `cartridge/`, `installer/`, `README.md`, `renovate.json` or `.github/` changed: `go mod tidy -diff`,
   `go test` (including the catalog test and the generated-file check), `cartridge catalog check` and
-  `cartridge catalog images -check` (pinned images exist, registry v2 API without pulling; a missing own tag is a
+  `cartridge catalog images check` (pinned images exist, registry v2 API without pulling; a missing own tag is a
   warning).
 - The `images` workflow builds the game images after merges to `main` (not for Markdown-only changes) and on manual
   dispatch (§10); the `installer` workflow builds `ipshosting/installer` after changes of `installer/`.

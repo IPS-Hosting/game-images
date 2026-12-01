@@ -60,4 +60,4 @@ jobs:
 
       - name: Check pinned images
         if: steps.changes.outputs.relevant == 'true'
-        run: go run ./cmd/cartridge catalog images -check
+        run: go run ./cmd/cartridge catalog images check

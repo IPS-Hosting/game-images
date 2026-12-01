@@ -29,9 +29,12 @@ func runCatalog(args []string) error {
 		return errUsage
 	}
 	command, args := args[0], args[1:]
+	// catalog images check: a subcommand of images, like catalog check.
+	if command == "images" && len(args) > 0 && args[0] == "check" {
+		command, args = "images check", args[1:]
+	}
 	flags := flag.NewFlagSet("catalog "+command, flag.ContinueOnError)
 	rootFlag := flags.String("root", "", "repository root (default: found from the working directory)")
-	check := flags.Bool("check", false, "images: check the references against the registries")
 	all := flags.Bool("all", false, "plan: include images whose fingerprint is already published")
 	only := flags.String("only", "", "plan: comma-separated game shorts (default: every game)")
 	if err := flags.Parse(args); err != nil {
@@ -44,13 +47,18 @@ func runCatalog(args []string) error {
 			return err
 		}
 	}
+	if flags.NArg() > 0 && command != "build" {
+		return errUsage
+	}
 	switch command {
 	case "check":
 		return catalogCheck(root)
 	case "generate":
 		return catalogGenerate(root)
 	case "images":
-		return catalogImages(root, *check)
+		return catalogImages(root, false)
+	case "images check":
+		return catalogImages(root, true)
 	case "plan":
 		return catalogPlan(root, *all, *only)
 	case "build":

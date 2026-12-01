@@ -16,7 +16,8 @@
 //
 //	cartridge catalog check                         check every game, the READMEs and the game list
 //	cartridge catalog generate                      write games/<short>/README.md and the game list of README.md
-//	cartridge catalog images [-check]               list the pinned images; -check verifies them in the registries
+//	cartridge catalog images                        list the pinned images
+//	cartridge catalog images check                  check that every pinned image exists in its registry
 //	cartridge catalog plan [-all] [-only a,b]       print the build matrix of the images that changed (JSON)
 //	cartridge catalog build <entry.json>            build one entry of the build matrix
 //	cartridge schema                                print the JSON schema
@@ -134,7 +135,7 @@ games (path: a game directory, its game.yaml or games/...; default: the working 
                                        draft games/<short>/game.yaml from a Pelican egg
 
 catalog (repository, CI)
-  catalog check | generate | images [-check] | plan [-all] [-only a,b] | build <entry.json>
+  catalog check | generate | images [check] | plan [-all] [-only a,b] | build <entry.json>
   schema
 
 containers (entrypoints of the images)
