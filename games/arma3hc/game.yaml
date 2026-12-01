@@ -1,7 +1,7 @@
 # ARMA 3 headless client — runs the NPC simulation for an ARMA 3 server; migration target for the existing platform game.
 # Legacy sources: ipsd game/arma3_client.go + game/base_arma3.go, arma3/entrypoint.sh in MODE=client,
 # api seeds. Setting keys and defaults match the production game.
-# STATUS: validated (boot-test risks: needs a paired arma3 server, host Steam login)
+# STATUS: validated; not boot-tested (needs a running arma3 server to connect to, host Steam login)
 #
 # A headless client connects to a separate ARMA 3 server and takes over the NPC simulation; it opens
 # no ports of its own. The server files (app 233780) need a Steam account that owns ARMA 3 (host

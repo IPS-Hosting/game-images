@@ -1,11 +1,13 @@
 # Palworld — migration target for the existing platform game.
 # Legacy sources: ipsd game/palworld.go, palworld/entrypoint.sh. Setting keys, port identifiers and
 # the data layout match the production game.
-# STATUS: boot-tested (2026-11-27)
+# STATUS: boot-tested (2026-12-01, own image, stop over RCON); an ini whose OptionSettings lacks the RCON keys
+# (older production data) gets them from the preStart hooks (not boot-tested yet). A stop within seconds of the
+# ready line falls back to SIGTERM (RCON is not listening yet) and does not save.
 #
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
 # touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON
-# with it, an empty admin password clears AdminPassword and disables RCON, so a cleared password never
+# with it (and adds the keys when the file lacks them), an empty admin password clears AdminPassword and disables RCON, so a cleared password never
 # keeps working.
 apiVersion: 1
 
@@ -63,21 +65,50 @@ hooks:
   preStart:
     - ensureDir: { path: Pal/Saved/Config/LinuxServer }
     - copyIfMissing: { from: DefaultPalWorldSettings.ini, to: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini }
+    # An admin password enables RCON. Older files lack some of the three keys (a tuple with only the changed
+    # options), and replace cannot add a missing key: the keys are removed wherever they are and inserted again at the
+    # start of OptionSettings. Applied twice, this gives the same file.
     - when: { setting: adminPassword, notEquals: '' }
       replace:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
-        pattern: 'AdminPassword="[^"]*"'
-        replacement: 'AdminPassword="{{ .Setting "adminPassword" }}"'
+        pattern: '\(AdminPassword="[^"]*",?'
+        replacement: '('
     - when: { setting: adminPassword, notEquals: '' }
       replace:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
-        pattern: 'RCONEnabled=(?i:false|true)'
-        replacement: RCONEnabled=True
+        pattern: ',AdminPassword="[^"]*"'
+        replacement: ''
     - when: { setting: adminPassword, notEquals: '' }
       replace:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
-        pattern: 'RCONPort=[0-9]+'
-        replacement: 'RCONPort={{ (.Port "rcon").Container }}'
+        pattern: '\(RCONEnabled=[A-Za-z]*,?'
+        replacement: '('
+    - when: { setting: adminPassword, notEquals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: ',RCONEnabled=[A-Za-z]*'
+        replacement: ''
+    - when: { setting: adminPassword, notEquals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: '\(RCONPort=[0-9]*,?'
+        replacement: '('
+    - when: { setting: adminPassword, notEquals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: ',RCONPort=[0-9]*'
+        replacement: ''
+    - when: { setting: adminPassword, notEquals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'OptionSettings=\('
+        replacement: 'OptionSettings=(AdminPassword="{{ .Setting "adminPassword" }}",RCONEnabled=True,RCONPort={{ (.Port "rcon").Container }},'
+    # The tuple held only these keys: no comma before the closing parenthesis.
+    - when: { setting: adminPassword, notEquals: '' }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'RCONPort=[0-9]+,\)'
+        replacement: 'RCONPort={{ (.Port "rcon").Container }})'
     - when: { setting: adminPassword, equals: '' }
       replace:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
