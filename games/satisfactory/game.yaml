@@ -15,7 +15,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/satisfactory:2026.12.01.1@sha256:26ca8087d5a0b037bde903e669cf8fc735c606c7393f08139902b677024469a6
+  image: ipshosting/satisfactory:2026.12.01.4@sha256:23a568cd048726b1c4a18cfa69da726dfb4beeae9e303a4a82afa93175f83712
   dataPath: /home/ips-hosting
   workingDir: Engine/Binaries/Linux
   env:

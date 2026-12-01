@@ -17,7 +17,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/vrising:2026.12.01.1@sha256:bcb9f2dc72e58e6e2f7b182a4f7af464b8b9f4475adc5baddd83002664a091bf
+  image: ipshosting/vrising:2026.12.01.3@sha256:0d24310eff60496a5d92834a6b7cf3b2c730f40d02194e8c2b07d4350d025202
   dataPath: /home/ips-hosting
   env:
     WINEPREFIX: /home/ips-hosting/.wine
