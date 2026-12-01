@@ -1,7 +1,3 @@
-# Soulmask — new game, derived from the Pelican egg (games-steamcmd soulmask).
-# STATUS: boot-tested (2026-12-01, steam base, minRam 12 GB: peak 7.8 GB with a save, earlier an OOM kill at 8 GB);
-# SIGINT ends the server with 130. The echo port did not answer "help" (open)
-#
 # The admin console is the unauthenticated "echo" (telnet) port; it stays inside the container
 # (never published) and the start shell forwards the panel console to it.
 apiVersion: 1
@@ -42,7 +38,7 @@ run:
       kill -0 "$server" 2>/dev/null || break
       sleep 2
     done
-    # The answers of the echo port go to the server log, like the console of the egg.
+    # The answers of the echo port go to the server log.
     nc 127.0.0.1 18888 <&3 2>/dev/null &
     status=0
     wait "$server" || status=$?
@@ -61,7 +57,7 @@ install:
   - kind: steamcmd
     appId: 3017300
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Steamworks SDK redistributable (the egg installs it as well): linux64/steamclient.so.
+  # Steamworks SDK redistributable: linux64/steamclient.so.
   - kind: steamcmd
     appId: 1007
     dir: steamworks
@@ -153,10 +149,9 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  # Loading a save took 9.4 GB (boot test 2026-12-01: OOM kill at 8192 + 1024 MB).
+  # Loading a save can take more than 9 GB of memory.
   minRam: 12288
   minDiskspace: 20
 
-# Game image ipshosting/soulmask (SPEC §16).
 build:
   context: .

@@ -1,18 +1,5 @@
-# Rust — migration target for the existing platform game.
-# Legacy sources: ipsd game/rust.go (env, setting keys, stop command, query), rust/entrypoint.sh
-# (start command, install) and the api seeds (defaults, ports, files). Setting keys follow ipsd,
-# which reads camelCase keys; the seeds still list some of them in lower case.
-# STATUS: boot-tested (2026-12-01, round 5, with console.terminal: controlling as a local runner change): status
-# answers from the first input; both stops through the runner saved ("Saving complete", new .sav) and Rust ended
-# itself with exit code 137 within 2 s, which counts as a regular stop
-#
-# The server identity stays "ips-hosting", so saves remain in server/ips-hosting.
-#
-# Deliberate fixes against production (start command only):
-# - Rust+ disabled: +app.port -1 (production passed "1-").
-# - +server.bansServerTimeout (production passed +bansServerTimeout without the prefix).
-# - Every value is exactly one argument; production built the command with eval, so values with
-#   quotes broke the start.
+# The server identity is "ips-hosting", so saves are in server/ips-hosting.
+# After the save on quit, Rust ends itself with exit code 137, which counts as a regular stop.
 apiVersion: 1
 
 short: rust
@@ -24,8 +11,6 @@ sources:
   - kind: manual
 
 run:
-  # Production image (32-bit runtime libraries, libsdl2). Its entrypoint is not used: it runs
-  # steamcmd on every start without a command.
   image: ipshosting/rust:2026.12.01.4@sha256:c5b19d41c8f0266768541fe8feea37f7f651a26e6aede44a8d0c25d262491ed4
   dataPath: /home/ips-hosting
   exec:
@@ -83,7 +68,7 @@ run:
     - arg: +server.salt
       value: '{{ .Setting "salt" }}'
       when: { setting: levelUrl, equals: '' }
-    # Rust+ companion app (https://wiki.facepunch.com/rust/rust-companion-server).
+    # Rust+ companion app (https://wiki.facepunch.com/rust/rust-companion-server); +app.port -1 disables it.
     - arg: '{{ if and (not (.SettingBool "disableRustPlus")) (ne .Server.IPv4 "") }}+app.listenip{{ end }}'
       value: 0.0.0.0
     - +app.port
@@ -104,15 +89,15 @@ run:
       value: '{{ .Setting "tags" }}'
   console:
     via: stdin
-    # Boot test round 5 (2026-12-01): the Mono console driver of Rust reads /dev/tty, not stdin, and puts it into
-    # non-canonical mode; a line ends at a carriage return. Without the terminal of the runner as controlling
-    # terminal, the quit of the stop never reached Rust.
+    # The Mono console driver of Rust reads /dev/tty, not stdin, and puts it into non-canonical mode; a line ends
+    # at a carriage return. Without the terminal of the runner as controlling terminal, console commands (including
+    # the quit of the stop) do not reach Rust.
     terminal: controlling
     enter: cr
   stop:
     via: command
     commands: [quit]
-    # Production waited 10 s; the save on quit takes longer on large maps.
+    # The save on quit can take long on large maps.
     timeoutSeconds: 60
   ready:
     pattern: 'Server startup complete'
@@ -121,24 +106,21 @@ install:
   - kind: steamcmd
     appId: 258550
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32 and
-  # replaces post_update() of the production image (copies of the steamcmd client libraries).
-  # App 258550 has no linux64/ directory (its 64-bit library is at the top level). Existing
-  # servers keep their copies: the cartridge runner leaves regular files alone.
+  # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32.
+  # App 258550 has no linux64/ directory (its 64-bit library is at the top level).
   - kind: steamcmd
     appId: 1007
     dir: steamworks
     steamSdk: true
 
 query:
-  # Deliberate fix: ipsd queried the game port; Rust answers A2S on server.queryport.
+  # Rust answers A2S on server.queryport, not on the game port.
   protocol: a2s
   port: query
 
 ports:
   - { identifier: game,  protocol: UDP, default: 28015, group: 0 }
   - { identifier: rcon,  protocol: TCP, default: 28015, group: 0 }
-  # TODO(M4): ipsd reads this port, the api seeds do not list it; check the production rows.
   - { identifier: query, protocol: UDP, default: 28016, group: 0 }
   - { identifier: app,   protocol: TCP, default: 28082, group: 1 }
 
@@ -353,7 +335,5 @@ requirements:
   minRam: 8192
   minDiskspace: 25
 
-# Game image ipshosting/rust (SPEC §16): the base is built from Dockerfile in this directory
-# (ipshosting/steam plus a few packages).
 build:
   context: .

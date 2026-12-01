@@ -185,6 +185,5 @@ requirements:
   minRam: 8192
   minDiskspace: 20
 
-# Game image ipshosting/icarus (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

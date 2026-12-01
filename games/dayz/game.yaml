@@ -211,6 +211,5 @@ requirements:
   minRam: 4096
   minDiskspace: 20
 
-# Game image ipshosting/dayz (SPEC §16).
 build:
   base: ghcr.io/parkervcp/games:dayz@sha256:27da2998d9e1cc18e399c3bacb7040e75dffcce455ea4607b8a8de5888704240

@@ -1,8 +1,3 @@
-# Counter-Strike 2 — new game, derived from the Pelican egg (games-steamcmd counter_strike_2).
-# STATUS: boot-tested (2026-11-28)
-#
-# Replaces the discontinued CS:GO game (no production data); existing CS:GO servers move over by
-# switching the game.
 apiVersion: 1
 
 short: cs2
@@ -174,6 +169,5 @@ requirements:
   minRam: 4096
   minDiskspace: 60
 
-# Game image ipshosting/cs2 (SPEC §16).
 build:
   base: ghcr.io/parkervcp/steamcmd:sniper@sha256:99d436be50b2c57e94e922597adca0f327a8fcc29204520be929c26efb1f4810

@@ -1,14 +1,3 @@
-# SCP: Secret Laboratory — migration target for the existing platform game.
-# Legacy sources: ipsd game/scpsl.go (env, stop command), scpsl/entrypoint.sh (start command, log
-# symlinks) and the api seeds (settings, ports, files). Ports, setting keys and the data layout
-# (.config/SCP Secret Laboratory/... per game port) match production.
-# STATUS: boot-tested (2026-12-01, steam base)
-#
-# The server listing (SCP:SL provider API) stays a platform integration in the api.
-#
-# Not ported from entrypoint.sh: the CONFIG_* to config_gameplay.txt mapping (ipsd never passes
-# such variables) and the 30 s first-run with "yes" piped to stdin, which generated the config
-# and accepted the EULA implicitly. The EULA is now an explicit setting.
 apiVersion: 1
 
 short: scpsl
@@ -20,8 +9,7 @@ sources:
   - kind: manual
 
 run:
-  # The production image provides mono-runtime and libgdiplus (needed by popular plugins).
-  # Its entrypoint is not used: it runs steamcmd on every start without a command.
+  # The image provides mono-runtime and libgdiplus (needed by popular plugins).
   image: ipshosting/scpsl:2026.12.01.3@sha256:3d3a85dfc7f487cf7bc6d78cd9afd3c7875b6fbec9af1a6e81d8ce0d460dad7e
   dataPath: /home/ips-hosting
   exec:
@@ -38,8 +26,6 @@ run:
     - '/home/ips-hosting/.config/SCP Secret Laboratory/ServerLogs/{{ (.Port "game").Container }}'
     - --logs
     - '/home/ips-hosting/.config/SCP Secret Laboratory/LocalAdminLogs/{{ (.Port "game").Container }}'
-    # TODO(M3): verify the LocalAdmin flag in the boot test (production answered the prompt
-    # with "yes" on the first start instead).
     - arg: --acceptEULA
       when: { setting: eula, truthy: true }
   console:
@@ -49,7 +35,6 @@ run:
     commands: [exit]
     timeoutSeconds: 10
   ready:
-    # TODO(M3): verify in the boot test.
     pattern: 'Waiting for players'
 
 install:
@@ -61,7 +46,7 @@ hooks:
   preStart:
     # https://github.com/northwood-studios/LocalAdmin-V2/issues/52
     - ensureDir: { path: .config }
-    # Shortcuts to the logs of the current port, as in entrypoint.sh start().
+    # Shortcuts to the logs of the current port.
     - symlink:
         target: '.config/SCP Secret Laboratory/ServerLogs/{{ (.Port "game").Container }}'
         link: ServerLogs
@@ -86,8 +71,6 @@ settings:
       de: Ich akzeptiere die Endbenutzer-Lizenzvereinbarung des SCP:SL-Servers (https://store.steampowered.com/eula/700330_eula_0).
       en: I accept the end user license agreement of the SCP:SL server (https://store.steampowered.com/eula/700330_eula_0).
     type: BOOLEAN
-    # TODO(M4): existing servers accepted the EULA during the legacy first start; the migration
-    # sets eula=1 for them.
     default: '0'
   - key: betaBranch
     name: { de: Beta-Branch, en: Beta branch }
@@ -121,13 +104,10 @@ backupIgnore:
   - /Steam
   - /steamapps
 
-# Production has no query for SCP:SL; the player count comes from the provider listing.
 requirements:
   minCpuThreads: 1
   minRam: 2048
   minDiskspace: 5
 
-# Game image ipshosting/scpsl (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .
