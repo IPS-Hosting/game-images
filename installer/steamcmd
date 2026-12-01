@@ -20,12 +20,60 @@ fi
 # Fresh-HOME steamcmd runs fail at random with "ERROR! Failed to install app 'N' (Missing
 # configuration)" (exit code 8; seen for most anonymous apps, about every second run).
 # A second run in the same HOME succeeds, so the wrapper retries exit code 8 up to two times.
-# IPS_STEAMCMD_NO_RETRY=1 disables it.
+#
+# An update of old server files can fail for good with "state is 0x6 after update job": the
+# delta update needs the depot manifest of the installed build, and Steam no longer serves old
+# manifests ("Failed to get manifest request code, 'Access Denied'" in the content log; Palworld
+# files of 2024). Without the app manifest of the install directory, steamcmd checks the existing
+# files and downloads only what differs, so the wrapper then moves it aside and runs once more.
+# The app manifest is put back when that run fails too.
+#
+# IPS_STEAMCMD_NO_RETRY=1 disables both.
+runscript=""
+previous=""
+for arg in "$@"; do
+	if [ "$previous" = "+runscript" ]; then runscript=$arg; fi
+	previous=$arg
+done
+content_log=$rt/logs/content_log.txt
+
+# stale_manifest prints the app manifest to move aside when the content log written since offset $1
+# shows the missing depot manifest; it prints nothing otherwise.
+stale_manifest() {
+	[ -n "$runscript" ] && [ -f "$runscript" ] && [ -f "$content_log" ] || return 0
+	tail -c "+$(($1 + 1))" "$content_log" | grep -q "Failed to get manifest request code, 'Access Denied'" || return 0
+	dir=$(sed -n 's/^force_install_dir "\(.*\)"$/\1/p' "$runscript" | head -n 1)
+	app=$(sed -n 's/^app_update \([0-9][0-9]*\).*/\1/p' "$runscript" | head -n 1)
+	[ -n "$dir" ] && [ -n "$app" ] && [ -f "$dir/steamapps/appmanifest_$app.acf" ] || return 0
+	printf '%s' "$dir/steamapps/appmanifest_$app.acf"
+}
+
 attempt=1
+moved=""
 while :; do
+	offset=0
+	if [ -f "$content_log" ]; then offset=$(wc -c <"$content_log"); fi
 	code=0
 	"$rt/steamcmd.sh" "$@" || code=$?
-	if [ "$code" -ne 8 ] || [ "$attempt" -ge 3 ] || [ -n "${IPS_STEAMCMD_NO_RETRY:-}" ]; then
+	if [ "$code" -eq 0 ]; then
+		if [ -n "$moved" ]; then rm -f "$moved.ips-stale"; fi
+		exit 0
+	fi
+	if [ -n "${IPS_STEAMCMD_NO_RETRY:-}" ]; then
+		exit "$code"
+	fi
+	if [ -n "$moved" ]; then
+		mv -f "$moved.ips-stale" "$moved"
+		exit "$code"
+	fi
+	manifest=$(stale_manifest "$offset")
+	if [ -n "$manifest" ]; then
+		echo "ips-installer: Steam no longer serves the depot manifest of the installed build; checking the files without $manifest" >&2
+		mv -f "$manifest" "$manifest.ips-stale"
+		moved=$manifest
+		continue
+	fi
+	if [ "$code" -ne 8 ] || [ "$attempt" -ge 3 ]; then
 		exit "$code"
 	fi
 	attempt=$((attempt + 1))
