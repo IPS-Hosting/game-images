@@ -1,6 +1,6 @@
 # Soulmask — new game, derived from the Pelican egg (games-steamcmd soulmask).
-# STATUS: boot-tested (2026-12-01, steam base): the restart with a save was OOM-killed at 8 GB (minRam is now
-# 12 GB, not boot-tested yet); SIGINT ends the server with 130
+# STATUS: boot-tested (2026-12-01, steam base, minRam 12 GB: peak 7.8 GB with a save, earlier an OOM kill at 8 GB);
+# SIGINT ends the server with 130. The echo port did not answer "help" (open)
 #
 # The admin console is the unauthenticated "echo" (telnet) port; it stays inside the container
 # (never published) and the start shell forwards the panel console to it.

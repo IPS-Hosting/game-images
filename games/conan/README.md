@@ -13,7 +13,7 @@ docker run -d -it --name conan \
   -p 25575:25575/tcp \
   -v conan-data:/home/container \
   -e RCON_PASSWORD="..." \
-  --stop-timeout 125 \
+  --stop-timeout 245 \
   ipshosting/conan
 ```
 
@@ -26,7 +26,7 @@ services:
   conan:
     image: ipshosting/conan
     restart: unless-stopped
-    stop_grace_period: 125s
+    stop_grace_period: 245s
     stdin_open: true
     tty: true
     ports:
