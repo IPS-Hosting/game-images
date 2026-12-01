@@ -1,7 +1,7 @@
 # Valheim — migration target for the existing platform game.
 # Legacy sources: ipsd game/valheim.go, valheim/entrypoint.sh. Setting keys, defaults and paths
 # match the production game so that existing servers keep their values and saves.
-# STATUS: boot-tested (2026-11-28) with the own image ipshosting/game-valheim:v3
+# STATUS: boot-tested (2026-11-28) with the legacy image ipshosting/game-valheim:v3 (now ipshosting/valheim, not boot-tested yet)
 apiVersion: 1
 
 short: valheim
@@ -13,7 +13,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-valheim:v3@sha256:d58117f4af44214efca914890293992bc167334d6f8ad77bad2d0171ec5500ef
+  image: ipshosting/valheim:2026.12.01.1@sha256:f2f41dbaad75d92d6cf3bae07aa5130c1438aaa73bd1a2b7607c1d353bca8fbf
   dataPath: /home/ips-hosting
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

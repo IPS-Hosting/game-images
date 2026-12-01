@@ -1,7 +1,7 @@
 # Satisfactory — migration target for the existing platform game.
 # Legacy sources: ipsd game/satisfactory.go, satisfactory/entrypoint.sh. Ports and setting keys
 # follow the production game; the production port rows are verified before the switch (M4).
-# STATUS: boot-tested (2026-11-28) with the own image ipshosting/game-satisfactory:v3
+# STATUS: boot-tested (2026-11-28) with the legacy image ipshosting/game-satisfactory:v3 (now ipshosting/satisfactory, not boot-tested yet)
 apiVersion: 1
 
 short: satisfactory
@@ -15,7 +15,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/game-satisfactory:v3@sha256:87829819e09404c80d5d385e67028682c6431cd786709aa9a30dfa7cee5d979c
+  image: ipshosting/satisfactory:2026.12.01.1@sha256:26ca8087d5a0b037bde903e669cf8fc735c606c7393f08139902b677024469a6
   dataPath: /home/ips-hosting
   workingDir: Engine/Binaries/Linux
   env:
