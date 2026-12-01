@@ -1,25 +1,10 @@
-FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
-
+# Base of ipshosting/eco (cartridge SPEC §16): ipshosting/steam plus the ASP.NET Core 8 runtime of the server,
+# libgdiplus and ICU (globalization of .NET).
+FROM docker.io/ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
+COPY --from=mcr.microsoft.com/dotnet/aspnet:8.0.34@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 /usr/share/dotnet /usr/share/dotnet
+ENV DOTNET_ROOT=/usr/share/dotnet
 RUN export DEBIAN_FRONTEND=noninteractive \
-	&& groupadd -g 4711 ips-hosting \
-	&& useradd -m -d /home/ips-hosting -u 4711 -g 4711 ips-hosting \
-	&& dpkg --add-architecture i386 \
 	&& apt-get update \
-	&& apt-get install -y lib32stdc++6 lib32gcc-s1 libc6:i386 libstdc++6:i386 wget tar tzdata libsdl2-dev libgdiplus apt-transport-https curl \
-	&& wget https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb \
-	&& dpkg -i /tmp/packages-microsoft-prod.deb \
-	&& apt-get update \
-	&& apt-get install -y aspnetcore-runtime-8.0 \
-	&& apt-get clean \
-	&& rm -rf /var/lib/apt/* /tmp/* /var/tmp/*
-
-
-USER ips-hosting
-WORKDIR /home/ips-hosting
-VOLUME /home/ips-hosting
-
-ENV HOME=/home/ips-hosting
-
-EXPOSE 3000/udp
-EXPOSE 3001/tcp
-
+	&& apt-get install -y --no-install-recommends libgdiplus libicu76 \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet

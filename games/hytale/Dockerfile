@@ -1,38 +1,16 @@
+# Base of ipshosting/hytale (cartridge SPEC §16): ipshosting/steam plus a Java 25 runtime made with jlink. The image
+# also runs the install script stage (Hytale downloader).
 FROM docker.io/library/eclipse-temurin:25@sha256:884a2f8692cc1e2c7e21f95914adf0ae0eafee9a7eb663a12169cc44468256ec AS jre-build
-
-# Create a custom Java runtime
 RUN $JAVA_HOME/bin/jlink \
-    --module-path $JAVA_HOME/jmods \
-    --add-modules java.se,jdk.management,jdk.net,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.charsets,jdk.security.auth,jdk.naming.dns,jdk.naming.rmi \
-    --strip-debug \
-    --no-man-pages \
-    --no-header-files \
-    --compress=2 \
-    --output /javaruntime
+	--module-path $JAVA_HOME/jmods \
+	--add-modules java.se,jdk.management,jdk.net,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.charsets,jdk.security.auth,jdk.naming.dns,jdk.naming.rmi \
+	--strip-debug \
+	--no-man-pages \
+	--no-header-files \
+	--compress=zip-6 \
+	--output /javaruntime
 
-FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+FROM docker.io/ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 COPY --from=jre-build /javaruntime $JAVA_HOME
-
-RUN export DEBIAN_FRONTEND=noninteractive \
-    && groupadd -g 4711 ips-hosting \
-    && useradd -m -d /home/ips-hosting -u 4711 -g 4711 ips-hosting \
-    && touch /etc/machine-id \
-    && chown ips-hosting:ips-hosting /etc/machine-id \
-    && chmod 644 /etc/machine-id \
-    && apt-get update \
-    && apt-get install -y wget curl unzip \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/* /tmp/* /var/tmp/*
-
-
-USER ips-hosting
-WORKDIR /home/ips-hosting
-VOLUME /home/ips-hosting
-
-ENV HOME=/home/ips-hosting
-
-EXPOSE 5520/udp
-EXPOSE 5523/tcp
-
