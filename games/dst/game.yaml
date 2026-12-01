@@ -1,10 +1,5 @@
-# Don't Starve Together — new game, derived from the Pelican egg (games-steamcmd dont_starve).
-# STATUS: partly boot-tested (2026-11-27): install and start ok; ready needs a real Klei cluster
-# token
-#
-# One cluster with the Master shard and an optional Caves shard, both in this container (the egg
-# uses a bash coproc; here a FIFO on /tmp feeds the Caves console). The panel console talks to the
-# Master shard; on stop, Master shuts down first and then Caves.
+# One cluster with the Master shard and an optional Caves shard, both in this container (a FIFO on /tmp feeds the
+# Caves console). The panel console talks to the Master shard; on stop, Master shuts down first and then Caves.
 # Customers need a cluster token from their Klei account.
 apiVersion: 1
 

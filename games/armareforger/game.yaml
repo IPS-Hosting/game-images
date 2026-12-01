@@ -1,10 +1,6 @@
-# Arma Reforger — new game, derived from the Pelican egg (games-steamcmd arma/arma_reforger).
-# STATUS: boot-tested (2026-12-01, steam base, ready on "Entered online game state"); the stop after a restored
-# session ends with a kill after the shutdown save (see stop)
-#
-# The egg writes config.json once at install; here a default file is placed at install and copied
-# to config.json only if it is missing, so values the customer edits (mods, admins, game
-# properties) survive updates. Mods are downloaded by the server itself from the Bohemia workshop.
+# A default config file is placed at install and copied to config.json only if it is missing, so values the
+# customer edits (mods, admins, game properties) survive updates. Mods are downloaded by the server itself from the
+# Bohemia workshop.
 apiVersion: 1
 
 short: armareforger
@@ -40,20 +36,19 @@ run:
   stop:
     via: signal
     signal: SIGINT
-    # After a restored session ("[PERSISTENCE] Session restored") the server hangs on exit after
-    # "Save completed successfully" and "Replication finished" (boot test 2026-11-28, twice): the
-    # driver kills it after the timeout, the save is already written. A fresh playthrough exits in
-    # seconds.
+    # After a restored session ("[PERSISTENCE] Session restored") the server hangs on exit after "Save completed
+    # successfully" and "Replication finished": it is killed after the timeout, the save is already written. A fresh
+    # playthrough exits in seconds.
     timeoutSeconds: 90
   ready:
-    # "Starting RPL server" comes before the session is restored; a stop then hangs (boot test 2026-12-01).
+    # "Starting RPL server" comes before the session is restored; a stop at that point hangs.
     pattern: 'Entered online game state'
 
 install:
   - kind: steamcmd
     appId: 1874900
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Steamworks SDK redistributable (the egg installs it as well): linux64/steamclient.so.
+  # Steamworks SDK redistributable: linux64/steamclient.so.
   - kind: steamcmd
     appId: 1007
     dir: steamworks

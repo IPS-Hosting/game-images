@@ -1,7 +1,3 @@
-# DayZ — new game, derived from the Pelican egg (games-steamcmd dayz).
-# STATUS: out of scope for now (needs a host Steam account that owns DayZ; to be evaluated later).
-# Not boot-tested and not offered until then. Boot-test risks: host Steam login, ports +1..+3.
-#
 # The dedicated server (app 223350) can only be downloaded by a Steam account that owns DayZ, so
 # the install uses the host's Steam login (login: host). The image entrypoint (mod downloads via
 # steamcmd at every start) is not used; the server binary is started directly. Workshop mods are
@@ -61,8 +57,6 @@ query:
   protocol: a2s
   port: query
 
-# TODO(M3): DayZ also uses game port +1..+3 internally; verify that game and rcon alone suffice
-# behind the port mapping.
 ports:
   - { identifier: game,  protocol: UDP, default: 2302,  group: 0 }
   - { identifier: rcon,  protocol: UDP, default: 2305,  group: 0 }

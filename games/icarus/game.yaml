@@ -1,9 +1,5 @@
-# Icarus — new game, Windows-only dedicated server under Wine, based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
-# Runs under the pelican wine_latest yolk. Start arguments, ports and ready line follow the pelican
-# egg; the config file path and keys follow the official server documentation
-# (RocketWerkz/IcarusDedicatedServer wiki).
+# Windows-only dedicated server, run under Wine. The config file path and keys follow the official server
+# documentation (RocketWerkz/IcarusDedicatedServer wiki).
 # Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
@@ -71,7 +67,7 @@ run:
     pattern: 'Game Engine Initialized'
 
 install:
-  # Steamworks redistributable (steamclient64.dll and friends), installed like the pelican yolks do.
+  # Steamworks redistributable (steamclient64.dll and friends).
   - kind: steamcmd
     appId: 1007
     platform: windows

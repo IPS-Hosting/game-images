@@ -1,8 +1,3 @@
-# Project Zomboid — migration target for the existing platform game.
-# Legacy sources: ipsd game/pz.go, pz/entrypoint.sh. Setting keys, port identifiers, the heap size
-# rule and the data layout (cache dir Zomboid/) match the production game so that existing servers
-# keep their values and saves.
-# STATUS: boot-tested (2026-12-01, own image, also on the steam base)
 apiVersion: 1
 
 short: pz
@@ -25,8 +20,7 @@ run:
     NO_STEAM: '{{ .SettingBool "noSteam" | boolInt }}'
     STEAM_VAC: '{{ ternary "true" "false" (.SettingBool "steamVAC") }}'
     DEBUG: '{{ .SettingBool "debug" | boolInt }}'
-  # Shell start: the server does not accept 0.0.0.0, production binds to the container address
-  # (hostname -I), exactly like the production entrypoint.
+  # Shell start: the server does not accept 0.0.0.0, so it binds to the container address (hostname -I).
   shell: |
     HOST="$(hostname -I | cut -d' ' -f1)"
     set -- -ip "$HOST" -port "$QUERY_PORT" -steamport1 "$GAME_PORT" -cachedir="$HOME/Zomboid" \
@@ -51,7 +45,7 @@ install:
 
 hooks:
   preStart:
-    # JVM heap: all memory except 1 GiB (2 GiB from 10 GiB on) for the system and the JVM, as in production.
+    # JVM heap: all memory except 1 GiB (2 GiB from 10 GiB on) for the system and the JVM.
     - replace:
         path: ProjectZomboid64.json
         pattern: '-Xmx.*'
@@ -61,8 +55,7 @@ query:
   protocol: a2s
   port: query
 
-# TODO(M4): verify defaults and groups against the production port rows (not in the api seeds). The
-# identifiers follow ipsd: "query" is the main port (-port), "game" the Steam port (-steamport1).
+# "query" is the main port (-port), "game" the Steam port (-steamport1).
 ports:
   - { identifier: game,  protocol: UDP, default: 8766,  group: 0 }
   - { identifier: query, protocol: UDP, default: 16261, group: 1 }
@@ -85,9 +78,8 @@ settings:
     default: admin
     category: admin
     validation: { required: true, minLength: 1, maxLength: 64 }
-  # Production fell back to the image default "#Change_Me!" for an empty value. New servers get a
-  # generated password; an empty value only matters if the admin account is created again, and the
-  # server then asks for it on the console.
+  # The password is only used when the admin account is created; if it is empty then, the server asks for it on the
+  # console.
   - key: adminPassword
     name: { de: Admin-Passwort, en: Admin password }
     description:
