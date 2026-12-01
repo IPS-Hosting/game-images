@@ -138,17 +138,24 @@ func supervise(p process) (int, error) {
 	var stdin io.Writer
 	if p.stopCommandOnStdin() {
 		// The stop command needs a writable stdin of the process: a pseudo terminal, like the terminal of the container
-		// that a game without a stop command on stdin gets. The console of the container (docker attach) is copied into
-		// it. It stays open at the end of the console input: some servers stop on EOF.
+		// that a game without a stop command on stdin gets, or a pipe (console.terminal: false). The console of the
+		// container (docker attach) is copied into it. It stays open at the end of the console input: some servers stop
+		// on EOF.
 		enterCR := p.Console != nil && p.Console.Enter == cartridge.EnterCR
-		master, slave, err := openPty(enterCR)
+		var master, slave *os.File
+		err := errNoTerminal
+		if p.Console == nil || !p.Console.Pipe {
+			master, slave, err = openPty(enterCR)
+		}
 		if err == nil {
 			defer master.Close()
 			files[0], stdin = slave, enterWriter{master}
 			// The echo of the terminal is not part of the server log.
 			go func() { _, _ = io.Copy(io.Discard, master) }()
 		} else {
-			p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
+			if !errors.Is(err, errNoTerminal) {
+				p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
+			}
 			reader, writer, err := os.Pipe()
 			if err != nil {
 				return 0, err

@@ -293,3 +293,26 @@ func TestSuperviseEnterCR(t *testing.T) {
 		t.Fatalf("code %d, %v", code, err)
 	}
 }
+
+func TestSuperviseConsolePipe(t *testing.T) {
+	dir := t.TempDir()
+	go func() {
+		for range 100 {
+			if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
+				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
+	// console.terminal: false with enter: cr (Rust): a pipe, and the stop command ends with a carriage return.
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; [ -t 0 ] && exit 2; touch ready; ` +
+			`[ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
+		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR, Pipe: true},
+	})
+	if err != nil || code != 5 {
+		t.Fatalf("code %d, %v", code, err)
+	}
+}

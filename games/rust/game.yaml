@@ -2,9 +2,9 @@
 # Legacy sources: ipsd game/rust.go (env, setting keys, stop command, query), rust/entrypoint.sh
 # (start command, install) and the api seeds (defaults, ports, files). Setting keys follow ipsd,
 # which reads camelCase keys; the seeds still list some of them in lower case.
-# STATUS: boot-tested (2026-12-01) up to the stop: with a carriage return for Enter (console.enter: cr), status
-# answers and quit saves ("Saving complete"); Rust then ends itself with exit code 137. Not boot-tested with
-# console.enter yet
+# STATUS: boot-tested (2026-12-01) up to the stop: over a pipe with a carriage return (round 2, by hand), status
+# answers and quit saves ("Saving complete"); Rust then ends itself with exit code 137. On a terminal (round 4) the
+# quit of the stop did not arrive. Not boot-tested with console.terminal: false yet
 #
 # The server identity stays "ips-hosting", so saves remain in server/ips-hosting.
 #
@@ -104,7 +104,9 @@ run:
       value: '{{ .Setting "tags" }}'
   console:
     via: stdin
-    # Rust takes a console line only at a carriage return (boot test 2026-12-01).
+    # Boot tests 2026-12-01: on a terminal, the Mono console driver of Rust swallowed input (the first command,
+    # and the quit of the stop); over a pipe it takes a line at a carriage return.
+    terminal: false
     enter: cr
   stop:
     via: command

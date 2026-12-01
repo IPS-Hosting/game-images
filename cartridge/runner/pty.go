@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -49,6 +50,9 @@ func openPty(enterCR bool) (master, slave *os.File, err error) {
 	}
 	return master, slave, nil
 }
+
+// errNoTerminal means that the definition asks for a pipe as stdin (console.terminal: false).
+var errNoTerminal = errors.New("console.terminal is false")
 
 func ioctl(file *os.File, request, argument uintptr) error {
 	conn, err := file.SyscallConn()

@@ -749,7 +749,7 @@ them, `cartridge run` none of them; the generated README shows the ports.
 
 | Value | Meaning |
 |---|---|
-| `stdin` | The default. Commands go to the stdin of the game. `enter` is what the game reads for Enter: `lf` (default) or `cr` (Rust). |
+| `stdin` | The default. Commands go to the stdin of the game. `enter` is what the game reads for Enter: `lf` (default) or `cr` (Rust). `terminal: false` makes stdin a pipe instead of a pseudo terminal (below). |
 | `rcon` | Commands go over RCON. Needs `port` and `passwordSetting` (a HIDDENSTRING). |
 | `none` | No console. |
 
@@ -768,13 +768,15 @@ How the stop works:
 2. The runner turns the first SIGTERM or SIGINT into the stop of the definition:
    - `via: signal`: it sends `signal` to the game.
    - `via: command` with `console.via: stdin`: it writes each command and Enter to the stdin of the game. The console of
-     the container is copied into the same stdin, so the panel console keeps working. This stdin is a pseudo terminal
-     of the runner in canonical mode (a pipe only when no terminal can be opened): some servers read their console
-     only from a terminal (srcds prints nothing on a pipe). The runner turns every line feed of the console and the
-     stop command into a carriage return, the Enter key. The terminal hands it to the game as a line feed (ICRNL); with
-     `console.enter: cr` it is set up without ICRNL, so the game reads the carriage return (Rust ends a line only
-     there). With a pipe, the game reads a line feed, or a carriage return with `enter: cr`. The echo of the terminal is
-     discarded.
+     the container is copied into the same stdin, so the panel console keeps working.
+     - This stdin is a pseudo terminal of the runner in canonical mode: some servers read their console only from a
+       terminal (srcds prints nothing on a pipe). The echo of the terminal is discarded.
+     - With `console.terminal: false`, or when no terminal can be opened, it is a pipe: the Mono console driver of
+       Rust waits for answers to its cursor queries on a terminal and swallows input.
+     - The runner turns every line feed of the console and the stop command into a carriage return, the Enter key. The
+       terminal hands it to the game as a line feed (ICRNL); with `console.enter: cr` it is set up without ICRNL, so
+       the game reads the carriage return. A pipe carries a line feed, or a carriage return with `enter: cr` (Rust ends
+       a line only there).
    - `via: command` with `console.via: rcon`: it sends the commands over RCON to `127.0.0.1` and the container port of
      the RCON port, with the password of the plan, each after the answer to the one before (a save finishes before the
      quit). When a command cannot be sent (no connection, failed login), it sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.

@@ -232,6 +232,9 @@ type Console struct {
 	PasswordSetting string `yaml:"passwordSetting,omitempty" json:"passwordSetting,omitempty"`
 	// Enter is what the game reads for the Enter key on its stdin: EnterLF (default) or EnterCR (Rust).
 	Enter string `yaml:"enter,omitempty" json:"enter,omitempty"`
+	// Terminal false gives the game a pipe instead of a pseudo terminal as stdin (Mono games such as Rust, whose
+	// terminal driver waits for answers to cursor queries on stdin and swallows input).
+	Terminal *bool `yaml:"terminal,omitempty" json:"terminal,omitempty"`
 }
 
 // Line endings of console.enter.
