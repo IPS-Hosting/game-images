@@ -13,7 +13,7 @@ docker run -d -it --name conan \
   -p 25575:25575/tcp \
   -v conan-data:/home/container \
   -e RCON_PASSWORD="..." \
-  --stop-timeout 245 \
+  --stop-timeout 305 \
   ipshosting/conan
 ```
 
@@ -26,7 +26,7 @@ services:
   conan:
     image: ipshosting/conan
     restart: unless-stopped
-    stop_grace_period: 245s
+    stop_grace_period: 305s
     stdin_open: true
     tty: true
     ports:
@@ -73,7 +73,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
 - Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/container/.cartridge/generated-settings.json`.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
-- Needs at least 6144 MB RAM, 2 CPU thread(s), 35 GB disk space.
+- Needs at least 10240 MB RAM, 2 CPU thread(s), 35 GB disk space.
 
 ## Hosted
 
