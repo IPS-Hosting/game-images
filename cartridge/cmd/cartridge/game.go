@@ -75,6 +75,9 @@ func checkFile(root string, file string) error {
 	if err := checkBuildContexts(root, d); err != nil {
 		return err
 	}
+	if err := catalog.CheckComments(data); err != nil {
+		return err
+	}
 	if err := catalog.CheckCover(filepath.Dir(abs)); err != nil {
 		return err
 	}
