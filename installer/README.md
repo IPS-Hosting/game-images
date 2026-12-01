@@ -14,7 +14,8 @@ The image contains:
 - `steamcmd` on the `PATH`: a wrapper that runs a writable copy of `$STEAMCMD_DIR` (the root
   filesystem is read-only), retries steamcmd's random exit code 8 ("Missing configuration") and, when
   Steam no longer serves the depot manifest of the installed build (state 0x6, "Access Denied" in the
-  content log), runs once more without the app manifest, so steamcmd checks the existing files
+  content log), runs once more without the app manifest, so steamcmd checks the existing files and downloads what differs (the
+  content log is read from `$HOME/Steam/logs` and from `logs/` of steamcmd)
 - `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
 - a non-root user (uid 1000); ipsd runs stages with the uid of the game server
 

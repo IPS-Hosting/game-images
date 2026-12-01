@@ -35,13 +35,22 @@ for arg in "$@"; do
 	if [ "$previous" = "+runscript" ]; then runscript=$arg; fi
 	previous=$arg
 done
-content_log=$rt/logs/content_log.txt
+# steamcmd logs to $HOME/Steam/logs (seen in the boot test) or to logs/ of its own directory.
+log_home=${HOME:-/nonexistent}/Steam/logs/content_log.txt
+log_rt=$rt/logs/content_log.txt
 
-# stale_manifest prints the app manifest to move aside when the content log written since offset $1
-# shows the missing depot manifest; it prints nothing otherwise.
+size() { if [ -f "$1" ]; then wc -c <"$1"; else echo 0; fi; }
+
+# denied prints the part of content log $1 written since offset $2 when it shows the missing depot manifest.
+denied() {
+	[ -f "$1" ] && tail -c "+$(($2 + 1))" "$1" | grep -q "Failed to get manifest request code, 'Access Denied'"
+}
+
+# stale_manifest prints the app manifest to move aside when a content log written since the offsets $1
+# ($HOME/Steam/logs) and $2 (logs/ of steamcmd) shows the missing depot manifest; it prints nothing otherwise.
 stale_manifest() {
-	[ -n "$runscript" ] && [ -f "$runscript" ] && [ -f "$content_log" ] || return 0
-	tail -c "+$(($1 + 1))" "$content_log" | grep -q "Failed to get manifest request code, 'Access Denied'" || return 0
+	[ -n "$runscript" ] && [ -f "$runscript" ] || return 0
+	denied "$log_home" "$1" || denied "$log_rt" "$2" || return 0
 	dir=$(sed -n 's/^force_install_dir "\(.*\)"$/\1/p' "$runscript" | head -n 1)
 	app=$(sed -n 's/^app_update \([0-9][0-9]*\).*/\1/p' "$runscript" | head -n 1)
 	[ -n "$dir" ] && [ -n "$app" ] && [ -f "$dir/steamapps/appmanifest_$app.acf" ] || return 0
@@ -51,8 +60,8 @@ stale_manifest() {
 attempt=1
 moved=""
 while :; do
-	offset=0
-	if [ -f "$content_log" ]; then offset=$(wc -c <"$content_log"); fi
+	offset_home=$(size "$log_home")
+	offset_rt=$(size "$log_rt")
 	code=0
 	"$rt/steamcmd.sh" "$@" || code=$?
 	if [ "$code" -eq 0 ]; then
@@ -66,7 +75,7 @@ while :; do
 		mv -f "$moved.ips-stale" "$moved"
 		exit "$code"
 	fi
-	manifest=$(stale_manifest "$offset")
+	manifest=$(stale_manifest "$offset_home" "$offset_rt")
 	if [ -n "$manifest" ]; then
 		echo "ips-installer: Steam no longer serves the depot manifest of the installed build; checking the files without $manifest" >&2
 		mv -f "$manifest" "$manifest.ips-stale"
