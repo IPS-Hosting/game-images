@@ -94,6 +94,18 @@ func catalogCheck(root string) error {
 	if failed > 0 {
 		return fmt.Errorf("%d of %d definition(s) invalid", failed, len(files))
 	}
+	// The bases of the Dockerfiles (game build contexts, own base images, the game image) are pinned and allowed like
+	// the images of the definitions; `catalog images check` checks that they exist.
+	_, problems, err := catalog.CheckDockerfileBases(root)
+	if err != nil {
+		return err
+	}
+	for _, problem := range problems {
+		fmt.Printf("::error::%s\n", problem)
+	}
+	if len(problems) > 0 {
+		return fmt.Errorf("%d Dockerfile base(s) not pinned or not allowed", len(problems))
+	}
 	existing, err := os.ReadFile(filepath.Join(root, "README.md"))
 	if err != nil {
 		return err
@@ -184,6 +196,14 @@ func catalogImages(root string, check bool) error {
 				add(cartridge.DefaultInstallerImage)
 			}
 		}
+	}
+	// The bases of the Dockerfiles of the repository (FROM and COPY --from).
+	bases, _, err := catalog.CheckDockerfileBases(root)
+	if err != nil {
+		return err
+	}
+	for _, base := range bases {
+		add(base.Image)
 	}
 	sort.Strings(refs)
 	if !check {

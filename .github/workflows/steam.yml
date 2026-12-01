@@ -1,0 +1,141 @@
+name: "Build steam base"
+
+on:
+  # Manual builds, e.g. the first CalVer build of an image.
+  workflow_dispatch:
+
+  # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
+  # image). Every build gets a new CalVer tag, which Renovate pins in the definitions and Dockerfiles of the games: a
+  # new build reaches game images and game hosts only through those pull requests.
+  push:
+    branches:
+      - main
+    paths:
+      - "steam/**"
+      - ".github/workflows/steam.yml"
+
+  # Pull requests build the image and check its contract; only main pushes (see the push job).
+  pull_request:
+    paths:
+      - "steam/**"
+      - ".github/workflows/steam.yml"
+
+permissions:
+  contents: read
+
+# Builds of main run one after another, so two builds never compute the same CalVer tag. Pull requests have their own
+# group.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('steam-{0}', github.ref) || 'steam' }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ipshosting/steam
+  DOCKER_HUB_DESCRIPTION: "Base of the IPS Hosting game images of Linux dedicated servers installed with steamcmd"
+
+jobs:
+  build:
+    name: Build the Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.calver.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compute CalVer tag
+        id: calver
+        run: echo "tag=$(.github/scripts/calver-tag.sh "$IMAGE")" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
+        run: podman build -t "docker.io/$IMAGE:$TAG" steam/
+
+      - name: Check the image contract
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
+        run: |
+          podman run --rm --read-only --user 4711:4711 "docker.io/$IMAGE:$TAG" sh -ec '
+            for tool in curl jq unzip tar xz bzip2; do command -v "$tool" >/dev/null; done
+            test -e /usr/lib32/libstdc++.so.6
+            dpkg --print-foreign-architectures | grep -qx i386
+            locale -a | grep -qix en_US.utf8
+            test "$LANG" = en_US.UTF-8'
+          podman image inspect "docker.io/$IMAGE:$TAG" --format 'size: {{ .Size }} bytes'
+
+      - name: Save the image
+        env:
+          TAG: ${{ steps.calver.outputs.tag }}
+        run: podman save --format oci-archive -o "$RUNNER_TEMP/image.tar" "docker.io/$IMAGE:$TAG"
+
+      - name: Upload the image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: steam-image
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+          compression-level: 0
+
+  # Pushes in a job of its own that runs no code of the repository, so the build (third-party base image RUN steps)
+  # never sees the Docker Hub credentials.
+  # Only builds of main are pushed, also when the workflow is dispatched on another branch (the docker-hub environment
+  # should allow main only, too).
+  push:
+    name: Push the Docker image
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: docker-hub
+    steps:
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: steam-image
+          path: ${{ runner.temp }}/image
+
+      - name: Push
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # CalVer tags are never overwritten: a re-run of an older run would push its tag again and move v1 back.
+          if output=$(skopeo inspect --raw "docker://docker.io/$IMAGE:$TAG" 2>&1); then
+            echo "::error::$IMAGE:$TAG exists already; start a new run instead of re-running this one"
+            exit 1
+          elif ! printf '%s' "$output" | grep -qiE 'manifest unknown|name unknown|not found|requested access to the resource is denied'; then
+            echo "::error::cannot check $IMAGE:$TAG: $output"
+            exit 1
+          fi
+          for tag in "$TAG" latest; do
+            skopeo copy --retry-times 3 "oci-archive:$RUNNER_TEMP/image/image.tar" "docker://docker.io/$IMAGE:$tag"
+          done
+          skopeo logout docker.io
+
+      - name: Checkout the README
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: steam
+          persist-credentials: false
+
+      - name: Update DockerHub description
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          REPOSITORY: ${{ env.IMAGE }}
+          DESCRIPTION: ${{ env.DOCKER_HUB_DESCRIPTION }}
+          README: steam/README.md
+        # Plain Docker Hub API calls instead of a third-party action: only actions created by GitHub are allowed.
+        run: |
+          token=$(jq -n --arg u "$DOCKER_HUB_USERNAME" --arg p "$DOCKER_HUB_PASSWORD" '{username: $u, password: $p}' |
+            curl -fsS --retry 3 -H 'Content-Type: application/json' --data-binary @- https://hub.docker.com/v2/users/login | jq -r .token)
+          echo "::add-mask::$token"
+          jq -n --arg d "$DESCRIPTION" --rawfile r "$README" '{description: $d, full_description: $r}' |
+            curl -fsS --retry 3 -o /dev/null -X PATCH -H "Authorization: JWT $token" -H 'Content-Type: application/json' \
+              --data-binary @- "https://hub.docker.com/v2/repositories/$REPOSITORY/"
