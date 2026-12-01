@@ -1,5 +1,6 @@
 # Conan Exiles — new game (Enhanced, native Linux server), derived from the Pelican egg (games-steamcmd conan_exiles).
-# STATUS: boot-tested (2026-11-28)
+# STATUS: boot-tested (2026-12-01, steam base) up to the stop: the shutdown on SIGINT hung after the BattlEye
+# teardown and was killed after timeoutSeconds (open; 2026-11-28 it ended after about 80 s)
 #
 # Since the Enhanced update the dedicated server ships a native Linux binary, so no Wine runtime
 # is needed (the legacy egg used Wine).
