@@ -24,8 +24,8 @@ fi
 # An update of old server files can fail for good with "state is 0x6 after update job": the
 # delta update needs the depot manifest of the installed build, and Steam no longer serves old
 # manifests ("Failed to get manifest request code, 'Access Denied'" in the content log; Palworld
-# files of 2024). Without the app manifest of the install directory, steamcmd checks the existing
-# files and downloads only what differs, so the wrapper then moves it aside and runs once more.
+# files of 2024). Without the app manifest of the install directory, steamcmd installs the current
+# build again (Palworld: the full 4.9 GB), so the wrapper then moves it aside and runs once more.
 # The app manifest is put back when that run fails too.
 #
 # IPS_STEAMCMD_NO_RETRY=1 disables both.
