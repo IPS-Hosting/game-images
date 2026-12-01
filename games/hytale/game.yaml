@@ -5,8 +5,8 @@
 #     stop with /stop, persistent /etc/machine-id, query of the WebServer plugin)
 #   - game-images hytale/Dockerfile + hytale/entrypoint.sh (start and install reimplemented below;
 #     the image's start function only builds the same java command line)
-# STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
-# production needs the M3 installer
+# STATUS: not boot-tested beyond the device login (2026-12-01, steam base): the install shows the login URL and
+# code; a Hytale account is needed for the rest
 #
 # Mods: the CurseForge mods of the setting cfMods are installed before every start
 #   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
