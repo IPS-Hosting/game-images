@@ -1,5 +1,6 @@
 # Arma Reforger — new game, derived from the Pelican egg (games-steamcmd arma/arma_reforger).
-# STATUS: boot-tested (2026-11-28); the stop after a restored session ends with a kill (see stop)
+# STATUS: boot-tested (2026-12-01, steam base, ready on "Entered online game state"); the stop after a restored
+# session ends with a kill after the shutdown save (see stop)
 #
 # The egg writes config.json once at install; here a default file is placed at install and copied
 # to config.json only if it is missing, so values the customer edits (mods, admins, game
@@ -45,7 +46,8 @@ run:
     # seconds.
     timeoutSeconds: 90
   ready:
-    pattern: 'Starting RPL server'
+    # "Starting RPL server" comes before the session is restored; a stop then hangs (boot test 2026-12-01).
+    pattern: 'Entered online game state'
 
 install:
   - kind: steamcmd
@@ -214,4 +216,4 @@ requirements:
 
 # Game image ipshosting/armareforger (SPEC §16).
 build:
-  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
