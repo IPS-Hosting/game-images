@@ -6,7 +6,7 @@
 # No user, HOME, WORKDIR, VOLUME or entrypoint: the platform (ipsd) and `cartridge run` set the user and the data
 # directory. The image works on a read-only root filesystem.
 #
-#   docker build -t ipshosting/steam:dev steam/   (or podman build)
+#   docker build -t ipshosting/steam:dev bases/steam/   (or podman build)
 FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ENV LANG=en_US.UTF-8

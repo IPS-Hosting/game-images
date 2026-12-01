@@ -517,7 +517,7 @@ Rules:
 - The installer image of the install stages (`DefaultInstallerImage`, §8) is a constant of this module. It reaches
   the game hosts with an ipsd release.
 - The same rules hold for the bases of the Dockerfiles of the repository (`FROM` and `COPY --from=<image>` in
-  `games/**/Dockerfile`, `installer/`, `steam/` and `cartridge/image/`): pinned by tag and digest, from an allowed
+  `games/**/Dockerfile`, `installer/`, `bases/*/` and `cartridge/image/`): pinned by tag and digest, from an allowed
   registry (§15).
 - Game images are built for `linux/amd64` only: steamcmd and almost every dedicated server exist only for x86-64.
   The `cartridge` binary itself is also built for `linux/arm64` (ipsd embeds both).
@@ -977,14 +977,16 @@ the root `README.md`. CI checks that they are current.
   itself.
 
 **Bases.** A Linux dedicated server that is installed with steamcmd builds on the own base image `ipshosting/steam`
-(`steam/`, Debian with the 32-bit runtime of steamcmd, common server libraries, the tools of script stages and the
+(`bases/steam/`, Debian with the 32-bit runtime of steamcmd, common server libraries, the tools of script stages and the
 locale `en_US.UTF-8`; no steamcmd, no user, no entrypoint):
 
 - without extra packages: `build.base: ipshosting/steam:<CalVer>@sha256:…`;
 - with extra packages: `build.context: .` and a small `games/<short>/Dockerfile` that starts `FROM` the pinned base
   and installs them.
 
-A derived base (e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
+Every own base is a directory `bases/<name>/` with `Dockerfile`, `README.md` (Docker Hub description), `DESCRIPTION`
+(one line) and `check.sh` (its contract); the `bases` workflow builds it as `ipshosting/<name>` (§17). A derived base
+(e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
 a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican yolks), Source and DayZ (parkervcp).
 
 **Image contents** (`cartridge/image/Dockerfile`)
@@ -1078,10 +1080,10 @@ exits with 143. It works in four steps:
 
 | Workflow | When | What |
 |---|---|---|
-| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `cartridge/`, `installer/`, `steam/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
+| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `cartridge/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
-| `steam` | After a change of `steam/` on `main` (pushes), and on pull requests that change it (builds and checks only). | Builds `ipshosting/steam` and checks its contract. |
+| `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.
 

@@ -20,7 +20,7 @@ type Base struct {
 }
 
 // Dockerfiles returns the Dockerfiles of the repository whose bases are checked: the build contexts of the games
-// (games/**/Dockerfile), the own base images (one directory per image at the root, e.g. installer/, steam/) and the
+// (games/**/Dockerfile), the own base images (installer/ and bases/<name>/) and the
 // game image (cartridge/image/Dockerfile).
 func Dockerfiles(root string) ([]string, error) {
 	var files []string

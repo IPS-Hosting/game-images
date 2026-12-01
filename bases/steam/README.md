@@ -1,7 +1,7 @@
 # ipshosting/steam
 
 The base image of the game images `ipshosting/<short>` of Linux dedicated servers that are installed with steamcmd
-(see [cartridge/SPEC.md](../cartridge/SPEC.md) §16). Debian trixie-slim with:
+(see [cartridge/SPEC.md](../../cartridge/SPEC.md) §16). Debian trixie-slim with:
 
 - the tools of script stages: `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
 - the 32-bit runtime of steamcmd and Steam client libraries: `lib32gcc-s1`, `lib32stdc++6`, i386 enabled with
@@ -9,7 +9,7 @@ The base image of the game images `ipshosting/<short>` of Linux dedicated server
 - libraries many servers load: SDL2, libcurl (OpenSSL and GnuTLS), OpenSSL, zlib, libatomic, fontconfig
 - `tzdata`, the locale `en_US.UTF-8` (`LANG`), `iproute2` and `net-tools`
 
-steamcmd is not part of it: the game images copy it from [ipshosting/installer](../installer/README.md). The image has
+steamcmd is not part of it: the game images copy it from [ipshosting/installer](../../installer/README.md). The image has
 no user, `HOME`, working directory or entrypoint: the platform and `cartridge run` set them. It works on a read-only
 root filesystem. Like the game images, it is built for `linux/amd64` only.
 
@@ -27,5 +27,5 @@ and Renovate updates the pins.
 ## Build
 
 ```sh
-docker build -t ipshosting/steam:dev steam/   # or podman build
+docker build -t ipshosting/steam:dev bases/steam/   # or podman build
 ```
