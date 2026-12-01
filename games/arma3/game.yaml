@@ -207,7 +207,7 @@ requirements:
   minRam: 4096
   minDiskspace: 20
 
-# Game image ipshosting/arma3 (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/arma3 (SPEC §16): the base is built from Dockerfile in this directory
 # (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

@@ -127,7 +127,7 @@ requirements:
   minRam: 2048
   minDiskspace: 5
 
-# Game image ipshosting/scpsl (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/scpsl (SPEC §16): the base is built from Dockerfile in this directory
 # (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

@@ -38,7 +38,7 @@ type Resolution struct {
 }
 
 // ModResolver resolves the listed mods of the curseforge entries of a start plan to files: the newest or the pinned
-// file and the required dependencies (SPEC §7.4). ipsd asks the API, which uses the CurseForge key of the platform;
+// file and the required dependencies (SPEC §11). ipsd asks the API, which uses the CurseForge key of the platform;
 // `cartridge run` asks CurseForge with the key of the user (mods.CurseForge).
 //
 // An error means that nothing could be resolved (no key, CurseForge or the API not reachable): the installed mods

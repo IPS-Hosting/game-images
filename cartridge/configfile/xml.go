@@ -112,7 +112,7 @@ func (n *xmlNode) addChild(segment configkey.Segment) *xmlNode {
 	return child
 }
 
-// applyXML implements format xml (SPEC §5.4).
+// applyXML implements format xml (SPEC §10.1).
 func applyXML(existing []byte, values map[string]string) ([]byte, error) {
 	document := &xmlNode{}
 	if len(bytes.TrimSpace(existing)) > 0 {

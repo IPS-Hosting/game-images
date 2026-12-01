@@ -282,6 +282,6 @@ requirements:
   minRam: 6144
   minDiskspace: 12
 
-# Game image ipshosting/spaceengineers (SPEC §10).
+# Game image ipshosting/spaceengineers (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

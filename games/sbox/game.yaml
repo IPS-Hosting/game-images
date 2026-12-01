@@ -119,6 +119,6 @@ requirements:
   minRam: 2048
   minDiskspace: 10
 
-# Game image ipshosting/sbox (SPEC §10).
+# Game image ipshosting/sbox (SPEC §16).
 build:
   base: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452

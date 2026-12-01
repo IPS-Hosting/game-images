@@ -27,7 +27,7 @@ const maxManagedFileSize = 16 << 20
 const maxCopyTreeEntries = 100_000
 
 // Apply applies the hook operations and then the config file operations of the plan inside the data directory
-// (SPEC §5.4: preStart hooks run first, so that they can create directories and default files that config manages).
+// (SPEC §10.1: preStart hooks run first, so that they can create directories and default files that config manages).
 // All paths are confined to the data directory by os.Root: absolute symlinks and symlinks that leave the data
 // directory are rejected.
 func Apply(root *os.Root, plan *Plan, log *slog.Logger) error {

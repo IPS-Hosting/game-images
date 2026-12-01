@@ -67,7 +67,7 @@ func (curseForgeResolver) ResolveMods(ctx context.Context, plans []cartridge.Pla
 	return &resolution, nil
 }
 
-// installMods installs the mods of the start plan before the game starts (SPEC §7.4): the Steam Workshop items are
+// installMods installs the mods of the start plan before the game starts (SPEC §11): the Steam Workshop items are
 // downloaded with steamcmd of the image and linked, the CurseForge mods are resolved with the key of the user. Problems
 // are warnings, so the server starts with the other mods; the only error is the error of ctx (a stop meanwhile).
 func installMods(ctx context.Context, d *cartridge.Definition, plans []cartridge.PlanMods, root *os.Root, dataPath string, log *slog.Logger) error {

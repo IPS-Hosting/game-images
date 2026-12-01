@@ -764,7 +764,7 @@ requirements:
   minRam: 2048
   minDiskspace: 5
 
-# Game images ipshosting/minecraft:<tag> (SPEC §10), one per Java version.
+# Game images ipshosting/minecraft:<tag> (SPEC §16), one per Java version.
 build:
   variants:
     '8': { base: itzg/minecraft-server:java8@sha256:0c2235209b6774892af89430f1f40479dcd8c2d04cf3d47b7df8922d0574cdb2, tag: java8 }

@@ -171,7 +171,7 @@ func (v *validator) requireText(at string, text I18n) {
 	}
 }
 
-// optionalText checks a text that may be missing: when present, like requireText (texts must not be blank, §2.1).
+// optionalText checks a text that may be missing: when present, like requireText (texts must not be blank, §4.1).
 func (v *validator) optionalText(at string, text *I18n) {
 	if text != nil {
 		v.requireText(at, *text)
@@ -226,7 +226,7 @@ func (v *validator) requireSetting(at string, key string, types ...string) *Sett
 	return setting
 }
 
-// validate runs the structural and semantic checks (SPEC §9).
+// validate runs the structural and semantic checks (SPEC §15).
 func (d *Definition) validate() []Error {
 	v := &validator{definition: d}
 

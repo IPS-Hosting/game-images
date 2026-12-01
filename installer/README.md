@@ -3,7 +3,7 @@
 GitHub: https://github.com/IPS-Hosting/game-images/tree/main/installer
 
 Runs the `steamcmd` and `script` install stages of the game definitions in [games/](../games)
-(contract: [cartridge/SPEC.md](../cartridge/SPEC.md) §3.2). ipsd starts one short-lived
+(contract: [cartridge/SPEC.md](../cartridge/SPEC.md) §8). ipsd starts one short-lived
 container per stage with only the data directory of the game server mounted; the game server
 container itself never downloads anything.
 

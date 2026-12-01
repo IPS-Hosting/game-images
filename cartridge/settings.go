@@ -57,7 +57,7 @@ const (
 )
 
 // ValidateValue checks a setting value against the setting type, its enum values and its
-// validation rules (SPEC §7.2). An empty value is valid unless validation.required is set;
+// validation rules (SPEC §5). An empty value is valid unless validation.required is set;
 // the other rules apply to non-empty values only.
 func ValidateValue(setting Setting, value string) error {
 	if len(value) > MaxSettingValue {
@@ -140,7 +140,7 @@ func ValidateValue(setting Setting, value string) error {
 	return nil
 }
 
-// Number syntax of NUMBER and NUMBERENUM values (SPEC §7.2).
+// Number syntax of NUMBER and NUMBERENUM values (SPEC §5).
 var (
 	integerPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
 )

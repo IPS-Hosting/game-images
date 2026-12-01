@@ -9,7 +9,7 @@ import (
 )
 
 // ImageRepository is the Docker Hub namespace of the game images: one image ipshosting/<short> per game,
-// usable with a single `docker run` and by the platform driver ipsd (SPEC §10).
+// usable with a single `docker run` and by the platform driver ipsd (SPEC §16).
 const ImageRepository = "ipshosting/"
 
 // DefinitionInImage is where the game image carries its game definition.

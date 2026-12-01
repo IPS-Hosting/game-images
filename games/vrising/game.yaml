@@ -137,7 +137,7 @@ requirements:
   minRam: 4096
   minDiskspace: 8
 
-# Game image ipshosting/vrising (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/vrising (SPEC §16): the base is built from Dockerfile in this directory
 # (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

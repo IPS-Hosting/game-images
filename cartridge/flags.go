@@ -16,7 +16,7 @@ type PanelFlags struct {
 	ConsoleCommands bool `json:"consoleCommands"`
 }
 
-// EffectiveFlags derives the panel flags (SPEC §8) and applies the overrides of d.Flags.
+// EffectiveFlags derives the panel flags (SPEC §13.2) and applies the overrides of d.Flags.
 // Installable is always derived.
 func EffectiveFlags(d *Definition) PanelFlags {
 	q := d.Query

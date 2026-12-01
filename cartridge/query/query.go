@@ -1,4 +1,4 @@
-// Package query holds the result of a game server query (SPEC §6) that every driver fills,
+// Package query holds the result of a game server query (SPEC §12) that every driver fills,
 // and the parser of HTTP query responses.
 package query
 

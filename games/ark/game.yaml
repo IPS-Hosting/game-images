@@ -271,7 +271,7 @@ requirements:
   minRam: 8192
   minDiskspace: 30
 
-# Game image ipshosting/ark (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/ark (SPEC §16): the base is built from Dockerfile in this directory
 # (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

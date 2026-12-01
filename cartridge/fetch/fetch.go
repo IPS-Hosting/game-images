@@ -1,4 +1,4 @@
-// Package fetch runs the download stages of game definitions (cartridge v1, SPEC §3.2): the file is streamed into the
+// Package fetch runs the download stages of game definitions (cartridge v1, SPEC §8): the file is streamed into the
 // data directory, its checksum is verified and it is extracted into the destination. All file operations go through
 // os.Root, so that symlinks in the data directory or in the archive can never lead outside of it.
 //

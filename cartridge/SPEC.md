@@ -11,7 +11,7 @@ normative. Where it and the code disagree, one of them has a bug.
 | Command line tool | `cmd/cartridge`, the only binary of the module |
 
 The platform API is written in TypeScript. It re-implements exactly three parts and must follow this document for
-them: conditions (§5.3), value validation (§7.2) and flag derivation (§8).
+them: conditions (§7.3), value validation (§5) and flag derivation (§13.2).
 
 **Commands of `cartridge`**
 
@@ -23,31 +23,132 @@ them: conditions (§5.3), value validation (§7.2) and flag derivation (§8).
 | `test <game>` | Builds the image and boot-tests it: install, ready, query, stop, restart, ready, stop. |
 | `import egg <file>` | Writes a draft definition from a Pterodactyl or Pelican egg. |
 | `catalog check` | Checks every game of the repository and the generated READMEs. |
-| `catalog generate` | Writes the generated READMEs (§10). |
+| `catalog generate` | Writes the generated READMEs (§16). |
 | `catalog images` | Lists the pinned images of all definitions. |
 | `catalog images check` | Checks that every pinned image exists in its registry. |
-| `catalog plan`, `catalog build` | Plan and build the game images (§10). |
+| `catalog plan`, `catalog build` | Plan and build the game images (§16). |
 | `schema` | Prints the JSON schema. |
-| `run`, `init`, `hooks`, `snapshot-env` | Used inside containers only (§1.2, §10). |
+| `run`, `init`, `hooks`, `snapshot-env` | Used inside containers only (§2, §16). |
 
 `<game>` is a game directory, its `game.yaml` or `games/...` for all games.
 
-## 1. Purpose and principles
+## 1. Overview
 
 A definition describes one game completely. Adding a game means adding one file. It needs no release of the daemon,
 the API or the frontend.
 
-- **Data, not code.** Game-specific logic that cannot be declared runs as a `script` stage (§3.2) or as a hook
-  (§5.5). It never becomes code in a driver.
+- **Data, not code.** Game-specific logic that cannot be declared runs as a `script` stage (§8) or as a hook
+  (§10.2). It never becomes code in a driver.
 - **One implementation.** Every driver parses, validates and renders with this module. The same `cartridge` binary
   works inside every game container.
-- **Templates only for values.** Go templates (§5.1) are allowed only in value fields: `run.exec`, every `env`, the
+- **Templates only for values.** Go templates (§7.1) are allowed only in value fields: `run.exec`, every `env`, the
   steamcmd `branch`, config `values` and `template`, hook paths, `replace.replacement` and `writeFile.content`.
-- **Conditions decide.** Whether something happens is always a structured condition (§5.3), never a template.
+- **Conditions decide.** Whether something happens is always a structured condition (§7.3), never a template.
 - **Literals for what is dangerous.** Images, URLs, install paths and extra arguments are literals.
 - **No commercial data.** Prices come from the resource plans of the platform and from `requirements`.
 
-### 1.1 Versioning
+**A small definition.** It installs a dedicated server with steamcmd and starts it with two settings filled in:
+
+```yaml
+apiVersion: 1
+short: example
+name: Example
+settings:
+  - key: serverName
+    name: { de: Servername, en: Server name }
+    type: STRING
+    default: My server
+    validation: { required: true, maxLength: 64 }
+ports:
+  - { identifier: game, protocol: UDP, default: 27015 }
+install:
+  - kind: steamcmd
+    appId: 4020
+run:
+  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  exec:
+    - ./server
+    - -port
+    - '{{ (.Port "game").Container }}'
+    - -name
+    - '{{ .Setting "serverName" }}'
+  stop: { via: signal, signal: SIGINT, timeoutSeconds: 30 }
+  ready: { pattern: 'Server started' }
+query:
+  protocol: a2s
+  port: game
+```
+
+**The top-level fields** and where this document describes them:
+
+| Fields | Section |
+|---|---|
+| `apiVersion` | §3 Versioning |
+| `short`, `name`, `description`, `steamAppId`, `image`, `tags`, `sources` | §4 Identity and catalog |
+| `settings` | §5 Settings |
+| `ports` | §6 Ports |
+| Templates and conditions in many fields | §7 Templates and conditions |
+| `install` | §8 Install |
+| `run` | §9 Run and start |
+| `config`, `hooks` | §10 Config files and hooks |
+| `mods` | §11 Mods |
+| `run.console`, `run.stop`, `run.ready`, `players`, `query` | §12 Console, stop, ready, players, query |
+| `protectedFiles`, `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Files, preconditions, flags, requirements |
+| `build` | §16 Game images |
+
+Next to `game.yaml`, a game directory can hold config schemas (§14). §15 says how a definition is validated, §17 how
+the repository and its CI are organized.
+
+## 2. Roles: library, plans, runner, driver
+
+| Term | Meaning |
+|---|---|
+| **Library** | The Go packages of this module. `cartridge.Parse` parses and validates (§15). `cartridge.Render` and `cartridge.RenderInstall` render the plans. `configfile`, `fetch`, `mods` and `query` execute parts of a plan. `lifecycle` runs the steps that every driver runs the same way. |
+| **Plan** | The rendered result for one server and its setting values (§9.2). It has no templates and no conditions left. The *start plan* starts the game, the *install plan* installs it. |
+| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. |
+| **Driver** | The program that runs a game server with the library, from installation to stop. |
+
+**What a driver does.** A driver renders the plans, runs the install, installs the mods and starts the game container
+with the runner. It also runs everything that needs to watch the server from the outside: the console, the stop
+timeout, ready detection, player counting and the query (§12).
+
+**What all drivers share.** The package `lifecycle` contains the steps that must behave the same in every driver:
+
+| Function | Step |
+|---|---|
+| `lifecycle.Install` | Runs the install stages in order, then the post-install hooks (§8). |
+| `lifecycle.DownloadWorkshop` | Downloads Steam Workshop items, with retries (§11). |
+| `lifecycle.InstallCurseForge` | Installs resolved CurseForge files into the mods directories (§11). |
+
+**What a driver implements.** These steps call back into the driver through interfaces. A driver implements only what
+depends on where the server runs:
+
+| Interface | Methods | Purpose |
+|---|---|---|
+| `lifecycle.StageRunner` | `RunStage` | Runs one install stage. |
+| `lifecycle.Driver` | `RunStage`, `ApplyHooks` | Also applies post-install hooks. |
+| `lifecycle.ModResolver` | `ResolveMods` | Resolves CurseForge mods to files. |
+| `lifecycle.Log` | `Info`, `Warn` | Writes lines for the user. |
+
+**Example drivers.** There are two drivers today:
+
+| | ipsd | `cartridge run` |
+|---|---|---|
+| Where | The daemon on the game hosts of the platform. | The entrypoint of the game images (§16). |
+| Runner | Mounted read-only into the game container, started as `cartridge init <plan>`. | The driver itself. |
+| `RunStage` | `steamcmd` and `script` stages run as short-lived containers of their own. `download` stages run on the host. | Every stage runs as a process in the game container. |
+| `ApplyHooks` | The runner in a container of the run image (`cartridge hooks <plan>`). | Applied directly. |
+| `ResolveMods` | The API, with the CurseForge key of the platform. | CurseForge, with the key of the user. |
+| `Log` | The console of the panel. | The container log. |
+| Console, ready, players, query | ipsd. | Not available. |
+| Stop timeout | ipsd. | Docker's stop timeout. |
+
+ipsd uses cartridge in two ways: as a Go library on the host and as the runner binary in the container. The host Steam
+login of ipsd never enters a container that runs customer code.
+
+In this document, docker and podman are called *container runtimes*.
+
+## 3. Versioning
 
 `apiVersion` is the version of the format. It is the only version.
 
@@ -66,69 +167,20 @@ the API or the frontend.
 - A game image contains the module and the definition of the same commit. `cartridge run` therefore always
   implements the apiVersion of its definition.
 
-### 1.2 Roles: library, plans, runner, driver
-
-| Term | Meaning |
-|---|---|
-| **Library** | The Go packages of this module. `cartridge.Parse` parses and validates (§9). `cartridge.Render` and `cartridge.RenderInstall` render the plans. `configfile`, `fetch`, `mods` and `query` execute parts of a plan. `lifecycle` runs the steps that every driver runs the same way. |
-| **Plan** | The rendered result for one server and its setting values (§4). It has no templates and no conditions left. The *start plan* starts the game, the *install plan* installs it. |
-| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. |
-| **Driver** | The program that runs a game server with the library, from installation to stop. |
-
-**What a driver does.** A driver renders the plans, runs the install, installs the mods and starts the game container
-with the runner. It also runs everything that needs to watch the server from the outside: the console, the stop
-timeout, ready detection, player counting and the query (§6).
-
-**What all drivers share.** The package `lifecycle` contains the steps that must behave the same in every driver:
-
-| Function | Step |
-|---|---|
-| `lifecycle.Install` | Runs the install stages in order, then the post-install hooks (§3.2). |
-| `lifecycle.DownloadWorkshop` | Downloads Steam Workshop items, with retries (§7.4). |
-| `lifecycle.InstallCurseForge` | Installs resolved CurseForge files into the mods directories (§7.4). |
-
-**What a driver implements.** These steps call back into the driver through interfaces. A driver implements only what
-depends on where the server runs:
-
-| Interface | Methods | Purpose |
-|---|---|---|
-| `lifecycle.StageRunner` | `RunStage` | Runs one install stage. |
-| `lifecycle.Driver` | `RunStage`, `ApplyHooks` | Also applies post-install hooks. |
-| `lifecycle.ModResolver` | `ResolveMods` | Resolves CurseForge mods to files. |
-| `lifecycle.Log` | `Info`, `Warn` | Writes lines for the user. |
-
-**Example drivers.** There are two drivers today:
-
-| | ipsd | `cartridge run` |
-|---|---|---|
-| Where | The daemon on the game hosts of the platform. | The entrypoint of the game images (§10). |
-| Runner | Mounted read-only into the game container, started as `cartridge init <plan>`. | The driver itself. |
-| `RunStage` | `steamcmd` and `script` stages run as short-lived containers of their own. `download` stages run on the host. | Every stage runs as a process in the game container. |
-| `ApplyHooks` | The runner in a container of the run image (`cartridge hooks <plan>`). | Applied directly. |
-| `ResolveMods` | The API, with the CurseForge key of the platform. | CurseForge, with the key of the user. |
-| `Log` | The console of the panel. | The container log. |
-| Console, ready, players, query | ipsd. | Not available. |
-| Stop timeout | ipsd. | Docker's stop timeout. |
-
-ipsd uses cartridge in two ways: as a Go library on the host and as the runner binary in the container. The host Steam
-login of ipsd never enters a container that runs customer code.
-
-In this document, docker and podman are called *container runtimes*.
-
-## 2. Identity and catalog
+## 4. Identity and catalog
 
 | Field | Meaning |
 |---|---|
-| `apiVersion` | The format version (§1.1). Currently `1`. |
+| `apiVersion` | The format version (§3). Currently `1`. |
 | `short` | The universal key of the game. `^[a-z0-9]{1,32}$`, unique, equal to the directory name. |
-| `name` | Localized text (§2.1). |
+| `name` | Localized text (§4.1). |
 | `description` | Localized text. Without it, the platform takes the description from Steam. |
 | `steamAppId` | The store app id of the game, not of the dedicated server. |
-| `image` | An https URL of a cover. It must be absolute, must not contain credentials and has at most 2048 characters. It overrides `cover.webp` (§2.3). Without both, the platform keeps its own picture. |
+| `image` | An https URL of a cover. It must be absolute, must not contain credentials and has at most 2048 characters. It overrides `cover.webp` (§4.3). Without both, the platform keeps its own picture. |
 | `tags` | 0 to 6 unique values from the vocabulary (`cartridge.Tags`, schema `$defs.tag`). |
-| `sources` | Where the definition comes from (§2.2). |
+| `sources` | Where the definition comes from (§4.2). |
 
-### 2.1 Localized text
+### 4.1 Localized text
 
 Every text has a German and an English version: `{ de, en }`.
 
@@ -137,7 +189,7 @@ Every text has a German and an English version: `{ de, en }`.
 - A plain string means the same text in both languages. Use it for names and terms like `PvP`.
 - A text must not be blank.
 
-### 2.2 Sources
+### 4.2 Sources
 
 Each entry of `sources` has these fields:
 
@@ -151,7 +203,7 @@ Each entry of `sources` has these fields:
 
 The license texts of upstream repositories are in `THIRD_PARTY_NOTICES.md`, one section per repository.
 
-### 2.3 Cover
+### 4.3 Cover
 
 `games/<short>/cover.webp` is the picture of the game in the catalog of the platform.
 
@@ -163,164 +215,91 @@ The license texts of upstream repositories are in `THIRD_PARTY_NOTICES.md`, one 
 - Covers stay the property of their owners. The license of the repository does not cover them.
 - The cover is not part of the game image and does not change its fingerprint.
 
-## 3. Run and install
+## 5. Settings
 
-### 3.1 `run`
+A definition has at most 256 settings.
 
 | Field | Meaning |
 |---|---|
-| `image` | The image of the game container, as a literal. Exactly one of `image` and `imageVariants` is required. |
-| `imageVariants` | `{setting, images: {value: image}}`: a setting chooses the image. The setting is a STRINGENUM with declared `values`, not a `valuesSource`. The keys of `images` are exactly its values. |
-| `dataPath` | Where the data volume is mounted. Default `/home/ips-hosting`; the egg importer writes `/home/container`. |
-| `workingDir` | The working directory of the game, relative to `dataPath`. Default: `dataPath`. |
-| `env` | Environment variables: name → template. |
-| `machineId` | `true` gives the container a stable `/etc/machine-id`. |
-| `tmpfs` | Up to 8 paths that must be writable, e.g. `/tmp` for Wine and Xvfb. |
-| `exec`, `shell` | The start command (§4). |
-| `console`, `stop`, `ready` | §6. |
+| `key` | `^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$`. Unique without regard to letter case. |
+| `name` | Localized text, required. |
+| `description` | Localized text. |
+| `type` | See below. |
+| `default` | A string, at most 2048 characters. A non-empty default must pass `ValidateValue`. |
+| `values` | For enums: 1 to 512 unique `{value, label}`. A value has at most 256 characters; for NUMBERENUM it is a number. |
+| `valuesSource` | For enums: a value source of the platform instead of `values`. Not both. |
+| `visibleWhen` | A condition (§7.3). The panel shows the setting only when it is true. |
+| `userEditable` | Whether the customer can change the value. |
+| `category` | See below. |
+| `generate` | See below. |
+| `validation` | See below. |
 
-Rules:
+**Types**
 
-- `dataPath` is clean and absolute. It is `/data`, `/server`, or a path below `/home/`, `/srv/`, `/data/` or
-  `/server/`. The data directory is writable by the customer, so it must never hide a system directory.
-- In `env`, the names `TZ`, `HOME` and `IPS_*` are reserved. Loader variables (`LD_*`, `DYLD_*`) must be literals,
-  also in script stages.
-- `tmpfs` paths are unique, clean and absolute. They must be `/tmp`, `/var/tmp`, `/run` or below them.
-- A definition cannot bind-mount anything.
-
-`machineId` and `tmpfs` per driver:
-
-| | ipsd | `cartridge run` |
-|---|---|---|
-| `machineId` | A random id, created once in the private directory of the server, bound read-only to `/etc/machine-id`. | Not supported. The generated README shows how to mount a fixed id. |
-| `tmpfs` | A fresh tmpfs per start, mounted `exec,nosuid,nodev`, at most 512 MiB each, counted against the memory limit. The root filesystem is read-only. Without a tmpfs, `/tmp` is a private, persistent directory of the server. | The paths are created as directories and handed to the game user (§10). |
-
-**Images.**
-
-- Images come from the own repositories (`OwnImagePrefixes`: `ipshosting/*` and `ghcr.io/ips-hosting/*`, including
-  mirrors) or from `AllowedImagePrefixes` (pelican-eggs, ptero-eggs and parkervcp yolks, itzg, the docker library).
-- Every image of a definition is pinned by tag and digest: `name:tag@sha256:…`. This includes own images.
-- A new image build therefore reaches game servers only through a new definition revision and its canary rollout.
-- Own images have CalVer build tags (`YYYY.MM.DD[.N]`) and the moving major tag `vN`.
-- Renovate keeps tags and digests current.
-- The installer image of the install stages (`DefaultInstallerImage`, §3.2) is a constant of this module. It reaches
-  the game hosts with an ipsd release.
-
-**Hardening.** On the platform, the game container runs unprivileged, with a read-only root, without capabilities
-and with no-new-privileges. A game image started as root drops to `PUID`:`PGID` (§10).
-
-**Paths.** Every path of a definition is relative to the data directory. The runner resolves paths inside the
-container and confines them to the data directory with `os.Root`. Neither `..` nor a symlink can escape it.
-
-**Environment.** The driver sets these variables for the game and for every install stage:
-
-| Variable | Value |
+| Type | Value |
 |---|---|
-| `TZ` | The time zone. |
-| `HOME` | `dataPath`. steamcmd stages get another one (§3.2). |
-| `IPS_DATA_PATH` | `dataPath`. |
-| `IPS_SERVER_ID`, `IPS_SERVER_IP` | The id and the IPv4 address of the server. |
-| `IPS_RAM_MB`, `IPS_CPU_THREADS` | The resources of the server. |
-| `IPS_PORT_<ID>`, `IPS_PORT_<ID>_EXPOSED` | The container port and the exposed port of every port. |
+| `STRING` | One line of text. |
+| `HIDDENSTRING` | A secret. The only way to pass one. |
+| `MULTILINESTRING` | Text with line breaks. It cannot be used in config `values`. |
+| `NUMBER` | A decimal number. |
+| `BOOLEAN` | `'0'` or `'1'`. |
+| `STRINGENUM` | One of `values`. |
+| `NUMBERENUM` | One of `values`, a number. |
+| `STRINGLIST` | A JSON array of strings. |
 
-### 3.2 `install`: ordered stages
+**`category`** is an id from `categories.v1.json`: `general` (default), `network`, `gameplay`, `world`, `admin`,
+`mods`, `steamBeta`, `advanced` or `performance`. That file holds the German and English labels. Within a category,
+settings keep their list order.
 
-`install` is a list of stages. They run in order.
+**`generate: {length, charset}`** lets the platform fill a random value.
 
-- Each stage can have a `when` condition (§5.3).
-- Install, update and validate run the same stages. Validate adds `validate` to steamcmd.
-- An empty `install` means that the image installs the game itself.
-- `hooks.postInstall` runs after the stages (§5.5).
-- Both drivers run the stages and the hooks with `lifecycle.Install`.
-- A failed stage ends the install with an error. Exception: when `cartridge run` only updates a complete install, a
-  failed stage is a warning and the installed version starts (§10).
+- Only for STRING and HIDDENSTRING, without a default (or with `''`).
+- `length` is 4 to 256 and must fit `minLength` and `maxLength`.
+- `charset` is `alnum` (default) or `hex`.
+- The platform fills the value when a server is created and the value is empty. For `cartridge run` see §16.
 
-Where the stages run:
+**`validation`** has the rules `required`, `min`, `max`, `integer`, `minLength`, `maxLength` and `pattern`.
+`cartridge.ValidateValue(setting, value)` checks a value in this order:
 
-| | ipsd | `cartridge run` |
-|---|---|---|
-| `steamcmd`, `script` | A short-lived container per stage, unprivileged, with network access and the data directory at `dataPath`. The default image is `DefaultInstallerImage` (`ipshosting/installer`). The stage command replaces the entrypoint of the image, so any image can run a stage. | A process in the game container. The game image contains steamcmd and the tools of script stages (§10). |
-| `download` | On the host (`fetch.Download`), confined to the data directory. | In the game container. |
+1. **Every value:** at most 65536 bytes in UTF-8 (`MaxSettingValue`; bytes, not UTF-16 code units). Valid UTF-8,
+   no NUL. Only MULTILINESTRING may contain `\r` or `\n`.
+2. **Empty value:** invalid when `required`, otherwise valid. No further rule applies.
+3. **Type:**
+   - BOOLEAN is `'0'` or `'1'`.
+   - NUMBER and NUMBERENUM match `^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$` and are a finite IEEE 754 double.
+     `1e999` is invalid.
+   - STRINGLIST is a JSON array of at most 1000 strings (`MaxSettingListItems`). `null` is invalid.
+   - An enum with `values` is one of them.
+4. **Rules:**
+   - `integer` (no fraction, no exponent), `min` and `max` apply to NUMBER and NUMBERENUM.
+   - `minLength` and `maxLength` (in code points) and `pattern` apply to STRING, HIDDENSTRING, MULTILINESTRING and
+     STRINGENUM. `pattern` is RE2 (§7.3) and must match the **whole** value.
 
-The stage kinds:
+These are validation errors of the definition: a rule on another type, `min` > `max`, `minLength` > `maxLength` and a
+negative length.
 
-| Kind | Fields | What it does |
-|---|---|---|
-| `steamcmd` | `appId`, `login`, `platform`, `branch` or `beta`, `steamSdk`, `dir`, `extraArgs`. No `env`. | Runs `steamcmd +runscript <file>`. The driver writes the runscript (`SteamcmdStage.Runscript`). |
-| `download` | `url`, `checksum`, `dest`, `extract.format`, `extract.stripComponents`. | Downloads a file and verifies it. |
-| `script` | `shell`, `env`, `image`. | Runs a POSIX `sh` script. |
+## 6. Ports
 
-**steamcmd**
+A definition has at most 16 ports.
 
-- `login` is `anonymous` or `host`. `host` uses a Steam account of the driver.
-- `platform` is `linux` (default) or `windows`.
-- `dir` and `extraArgs` are literals. `extraArgs` must not contain quotes or braces.
-- `branch` is a template. A rendered branch must match `^[A-Za-z0-9._-]{1,64}$`.
-- `beta: {branchSetting, passwordSetting?}` takes the branch from a setting instead:
-  - `branchSetting` is a STRING or STRINGENUM. Its trimmed value is the branch, unless it is empty or `public` in any
-    letter case.
-  - `passwordSetting` is a HIDDENSTRING. It is used only together with a branch.
-  - `beta` and `branch` exclude each other.
-- `steamSdk: true` links the Steam client libraries after the install:
-  - `<dir>/linux64/steamclient.so` → `.steam/sdk64/steamclient.so`;
-  - `<dir>/steamclient.so` → `.steam/sdk32/steamclient.so` (Steam keeps the 32-bit library at the top level).
-  - The install plan carries these links as `ensureDir` and `symlink` operations, before the own
-    `hooks.postInstall` of the definition.
-- Credentials and branch passwords go only into the runscript. They never appear in argv or in the environment of a
-  stage. `cartridge run` reads the host login from the container environment (§10).
-- The `steamcmd` of the installer image retries exit code 8 ("Missing configuration") up to two times. A stage fails
-  only when the last run fails.
-- `HOME` of a steamcmd stage holds the Steam config and the token cache:
-  - ipsd: `/ips/steam-home` (`SteamHomePath`), a private directory per stage outside the data directory, deleted
-    after the stage;
-  - `cartridge run`: `<dataPath>/.cartridge/steam`.
+| Field | Meaning |
+|---|---|
+| `identifier` | `^[a-z][a-z0-9_]{0,31}$`, unique. |
+| `name` | Localized text, optional. |
+| `protocol` | `TCP` or `UDP`. |
+| `default` | 1024 to 65535. Lower ports belong to services of the host. |
+| `group` | 0 to 255, default 0. Ports of one group keep their spacing when they are allocated. |
+| `static` | The container port stays `default`; only the exposed port is allocated. Without it, the container port is the exposed port. |
 
-**download**
+- `default` and `protocol` together must be unique.
+- The generated environment names must be unique. So `game` and `game_exposed` cannot both exist.
 
-- `url` is a literal https URL.
-- `checksum` is required: `sha256:<hex>`. The plan always contains it. A driver refuses a download stage without it.
-- `extract.format` is `none`, `zip`, `tar`, `tar.gz` or `tar.xz`.
+## 7. Templates and conditions
 
-**script**
+Settings reach the rest of a definition in two ways. Templates fill in values (§7.1). Conditions decide whether
+something happens (§7.3).
 
-- `shell` is not a template. Values reach the script through `env`.
-- Only script stages take `env`.
-- `image` is a literal.
-- The installer image provides `steamcmd`, `curl`, `jq`, `unzip`, `tar`, `xz` and `$STEAMCMD_DIR`.
-
-**Host login isolation.** The host Steam login must never run next to files that the definition or the customer
-chose.
-
-- A definition with `login: host`, in a steamcmd stage or in Steam Workshop mods (§7.4), must not have `script` or
-  `download` stages.
-- ipsd gives a host-login stage a private `/tmp` and deletes it afterwards.
-- `cartridge run` deletes the steamcmd copy and the Steam `HOME` in `<dataPath>/.cartridge` before and after a
-  host-login stage.
-
-## 4. Start
-
-The start command is `run.exec` or `run.shell`. They exclude each other.
-
-- **`exec`** is an argv list. It runs without a shell.
-  - A plain item is a template. It always gives exactly one argument, also when it renders empty.
-  - The object form `{arg, value?, when?}` is dropped when `when` is false or `arg` renders empty.
-  - With `value`, both items are dropped when `value` renders empty. Otherwise both are added.
-- **`shell`** runs with `sh -c`. It is **not** a template. Setting values reach it only through `run.env`:
-  `NAME: '{{ .Setting "name" }}'`, then `"$NAME"` in the script. A setting can therefore never inject shell syntax.
-- **Neither:** the game is the entrypoint and the command of the base image. The runner starts it after config files
-  and hooks. It takes them from the label `com.ips-hosting.cartridge.base-command` of a game image (§10), standalone
-  from `/cartridge/base-command.json`. ipsd with another image uses the entrypoint and command of `run.image`.
-
-**Plans.** Nothing in a plan is a template.
-
-- The **start plan** (`cartridge.Render`) contains: short, image, data path, working directory, command, environment,
-  `machineId`, `tmpfs`, config files, pre-start hooks, mods (§7.4), console, stop, ready, players, query,
-  `backupIgnore` and the evaluated preconditions.
-- The **install plan** (`cartridge.RenderInstall`) contains the stages and the post-install operations.
-
-## 5. Templates, conditions, config files, hooks
-
-### 5.1 Templates
+### 7.1 Templates
 
 Templates are Go `text/template` with a restricted context and a fixed list of functions.
 
@@ -329,7 +308,7 @@ Templates are Go `text/template` with a restricted context and a fixed list of f
 | Expression | Value |
 |---|---|
 | `.Setting "key"` | The current value, else the default, else `""`. |
-| `.SettingBool "key"` | True for `1` or `true` in any letter case, after trimming. This is stricter than the truthiness of §5.3. |
+| `.SettingBool "key"` | True for `1` or `true` in any letter case, after trimming. This is stricter than the truthiness of §7.3. |
 | `.SettingInt "key"` | The value as an integer. Any other value fails the render. |
 | `.SettingList "key"` | A STRINGLIST as a list. Empty for `""`. |
 | `(.Port "id").Container`, `.Exposed`, `.Protocol` | The allocation of a port. |
@@ -355,10 +334,10 @@ Templates are Go `text/template` with a restricted context and a fixed list of f
 - These are validation errors: `define`, `block`, `template`, other functions, fields outside the context, and
   settings or ports that the definition does not declare.
 
-### 5.2 Output rules
+### 7.2 Output rules
 
 - `Render` and `RenderInstall` reject settings that the definition does not declare.
-- They check every supplied value with `ValidateValue` (§7.2).
+- They check every supplied value with `ValidateValue` (§5).
 - A rendered value must not contain a NUL byte. It is used as it is; only paths and branches are trimmed.
 - Config values must not contain line breaks, so they cannot inject keys.
 - Rendered paths are relative and stay inside the data directory.
@@ -370,7 +349,7 @@ Templates are Go `text/template` with a restricted context and a fixed list of f
 | One setting value | 64 KiB (`MaxSettingValue`) |
 | One STRINGLIST | 1000 items |
 
-### 5.3 Conditions
+### 7.3 Conditions
 
 Conditions are used by `visibleWhen`, `preconditions[].check` and every `when`: stages, exec items, config files and
 hooks. A condition is an object with **exactly one operator**.
@@ -403,7 +382,7 @@ There is no Unicode trimming and no Unicode case folding. BOOLEAN settings hold 
 **Letter case in `notContains`.** Only the ASCII letters `A`–`Z` are compared without letter case. There is no
 Unicode case folding.
 
-**Regular expressions.** `matches` and `validation.pattern` (§7.2) use the syntax and the semantics of RE2 (Go
+**Regular expressions.** `matches` and `validation.pattern` (§5) use the syntax and the semantics of RE2 (Go
 `regexp`), on code points. Another language must use an RE2 implementation or a subset that behaves the same.
 Example: JavaScript `RegExp` with the `u` flag rejects some RE2 syntax and accepts backreferences, which RE2 does not.
 
@@ -415,7 +394,169 @@ Example: JavaScript `RegExp` with the `u` flag rejects some RE2 syntax and accep
 
 Implementations: `cartridge.EvalCondition(cond, settings)` in Go. The platform evaluates the same JSON.
 
-### 5.4 `config`: managed config files
+## 8. Install
+
+`install` is a list of stages. They run in order.
+
+- Each stage can have a `when` condition (§7.3).
+- Install, update and validate run the same stages. Validate adds `validate` to steamcmd.
+- An empty `install` means that the image installs the game itself.
+- `hooks.postInstall` runs after the stages (§10.2).
+- Both drivers run the stages and the hooks with `lifecycle.Install`.
+- A failed stage ends the install with an error. Exception: when `cartridge run` only updates a complete install, a
+  failed stage is a warning and the installed version starts (§16).
+
+Where the stages run:
+
+| | ipsd | `cartridge run` |
+|---|---|---|
+| `steamcmd`, `script` | A short-lived container per stage, unprivileged, with network access and the data directory at `dataPath`. The default image is `DefaultInstallerImage` (`ipshosting/installer`). The stage command replaces the entrypoint of the image, so any image can run a stage. | A process in the game container. The game image contains steamcmd and the tools of script stages (§16). |
+| `download` | On the host (`fetch.Download`), confined to the data directory. | In the game container. |
+
+The stage kinds:
+
+| Kind | Fields | What it does |
+|---|---|---|
+| `steamcmd` | `appId`, `login`, `platform`, `branch` or `beta`, `steamSdk`, `dir`, `extraArgs`. No `env`. | Runs `steamcmd +runscript <file>`. The driver writes the runscript (`SteamcmdStage.Runscript`). |
+| `download` | `url`, `checksum`, `dest`, `extract.format`, `extract.stripComponents`. | Downloads a file and verifies it. |
+| `script` | `shell`, `env`, `image`. | Runs a POSIX `sh` script. |
+
+**steamcmd**
+
+- `login` is `anonymous` or `host`. `host` uses a Steam account of the driver.
+- `platform` is `linux` (default) or `windows`.
+- `dir` and `extraArgs` are literals. `extraArgs` must not contain quotes or braces.
+- `branch` is a template. A rendered branch must match `^[A-Za-z0-9._-]{1,64}$`.
+- `beta: {branchSetting, passwordSetting?}` takes the branch from a setting instead:
+  - `branchSetting` is a STRING or STRINGENUM. Its trimmed value is the branch, unless it is empty or `public` in any
+    letter case.
+  - `passwordSetting` is a HIDDENSTRING. It is used only together with a branch.
+  - `beta` and `branch` exclude each other.
+- `steamSdk: true` links the Steam client libraries after the install:
+  - `<dir>/linux64/steamclient.so` → `.steam/sdk64/steamclient.so`;
+  - `<dir>/steamclient.so` → `.steam/sdk32/steamclient.so` (Steam keeps the 32-bit library at the top level).
+  - The install plan carries these links as `ensureDir` and `symlink` operations, before the own
+    `hooks.postInstall` of the definition.
+- Credentials and branch passwords go only into the runscript. They never appear in argv or in the environment of a
+  stage. `cartridge run` reads the host login from the container environment (§16).
+- The `steamcmd` of the installer image retries exit code 8 ("Missing configuration") up to two times. A stage fails
+  only when the last run fails.
+- `HOME` of a steamcmd stage holds the Steam config and the token cache:
+  - ipsd: `/ips/steam-home` (`SteamHomePath`), a private directory per stage outside the data directory, deleted
+    after the stage;
+  - `cartridge run`: `<dataPath>/.cartridge/steam`.
+
+**download**
+
+- `url` is a literal https URL.
+- `checksum` is required: `sha256:<hex>`. The plan always contains it. A driver refuses a download stage without it.
+- `extract.format` is `none`, `zip`, `tar`, `tar.gz` or `tar.xz`.
+
+**script**
+
+- `shell` is not a template. Values reach the script through `env`.
+- Only script stages take `env`.
+- `image` is a literal.
+- The installer image provides `steamcmd`, `curl`, `jq`, `unzip`, `tar`, `xz` and `$STEAMCMD_DIR`.
+
+**Host login isolation.** The host Steam login must never run next to files that the definition or the customer
+chose.
+
+- A definition with `login: host`, in a steamcmd stage or in Steam Workshop mods (§11), must not have `script` or
+  `download` stages.
+- ipsd gives a host-login stage a private `/tmp` and deletes it afterwards.
+- `cartridge run` deletes the steamcmd copy and the Steam `HOME` in `<dataPath>/.cartridge` before and after a
+  host-login stage.
+
+## 9. Run and start
+
+`run` describes the game container (§9.1) and how the game starts in it (§9.2).
+
+### 9.1 `run`
+
+| Field | Meaning |
+|---|---|
+| `image` | The image of the game container, as a literal. Exactly one of `image` and `imageVariants` is required. |
+| `imageVariants` | `{setting, images: {value: image}}`: a setting chooses the image. The setting is a STRINGENUM with declared `values`, not a `valuesSource`. The keys of `images` are exactly its values. |
+| `dataPath` | Where the data volume is mounted. Default `/home/ips-hosting`; the egg importer writes `/home/container`. |
+| `workingDir` | The working directory of the game, relative to `dataPath`. Default: `dataPath`. |
+| `env` | Environment variables: name → template. |
+| `machineId` | `true` gives the container a stable `/etc/machine-id`. |
+| `tmpfs` | Up to 8 paths that must be writable, e.g. `/tmp` for Wine and Xvfb. |
+| `exec`, `shell` | The start command (§9.2). |
+| `console`, `stop`, `ready` | §12. |
+
+Rules:
+
+- `dataPath` is clean and absolute. It is `/data`, `/server`, or a path below `/home/`, `/srv/`, `/data/` or
+  `/server/`. The data directory is writable by the customer, so it must never hide a system directory.
+- In `env`, the names `TZ`, `HOME` and `IPS_*` are reserved. Loader variables (`LD_*`, `DYLD_*`) must be literals,
+  also in script stages.
+- `tmpfs` paths are unique, clean and absolute. They must be `/tmp`, `/var/tmp`, `/run` or below them.
+- A definition cannot bind-mount anything.
+
+`machineId` and `tmpfs` per driver:
+
+| | ipsd | `cartridge run` |
+|---|---|---|
+| `machineId` | A random id, created once in the private directory of the server, bound read-only to `/etc/machine-id`. | Not supported. The generated README shows how to mount a fixed id. |
+| `tmpfs` | A fresh tmpfs per start, mounted `exec,nosuid,nodev`, at most 512 MiB each, counted against the memory limit. The root filesystem is read-only. Without a tmpfs, `/tmp` is a private, persistent directory of the server. | The paths are created as directories and handed to the game user (§16). |
+
+**Images.**
+
+- Images come from the own repositories (`OwnImagePrefixes`: `ipshosting/*` and `ghcr.io/ips-hosting/*`, including
+  mirrors) or from `AllowedImagePrefixes` (pelican-eggs, ptero-eggs and parkervcp yolks, itzg, the docker library).
+- Every image of a definition is pinned by tag and digest: `name:tag@sha256:…`. This includes own images.
+- A new image build therefore reaches game servers only through a new definition revision and its canary rollout.
+- Own images have CalVer build tags (`YYYY.MM.DD[.N]`) and the moving major tag `vN`.
+- Renovate keeps tags and digests current.
+- The installer image of the install stages (`DefaultInstallerImage`, §8) is a constant of this module. It reaches
+  the game hosts with an ipsd release.
+
+**Hardening.** On the platform, the game container runs unprivileged, with a read-only root, without capabilities
+and with no-new-privileges. A game image started as root drops to `PUID`:`PGID` (§16).
+
+**Paths.** Every path of a definition is relative to the data directory. The runner resolves paths inside the
+container and confines them to the data directory with `os.Root`. Neither `..` nor a symlink can escape it.
+
+**Environment.** The driver sets these variables for the game and for every install stage:
+
+| Variable | Value |
+|---|---|
+| `TZ` | The time zone. |
+| `HOME` | `dataPath`. steamcmd stages get another one (§8). |
+| `IPS_DATA_PATH` | `dataPath`. |
+| `IPS_SERVER_ID`, `IPS_SERVER_IP` | The id and the IPv4 address of the server. |
+| `IPS_RAM_MB`, `IPS_CPU_THREADS` | The resources of the server. |
+| `IPS_PORT_<ID>`, `IPS_PORT_<ID>_EXPOSED` | The container port and the exposed port of every port. |
+
+### 9.2 Start command and plans
+
+The start command is `run.exec` or `run.shell`. They exclude each other.
+
+- **`exec`** is an argv list. It runs without a shell.
+  - A plain item is a template. It always gives exactly one argument, also when it renders empty.
+  - The object form `{arg, value?, when?}` is dropped when `when` is false or `arg` renders empty.
+  - With `value`, both items are dropped when `value` renders empty. Otherwise both are added.
+- **`shell`** runs with `sh -c`. It is **not** a template. Setting values reach it only through `run.env`:
+  `NAME: '{{ .Setting "name" }}'`, then `"$NAME"` in the script. A setting can therefore never inject shell syntax.
+- **Neither:** the game is the entrypoint and the command of the base image. The runner starts it after config files
+  and hooks. It takes them from the label `com.ips-hosting.cartridge.base-command` of a game image (§16), standalone
+  from `/cartridge/base-command.json`. ipsd with another image uses the entrypoint and command of `run.image`.
+
+**Plans.** Nothing in a plan is a template.
+
+- The **start plan** (`cartridge.Render`) contains: short, image, data path, working directory, command, environment,
+  `machineId`, `tmpfs`, config files, pre-start hooks, mods (§11), console, stop, ready, players, query,
+  `backupIgnore` and the evaluated preconditions.
+- The **install plan** (`cartridge.RenderInstall`) contains the stages and the post-install operations.
+
+## 10. Config files and hooks
+
+Before every start, the runner changes files in the data directory: first the hooks (§10.2), then the managed config
+files (§10.1).
+
+### 10.1 `config`: managed config files
 
 The runner writes the config files inside the container before every start (`configfile.Apply`). It writes them
 atomically. `path` and `createFrom` are literals.
@@ -483,14 +624,14 @@ A rendered value that does not fit its type, e.g. an empty number, is written as
 
 **Order before every start.**
 
-1. The driver installs the mods (§7.4).
+1. The driver installs the mods (§11).
 2. The runner applies the `preStart` hooks, in list order.
 3. The runner writes the config files, in list order.
 4. The runner creates the working directory.
 
 Hooks run first, so they can create directories and default files that a config entry then manages.
 
-### 5.5 `hooks`
+### 10.2 `hooks`
 
 | Hook list | When |
 |---|---|
@@ -508,9 +649,91 @@ and has exactly one of these operations:
 | `ensureDir {path}` | Creates a directory. |
 | `writeFile {path, content, mode, ifMissing}` | Writes a file. `mode` is octal, `0[0-7]{3}`, default `0644`. With `ifMissing: true` it writes only when nothing exists at the path; a symlink counts as existing. |
 
-## 6. Console, stop, ready, players, query
+## 11. Mods
 
-The driver runs these parts (§1.2). ipsd supports all of them. `cartridge run` supports only the stop; the generated
+A `mods` entry installs mods from a list setting into a directory, before the `preStart` hooks of every start.
+
+```yaml
+mods:
+  - provider: curseforge
+    settings: [cfMods]
+    dir: mods
+    curseforge: { gameId: 70216 }
+```
+
+| Field | Meaning |
+|---|---|
+| `provider` | `curseforge` or `steamworkshop`. |
+| `settings` | 1 to 4 STRINGLIST settings with one entry per mod. A setting belongs to one entry only. |
+| `dir` | The mods directory, relative to `dataPath`. Not the data directory itself and not inside `.cartridge`. Unique. |
+| `<provider>` | The options of the provider, in an object named like the provider. |
+
+- A definition has at most 4 entries, and an entry has at most 256 mods.
+- When a mod is listed twice, the first one wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
+- A new provider is a new enum value with a new options object. Existing definitions stay valid.
+- Both drivers install mods with `lifecycle` (§2). ipsd downloads them on the host; the runner links the Steam
+  Workshop items inside the container.
+- Skipped entries do not stop the start: a curseforge entry that is not a mod reference, and every mod beyond the
+  limit. `StartPlan.Mods[].skipped` lists them with the reason, and the driver logs them as warnings.
+
+| Provider | Options | Entries |
+|---|---|---|
+| `curseforge` | `curseforge: {gameId}`. Mods of another game are refused. | `<modId>` for the newest file, `<modId>:<fileId>` for a pinned file. |
+| `steamworkshop` | `steamworkshop: {appId, login}`. `login` is `anonymous` (default) or `host` (§8). Needs a steamcmd install stage. One entry per `appId`. | `<itemId>`, exactly: no spaces, no leading zeros. Other entries are folders of the user and are ignored. |
+
+**CurseForge**
+
+- **Resolution** (`mods.CurseForge.Resolve`):
+  - The newest available release, else the newest beta, else any file.
+  - Required dependencies are added recursively, once per mod. A listed mod wins over the same mod as a dependency.
+  - At most 512 files. More fail the whole resolution, like an unreachable CurseForge.
+  - A file without a download URL or without SHA-1 makes the mod unusable. No download URL means the author forbids
+    third-party downloads.
+- **Installation** (`mods.InstallDirs`, all directories together, because they share one stash):
+  - Downloads are verified: SHA-1, https from `edge.forgecdn.net` or `mediafilez.forgecdn.net`, a size limit.
+  - Files go to `<dataPath>/.cartridge/mods/<provider>/<modId>/<fileId>/<file>`.
+  - The mods directory gets relative symlinks `<dir>/<file>`.
+  - Links of mods that are no longer listed are removed, and the stash is pruned.
+  - Other files in `dir` are the user's own mods and are never touched. A listed file whose name is taken by such a
+    file is skipped.
+  - Links into the former ipsd stash `.ips-hosting/curseforge/mods` count as managed.
+- **Errors:**
+  - An unusable mod (not found, another game, no download, no checksum) is skipped with a warning.
+  - A file that cannot be installed is skipped with a warning.
+  - In both cases the installed files of that mod stay (`retain`).
+  - When CurseForge cannot be reached or rejects the key, all installed mods stay as they are.
+  - The same holds without an API key: a warning, and the server starts.
+- **Keys:** the platform uses its own CurseForge key. A game image needs the user's key in `CURSEFORGE_API_KEY`
+  (https://console.curseforge.com). The key never reaches the game process.
+
+**Steam Workshop**
+
+Use this provider only for games whose server cannot download Workshop items itself, like Arma 3. Most games can, for
+example with `+host_workshop_collection` (Garry's Mod) or `-automanagedmods` (ARK). Their definitions pass the ids to
+the game and need no `mods` entry, which saves a steamcmd run before every start.
+
+- **Download:**
+  - `StartPlan.Mods[].stage` is a steamcmd stage (§8). It is missing when no item is listed.
+  - Its runscript downloads every item with `workshop_download_item <appId> <itemId>` into
+    `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`.
+  - A failed item does not stop the others.
+  - `lifecycle.DownloadWorkshop` runs the stage again for missing items that have a partial download
+    (`mods.RetryWorkshopItems`). steamcmd times out on big items and continues where it stopped.
+  - At most 5 runs in total (`WorkshopAttempts`).
+  - An item without a partial download was refused. It is not tried again in this start.
+- **Links** (`mods.LinkWorkshop`, run by the runner inside the container):
+  - Relative symlinks `<dir>/<itemId>`.
+  - Links and downloads of items that are no longer listed are removed, also partial downloads.
+  - Other entries of `dir` are never touched. An item whose name is taken by such an entry is skipped.
+  - Links into the former production layout `Steam/steamapps/workshop/content` count as managed.
+- **Errors:** an item that cannot be downloaded is skipped with a warning. Its older download stays linked. The server
+  starts.
+- **Login:** `login: host` uses the Steam account of the platform. `cartridge run` uses `STEAM_USERNAME` and
+  `STEAM_PASSWORD`. The credentials never reach the game process.
+
+## 12. Console, stop, ready, players, query
+
+The driver runs these parts (§2). ipsd supports all of them. `cartridge run` supports only the stop; the generated
 README shows the ports.
 
 **Console** (`run.console.via`)
@@ -592,88 +815,11 @@ limits the result:
 - strings are trimmed, invalid UTF-8 is removed, and they are cut to 128 bytes;
 - `players` and `maxPlayers` are 0 to 65535.
 
-## 7. Ports, settings, files, preconditions
+## 13. Files, preconditions, flags, requirements
 
-### 7.1 Ports
+These fields steer the panel and the platform around the game server.
 
-A definition has at most 16 ports.
-
-| Field | Meaning |
-|---|---|
-| `identifier` | `^[a-z][a-z0-9_]{0,31}$`, unique. |
-| `name` | Localized text, optional. |
-| `protocol` | `TCP` or `UDP`. |
-| `default` | 1024 to 65535. Lower ports belong to services of the host. |
-| `group` | 0 to 255, default 0. Ports of one group keep their spacing when they are allocated. |
-| `static` | The container port stays `default`; only the exposed port is allocated. Without it, the container port is the exposed port. |
-
-- `default` and `protocol` together must be unique.
-- The generated environment names must be unique. So `game` and `game_exposed` cannot both exist.
-
-### 7.2 Settings
-
-A definition has at most 256 settings.
-
-| Field | Meaning |
-|---|---|
-| `key` | `^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$`. Unique without regard to letter case. |
-| `name` | Localized text, required. |
-| `description` | Localized text. |
-| `type` | See below. |
-| `default` | A string, at most 2048 characters. A non-empty default must pass `ValidateValue`. |
-| `values` | For enums: 1 to 512 unique `{value, label}`. A value has at most 256 characters; for NUMBERENUM it is a number. |
-| `valuesSource` | For enums: a value source of the platform instead of `values`. Not both. |
-| `visibleWhen` | A condition (§5.3). The panel shows the setting only when it is true. |
-| `userEditable` | Whether the customer can change the value. |
-| `category` | See below. |
-| `generate` | See below. |
-| `validation` | See below. |
-
-**Types**
-
-| Type | Value |
-|---|---|
-| `STRING` | One line of text. |
-| `HIDDENSTRING` | A secret. The only way to pass one. |
-| `MULTILINESTRING` | Text with line breaks. It cannot be used in config `values`. |
-| `NUMBER` | A decimal number. |
-| `BOOLEAN` | `'0'` or `'1'`. |
-| `STRINGENUM` | One of `values`. |
-| `NUMBERENUM` | One of `values`, a number. |
-| `STRINGLIST` | A JSON array of strings. |
-
-**`category`** is an id from `categories.v1.json`: `general` (default), `network`, `gameplay`, `world`, `admin`,
-`mods`, `steamBeta`, `advanced` or `performance`. That file holds the German and English labels. Within a category,
-settings keep their list order.
-
-**`generate: {length, charset}`** lets the platform fill a random value.
-
-- Only for STRING and HIDDENSTRING, without a default (or with `''`).
-- `length` is 4 to 256 and must fit `minLength` and `maxLength`.
-- `charset` is `alnum` (default) or `hex`.
-- The platform fills the value when a server is created and the value is empty. For `cartridge run` see §10.
-
-**`validation`** has the rules `required`, `min`, `max`, `integer`, `minLength`, `maxLength` and `pattern`.
-`cartridge.ValidateValue(setting, value)` checks a value in this order:
-
-1. **Every value:** at most 65536 bytes in UTF-8 (`MaxSettingValue`; bytes, not UTF-16 code units). Valid UTF-8,
-   no NUL. Only MULTILINESTRING may contain `\r` or `\n`.
-2. **Empty value:** invalid when `required`, otherwise valid. No further rule applies.
-3. **Type:**
-   - BOOLEAN is `'0'` or `'1'`.
-   - NUMBER and NUMBERENUM match `^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$` and are a finite IEEE 754 double.
-     `1e999` is invalid.
-   - STRINGLIST is a JSON array of at most 1000 strings (`MaxSettingListItems`). `null` is invalid.
-   - An enum with `values` is one of them.
-4. **Rules:**
-   - `integer` (no fraction, no exponent), `min` and `max` apply to NUMBER and NUMBERENUM.
-   - `minLength` and `maxLength` (in code points) and `pattern` apply to STRING, HIDDENSTRING, MULTILINESTRING and
-     STRINGENUM. `pattern` is RE2 (§5.3) and must match the **whole** value.
-
-These are validation errors of the definition: a rule on another type, `min` > `max`, `minLength` > `maxLength` and a
-negative length.
-
-### 7.3 Files and preconditions
+### 13.1 Files and preconditions
 
 **`protectedFiles`** are guard rails for the file manager of the panel. They are not a security boundary.
 
@@ -692,89 +838,22 @@ negative length.
 
 Limits: 64 `protectedFiles`, 64 `backupIgnore` globs, 16 `preconditions`.
 
-### 7.4 Mods
+### 13.2 Flags and requirements
 
-A `mods` entry installs mods from a list setting into a directory, before the `preStart` hooks of every start.
+**Flags** of the panel are derived (`cartridge.EffectiveFlags`):
 
-```yaml
-mods:
-  - provider: curseforge
-    settings: [cfMods]
-    dir: mods
-    curseforge: { gameId: 70216 }
-```
-
-| Field | Meaning |
-|---|---|
-| `provider` | `curseforge` or `steamworkshop`. |
-| `settings` | 1 to 4 STRINGLIST settings with one entry per mod. A setting belongs to one entry only. |
-| `dir` | The mods directory, relative to `dataPath`. Not the data directory itself and not inside `.cartridge`. Unique. |
-| `<provider>` | The options of the provider, in an object named like the provider. |
-
-- A definition has at most 4 entries, and an entry has at most 256 mods.
-- When a mod is listed twice, the first one wins (`StartPlan.Mods`, `cartridge.ParseModRef`).
-- A new provider is a new enum value with a new options object. Existing definitions stay valid.
-- Both drivers install mods with `lifecycle` (§1.2). ipsd downloads them on the host; the runner links the Steam
-  Workshop items inside the container.
-- Skipped entries do not stop the start: a curseforge entry that is not a mod reference, and every mod beyond the
-  limit. `StartPlan.Mods[].skipped` lists them with the reason, and the driver logs them as warnings.
-
-| Provider | Options | Entries |
+| Flag | Derived value | Can `flags` override it? |
 |---|---|---|
-| `curseforge` | `curseforge: {gameId}`. Mods of another game are refused. | `<modId>` for the newest file, `<modId>:<fileId>` for a pinned file. |
-| `steamworkshop` | `steamworkshop: {appId, login}`. `login` is `anonymous` (default) or `host` (§3.2). Needs a steamcmd install stage. One entry per `appId`. | `<itemId>`, exactly: no spaces, no leading zeros. Other entries are folders of the user and are ignored. |
+| `installable` | `install` is not empty. | No |
+| `showMap` | The query is `a2s`, or `rcon` with a `pattern` that has a named group `map`, or `http` with `paths.map`. | Yes |
+| `showPlayerCount` | The query protocol is not `none`, or a `players` pattern is set. | Yes |
+| `steamConnect` | `steamAppId` is set and the query is `a2s`. | Yes |
+| `consoleCommands` | `run.console.via` is not `none`. | Yes, but `true` needs a console. |
 
-**CurseForge**
+**`requirements`**: `minCpuThreads`, `minRam` (MB) and `minDiskspace` (GB). The platform checks them for orders,
+downgrades and game switches.
 
-- **Resolution** (`mods.CurseForge.Resolve`):
-  - The newest available release, else the newest beta, else any file.
-  - Required dependencies are added recursively, once per mod. A listed mod wins over the same mod as a dependency.
-  - At most 512 files. More fail the whole resolution, like an unreachable CurseForge.
-  - A file without a download URL or without SHA-1 makes the mod unusable. No download URL means the author forbids
-    third-party downloads.
-- **Installation** (`mods.InstallDirs`, all directories together, because they share one stash):
-  - Downloads are verified: SHA-1, https from `edge.forgecdn.net` or `mediafilez.forgecdn.net`, a size limit.
-  - Files go to `<dataPath>/.cartridge/mods/<provider>/<modId>/<fileId>/<file>`.
-  - The mods directory gets relative symlinks `<dir>/<file>`.
-  - Links of mods that are no longer listed are removed, and the stash is pruned.
-  - Other files in `dir` are the user's own mods and are never touched. A listed file whose name is taken by such a
-    file is skipped.
-  - Links into the former ipsd stash `.ips-hosting/curseforge/mods` count as managed.
-- **Errors:**
-  - An unusable mod (not found, another game, no download, no checksum) is skipped with a warning.
-  - A file that cannot be installed is skipped with a warning.
-  - In both cases the installed files of that mod stay (`retain`).
-  - When CurseForge cannot be reached or rejects the key, all installed mods stay as they are.
-  - The same holds without an API key: a warning, and the server starts.
-- **Keys:** the platform uses its own CurseForge key. A game image needs the user's key in `CURSEFORGE_API_KEY`
-  (https://console.curseforge.com). The key never reaches the game process.
-
-**Steam Workshop**
-
-Use this provider only for games whose server cannot download Workshop items itself, like Arma 3. Most games can, for
-example with `+host_workshop_collection` (Garry's Mod) or `-automanagedmods` (ARK). Their definitions pass the ids to
-the game and need no `mods` entry, which saves a steamcmd run before every start.
-
-- **Download:**
-  - `StartPlan.Mods[].stage` is a steamcmd stage (§3.2). It is missing when no item is listed.
-  - Its runscript downloads every item with `workshop_download_item <appId> <itemId>` into
-    `<dataPath>/.cartridge/mods/steamworkshop/steamapps/workshop/content/<appId>/<itemId>`.
-  - A failed item does not stop the others.
-  - `lifecycle.DownloadWorkshop` runs the stage again for missing items that have a partial download
-    (`mods.RetryWorkshopItems`). steamcmd times out on big items and continues where it stopped.
-  - At most 5 runs in total (`WorkshopAttempts`).
-  - An item without a partial download was refused. It is not tried again in this start.
-- **Links** (`mods.LinkWorkshop`, run by the runner inside the container):
-  - Relative symlinks `<dir>/<itemId>`.
-  - Links and downloads of items that are no longer listed are removed, also partial downloads.
-  - Other entries of `dir` are never touched. An item whose name is taken by such an entry is skipped.
-  - Links into the former production layout `Steam/steamapps/workshop/content` count as managed.
-- **Errors:** an item that cannot be downloaded is skipped with a warning. Its older download stays linked. The server
-  starts.
-- **Login:** `login: host` uses the Steam account of the platform. `cartridge run` uses `STEAM_USERNAME` and
-  `STEAM_PASSWORD`. The credentials never reach the game process.
-
-### 7.5 Config schemas
+## 14. Config schemas
 
 A config schema describes the known keys of one config file. The panel uses it to show a form next to the text
 editor.
@@ -793,7 +872,7 @@ editor.
 | `format` | How the editor reads and writes the file (table below). |
 | `delimiter` | For `kv` only: the separator of key and value. Default `=`. |
 | `booleans` | How the file writes booleans when not as `true`/`false`, e.g. `{ 'true': 'True', 'false': 'False' }`. Quote the keys. Not for `json` and `yaml`. |
-| `name`, `description` | Localized text (§2.1). |
+| `name`, `description` | Localized text (§4.1). |
 | `categories` | 1 to 32 groups `{name, description, fields}`. At most 256 fields in total, with unique keys. |
 
 | Format | File | Keys | Booleans |
@@ -803,22 +882,22 @@ editor.
 | `kv` | `key<delimiter>value` lines | `key` | `true`/`false` |
 | `ini` | INI file with sections | `Section.key` (split at the last dot); `key` before the first section | `true`/`false` |
 | `json`, `yaml` | JSON or YAML document | Dot path, `\.` for a literal dot, array elements by index: `listeners.0.motd` | JSON/YAML booleans |
-| `xml` | XML document | Element path as in §5.4: `A.B`, `A.B@attr`, `A.b[attr=value]@attr` | `true`/`false` |
+| `xml` | XML document | Element path as in §10.1: `A.B`, `A.B@attr`, `A.b[attr=value]@attr` | `true`/`false` |
 
-**Format and config entries.** When the definition manages the same file (`config`, §5.4), the schema has the format
+**Format and config entries.** When the definition manages the same file (`config`, §10.1), the schema has the format
 of that config entry. Exceptions: a `template` entry does not count, and a `cfg` schema also fits a `lines` entry or a
 `kv` entry with a blank as delimiter.
 
 **Keys.**
 
-- Keys are written exactly like the keys of `config[].values` (§5.4). A key of a schema and a managed key of the same
+- Keys are written exactly like the keys of `config[].values` (§10.1). A key of a schema and a managed key of the same
   file are therefore the same key.
 - Keys of `properties`, `cfg` and `kv` match `[A-Za-z0-9_.-]{1,128}`.
 - Keys of `properties`, `cfg`, `kv` and `ini` are unique without regard to letter case.
 - In `json` and `yaml`, a NUMBER is written as a number, a BOOLEAN as a boolean and every other type as a string.
 
 **Fields.** A field is `{key, name, description, type, default, values, validation, managedBy}`. The fields mean the
-same as for a setting (§7.2), with these differences:
+same as for a setting (§5), with these differences:
 
 - `type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`).
 - `validation` takes `min`, `max` and `integer` for NUMBER, and `minLength`, `maxLength` and `pattern` for STRING and
@@ -833,22 +912,7 @@ keys** are read-only in the panel, because the next start overwrites them:
 - fields with `managedBy: <setting key>`, for keys that the game or its image writes from a setting without a config
   entry, for example from the environment.
 
-## 8. Flags, requirements
-
-**Flags** of the panel are derived (`cartridge.EffectiveFlags`):
-
-| Flag | Derived value | Can `flags` override it? |
-|---|---|---|
-| `installable` | `install` is not empty. | No |
-| `showMap` | The query is `a2s`, or `rcon` with a `pattern` that has a named group `map`, or `http` with `paths.map`. | Yes |
-| `showPlayerCount` | The query protocol is not `none`, or a `players` pattern is set. | Yes |
-| `steamConnect` | `steamAppId` is set and the query is `a2s`. | Yes |
-| `consoleCommands` | `run.console.via` is not `none`. | Yes, but `true` needs a console. |
-
-**`requirements`**: `minCpuThreads`, `minRam` (MB) and `minDiskspace` (GB). The platform checks them for orders,
-downgrades and game switches.
-
-## 9. Validation
+## 15. Validation
 
 A definition is valid when it passes three levels.
 
@@ -865,11 +929,11 @@ A definition is valid when it passes three levels.
    - When all of this passes, `Parse` renders the start and install plans with all settings at their defaults.
      Generated settings get a placeholder. A definition that does not render with its defaults is invalid.
 3. **Catalog** (`cartridge check`, `cartridge catalog check`, CI): the directory name, the build context, the cover,
-   the config schemas and the generated READMEs (§2.3, §7.5, §10).
+   the config schemas and the generated READMEs (§4.3, §14, §16).
 
-## 10. Game images
+## 16. Game images
 
-Every game of the catalog has one image: `ipshosting/<short>`. It works in two modes (§1.2):
+Every game of the catalog has one image: `ipshosting/<short>`. It works in two modes (§2):
 
 - **Standalone:** `cartridge run` is the entrypoint. A single `docker run` starts the game without the platform.
 - **Platform:** ipsd renders the plans, mounts its own runner and starts the container with `cartridge init <plan>`.
@@ -880,7 +944,7 @@ the root `README.md`. CI checks that they are current.
 **`build`**
 
 - Catalog definitions must have `build`. Drivers ignore it.
-- `base` is a pinned image (§3.1). `context` is a directory with a `Dockerfile` that builds the base: `.` for the game
+- `base` is a pinned image (§9.1). `context` is a directory with a `Dockerfile` that builds the base: `.` for the game
   directory, or a subdirectory of it.
 - A definition with `run.imageVariants` declares `build.variants`: one entry per variant, with `base` or `context`
   and `tag`. Each variant is its own image tag, e.g. `ipshosting/minecraft:java21`. The default variant also gets
@@ -897,7 +961,7 @@ the root `README.md`. CI checks that they are current.
 | The definition | `/cartridge/game.yaml` |
 | curl, jq, unzip, tar, xz for script stages | Installed when the base lacks them. |
 | steamcmd of the installer image, its wrapper and the 32-bit libraries it needs | `/opt/cartridge`, only for games with steamcmd stages |
-| The argv of the base image (§4) | `/cartridge/base-command.json` and the label `com.ips-hosting.cartridge.base-command` |
+| The argv of the base image (§9.2) | `/cartridge/base-command.json` and the label `com.ips-hosting.cartridge.base-command` |
 | The environment of the image at build time | `/cartridge/image-env.json` |
 | The variant | `CARTRIDGE_VARIANT` |
 
@@ -928,7 +992,7 @@ exits with 143. It works in four steps:
    - `.Server`: the ID is 1; RAM and CPU come from the cgroup limits; the disk from the volume; the IPv4 address from
      `CARTRIDGE_PUBLIC_IP` (default empty). `.Timezone` is `TZ`, default `UTC`.
 3. **Install.**
-   - The install stages (§3.2) and then `hooks.postInstall` run inside the container: on the first start, after a
+   - The install stages (§8) and then `hooks.postInstall` run inside the container: on the first start, after a
      change of the install plan, with `CARTRIDGE_UPDATE` and with `CARTRIDGE_VALIDATE`. Both are read as Go booleans.
    - `CARTRIDGE_UPDATE` is true by default for definitions with steamcmd stages: every start updates the game.
    - When only an update of a complete install fails, that is a warning, and the installed version starts.
@@ -937,10 +1001,10 @@ exits with 143. It works in four steps:
      the game process.
 4. **Start.**
    - It renders the start plan and fails on preconditions with severity `error`.
-   - It installs the mods (§7.4, with `CURSEFORGE_API_KEY`).
-   - It applies the `preStart` hooks and the config files (§5.4, §5.5).
-   - It supervises the game as its child (§4): signals are forwarded, zombies reaped.
-   - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition (§6): `stop.command` on
+   - It installs the mods (§11, with `CURSEFORGE_API_KEY`).
+   - It applies the `preStart` hooks and the config files (§10.1, §10.2).
+   - It supervises the game as its child (§9.2): signals are forwarded, zombies reaped.
+   - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition (§12): `stop.command` on
      the stdin of the game, else `stop.signal`. The container console is copied into the same stdin.
    - `run.machineId` is not supported.
 
@@ -963,24 +1027,24 @@ exits with 143. It works in four steps:
 - As a result: a Renovate update of a base image rebuilds exactly the affected games, a new installer build rebuilds
   the steamcmd games, and a Renovate update of a reference to the image itself rebuilds nothing.
 
-## 11. Repository and CI
+## 17. Repository and CI
 
 **Layout.** `games/<short>/` holds one game:
 
 | File | Meaning |
 |---|---|
 | `game.yaml` | The definition. |
-| `README.md` | Generated (§10). |
-| `cover.webp` | The cover (§2.3). |
-| `Dockerfile` and other files | The build context, optional (§10). |
-| `config-schemas/` | Config schemas, optional (§7.5). |
+| `README.md` | Generated (§16). |
+| `cover.webp` | The cover (§4.3). |
+| `Dockerfile` and other files | The build context, optional (§16). |
+| `config-schemas/` | Config schemas, optional (§14). |
 
 **Workflows**
 
 | Workflow | When | What |
 |---|---|---|
 | `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `cartridge/`, `installer/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
-| `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§10). |
+| `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.

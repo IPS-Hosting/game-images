@@ -7,7 +7,7 @@ import (
 	"unicode/utf8"
 )
 
-// Condition is a structured boolean expression over setting values (SPEC §5.3). Exactly
+// Condition is a structured boolean expression over setting values (SPEC §7.3). Exactly
 // one operator is set. Leaf operators compare the value of Setting; All, Any and Not
 // combine conditions and take no Setting.
 type Condition struct {
@@ -32,7 +32,7 @@ const maxConditionDepth = 8
 // trimming differs between languages, e.g. for U+0085 and U+FEFF).
 const asciiSpace = " \t\n\v\f\r"
 
-// Truthy reports the truthiness of a setting value (SPEC §5.3): after trimming ASCII whitespace, empty, "0" and
+// Truthy reports the truthiness of a setting value (SPEC §7.3): after trimming ASCII whitespace, empty, "0" and
 // "false" (ASCII case-insensitive) are false, everything else is true.
 func Truthy(value string) bool {
 	trimmed := strings.Trim(value, asciiSpace)

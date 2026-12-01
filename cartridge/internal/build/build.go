@@ -1,4 +1,4 @@
-// Package build builds a game image (cartridge SPEC §10) with the container engine of the machine: docker
+// Package build builds a game image (cartridge SPEC §16) with the container engine of the machine: docker
 // (including OrbStack, Docker Desktop and Colima) or podman. CI (`cartridge catalog build`) and developers
 // (`cartridge build`) use the same code, so a local build is the image that CI publishes.
 //

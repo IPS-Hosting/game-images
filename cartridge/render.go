@@ -136,7 +136,7 @@ func ResolveSettings(d *Definition, values Values) map[string]string {
 	return resolved
 }
 
-// Limits of rendered template output (SPEC §5.2).
+// Limits of rendered template output (SPEC §7.2).
 const (
 	MaxRenderedField = 64 << 10
 	MaxRenderedPlan  = 1 << 20
@@ -176,7 +176,7 @@ func (r *renderer) text(at string, value string) (string, error) {
 		return "", fmt.Errorf("%s: rendered value exceeds %d bytes", at, MaxRenderedField)
 	case r.rendered > MaxRenderedPlan:
 		return "", fmt.Errorf("%s: rendered plan exceeds %d bytes", at, MaxRenderedPlan)
-	// No rendered value may contain NUL (SPEC §5.2): argv, environment and C strings of the game end at it.
+	// No rendered value may contain NUL (SPEC §7.2): argv, environment and C strings of the game end at it.
 	case strings.IndexByte(rendered, 0) >= 0:
 		return "", fmt.Errorf("%s: rendered value contains a NUL byte", at)
 	}
@@ -349,7 +349,7 @@ func Render(d *Definition, values Values) (*StartPlan, error) {
 	return plan, nil
 }
 
-// args renders the exec argv (SPEC §4):
+// args renders the exec argv (SPEC §9.2):
 //   - plain item: always exactly one argv item, also when it renders empty (an empty
 //     password stays an empty argument instead of shifting the following flags);
 //   - object item: dropped when `when` is false or arg renders empty; with a value, the
@@ -455,7 +455,7 @@ func checkConfigValue(file ConfigFile, key string, value string) error {
 
 // valueType derives the type hint of a json/yaml value: a literal uses its own syntax, a
 // single reference to a setting, port or server fact uses that type, everything else has no
-// hint (SPEC §5.4).
+// hint (SPEC §10.1).
 func (r *renderer) valueType(text string) string {
 	if !strings.Contains(text, "{{") {
 		if kind := configkey.LiteralKind(text); kind != "" {

@@ -113,7 +113,7 @@ requirements:
   minRam: 8192
   minDiskspace: 15
 
-# Game image ipshosting/satisfactory (SPEC §10): the base is built from Dockerfile in this directory
+# Game image ipshosting/satisfactory (SPEC §16): the base is built from Dockerfile in this directory
 # (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

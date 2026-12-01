@@ -58,7 +58,7 @@ func prepare(plan *Plan, log *slog.Logger) error {
 
 	for _, mods := range plan.Mods {
 		if mods.Provider == cartridge.ModProviderSteamWorkshop {
-			// Problems with mods never keep the server from starting (SPEC §7.4).
+			// Problems with mods never keep the server from starting (SPEC §11).
 			linkWorkshop(root, mods, slogLog{log})
 		}
 	}

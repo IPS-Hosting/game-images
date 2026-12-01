@@ -1,4 +1,4 @@
-// Package configfile applies the managed config files of a start plan (SPEC §5.4): it computes
+// Package configfile applies the managed config files of a start plan (SPEC §10.1): it computes
 // the new content of a file from its current content and the rendered values, keeping
 // unmanaged keys, comments and order.
 package configfile
@@ -18,7 +18,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
-// Apply computes the new content of a managed config file (SPEC §5.4). existing is
+// Apply computes the new content of a managed config file (SPEC §10.1). existing is
 // the current content (nil when the file does not exist). Unmanaged content (other keys,
 // comments, order) is preserved; every occurrence of a managed key is set, duplicates of a
 // managed key after the first occurrence are removed, and missing keys are appended.
@@ -231,7 +231,7 @@ func applyINI(existing []byte, values map[string]string) []byte {
 }
 
 // emitLiteral decides whether a value is written as a number/bool literal: the type hint
-// decides when present, otherwise the type of the existing value (SPEC §5.4).
+// decides when present, otherwise the type of the existing value (SPEC §10.1).
 func emitLiteral(value string, hint string, existing string) bool {
 	kind := configkey.LiteralKind(value)
 	if kind == "" {

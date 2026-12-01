@@ -259,6 +259,6 @@ requirements:
   minRam: 8192
   minDiskspace: 15
 
-# Game image ipshosting/sotf (SPEC §10).
+# Game image ipshosting/sotf (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

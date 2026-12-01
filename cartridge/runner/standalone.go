@@ -65,7 +65,7 @@ const (
 const defaultID = 1000
 
 // Run is `cartridge run`, the entrypoint of the game image ipshosting/<short>: it runs the
-// game without a driver (SPEC §10):
+// game without a driver (SPEC §16):
 //  1. as root: create the data directory, hand it to PUID:PGID (default 1000) and drop the privileges;
 //  2. read the settings from the environment (SERVER_NAME=... for the setting serverName) and generate the
 //     values of generated settings once (stored in the data directory);

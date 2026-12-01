@@ -1,4 +1,4 @@
-# Game image ipshosting/<short> of a game definition (cartridge SPEC §10): the base image of the game plus
+# Game image ipshosting/<short> of a game definition (cartridge SPEC §16): the base image of the game plus
 # the cartridge runner, the definition and, for steamcmd games, steamcmd. Entrypoint: cartridge run. The platform driver
 # (ipsd) runs the same image with its own start plan.
 #
@@ -38,7 +38,7 @@ ARG FINGERPRINT=""
 ARG BASE_COMMAND="[]"
 USER root
 
-# Tools of script stages (SPEC §3.2: curl, jq, unzip, tar, xz) and the 32-bit libraries of steamcmd. Bases without
+# Tools of script stages (SPEC §8: curl, jq, unzip, tar, xz) and the 32-bit libraries of steamcmd. Bases without
 # apt or apk must bring them.
 RUN set -eu; \
 	missing=0; for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null 2>&1 || missing=1; done; \

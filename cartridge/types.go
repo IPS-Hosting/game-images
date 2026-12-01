@@ -15,7 +15,7 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
 
-// APIVersion is the highest definition format version this package implements (SPEC §1.1). It parses every
+// APIVersion is the highest definition format version this package implements (SPEC §3). It parses every
 // apiVersion from 1 to APIVersion. A driver reports the apiVersion it implements completely, and the platform sends
 // it only definitions that declare at most that version.
 const APIVersion = 1
@@ -49,7 +49,7 @@ type Definition struct {
 	Build          *Build          `yaml:"build,omitempty" json:"build,omitempty"`
 	Mods           []Mods          `yaml:"mods,omitempty" json:"mods,omitempty"`
 
-	// raw is the decoded source document, used by the check of versioned fields (SPEC §1.1).
+	// raw is the decoded source document, used by the check of versioned fields (SPEC §3).
 	raw any
 }
 
@@ -303,7 +303,7 @@ const (
 	ModProviderSteamWorkshop = "steamworkshop"
 )
 
-// Mods declares mods that the driver installs from a mod provider before every start (SPEC §7.4). Every provider has
+// Mods declares mods that the driver installs from a mod provider before every start (SPEC §11). Every provider has
 // its own options object, named like the provider.
 type Mods struct {
 	Provider string `yaml:"provider" json:"provider"`
@@ -324,7 +324,7 @@ type CurseForgeMods struct {
 type SteamWorkshopMods struct {
 	// AppID is the app the workshop belongs to (the game, not its dedicated server).
 	AppID int `yaml:"appId" json:"appId"`
-	// Login is anonymous (default) or host (the workshop needs an account that owns the game, SPEC §3.2).
+	// Login is anonymous (default) or host (the workshop needs an account that owns the game, SPEC §8).
 	Login string `yaml:"login,omitempty" json:"login,omitempty"`
 }
 

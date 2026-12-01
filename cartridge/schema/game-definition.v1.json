@@ -12,7 +12,7 @@
     "name": { "$ref": "#/$defs/i18n", "description": "Display name." },
     "description": { "$ref": "#/$defs/i18n", "description": "Factual game description. Omitted: filled from Steam when steamAppId is set." },
     "steamAppId": { "type": "integer", "minimum": 1, "description": "Store app id of the game (not the dedicated server)." },
-    "image": { "type": ["string", "null"], "format": "uri", "maxLength": 2048, "pattern": "^https://[^\\s@/]+/?[^\\s]*$", "description": "https URL of a cover without credentials (SPEC §2). Omitted or null: cover.webp or the platform image." },
+    "image": { "type": ["string", "null"], "format": "uri", "maxLength": 2048, "pattern": "^https://[^\\s@/]+/?[^\\s]*$", "description": "https URL of a cover without credentials (SPEC §4). Omitted or null: cover.webp or the platform image." },
     "tags": { "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/tag" } },
     "sources": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/source" } },
     "run": { "$ref": "#/$defs/run" },
@@ -34,7 +34,7 @@
     "flags": { "$ref": "#/$defs/flags" },
     "requirements": { "$ref": "#/$defs/requirements" },
     "build": { "$ref": "#/$defs/build" },
-    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the driver installs before every start (SPEC §7.4)." }
+    "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/mods" }, "description": "Mods the driver installs before every start (SPEC §11)." }
   },
   "$defs": {
     "mods": {
@@ -69,7 +69,7 @@
     "build": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the game image ipshosting/<short> is built (SPEC §10). Drivers ignore it.",
+      "description": "How the game image ipshosting/<short> is built (SPEC §16). Drivers ignore it.",
       "properties": {
         "base": { "$ref": "#/$defs/image", "description": "Pinned base image." },
         "context": { "$ref": "#/$defs/buildContext" },
@@ -91,7 +91,7 @@
       }
     },
     "buildContext": { "type": "string", "pattern": "^(?:\\.|[a-z0-9][a-z0-9_-]{0,63})$", "description": "Directory with the Dockerfile that builds the base image, relative to the directory of the definition: . for games/<short>/Dockerfile, or a subdirectory." },
-    "template": { "type": "string", "maxLength": 8192, "description": "Go text/template (SPEC §5.1)." },
+    "template": { "type": "string", "maxLength": 8192, "description": "Go text/template (SPEC §7.1)." },
     "literal": { "type": "string", "maxLength": 512, "pattern": "^[^\\x00]*$", "not": { "pattern": "\\{\\{" } },
     "i18n": {
       "description": "Localized text. A plain string is the same text in German and English; otherwise de and en are required.",
@@ -146,7 +146,7 @@
       "type": "string",
       "maxLength": 512,
       "pattern": "^[a-z0-9./:_-]+:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}@sha256:[a-f0-9]{64}$",
-      "description": "Literal image reference pinned by tag and digest (name:tag@sha256:…), own images included (SPEC §3.1)."
+      "description": "Literal image reference pinned by tag and digest (name:tag@sha256:…), own images included (SPEC §9.1)."
     },
     "settingKey": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$" },
     "portIdentifier": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
@@ -166,7 +166,7 @@
       "then": { "required": ["ref", "license"] }
     },
     "condition": {
-      "description": "Structured condition (SPEC §5.3). Exactly one operator.",
+      "description": "Structured condition (SPEC §7.3). Exactly one operator.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -550,7 +550,7 @@
     "flags": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Overrides of the derived panel flags (SPEC §8).",
+      "description": "Overrides of the derived panel flags (SPEC §13.2).",
       "properties": {
         "showMap": { "type": "boolean" },
         "showPlayerCount": { "type": "boolean" },

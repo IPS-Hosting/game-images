@@ -12,7 +12,7 @@
 //     exits with the exit code of the game process.
 //
 // In a game image (Run), the runner is the driver itself: it reads the settings from the
-// environment, installs the game and its mods, renders the plan and runs it (SPEC §10).
+// environment, installs the game and its mods, renders the plan and runs it (SPEC §16).
 //
 // The images stay dumb: no image needs its own entrypoint logic.
 package runner
@@ -47,7 +47,7 @@ type Plan struct {
 	WorkingDir string `json:"workingDir,omitempty"`
 	// Command is the argv of the game process. Empty for plans that only apply file operations.
 	Command []string `json:"command,omitempty"`
-	// Config are the managed config file operations, applied after the hooks (SPEC §5.4).
+	// Config are the managed config file operations, applied after the hooks (SPEC §10.1).
 	Config []cartridge.PlanConfigFile `json:"config,omitempty"`
 	// Hooks are the file hook operations (pre-start or post-install), applied in order.
 	Hooks []cartridge.PlanHookOp `json:"hooks,omitempty"`

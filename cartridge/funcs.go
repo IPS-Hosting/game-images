@@ -12,7 +12,7 @@ import (
 	"errors"
 )
 
-// functionWhitelist is the complete set of template function names (SPEC §5.1). Functions
+// functionWhitelist is the complete set of template function names (SPEC §7.1). Functions
 // that exist as text/template builtins (eq, ne, lt, le, gt, ge, printf) are shadowed with
 // numeric-tolerant implementations in funcMap; everything else the stdlib provides is
 // rejected by the static check.
@@ -60,7 +60,7 @@ var functionWhitelist = map[string]struct{}{
 	"bcrypt": {},
 }
 
-// funcMap is the restricted function whitelist for definition templates (SPEC §5.1). No
+// funcMap is the restricted function whitelist for definition templates (SPEC §7.1). No
 // sprig, no OS access. Builtins are shadowed only where the behavior needs to deviate.
 var funcMap = texttemplate.FuncMap{
 	"bcrypt":  bcryptFunc,
@@ -99,7 +99,7 @@ var funcMap = texttemplate.FuncMap{
 	"hasSuffix": hasSuffixFunc,
 }
 
-// truthy implements the truthiness rule (SPEC §5.3): falsy are empty strings,
+// truthy implements the truthiness rule (SPEC §7.3): falsy are empty strings,
 // "0", "false" (case-insensitive), false, nil and zero numbers. Everything else is truthy.
 func truthy(value any) bool {
 	switch v := value.(type) {
@@ -452,7 +452,7 @@ func trimFunc(value any) string {
 }
 
 // quoteFunc wraps the value in double quotes. No escaping is applied: quoting is the
-// template's responsibility, the driver never rewrites rendered values (SPEC §5.2).
+// template's responsibility, the driver never rewrites rendered values (SPEC §7.2).
 func quoteFunc(value any) string {
 	return "\"" + toString(value) + "\""
 }
@@ -472,7 +472,7 @@ func replaceFunc(old any, new any, value any) (string, error) {
 
 // printfFunc formats like the stdlib printf, except that float operands passed to integer
 // verbs are truncated to integers. The arithmetic helpers return floats as soon
-// as one operand is float-typed (SPEC §5.1), and definitions rely on
+// as one operand is float-typed (SPEC §7.1), and definitions rely on
 // {{ printf "%dM" (div ...) }} style integer formatting of such float results.
 //
 // Widths and precisions count against MaxRenderedField before formatting: fmt allows up to 1e6 each, so a format with

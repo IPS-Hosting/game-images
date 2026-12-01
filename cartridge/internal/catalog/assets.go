@@ -17,9 +17,9 @@ import (
 
 // Files of a game directory next to the definition that the platform shows and that are not part of the game image.
 const (
-	// CoverFile is the cover of the game (SPEC §2.3).
+	// CoverFile is the cover of the game (SPEC §4.3).
 	CoverFile = "cover.webp"
-	// ConfigSchemaDir holds the config schemas of the game (SPEC §7.5).
+	// ConfigSchemaDir holds the config schemas of the game (SPEC §14).
 	ConfigSchemaDir = "config-schemas"
 	// ConfigSchemaSuffix ends the name of a config schema: <name of the config file>.schema.yaml.
 	ConfigSchemaSuffix = ".schema.yaml"

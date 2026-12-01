@@ -1,4 +1,4 @@
-// Package configkey holds the key and value rules of managed config files (SPEC §5.4) that
+// Package configkey holds the key and value rules of managed config files (SPEC §10.1) that
 // validation, rendering and applying share: dot paths of json/yaml keys, element paths of xml
 // keys, literal kinds of values and the characters XML allows.
 package configkey

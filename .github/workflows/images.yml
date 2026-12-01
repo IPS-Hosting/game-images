@@ -1,6 +1,6 @@
 name: "Game images"
 
-# One image ipshosting/<short> per game (cartridge SPEC §10), built from its definition. The plan job compares the
+# One image ipshosting/<short> per game (cartridge SPEC §16), built from its definition. The plan job compares the
 # fingerprint of every image (definition, base, build context, runner sources) with the published fingerprint tags
 # and builds only what changed, so Renovate updates of a base image rebuild exactly the affected games, and the
 # Renovate update of a reference to the image itself rebuilds nothing.

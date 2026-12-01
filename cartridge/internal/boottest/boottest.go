@@ -1,4 +1,4 @@
-// Package boottest boot-tests the game image of a game definition (`cartridge test`, cartridge SPEC §10) with
+// Package boottest boot-tests the game image of a game definition (`cartridge test`, cartridge SPEC §16) with
 // the container engine of the machine: start (the image installs the game on the first start) → ready → query →
 // graceful stop → restart (the installed game, idempotent file operations) → ready → stop. The platform runs the same
 // image with its own start plan; its canary test covers that path.

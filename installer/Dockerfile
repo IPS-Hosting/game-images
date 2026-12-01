@@ -1,5 +1,5 @@
 # ipshosting/installer: runs the steamcmd and script install stages of game definitions (cartridge
-# SPEC §3.2). Contract: steamcmd, curl, jq, unzip, tar, xz, $STEAMCMD_DIR (bootstrapped steamcmd
+# SPEC §8). Contract: steamcmd, curl, jq, unzip, tar, xz, $STEAMCMD_DIR (bootstrapped steamcmd
 # incl. linux32/linux64 steamclient.so), runs as non-root, works on a read-only root filesystem.
 #
 #   docker build -t ipshosting/installer:v1 installer/   (or podman build)

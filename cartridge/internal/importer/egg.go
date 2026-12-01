@@ -186,7 +186,7 @@ func ConvertEgg(egg *Egg, opts Options) (*Result, error) {
 	c.line("  minRam: 1024")
 	c.line("  minDiskspace: 5")
 	c.line("")
-	c.line("# Game image ipshosting/%s (SPEC §10).", c.short)
+	c.line("# Game image ipshosting/%s (SPEC §16).", c.short)
 	c.line("build:")
 	c.line("  base: %s", quote(c.image))
 

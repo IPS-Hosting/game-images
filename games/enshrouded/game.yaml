@@ -211,6 +211,6 @@ requirements:
   minRam: 6144
   minDiskspace: 10
 
-# Game image ipshosting/enshrouded (SPEC §10).
+# Game image ipshosting/enshrouded (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/steamcmd:proton@sha256:099a9eba9b0e623c124680fd011948d09b2f5b24f49b0776b5821ff35e5b2530

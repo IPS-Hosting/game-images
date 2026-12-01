@@ -19,7 +19,7 @@ type WorkshopOptions struct {
 	AttemptTimeout time.Duration
 }
 
-// DownloadWorkshop downloads the Steam Workshop items of a mods entry of the start plan (SPEC §7.4): it runs the
+// DownloadWorkshop downloads the Steam Workshop items of a mods entry of the start plan (SPEC §11): it runs the
 // download stage of the plan and runs it again for the missing items that are worth it (mods.RetryWorkshopItems:
 // items with a partial download, steamcmd times out on big items and continues where it stopped), at most
 // cartridge.WorkshopAttempts times in total. A run that leaves no partial download is not repeated: a removed item or

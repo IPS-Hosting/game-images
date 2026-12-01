@@ -144,6 +144,6 @@ requirements:
   minRam: 6144
   minDiskspace: 35
 
-# Game image ipshosting/conan (SPEC §10).
+# Game image ipshosting/conan (SPEC §16).
 build:
   base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8

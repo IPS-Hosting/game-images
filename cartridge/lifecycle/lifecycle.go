@@ -1,6 +1,6 @@
 // Package lifecycle runs the steps of a game server that every driver runs the same way: the install stages and
-// post-install hooks, the download of Steam Workshop items and the installation of CurseForge mods (SPEC §1.2, §3.2,
-// §7.4).
+// post-install hooks, the download of Steam Workshop items and the installation of CurseForge mods (SPEC §2, §8,
+// §11).
 //
 // A driver is the program that runs a game server: ipsd on the platform, `cartridge run` in a game image. The steps
 // that depend on where the server runs are the methods of the interfaces of this package, which every driver
@@ -25,14 +25,14 @@ type Log interface {
 	Warn(line string)
 }
 
-// StageRunner runs one install stage of a plan (SPEC §3.2): a steamcmd stage (the driver writes its runscript with
+// StageRunner runs one install stage of a plan (SPEC §8): a steamcmd stage (the driver writes its runscript with
 // cartridge.SteamcmdStage.Runscript and the Steam login it holds), a script stage or a download stage
 // (fetch.Download). It returns when the stage ended; a stage that did not succeed is an error.
 type StageRunner interface {
 	RunStage(ctx context.Context, stage cartridge.PlanStage) error
 }
 
-// Driver is a StageRunner that also applies post-install hooks inside the game container (with the runner, SPEC §5.5).
+// Driver is a StageRunner that also applies post-install hooks inside the game container (with the runner, SPEC §10.2).
 type Driver interface {
 	StageRunner
 	ApplyHooks(ctx context.Context, ops []cartridge.PlanHookOp) error
@@ -46,7 +46,7 @@ type InstallOptions struct {
 	KeepInstalled bool
 }
 
-// Install runs the stages of an install plan in order and then its post-install hooks (SPEC §3.2). A stage that
+// Install runs the stages of an install plan in order and then its post-install hooks (SPEC §8). A stage that
 // fails ends the install with an error that names it, unless opts.KeepInstalled; the error of ctx always ends it.
 // It reports whether every stage and the hooks ran.
 func Install(ctx context.Context, plan *cartridge.InstallPlan, driver Driver, log Log, opts InstallOptions) (bool, error) {

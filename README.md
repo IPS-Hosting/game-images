@@ -129,7 +129,7 @@ they stay in the registry for the game servers that still run on the legacy impl
 
 ## Input sanitization
 
-Game definitions validate setting values themselves (cartridge SPEC §7.2).
+Game definitions validate setting values themselves (cartridge SPEC §5).
 
 ## Legal notice
 

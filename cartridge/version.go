@@ -12,7 +12,7 @@ type VersionedField struct {
 	Since int
 }
 
-// VersionedFields lists the fields added after apiVersion 1 (SPEC §1.1). Every field of the first release is part of
+// VersionedFields lists the fields added after apiVersion 1 (SPEC §3). Every field of the first release is part of
 // apiVersion 1, so the table starts empty. A field added later gets an entry with the next apiVersion, and APIVersion
 // is raised to it: a definition that uses the field must declare that apiVersion, so the platform sends it only to
 // drivers that implement it.
