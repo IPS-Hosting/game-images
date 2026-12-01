@@ -20,7 +20,7 @@ sources:
 run:
   # Own image (Ubuntu with the 32/64-bit runtime libraries and perl rename); only the server binary
   # is executed, the old entrypoint (steamcmd on every start) is not used.
-  image: ipshosting/game-arma3:v3@sha256:c89981188c39fcda4200af1dce78d66d422755d69c73a74f50fa3f493c418e10
+  image: ipshosting/arma3:2026.12.01.1@sha256:07f3c4f00250c9f4764a5f8f1d6e39f4184b3fd67770cdb33f2bf116450e8ece
   dataPath: /home/ips-hosting
   env:
     USE_X64: '{{ .SettingBool "useX64" | boolInt }}'

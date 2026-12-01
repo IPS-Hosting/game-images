@@ -24,7 +24,7 @@ sources:
 run:
   # Production image (32-bit runtime libraries, libsdl2). Its entrypoint is not used: it runs
   # steamcmd on every start without a command.
-  image: ipshosting/game-rust:v4@sha256:c2ab31da23f6890bea1d5fd85048d6f71a2418217387142229364cbe46810208
+  image: ipshosting/rust:2026.12.01.1@sha256:7844ce1f872b1dc1dcf4b989b1a2fc5fc81c685a87165cadc3dffd615ecb726c
   dataPath: /home/ips-hosting
   exec:
     - ./RustDedicated
