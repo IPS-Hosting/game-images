@@ -294,7 +294,7 @@ func TestSuperviseEnterCR(t *testing.T) {
 	}
 }
 
-func TestSuperviseConsolePipe(t *testing.T) {
+func TestSuperviseControllingTerminal(t *testing.T) {
 	dir := t.TempDir()
 	go func() {
 		for range 100 {
@@ -305,12 +305,13 @@ func TestSuperviseConsolePipe(t *testing.T) {
 			time.Sleep(50 * time.Millisecond)
 		}
 	}()
-	// console.terminal: false with enter: cr (Rust): a pipe, and the stop command ends with a carriage return.
+	// console.terminal: controlling with enter: cr (Rust): the game reads the stop command from /dev/tty, set up
+	// non-canonical like the Mono console driver does.
 	code, err := supervise(process{
-		Command: []string{"/bin/sh", "-c", `trap '' TERM; [ -t 0 ] && exit 2; touch ready; ` +
-			`[ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; exec 3</dev/tty || exit 3; ` +
+			`stty -icanon -echo <&3 || exit 2; touch ready; [ "$(head -c 5 <&3 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
 		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
-		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR, Pipe: true},
+		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR, Controlling: true},
 	})
 	if err != nil || code != 5 {
 		t.Fatalf("code %d, %v", code, err)

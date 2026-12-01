@@ -136,26 +136,25 @@ func supervise(p process) (int, error) {
 	}
 	files := []*os.File{os.Stdin, os.Stdout, os.Stderr}
 	var stdin io.Writer
+	var sys *syscall.SysProcAttr
 	if p.stopCommandOnStdin() {
 		// The stop command needs a writable stdin of the process: a pseudo terminal, like the terminal of the container
-		// that a game without a stop command on stdin gets, or a pipe (console.terminal: false). The console of the
-		// container (docker attach) is copied into it. It stays open at the end of the console input: some servers stop
-		// on EOF.
+		// that a game without a stop command on stdin gets. The console of the container (docker attach) is copied into
+		// it. It stays open at the end of the console input: some servers stop on EOF.
 		enterCR := p.Console != nil && p.Console.Enter == cartridge.EnterCR
-		var master, slave *os.File
-		err := errNoTerminal
-		if p.Console == nil || !p.Console.Pipe {
-			master, slave, err = openPty(enterCR)
-		}
+		master, slave, err := openPty(enterCR)
 		if err == nil {
+			if p.Console != nil && p.Console.Controlling {
+				// The game reads its console from /dev/tty (Rust): the terminal is also its controlling terminal, in a
+				// session of its own.
+				sys = &syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
+			}
 			defer master.Close()
 			files[0], stdin = slave, enterWriter{master}
 			// The echo of the terminal is not part of the server log.
 			go func() { _, _ = io.Copy(io.Discard, master) }()
 		} else {
-			if !errors.Is(err, errNoTerminal) {
-				p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
-			}
+			p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
 			reader, writer, err := os.Pipe()
 			if err != nil {
 				return 0, err
@@ -168,7 +167,7 @@ func supervise(p process) (int, error) {
 		}
 		go func() { _, _ = io.Copy(stdin, os.Stdin) }()
 	}
-	child, err := os.StartProcess(executable, p.Command, &os.ProcAttr{Dir: p.Dir, Env: p.Env, Files: files})
+	child, err := os.StartProcess(executable, p.Command, &os.ProcAttr{Dir: p.Dir, Env: p.Env, Files: files, Sys: sys})
 	if stdin != nil {
 		files[0].Close()
 	}

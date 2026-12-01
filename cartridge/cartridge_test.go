@@ -1100,9 +1100,10 @@ func TestConsoleEnter(t *testing.T) {
 	}
 	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, enter: crlf }\n"), "/run/console/enter")
 	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, enter: cr }\n"), "/run/console/enter")
-	d = mustParse(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, terminal: false }\n"))
-	if plan := render(t, d, nil); !plan.Console.Pipe {
-		t.Fatal("console.terminal: false is no pipe")
+	d = mustParse(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, terminal: controlling }\n"))
+	if plan := render(t, d, nil); !plan.Console.Controlling {
+		t.Fatal("console.terminal: controlling is not rendered")
 	}
-	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, terminal: false }\n"), "/run/console/terminal")
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, terminal: pipe }\n"), "/run/console/terminal")
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, terminal: controlling }\n"), "/run/console/terminal")
 }

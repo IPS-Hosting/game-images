@@ -317,7 +317,7 @@
         "port": { "$ref": "#/$defs/portIdentifier" },
         "passwordSetting": { "$ref": "#/$defs/settingKey" },
         "enter": { "enum": ["lf", "cr"], "default": "lf", "description": "What the game reads for the Enter key on stdin: a line feed, or a carriage return (Rust)." },
-        "terminal": { "type": "boolean", "default": true, "description": "false gives the game a pipe instead of a pseudo terminal as stdin (Mono games such as Rust)." }
+        "terminal": { "enum": ["stdin", "controlling"], "default": "stdin", "description": "controlling makes the pseudo terminal of the runner also the controlling terminal (/dev/tty) of the game (Rust)." }
       },
       "if": { "properties": { "via": { "const": "rcon" } }, "required": ["via"] },
       "then": { "required": ["port", "passwordSetting"] },

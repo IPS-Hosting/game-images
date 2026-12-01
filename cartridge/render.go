@@ -68,8 +68,9 @@ type PlanConsole struct {
 	Password string    `json:"password,omitempty"`
 	// Enter is "cr" when the game reads a carriage return for Enter on its stdin (console.enter).
 	Enter string `json:"enter,omitempty"`
-	// Pipe is true when stdin of the game is a pipe instead of a pseudo terminal (console.terminal: false).
-	Pipe bool `json:"pipe,omitempty"`
+	// Controlling is true when the pseudo terminal of the runner is also the controlling terminal of the game
+	// (console.terminal: controlling).
+	Controlling bool `json:"controlling,omitempty"`
 }
 
 // PlanQuery is the rendered query configuration. For http the driver builds the URL
@@ -325,8 +326,8 @@ func Render(d *Definition, values Values) (*StartPlan, error) {
 	if run.Console.Enter == EnterCR {
 		plan.Console.Enter = EnterCR
 	}
-	if run.Console.Terminal != nil && !*run.Console.Terminal {
-		plan.Console.Pipe = true
+	if run.Console.Terminal == TerminalControlling {
+		plan.Console.Controlling = true
 	}
 	if run.Console.Via == ConsoleRcon {
 		if plan.Console.Port, err = r.port(run.Console.Port); err != nil {

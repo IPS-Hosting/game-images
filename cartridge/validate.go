@@ -468,8 +468,11 @@ func (v *validator) checkRun() {
 			v.add("/run/console/enter", "applies to console via stdin only")
 		}
 	}
-	if console.Terminal != nil && console.Via != ConsoleStdin {
-		v.add("/run/console/terminal", "applies to console via stdin only")
+	if console.Terminal != "" {
+		v.oneOf("/run/console/terminal", console.Terminal, TerminalStdin, TerminalControlling)
+		if console.Via != ConsoleStdin {
+			v.add("/run/console/terminal", "applies to console via stdin only")
+		}
 	}
 
 	stop := run.Stop
