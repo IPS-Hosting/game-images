@@ -93,9 +93,7 @@ run:
     TYPE: >-
       {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
     FABRIC_LAUNCHER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLauncherVersion" }}{{ end }}'
-    # The image reads FABRIC_LOADER_VERSION, so it ignores this misspelled variable and the
-    # setting fabricLoaderVersion has no effect.
-    FABRID_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
+    FABRIC_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
     FORGE_VERSION: '{{ if eq (.Setting "type") "Forge" }}{{ .Setting "forgeVersion" }}{{ end }}'
     CF_API_KEY: '{{ if eq (.Setting "type") "CurseForge" }}{{ .Setting "cfApiKey" }}{{ end }}'
     # cfModpack: an https URL is a modpack page URL, anything else a slug.
