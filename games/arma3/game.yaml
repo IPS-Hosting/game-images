@@ -2,7 +2,7 @@
 # Legacy sources: ipsd game/arma3_server.go + game/base_arma3.go, arma3/entrypoint.sh, api seeds.
 # Setting keys, defaults and the data layout match the production game so that existing servers
 # keep their values, profiles and missions.
-# STATUS: validated (boot-test risks: host Steam login, steamclient.so, mod pipeline in the start shell)
+# STATUS: boot-tested (2026-12-01, own image with the host Steam login, also on the steam base)
 #
 # The dedicated server (app 233780) is only downloadable with a Steam account that owns ARMA 3, so the
 # install and the workshop use the host login. Host-login definitions cannot have script stages, which

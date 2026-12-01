@@ -31,7 +31,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: shutdown
+    commands: [shutdown]
     timeoutSeconds: 30
   ready:
     pattern: 'Loading level: 100%'

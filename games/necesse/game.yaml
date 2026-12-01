@@ -45,7 +45,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: stop          # saves the world, then quits
+    commands: [stop]          # saves the world, then quits
     timeoutSeconds: 60
   ready:
     pattern: 'Type help for list of commands\.'

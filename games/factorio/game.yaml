@@ -33,7 +33,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: /quit         # saves, then quits
+    commands: [/quit]         # saves, then quits
     timeoutSeconds: 60
   ready:
     pattern: 'Hosting game at'

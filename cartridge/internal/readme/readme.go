@@ -170,7 +170,7 @@ func Game(d *cartridge.Definition) []byte {
 		data.Description = strings.TrimSpace(d.Description.Text("en"))
 	}
 	if d.Run.Stop.Via == cartridge.StopCommand {
-		data.StopCommand = d.Run.Stop.Command
+		data.StopCommand = strings.Join(d.Run.Stop.Commands, "`, then `")
 	} else if d.Run.Stop.Signal != "SIGTERM" {
 		data.StopSignal = d.Run.Stop.Signal
 	}

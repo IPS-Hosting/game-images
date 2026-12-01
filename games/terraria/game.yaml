@@ -1,5 +1,5 @@
 # Terraria — new game (vanilla dedicated server), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
+# STATUS: boot-tested (2026-12-01, stop over stdin, console commands, timeout kill)
 #
 # The server is a pinned download from terraria.org; updates are a reviewed version bump of the
 # install stage (url, checksum) and of the version directory in run.shell.
@@ -29,7 +29,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: exit          # saves the world, then quits
+    commands: [exit]          # saves the world, then quits
     timeoutSeconds: 60
   ready:
     pattern: "Type 'help' for a list of commands"

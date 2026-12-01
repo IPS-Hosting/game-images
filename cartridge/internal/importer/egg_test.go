@@ -63,7 +63,7 @@ func TestConvertSteamcmdEgg(t *testing.T) {
 	if len(d.Install) != 1 || d.Install[0].Kind != cartridge.StageSteamcmd || d.Install[0].AppID != 123456 {
 		t.Fatalf("install %+v", d.Install)
 	}
-	if d.Run.Stop.Via != cartridge.StopCommand || d.Run.Stop.Command != "quit" {
+	if d.Run.Stop.Via != cartridge.StopCommand || len(d.Run.Stop.Commands) != 1 || d.Run.Stop.Commands[0] != "quit" {
 		t.Fatalf("stop %+v", d.Run.Stop)
 	}
 	if d.Run.Ready == nil || d.Run.Ready.Pattern != "Server started" {

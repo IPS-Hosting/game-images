@@ -135,19 +135,39 @@ func supervise(p process) (int, error) {
 		p.Log = slog.Default()
 	}
 	files := []*os.File{os.Stdin, os.Stdout, os.Stderr}
-	var stdin *os.File
+	var stdin io.Writer
+	var sys *syscall.SysProcAttr
 	if p.stopCommandOnStdin() {
-		// The stop command needs a writable stdin of the process. The console of the container (docker attach) is
-		// copied into the same pipe. The pipe stays open at the end of the console input: some servers stop on EOF.
-		reader, writer, err := os.Pipe()
-		if err != nil {
-			return 0, err
+		// The stop command needs a writable stdin of the process: a pseudo terminal, like the terminal of the container
+		// that a game without a stop command on stdin gets. The console of the container (docker attach) is copied into
+		// it. It stays open at the end of the console input: some servers stop on EOF.
+		enterCR := p.Console != nil && p.Console.Enter == cartridge.EnterCR
+		master, slave, err := openPty(enterCR)
+		if err == nil {
+			if p.Console != nil && p.Console.Controlling {
+				// The game reads its console from /dev/tty (Rust): the terminal is also its controlling terminal, in a
+				// session of its own.
+				sys = &syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
+			}
+			defer master.Close()
+			files[0], stdin = slave, enterWriter{master}
+			// The echo of the terminal is not part of the server log.
+			go func() { _, _ = io.Copy(io.Discard, master) }()
+		} else {
+			p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
+			reader, writer, err := os.Pipe()
+			if err != nil {
+				return 0, err
+			}
+			defer writer.Close()
+			files[0], stdin = reader, writer
+			if enterCR {
+				stdin = enterWriter{writer}
+			}
 		}
-		defer writer.Close()
-		files[0], stdin = reader, writer
-		go func() { _, _ = io.Copy(writer, os.Stdin) }()
+		go func() { _, _ = io.Copy(stdin, os.Stdin) }()
 	}
-	child, err := os.StartProcess(executable, p.Command, &os.ProcAttr{Dir: p.Dir, Env: p.Env, Files: files})
+	child, err := os.StartProcess(executable, p.Command, &os.ProcAttr{Dir: p.Dir, Env: p.Env, Files: files, Sys: sys})
 	if stdin != nil {
 		files[0].Close()
 	}
@@ -195,7 +215,7 @@ func supervise(p process) (int, error) {
 // stop starts the graceful stop of the definition: the stop command over the console, or the stop signal. A stop
 // command that cannot be sent (RCON not reachable, wrong password) falls back to the stop signal, so the game still
 // gets the chance to save.
-func (p process) stop(child *os.Process, stdin *os.File, received os.Signal) {
+func (p process) stop(child *os.Process, stdin io.Writer, received os.Signal) {
 	signalStop := func() {
 		if translated, ok := stopSignals[p.Stop.Signal]; ok {
 			_ = child.Signal(translated)
@@ -208,28 +228,33 @@ func (p process) stop(child *os.Process, stdin *os.File, received os.Signal) {
 		return
 	}
 	if stdin != nil {
-		_, _ = io.WriteString(stdin, p.Stop.Command+"\n")
+		for _, command := range p.Stop.Commands {
+			_, _ = io.WriteString(stdin, command+"\n")
+		}
 		return
 	}
 	// RCON listens in the same network namespace: the container port on the loopback address. The game may close the
 	// connection while it stops, so only a failed connection counts as failure.
 	go func() {
-		if err := sendRcon(p.Console, p.Stop.Command); err != nil {
+		if err := sendRcon(p.Console, p.Stop.Commands); err != nil {
 			p.Log.Warn("cartridge: the stop command could not be sent over RCON, sending " + p.Stop.Signal + " instead: " + err.Error())
 			signalStop()
 		}
 	}()
 }
 
-// sendRcon sends a command over the RCON console of the start plan. Only an error before the command was sent counts:
-// the game may close the connection while it stops.
-func sendRcon(console *cartridge.PlanConsole, command string) error {
+// sendRcon sends the commands over the RCON console of the start plan, one after another: RCON answers a command when
+// the game has run it, so a save finishes before the quit. Only an error before a command was sent counts: the game may
+// close the connection while it stops.
+func sendRcon(console *cartridge.PlanConsole, commands []string) error {
 	if console == nil || console.Port == nil || console.Port.Container <= 0 || console.Port.Container > 65535 {
 		return errors.New("no RCON port")
 	}
-	err := rconSend("127.0.0.1", uint16(console.Port.Container), console.Password, command)
-	if err != nil && errors.Is(err, query.ErrRconNotSent) {
-		return err
+	for _, command := range commands {
+		err := rconSend("127.0.0.1", uint16(console.Port.Container), console.Password, command)
+		if err != nil && errors.Is(err, query.ErrRconNotSent) {
+			return err
+		}
 	}
 	return nil
 }

@@ -1081,3 +1081,29 @@ func TestOptionalTextsMustNotBeBlank(t *testing.T) {
 	expectError(t, withRun(base, "")+"description: { de: ' ', en: x }\n", "/description")
 	expectError(t, withRun(base+"  - { key: x, name: X, type: STRING, description: { de: a, en: '' } }\n", ""), "/settings/3/description")
 }
+
+func TestStopCommands(t *testing.T) {
+	d := mustParse(t, withRun(base, "  exec: [./a]\n  stop: { via: command, commands: [Save, Shutdown 5] }\n"))
+	if got := d.Run.Stop.Commands; len(got) != 2 || got[0] != "Save" || got[1] != "Shutdown 5" {
+		t.Fatalf("commands %v", got)
+	}
+	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: command }\n"), "/run/stop/commands")
+	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: command, commands: [\"quit\\n\"] }\n"), "/run/stop/commands/0")
+	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: signal, commands: [quit] }\n"), "/run/stop/commands")
+	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: command, commands: [a, b, c, d, e, f, g, h, i] }\n"), "/run/stop/commands")
+}
+
+func TestConsoleEnter(t *testing.T) {
+	d := mustParse(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, enter: cr }\n"))
+	if plan := render(t, d, nil); plan.Console.Enter != EnterCR {
+		t.Fatalf("enter %q", plan.Console.Enter)
+	}
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, enter: crlf }\n"), "/run/console/enter")
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, enter: cr }\n"), "/run/console/enter")
+	d = mustParse(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, terminal: controlling }\n"))
+	if plan := render(t, d, nil); !plan.Console.Controlling {
+		t.Fatal("console.terminal: controlling is not rendered")
+	}
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, terminal: pipe }\n"), "/run/console/terminal")
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, terminal: controlling }\n"), "/run/console/terminal")
+}

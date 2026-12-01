@@ -73,7 +73,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: /stop
+    commands: [/stop]
     timeoutSeconds: 10
   ready:
     pattern: 'Hytale Server Booted!'

@@ -51,7 +51,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: stop
+    commands: [stop]
     timeoutSeconds: 20
 
 install:

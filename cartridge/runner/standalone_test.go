@@ -129,11 +129,11 @@ func TestSuperviseTranslatesTheStop(t *testing.T) {
 		}
 	}
 
-	// via: command, the command reaches the stdin of the server.
+	// via: command, the command reaches the stdin of the server, a terminal (srcds prints nothing on a pipe).
 	go sendTerm(filepath.Join(dir, "ready"))
 	code, err := supervise(process{
-		Command: []string{"/bin/sh", "-c", `trap '' TERM; touch ready; read line; [ "$line" = "save-and-quit" ] && exit 5; exit 1`},
-		Dir:     dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit"},
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; [ -t 0 ] || exit 2; touch ready; read a; read b; [ "$a $b" = "save save-and-quit" ] && exit 5; exit 1`},
+		Dir:     dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"save", "save-and-quit"}},
 	})
 	if err != nil || code != 5 {
 		t.Fatalf("stop command: code %d, %v", code, err)
@@ -201,19 +201,21 @@ func TestSuperviseStopsOverRconFallsBackAndKills(t *testing.T) {
 	console := &cartridge.PlanConsole{Via: cartridge.ConsoleRcon, Port: &cartridge.PortInfo{Container: 25575}, Password: "secret"}
 
 	// via: command with an RCON console: the command goes over RCON to the container port on the loopback address.
-	sent := make(chan string, 1)
+	sent := make(chan string, 2)
 	rconSend = func(host string, port uint16, password string, command string) error {
 		sent <- host + ":" + strconv.Itoa(int(port)) + " " + password + " " + command
-		_ = os.WriteFile(filepath.Join(dir, "stop"), nil, 0o644)
+		if command == "save-and-quit" {
+			_ = os.WriteFile(filepath.Join(dir, "stop"), nil, 0o644)
+		}
 		return nil
 	}
 	go sendTerm(filepath.Join(dir, "ready"))
 	code, err := supervise(process{
 		Command: []string{"/bin/sh", "-c", `trap '' TERM; touch ready; while [ ! -e stop ]; do sleep 0.05; done; exit 5`},
 		Dir:     dir, Env: os.Environ(), Console: console,
-		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit", Signal: "SIGINT", TimeoutSeconds: 10},
+		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"save", "save-and-quit"}, Signal: "SIGINT", TimeoutSeconds: 10},
 	})
-	if err != nil || code != 5 || <-sent != "127.0.0.1:25575 secret save-and-quit" {
+	if err != nil || code != 5 || <-sent != "127.0.0.1:25575 secret save" || <-sent != "127.0.0.1:25575 secret save-and-quit" {
 		t.Fatalf("rcon stop: code %d, %v", code, err)
 	}
 
@@ -225,7 +227,7 @@ func TestSuperviseStopsOverRconFallsBackAndKills(t *testing.T) {
 	code, err = supervise(process{
 		Command: []string{"/bin/sh", "-c", `trap '' TERM; trap 'exit 6' INT; touch ready2; while :; do sleep 0.05; done`},
 		Dir:     dir, Env: os.Environ(), Console: console,
-		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit", Signal: "SIGINT", TimeoutSeconds: 10},
+		Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"save-and-quit"}, Signal: "SIGINT", TimeoutSeconds: 10},
 	})
 	if err != nil || code != 6 {
 		t.Fatalf("rcon fallback: code %d, %v", code, err)
@@ -245,7 +247,7 @@ func TestSuperviseStopsOverRconFallsBackAndKills(t *testing.T) {
 
 func TestStartPlan(t *testing.T) {
 	plan := &cartridge.StartPlan{
-		DataPath: "/data", WorkingDir: "/data/bin", Stop: cartridge.Stop{Via: cartridge.StopCommand, Command: "quit"},
+		DataPath: "/data", WorkingDir: "/data/bin", Stop: cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
 		Console: cartridge.PlanConsole{Via: cartridge.ConsoleStdin},
 		Mods: []cartridge.PlanMods{
 			{Provider: cartridge.ModProviderCurseForge, Dir: "mods"},
@@ -253,10 +255,65 @@ func TestStartPlan(t *testing.T) {
 		},
 	}
 	got := StartPlan(plan, []string{"./server"})
-	if got.Stop == nil || got.Stop.Command != "quit" || got.Console == nil || got.Console.Via != cartridge.ConsoleStdin {
+	if got.Stop == nil || len(got.Stop.Commands) != 1 || got.Stop.Commands[0] != "quit" || got.Console == nil || got.Console.Via != cartridge.ConsoleStdin {
 		t.Fatalf("stop %+v console %+v", got.Stop, got.Console)
 	}
 	if len(got.Mods) != 1 || got.Mods[0].Dir != "workshop" || got.Mods[0].Stage != nil || plan.Mods[1].Stage == nil {
 		t.Fatalf("mods %+v", got.Mods)
+	}
+}
+
+func TestEnterWriterTurnsLineFeedsIntoCarriageReturns(t *testing.T) {
+	var out strings.Builder
+	n, err := enterWriter{&out}.Write([]byte("quit\nsave\n"))
+	if err != nil || n != 10 || out.String() != "quit\rsave\r" {
+		t.Fatalf("%d %v %q", n, err, out.String())
+	}
+}
+
+func TestSuperviseEnterCR(t *testing.T) {
+	dir := t.TempDir()
+	go func() {
+		for range 100 {
+			if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
+				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
+	// console.enter: cr (Rust): the terminal keeps the carriage return of Enter (no ICRNL).
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; stty -a | grep -q -- -icrnl || exit 2; stty -icanon -echo || exit 3; ` +
+			`touch ready; [ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
+		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR},
+	})
+	if err != nil || code != 5 {
+		t.Fatalf("code %d, %v", code, err)
+	}
+}
+
+func TestSuperviseControllingTerminal(t *testing.T) {
+	dir := t.TempDir()
+	go func() {
+		for range 100 {
+			if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
+				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
+	// console.terminal: controlling with enter: cr (Rust): the game reads the stop command from /dev/tty, set up
+	// non-canonical like the Mono console driver does.
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; exec 3</dev/tty || exit 3; ` +
+			`stty -icanon -echo <&3 || exit 2; touch ready; [ "$(head -c 5 <&3 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
+		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR, Controlling: true},
+	})
+	if err != nil || code != 5 {
+		t.Fatalf("code %d, %v", code, err)
 	}
 }

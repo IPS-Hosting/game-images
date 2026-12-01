@@ -2,8 +2,7 @@
 # Legacy sources: ipsd game/ark.go (env, RCON console, query, backup ignore list), ark/entrypoint.sh
 # (start command, install, symlinks) and the api seeds (settings, ports, files). Setting keys,
 # defaults, ports and the data layout match production.
-# STATUS: boot-tested (2026-11-28), with an installer stand-in; production needs the M3 installer image
-# (script stage for the Steam client libraries and the steamcmd copy that -automanagedmods uses)
+# STATUS: boot-tested (2026-12-01, own image, also on the steam base; exits with 134 on SIGINT, but quickly)
 apiVersion: 1
 
 short: ark

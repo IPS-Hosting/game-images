@@ -315,7 +315,9 @@
       "properties": {
         "via": { "enum": ["stdin", "rcon", "none"], "default": "stdin" },
         "port": { "$ref": "#/$defs/portIdentifier" },
-        "passwordSetting": { "$ref": "#/$defs/settingKey" }
+        "passwordSetting": { "$ref": "#/$defs/settingKey" },
+        "enter": { "enum": ["lf", "cr"], "default": "lf", "description": "What the game reads for the Enter key on stdin: a line feed, or a carriage return (Rust)." },
+        "terminal": { "enum": ["stdin", "controlling"], "default": "stdin", "description": "controlling makes the pseudo terminal of the runner also the controlling terminal (/dev/tty) of the game (Rust)." }
       },
       "if": { "properties": { "via": { "const": "rcon" } }, "required": ["via"] },
       "then": { "required": ["port", "passwordSetting"] },
@@ -327,11 +329,16 @@
       "properties": {
         "via": { "enum": ["signal", "command"], "default": "signal" },
         "signal": { "enum": ["SIGTERM", "SIGINT", "SIGQUIT", "SIGHUP", "SIGKILL"], "default": "SIGTERM" },
-        "command": { "type": "string", "minLength": 1, "maxLength": 256, "description": "Sent over the console channel (stdin or rcon)." },
+        "commands": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$" },
+          "description": "Sent one after another over the console channel (stdin or rcon), e.g. a save before the quit."
+        },
         "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 600, "default": 10 }
       },
       "if": { "properties": { "via": { "const": "command" } }, "required": ["via"] },
-      "then": { "required": ["command"] }
+      "then": { "required": ["commands"] },
+      "else": { "not": { "required": ["commands"] } }
     },
     "ready": {
       "type": "object",

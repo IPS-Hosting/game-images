@@ -1,7 +1,7 @@
 # Satisfactory — migration target for the existing platform game.
 # Legacy sources: ipsd game/satisfactory.go, satisfactory/entrypoint.sh. Ports and setting keys
 # follow the production game; the production port rows are verified before the switch (M4).
-# STATUS: boot-tested (2026-11-28) with the legacy image ipshosting/game-satisfactory:v3 (now ipshosting/satisfactory, not boot-tested yet)
+# STATUS: boot-tested (2026-12-01) with the own image and a copy of production data, also on the steam base
 apiVersion: 1
 
 short: satisfactory

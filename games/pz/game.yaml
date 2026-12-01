@@ -2,7 +2,7 @@
 # Legacy sources: ipsd game/pz.go, pz/entrypoint.sh. Setting keys, port identifiers, the heap size
 # rule and the data layout (cache dir Zomboid/) match the production game so that existing servers
 # keep their values and saves.
-# STATUS: boot-tested (2026-11-27)
+# STATUS: boot-tested (2026-12-01, own image, also on the steam base)
 apiVersion: 1
 
 short: pz
@@ -39,7 +39,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: quit            # saves the world, then exits
+    commands: [quit]            # saves the world, then exits
     timeoutSeconds: 60
   ready:
     pattern: 'SERVER STARTED'

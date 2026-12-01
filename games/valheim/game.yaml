@@ -1,7 +1,7 @@
 # Valheim — migration target for the existing platform game.
 # Legacy sources: ipsd game/valheim.go, valheim/entrypoint.sh. Setting keys, defaults and paths
 # match the production game so that existing servers keep their values and saves.
-# STATUS: boot-tested (2026-11-28) with the legacy image ipshosting/game-valheim:v3 (now ipshosting/valheim, not boot-tested yet)
+# STATUS: boot-tested (2026-12-01) with the own image ipshosting/valheim, also on the steam base
 apiVersion: 1
 
 short: valheim

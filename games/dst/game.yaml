@@ -53,7 +53,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: c_shutdown()
+    commands: [c_shutdown()]
     timeoutSeconds: 60
   ready:
     pattern: 'Sim paused|Server registered via geo DNS'

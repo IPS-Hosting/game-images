@@ -4,7 +4,7 @@
 #     EULA check, FTB IGNORE_OFFLINE pre-start fix, GameSpy4 query with server list ping fallback)
 #   - api prisma/seed GameSetting.ts / GameSettingValue.ts / GamePort.ts (names, descriptions, ports)
 #   - frontend pages/gsi/[id]/settings.vue (which settings are shown per server type)
-# STATUS: boot-tested (2026-11-27)
+# STATUS: boot-tested (2026-12-01, java21 and java21-graalvm with minecraftVersion 1.21.1)
 #
 # The itzg image installs and updates the server itself at every start (no install stages).
 # Setting keys, enum values and port identifiers follow ipsd, which wins over the stale seeds.
@@ -757,6 +757,16 @@ preconditions:
     message:
       de: Für den Typ Modrinth muss ein Modpack angegeben werden.
       en: The Modrinth type needs a modpack.
+    severity: warning
+
+  # Minecraft 26.1 and newer need Java 25 (UnsupportedClassVersionError with an older Java; boot test 2026-12-01).
+  - check:
+      any:
+        - { setting: javaVersion, in: [LATEST, '25', 25-graalvm] }
+        - { not: { setting: minecraftVersion, matches: '^(?i:latest|snapshot)$|^(2[6-9]|[3-9][0-9])\.' } }
+    message:
+      de: Die neuesten Minecraft Versionen (ab 26.1) brauchen Java 25. Wähle Java 25 oder eine ältere Minecraft Version.
+      en: The newest Minecraft versions (26.1 and newer) need Java 25. Choose Java 25 or an older Minecraft version.
     severity: warning
 
 requirements:

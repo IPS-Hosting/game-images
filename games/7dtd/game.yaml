@@ -1,6 +1,5 @@
 # 7 Days to Die — new game, derived from the Pelican egg (games-steamcmd 7_days_to_die).
-# STATUS: boot-tested (2026-11-27) with the former settings difficulty, bloodMoonFrequency and dayNightLength;
-# the SandboxCode setting (V3.0, 2026-11-30) is not boot-tested yet
+# STATUS: boot-tested (2026-12-01, SandboxCode with its default)
 #
 # The egg attaches a telnet client to the admin console; here the start shell forwards the
 # panel console (stdin) to the telnet port, which stays loopback-only (no telnet password).
@@ -43,7 +42,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: shutdown
+    commands: [shutdown]
     timeoutSeconds: 120
   ready:
     pattern: 'StartGame done'

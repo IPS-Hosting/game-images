@@ -1,8 +1,8 @@
 # V Rising — Windows server under Wine; migration target for the existing platform game.
 # Legacy sources: ipsd game/vrising.go, vrising/entrypoint.sh. Setting keys and paths (saves in
 # data/) match the production game.
-# STATUS: partly boot-tested (2026-11-27): install and ready ok, the A2S query was not
-# answered (see query); production needs the Wine runtime (M3)
+# STATUS: partly boot-tested (2026-12-01, own image): install and ready ok, the A2S query is not
+# answered (see query)
 #
 # Own image with wine + xvfb; WINEPREFIX stays at the production default ~/.wine inside the data
 # directory.
