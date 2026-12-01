@@ -12,7 +12,7 @@ import (
 // Like every image of a definition it is pinned by a CalVer build tag and digest, and Renovate updates it: a new
 // installer build reaches the game hosts only with an ipsd release, and the game images with the pull request that
 // updates this constant (it is part of their fingerprint).
-const DefaultInstallerImage = "ipshosting/installer:2026.12.01.1@sha256:4cb493affdaefa4ed430301a7429dc68c468db1f9d9a99cf82e3624e5e35a4b5"
+const DefaultInstallerImage = "ipshosting/installer:2026.12.01.2@sha256:8cd364216dfab772a494d2a7bacc1ec08b93d8ab49f33efd0b1bf4a62dbcbe9f"
 
 // SteamcmdRunscriptPath is where the driver places the generated steamcmd runscript inside
 // the installer container. Credentials and branch passwords go into the runscript, never

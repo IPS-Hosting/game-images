@@ -34,7 +34,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/hytale:2026.12.01.3@sha256:1797c0cf50580384b79b823184da6005013a97e0a11dbdb5aed3f843da3ce6dd
+  image: ipshosting/hytale:2026.12.01.5@sha256:a62f697e2adbab1bd4d01cfb5f4db56d6f8ed50c0d8b7257f14f1347ca9e530a
   dataPath: /home/ips-hosting
   # Production binds a writable per-server /tmp and a stable /etc/machine-id into the container.
   tmpfs: [/tmp]
@@ -84,7 +84,7 @@ run:
 # installed; plugins come from CurseForge mods.
 install:
   - kind: script
-    image: ipshosting/hytale:2026.12.01.3@sha256:1797c0cf50580384b79b823184da6005013a97e0a11dbdb5aed3f843da3ce6dd
+    image: ipshosting/hytale:2026.12.01.5@sha256:a62f697e2adbab1bd4d01cfb5f4db56d6f8ed50c0d8b7257f14f1347ca9e530a
     env:
       PATCHLINE: '{{ .Setting "patchline" }}'
     shell: |

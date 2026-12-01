@@ -21,7 +21,7 @@ sources:
 run:
   # The production image provides the 32-bit runtime libraries srcds needs. Its entrypoint is
   # not used: it runs steamcmd on every start without a command.
-  image: ipshosting/gmod:2026.12.01.4@sha256:3fe1221c2028f5f5098c686e7dc3cf9e401a69329e5bcfe3ee51c372418fa766
+  image: ipshosting/gmod:2026.12.01.6@sha256:f07899f31851012c387c900593c9820365b1ea4290c3f34bf4ab2b51e10f14ec
   dataPath: /home/ips-hosting
   # Argument order and flags as in entrypoint.sh start(). Unlike the production eval, every
   # value is exactly one argument, and empty optional values drop their flag.

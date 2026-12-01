@@ -22,7 +22,7 @@ sources:
 run:
   # The production image provides mono-runtime and libgdiplus (needed by popular plugins).
   # Its entrypoint is not used: it runs steamcmd on every start without a command.
-  image: ipshosting/scpsl:2026.12.01.3@sha256:3d3a85dfc7f487cf7bc6d78cd9afd3c7875b6fbec9af1a6e81d8ce0d460dad7e
+  image: ipshosting/scpsl:2026.12.01.5@sha256:22f8e488fbbe5332724e486526c4d17b92a91d6e1730e1e5256e70e2608d2830
   dataPath: /home/ips-hosting
   exec:
     - ./LocalAdmin
