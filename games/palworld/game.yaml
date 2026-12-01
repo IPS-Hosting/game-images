@@ -1,14 +1,15 @@
 # Palworld — migration target for the existing platform game.
 # Legacy sources: ipsd game/palworld.go, palworld/entrypoint.sh. Setting keys, port identifiers and
 # the data layout match the production game.
-# STATUS: boot-tested (2026-12-01, own image, stop over RCON); an ini whose OptionSettings lacks the RCON keys
-# (older production data) gets them from the preStart hooks (not boot-tested yet). A stop within seconds of the
-# ready line falls back to SIGTERM (RCON is not listening yet) and does not save.
+# STATUS: boot-tested (2026-12-01, v1.0.5, own image): stop over RCON; the preStart hooks added the RCON keys to an
+# ini of production data that lacked them. Shutdown does not save in v1.0.5: up to 30 s since the last autosave are
+# lost (open). Production data of 2024 (v0.3.5) fails the update with 0x6 (the old depot manifest is no longer
+# served); it installs after steamapps/appmanifest_2394010.acf is removed (open).
 #
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
 # touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON
-# with it (and adds the keys when the file lacks them), an empty admin password clears AdminPassword and disables RCON, so a cleared password never
-# keeps working.
+# with it (and adds the keys when the file lacks them), an empty admin password clears AdminPassword and
+# disables RCON, so a cleared password never keeps working.
 apiVersion: 1
 
 short: palworld
@@ -50,8 +51,10 @@ run:
     via: command
     command: Shutdown 5      # graceful: saves the world, then exits
     timeoutSeconds: 45
+  # Logged about 0.5 s after RCON listens (boot test 2026-12-01, v1.0.5); earlier lines come before RCON, so a stop
+  # right after them could not save. Versions before 1.0 do not log it: their servers are updated on install.
   ready:
-    pattern: 'Setting breakpad minidump AppID = 2394010'
+    pattern: 'Running Palworld dedicated server on'
 
 install:
   - kind: steamcmd

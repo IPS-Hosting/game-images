@@ -129,10 +129,10 @@ func TestSuperviseTranslatesTheStop(t *testing.T) {
 		}
 	}
 
-	// via: command, the command reaches the stdin of the server.
+	// via: command, the command reaches the stdin of the server, a terminal (srcds prints nothing on a pipe).
 	go sendTerm(filepath.Join(dir, "ready"))
 	code, err := supervise(process{
-		Command: []string{"/bin/sh", "-c", `trap '' TERM; touch ready; read line; [ "$line" = "save-and-quit" ] && exit 5; exit 1`},
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; [ -t 0 ] || exit 2; touch ready; read line; [ "$line" = "save-and-quit" ] && exit 5; exit 1`},
 		Dir:     dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "save-and-quit"},
 	})
 	if err != nil || code != 5 {
@@ -258,5 +258,35 @@ func TestStartPlan(t *testing.T) {
 	}
 	if len(got.Mods) != 1 || got.Mods[0].Dir != "workshop" || got.Mods[0].Stage != nil || plan.Mods[1].Stage == nil {
 		t.Fatalf("mods %+v", got.Mods)
+	}
+}
+
+func TestEnterWriterTurnsLineFeedsIntoCarriageReturns(t *testing.T) {
+	var out strings.Builder
+	n, err := enterWriter{&out}.Write([]byte("quit\nsave\n"))
+	if err != nil || n != 10 || out.String() != "quit\rsave\r" {
+		t.Fatalf("%d %v %q", n, err, out.String())
+	}
+}
+
+func TestSuperviseStopCommandOnARawTerminal(t *testing.T) {
+	dir := t.TempDir()
+	go func() {
+		for range 100 {
+			if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
+				_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}()
+	// A game that reads its terminal raw (Rust) waits for a carriage return.
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; stty raw -echo || exit 3; touch ready; ` +
+			`[ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Command: "quit"},
+	})
+	if err != nil || code != 5 {
+		t.Fatalf("code %d, %v", code, err)
 	}
 }

@@ -135,17 +135,27 @@ func supervise(p process) (int, error) {
 		p.Log = slog.Default()
 	}
 	files := []*os.File{os.Stdin, os.Stdout, os.Stderr}
-	var stdin *os.File
+	var stdin io.Writer
 	if p.stopCommandOnStdin() {
-		// The stop command needs a writable stdin of the process. The console of the container (docker attach) is
-		// copied into the same pipe. The pipe stays open at the end of the console input: some servers stop on EOF.
-		reader, writer, err := os.Pipe()
-		if err != nil {
-			return 0, err
+		// The stop command needs a writable stdin of the process: a pseudo terminal, like the terminal of the container
+		// that a game without a stop command on stdin gets. The console of the container (docker attach) is copied into
+		// it. It stays open at the end of the console input: some servers stop on EOF.
+		master, slave, err := openPty()
+		if err == nil {
+			defer master.Close()
+			files[0], stdin = slave, enterWriter{master}
+			// The echo of the terminal is not part of the server log.
+			go func() { _, _ = io.Copy(io.Discard, master) }()
+		} else {
+			p.Log.Warn("cartridge: no pseudo terminal for the console (" + err.Error() + "), using a pipe")
+			reader, writer, err := os.Pipe()
+			if err != nil {
+				return 0, err
+			}
+			defer writer.Close()
+			files[0], stdin = reader, writer
 		}
-		defer writer.Close()
-		files[0], stdin = reader, writer
-		go func() { _, _ = io.Copy(writer, os.Stdin) }()
+		go func() { _, _ = io.Copy(stdin, os.Stdin) }()
 	}
 	child, err := os.StartProcess(executable, p.Command, &os.ProcAttr{Dir: p.Dir, Env: p.Env, Files: files})
 	if stdin != nil {
@@ -195,7 +205,7 @@ func supervise(p process) (int, error) {
 // stop starts the graceful stop of the definition: the stop command over the console, or the stop signal. A stop
 // command that cannot be sent (RCON not reachable, wrong password) falls back to the stop signal, so the game still
 // gets the chance to save.
-func (p process) stop(child *os.Process, stdin *os.File, received os.Signal) {
+func (p process) stop(child *os.Process, stdin io.Writer, received os.Signal) {
 	signalStop := func() {
 		if translated, ok := stopSignals[p.Stop.Signal]; ok {
 			_ = child.Signal(translated)

@@ -766,8 +766,13 @@ How the stop works:
    works the same.
 2. The runner turns the first SIGTERM or SIGINT into the stop of the definition:
    - `via: signal`: it sends `signal` to the game.
-   - `via: command` with `console.via: stdin`: it writes `command` and a line break to the stdin of the game. The
-     console of the container is copied into the same stdin, so the panel console keeps working.
+   - `via: command` with `console.via: stdin`: it writes `command` and Enter to the stdin of the game. The console of
+     the container is copied into the same stdin, so the panel console keeps working. This stdin is a pseudo terminal
+     of the runner in canonical mode (a pipe only when no terminal can be opened): some servers read their console
+     only from a terminal (srcds prints nothing on a pipe). The runner turns every line feed of the console and the
+     stop command into a carriage return, the Enter key: the terminal hands it to a game in canonical mode as a line
+     feed, a game that reads the terminal raw (Rust) gets the carriage return it waits for. The echo of the terminal is
+     discarded.
    - `via: command` with `console.via: rcon`: it sends `command` over RCON to `127.0.0.1` and the container port of the
      RCON port, with the password of the plan. When the command cannot be sent (no connection, failed login), it
      sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
