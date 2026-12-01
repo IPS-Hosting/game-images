@@ -17,7 +17,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/corekeeper:2026.12.01.5@sha256:291034e3c63a056b9c34d15027f37c24a93f62f86ebf1f5dd291277a6c4302ad
   dataPath: /home/container
   tmpfs: [/tmp]
   env:

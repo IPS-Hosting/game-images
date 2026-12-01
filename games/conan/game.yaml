@@ -17,7 +17,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/conan:2026.12.01.5@sha256:009ad603f2aec17bf05b8d154a9e80cc33e1909204ba8a75739494bd87db1f3f
   dataPath: /home/container
   exec:
     - ./ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping

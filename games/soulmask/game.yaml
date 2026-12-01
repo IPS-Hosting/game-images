@@ -17,7 +17,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/soulmask:2026.12.01.5@sha256:faadd908d8f69bdf2082536f3bf11c8e2a392c4fcf217b0459d5004d62a303ed
   dataPath: /home/container
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

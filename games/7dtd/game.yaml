@@ -16,7 +16,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/7dtd:2026.12.01.5@sha256:9e5b0a9ce9b1e6799808a42b0de208f58e2032cf907368129f7da2d61ede8e71
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: .
