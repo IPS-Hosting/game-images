@@ -140,7 +140,8 @@ func supervise(p process) (int, error) {
 		// The stop command needs a writable stdin of the process: a pseudo terminal, like the terminal of the container
 		// that a game without a stop command on stdin gets. The console of the container (docker attach) is copied into
 		// it. It stays open at the end of the console input: some servers stop on EOF.
-		master, slave, err := openPty()
+		enterCR := p.Console != nil && p.Console.Enter == cartridge.EnterCR
+		master, slave, err := openPty(enterCR)
 		if err == nil {
 			defer master.Close()
 			files[0], stdin = slave, enterWriter{master}
@@ -154,6 +155,9 @@ func supervise(p process) (int, error) {
 			}
 			defer writer.Close()
 			files[0], stdin = reader, writer
+			if enterCR {
+				stdin = enterWriter{writer}
+			}
 		}
 		go func() { _, _ = io.Copy(stdin, os.Stdin) }()
 	}

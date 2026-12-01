@@ -1092,3 +1092,12 @@ func TestStopCommands(t *testing.T) {
 	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: signal, commands: [quit] }\n"), "/run/stop/commands")
 	expectError(t, withRun(base, "  exec: [./a]\n  stop: { via: command, commands: [a, b, c, d, e, f, g, h, i] }\n"), "/run/stop/commands")
 }
+
+func TestConsoleEnter(t *testing.T) {
+	d := mustParse(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, enter: cr }\n"))
+	if plan := render(t, d, nil); plan.Console.Enter != EnterCR {
+		t.Fatalf("enter %q", plan.Console.Enter)
+	}
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: stdin, enter: crlf }\n"), "/run/console/enter")
+	expectError(t, withRun(base, "  exec: [./a]\n  console: { via: none, enter: cr }\n"), "/run/console/enter")
+}

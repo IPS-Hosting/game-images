@@ -442,6 +442,12 @@ func (v *validator) checkRun() {
 	} else if console.Port != "" || console.PasswordSetting != "" {
 		v.add("/run/console", "port and passwordSetting apply to rcon only")
 	}
+	if console.Enter != "" {
+		v.oneOf("/run/console/enter", console.Enter, EnterLF, EnterCR)
+		if console.Via != ConsoleStdin {
+			v.add("/run/console/enter", "applies to console via stdin only")
+		}
+	}
 
 	stop := run.Stop
 	v.oneOf("/run/stop/via", stop.Via, StopSignal, StopCommand)

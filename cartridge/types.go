@@ -230,7 +230,15 @@ type Console struct {
 	Via             string `yaml:"via,omitempty" json:"via"`
 	Port            string `yaml:"port,omitempty" json:"port,omitempty"`
 	PasswordSetting string `yaml:"passwordSetting,omitempty" json:"passwordSetting,omitempty"`
+	// Enter is what the game reads for the Enter key on its stdin: EnterLF (default) or EnterCR (Rust).
+	Enter string `yaml:"enter,omitempty" json:"enter,omitempty"`
 }
+
+// Line endings of console.enter.
+const (
+	EnterLF = "lf"
+	EnterCR = "cr"
+)
 
 // Stop methods.
 const (

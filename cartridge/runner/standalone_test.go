@@ -271,7 +271,7 @@ func TestEnterWriterTurnsLineFeedsIntoCarriageReturns(t *testing.T) {
 	}
 }
 
-func TestSuperviseStopCommandOnARawTerminal(t *testing.T) {
+func TestSuperviseEnterCR(t *testing.T) {
 	dir := t.TempDir()
 	go func() {
 		for range 100 {
@@ -282,11 +282,12 @@ func TestSuperviseStopCommandOnARawTerminal(t *testing.T) {
 			time.Sleep(50 * time.Millisecond)
 		}
 	}()
-	// A game that reads its terminal raw (Rust) waits for a carriage return.
+	// console.enter: cr (Rust): the terminal keeps the carriage return of Enter (no ICRNL).
 	code, err := supervise(process{
-		Command: []string{"/bin/sh", "-c", `trap '' TERM; stty raw -echo || exit 3; touch ready; ` +
-			`[ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
+		Command: []string{"/bin/sh", "-c", `trap '' TERM; stty -a | grep -q -- -icrnl || exit 2; stty -icanon -echo || exit 3; ` +
+			`touch ready; [ "$(head -c 5 | od -An -tx1 | tr -d ' \n')" = "717569740d" ] && exit 5; exit 1`},
 		Dir: dir, Env: os.Environ(), Stop: &cartridge.Stop{Via: cartridge.StopCommand, Commands: []string{"quit"}},
+		Console: &cartridge.PlanConsole{Via: cartridge.ConsoleStdin, Enter: cartridge.EnterCR},
 	})
 	if err != nil || code != 5 {
 		t.Fatalf("code %d, %v", code, err)

@@ -315,7 +315,8 @@
       "properties": {
         "via": { "enum": ["stdin", "rcon", "none"], "default": "stdin" },
         "port": { "$ref": "#/$defs/portIdentifier" },
-        "passwordSetting": { "$ref": "#/$defs/settingKey" }
+        "passwordSetting": { "$ref": "#/$defs/settingKey" },
+        "enter": { "enum": ["lf", "cr"], "default": "lf", "description": "What the game reads for the Enter key on stdin: a line feed, or a carriage return (Rust)." }
       },
       "if": { "properties": { "via": { "const": "rcon" } }, "required": ["via"] },
       "then": { "required": ["port", "passwordSetting"] },

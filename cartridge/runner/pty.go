@@ -12,9 +12,9 @@ import (
 
 // openPty opens a new pseudo terminal and returns its master and its slave (terminal). The slave is the stdin of a game
 // whose stop command goes to stdin (SPEC §12): some servers read their console only from a terminal and print nothing
-// while stdin is a pipe (srcds), others read a line only up to a carriage return (Rust). The terminal is in the default
-// (canonical) mode, so a carriage return ends a line for both kinds.
-func openPty() (master, slave *os.File, err error) {
+// while stdin is a pipe (srcds). The terminal is in the default (canonical) mode, which turns the carriage return of
+// Enter into a line feed (ICRNL). With enterCR the terminal keeps the carriage return: Rust ends a line only there.
+func openPty(enterCR bool) (master, slave *os.File, err error) {
 	master, err = os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY|syscall.O_CLOEXEC, 0)
 	if err != nil {
 		return nil, nil, err
@@ -33,6 +33,19 @@ func openPty() (master, slave *os.File, err error) {
 	if err != nil {
 		master.Close()
 		return nil, nil, err
+	}
+	if enterCR {
+		var termios syscall.Termios
+		err := ioctl(slave, syscall.TCGETS, uintptr(unsafe.Pointer(&termios)))
+		if err == nil {
+			termios.Iflag &^= syscall.ICRNL
+			err = ioctl(slave, syscall.TCSETS, uintptr(unsafe.Pointer(&termios)))
+		}
+		if err != nil {
+			slave.Close()
+			master.Close()
+			return nil, nil, fmt.Errorf("termios: %w", err)
+		}
 	}
 	return master, slave, nil
 }
@@ -55,8 +68,8 @@ func ioctl(file *os.File, request, argument uintptr) error {
 }
 
 // enterWriter writes console input to the master of a pseudo terminal and turns every line feed into a carriage return,
-// the Enter key of a terminal: the terminal hands it to a game in canonical mode as a line feed (ICRNL), a game that
-// reads the terminal raw gets the carriage return it waits for.
+// the Enter key of a terminal: the terminal hands it to the game as a line feed (ICRNL), or as a carriage return when
+// the game reads that (console.enter: cr, ICRNL off). With a pipe it is used for console.enter: cr only.
 type enterWriter struct{ w io.Writer }
 
 func (e enterWriter) Write(p []byte) (int, error) {
