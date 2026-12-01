@@ -117,14 +117,25 @@ Game definitions pin every image by tag and digest (`ghcr.io/pelican-eggs/yolks:
 the pull request for a new base image; after the merge, the workflow rebuilds the affected games and the API syncs a
 new definition revision and rolls it out as canary first. A bad build therefore never reaches all servers at once,
 and a rollback is a revert of the digest. The installer image is pinned the same way in `cartridge`
-(`DefaultInstallerImage`, a CalVer tag and digest after its first published build; until then the moving tag `v1`,
-which the build plan resolves to its digest) and reaches the game hosts with an ipsd release.
+(`DefaultInstallerImage`) and reaches the game hosts with an ipsd release. The bases in the Dockerfiles are pinned the
+same way; `cartridge catalog check` and `cartridge catalog images check` check them like the images of the definitions.
 
-### Base images of a build context
+All game images are built for `linux/amd64` only: steamcmd and almost every dedicated server exist only for x86-64.
 
-Games whose base needs more than a public image have a `Dockerfile` next to the definition (`build.context: .`). The
-images `ipshosting/game-<short>` of the legacy implementation were built from these directories with an `entrypoint.sh`;
-they stay in the registry for the game servers that still run on the legacy implementation, and are no longer built.
+### Base images
+
+Linux dedicated servers that are installed with steamcmd build on the own base image [ipshosting/steam](bases/steam/README.md):
+directly (`build.base`), or with a small `Dockerfile` next to the definition (`build.context: .`) that adds a few
+packages. Games with other runtimes use a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican),
+Source and DayZ (parkervcp).
+
+Own base images live in `bases/<name>/` (`Dockerfile`, `README.md`, a one-line `DESCRIPTION` and the contract
+`check.sh`). The [bases workflow](.github/workflows/bases.yml) builds every base whose directory changed as
+`ipshosting/<name>`, with CalVer tags like the game images.
+
+The images `ipshosting/game-<short>` of the legacy implementation were built from the former game directories with an
+`entrypoint.sh`; they stay in the registry for the game servers that still run on the legacy implementation, and are
+no longer built.
 
 ## Input sanitization
 

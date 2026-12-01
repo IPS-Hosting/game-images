@@ -1,0 +1,205 @@
+name: "Base images"
+
+# Own base images of the game images (cartridge SPEC §16): one directory per image, bases/<name>/ with
+#   Dockerfile    the image ipshosting/<name>
+#   DESCRIPTION   one line, the short Docker Hub description
+#   README.md     the Docker Hub description
+#   check.sh      the contract, run inside the built image (read-only root, arbitrary user)
+#
+# Every build gets a new CalVer tag and moves latest. Renovate pins the CalVer tags in the definitions and Dockerfiles
+# of the games, so a new build reaches game images and game hosts only through those pull requests.
+on:
+  # A base whose directory changed. No schedule: Renovate updates of the pinned Debian base change the directory too.
+  push:
+    branches:
+      - main
+    paths:
+      - "bases/**"
+      - ".github/workflows/bases.yml"
+
+  # Pull requests build the changed bases and check their contract; only main pushes (see the push job).
+  pull_request:
+    paths:
+      - "bases/**"
+      - ".github/workflows/bases.yml"
+
+  # Manual builds, e.g. the first CalVer build of a base.
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated base names (default: every base)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Builds of main run one after another, so two builds never compute the same CalVer tag. Pull requests have their own
+# group.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('bases-{0}', github.ref) || 'bases' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      bases: ${{ steps.plan.outputs.bases }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The bases whose directory changed; all of them when the workflow itself changed or on a dispatch without names.
+      - name: Changed bases
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          ONLY: ${{ inputs.only }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          all=$(find bases -mindepth 2 -maxdepth 2 -name Dockerfile -printf '%h\n' | cut -d/ -f2 | sort)
+          case "$EVENT" in
+            workflow_dispatch)
+              if [ -n "$ONLY" ]; then names=$(printf '%s' "$ONLY" | tr ',' '\n' | tr -d ' '); else names=$all; fi ;;
+            *)
+              if [ "$EVENT" = pull_request ]; then range="$PR_BASE...HEAD"; else range="$BEFORE..HEAD"; fi
+              # A push without a previous commit (new branch) changes everything.
+              if [ "$EVENT" = push ] && [ -z "${BEFORE#"${BEFORE%%[!0]*}"}" ]; then
+                changed=.github/workflows/bases.yml
+              else
+                changed=$(git diff --name-only "$range")
+              fi
+              if printf '%s\n' "$changed" | grep -qx '.github/workflows/bases.yml'; then
+                names=$all
+              else
+                names=$(printf '%s\n' "$changed" | sed -n 's#^bases/\([^/]*\)/.*#\1#p' | sort -u)
+              fi ;;
+          esac
+          bases=$(for name in $names; do
+            if ! printf '%s\n' "$all" | grep -qx "$name"; then echo "::error::no base $name (bases/$name/Dockerfile)" >&2; exit 1; fi
+            printf '%s\n' "$name"
+          done | jq -R . | jq -cs .)
+          echo "bases=$bases" >> "$GITHUB_OUTPUT"
+          echo "$bases"
+
+  build:
+    name: Build ipshosting/${{ matrix.base }}
+    needs: plan
+    if: needs.plan.outputs.bases != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        base: ${{ fromJSON(needs.plan.outputs.bases) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compute CalVer tag
+        env:
+          BASE: ${{ matrix.base }}
+        run: echo "TAG=$(.github/scripts/calver-tag.sh "ipshosting/$BASE")" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          BASE: ${{ matrix.base }}
+        run: podman build -t "docker.io/ipshosting/$BASE:$TAG" "bases/$BASE/"
+
+      - name: Check the image contract
+        env:
+          BASE: ${{ matrix.base }}
+        run: |
+          podman run --rm --read-only --user 4711:4711 -v "$PWD/bases/$BASE/check.sh:/check.sh:ro" \
+            "docker.io/ipshosting/$BASE:$TAG" sh /check.sh
+          podman image inspect "docker.io/ipshosting/$BASE:$TAG" --format 'size: {{ .Size }} bytes'
+
+      - name: Save the image
+        env:
+          BASE: ${{ matrix.base }}
+        run: |
+          podman save --format oci-archive -o "$RUNNER_TEMP/image.tar" "docker.io/ipshosting/$BASE:$TAG"
+          printf '%s' "$TAG" > "$RUNNER_TEMP/tag"
+
+      - name: Upload the image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: base-${{ matrix.base }}
+          path: |
+            ${{ runner.temp }}/image.tar
+            ${{ runner.temp }}/tag
+          retention-days: 1
+          compression-level: 0
+
+  # Pushes in a job of its own that runs no code of the repository, so the build (third-party base image RUN steps)
+  # never sees the Docker Hub credentials. Only builds of main are pushed, also when the workflow is dispatched on
+  # another branch (the docker-hub environment should allow main only, too).
+  push:
+    name: Push ipshosting/${{ matrix.base }}
+    needs: [plan, build]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.outputs.bases != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: docker-hub
+    strategy:
+      fail-fast: false
+      matrix:
+        base: ${{ fromJSON(needs.plan.outputs.bases) }}
+    steps:
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: base-${{ matrix.base }}
+          path: ${{ runner.temp }}/image
+
+      - name: Push
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          IMAGE: docker.io/ipshosting/${{ matrix.base }}
+        run: |
+          tag=$(cat "$RUNNER_TEMP/image/tag")
+          archive="oci-archive:$RUNNER_TEMP/image/image.tar"
+          printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # CalVer tags are never overwritten: a re-run of an older run would push its tag again and move latest back.
+          # Docker Hub answers "access denied" for a repository that does not exist yet (the first push creates it).
+          if output=$(skopeo inspect --raw "docker://$IMAGE:$tag" 2>&1); then
+            echo "::error::$IMAGE:$tag exists already; start a new run instead of re-running this one"
+            exit 1
+          elif ! printf '%s' "$output" | grep -qiE 'manifest unknown|name unknown|not found|requested access to the resource is denied'; then
+            echo "::error::cannot check $IMAGE:$tag: $output"
+            exit 1
+          fi
+          for t in "$tag" latest; do
+            skopeo copy --retry-times 3 "$archive" "docker://$IMAGE:$t"
+          done
+          skopeo logout docker.io
+
+      - name: Checkout the README
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: bases/${{ matrix.base }}
+          persist-credentials: false
+
+      - name: Update the Docker Hub description
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          REPOSITORY: ipshosting/${{ matrix.base }}
+          DIR: bases/${{ matrix.base }}
+        # Plain Docker Hub API calls instead of a third-party action: only actions created by GitHub are allowed.
+        run: |
+          token=$(jq -n --arg u "$DOCKER_HUB_USERNAME" --arg p "$DOCKER_HUB_PASSWORD" '{username: $u, password: $p}' |
+            curl -fsS --retry 3 -H 'Content-Type: application/json' --data-binary @- https://hub.docker.com/v2/users/login | jq -r .token)
+          echo "::add-mask::$token"
+          jq -n --rawfile d "$DIR/DESCRIPTION" --rawfile r "$DIR/README.md" '{description: ($d | rtrimstr("\n")), full_description: $r}' |
+            curl -fsS --retry 3 -o /dev/null -X PATCH -H "Authorization: JWT $token" -H 'Content-Type: application/json' \
+              --data-binary @- "https://hub.docker.com/v2/repositories/$REPOSITORY/"

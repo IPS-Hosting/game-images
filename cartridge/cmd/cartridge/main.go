@@ -16,7 +16,7 @@
 //
 //	cartridge catalog check                         check every game, the READMEs and the game list
 //	cartridge catalog generate                      write games/<short>/README.md and the game list of README.md
-//	cartridge catalog images                        list the pinned images
+//	cartridge catalog images                        list the pinned images (definitions and Dockerfile bases)
 //	cartridge catalog images check                  check that every pinned image exists in its registry
 //	cartridge catalog plan [-all] [-only a,b]       print the build matrix of the images that changed (JSON)
 //	cartridge catalog build <entry.json>            build one entry of the build matrix
