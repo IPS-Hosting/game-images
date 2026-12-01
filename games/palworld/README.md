@@ -15,7 +15,7 @@ docker run -d -it --name palworld \
   ipshosting/palworld
 ```
 
-`docker stop` stops the server gracefully (the image sends `Shutdown 5` to the server console). Follow the log with `docker logs -f palworld`; `docker attach palworld` opens the server console (detach with Ctrl+P Ctrl+Q).
+`docker stop` stops the server gracefully (the image sends `Save`, then `Shutdown 5` to the server console). Follow the log with `docker logs -f palworld`; `docker attach palworld` opens the server console (detach with Ctrl+P Ctrl+Q).
 
 ## Docker Compose
 

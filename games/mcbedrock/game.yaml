@@ -44,7 +44,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: stop
+    commands: [stop]
     timeoutSeconds: 30
   ready:
     pattern: 'Server started\.'

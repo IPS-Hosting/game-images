@@ -106,7 +106,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: quit
+    commands: [quit]
     # Production waited 10 s; the save on quit takes longer on large maps.
     timeoutSeconds: 60
   ready:

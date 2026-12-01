@@ -756,8 +756,9 @@ them, `cartridge run` none of them; the generated README shows the ports.
 **Stop** (`run.stop`)
 
 - `via: signal` is the default. `signal` is `SIGTERM` (default), `SIGINT`, `SIGQUIT`, `SIGHUP` or `SIGKILL`.
-- `via: command` sends `command` (1 to 256 characters) over the console. It needs a console: `console.via` is not
-  `none`.
+- `via: command` sends `commands` over the console, one after another: 1 to 8 commands of 1 to 256 characters
+  without control characters, e.g. `[Save, Shutdown 5]` when the quit does not save. It needs a console:
+  `console.via` is not `none`. `commands` is only allowed with `via: command`.
 - `timeoutSeconds` is 1 to 600, default 10.
 
 How the stop works:
@@ -766,16 +767,16 @@ How the stop works:
    works the same.
 2. The runner turns the first SIGTERM or SIGINT into the stop of the definition:
    - `via: signal`: it sends `signal` to the game.
-   - `via: command` with `console.via: stdin`: it writes `command` and Enter to the stdin of the game. The console of
+   - `via: command` with `console.via: stdin`: it writes each command and Enter to the stdin of the game. The console of
      the container is copied into the same stdin, so the panel console keeps working. This stdin is a pseudo terminal
      of the runner in canonical mode (a pipe only when no terminal can be opened): some servers read their console
      only from a terminal (srcds prints nothing on a pipe). The runner turns every line feed of the console and the
      stop command into a carriage return, the Enter key: the terminal hands it to a game in canonical mode as a line
      feed, a game that reads the terminal raw (Rust) gets the carriage return it waits for. The echo of the terminal is
      discarded.
-   - `via: command` with `console.via: rcon`: it sends `command` over RCON to `127.0.0.1` and the container port of the
-     RCON port, with the password of the plan. When the command cannot be sent (no connection, failed login), it
-     sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
+   - `via: command` with `console.via: rcon`: it sends the commands over RCON to `127.0.0.1` and the container port of
+     the RCON port, with the password of the plan, each after the answer to the one before (a save finishes before the
+     quit). When a command cannot be sent (no connection, failed login), it sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
 3. When the game has not exited after `timeoutSeconds`, the runner kills it with SIGKILL. The exit code is then 137.
 4. Further signals are forwarded unchanged.
 

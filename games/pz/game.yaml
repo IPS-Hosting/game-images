@@ -39,7 +39,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: quit            # saves the world, then exits
+    commands: [quit]            # saves the world, then exits
     timeoutSeconds: 60
   ready:
     pattern: 'SERVER STARTED'

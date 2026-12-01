@@ -47,7 +47,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: quit
+    commands: [quit]
     timeoutSeconds: 15
   ready:
     pattern: 'Connection to Steam servers successful'

@@ -33,7 +33,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: /stop
+    commands: [/stop]
     timeoutSeconds: 60
   ready:
     pattern: 'Dedicated Server now running on Port '

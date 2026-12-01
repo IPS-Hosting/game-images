@@ -42,7 +42,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: shutdown
+    commands: [shutdown]
     timeoutSeconds: 120
   ready:
     pattern: 'StartGame done'

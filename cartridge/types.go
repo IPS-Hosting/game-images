@@ -238,12 +238,16 @@ const (
 	StopCommand = "command"
 )
 
+// MaxStopCommands limits run.stop.commands.
+const MaxStopCommands = 8
+
 // Stop describes the graceful stop.
 type Stop struct {
-	Via            string `yaml:"via,omitempty" json:"via"`
-	Signal         string `yaml:"signal,omitempty" json:"signal"`
-	Command        string `yaml:"command,omitempty" json:"command,omitempty"`
-	TimeoutSeconds int    `yaml:"timeoutSeconds,omitempty" json:"timeoutSeconds"`
+	Via    string `yaml:"via,omitempty" json:"via"`
+	Signal string `yaml:"signal,omitempty" json:"signal"`
+	// Commands are sent one after another over the console (stdin or RCON), e.g. a save before the quit.
+	Commands       []string `yaml:"commands,omitempty" json:"commands,omitempty"`
+	TimeoutSeconds int      `yaml:"timeoutSeconds,omitempty" json:"timeoutSeconds"`
 }
 
 // Ready marks the server as running once the pattern matches a console line.

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
@@ -446,12 +447,20 @@ func (v *validator) checkRun() {
 	v.oneOf("/run/stop/via", stop.Via, StopSignal, StopCommand)
 	v.oneOf("/run/stop/signal", stop.Signal, "SIGTERM", "SIGINT", "SIGQUIT", "SIGHUP", "SIGKILL")
 	if stop.Via == StopCommand {
-		if stop.Command == "" {
-			v.add("/run/stop/command", "required for stop via command")
+		if len(stop.Commands) == 0 || len(stop.Commands) > MaxStopCommands {
+			v.add("/run/stop/commands", "stop via command needs 1 to %d commands", MaxStopCommands)
+		}
+		for i, command := range stop.Commands {
+			if command == "" || len(command) > 256 || strings.ContainsFunc(command, unicode.IsControl) {
+				v.add(fmt.Sprintf("/run/stop/commands/%d", i), "must be 1 to 256 characters without control characters")
+			}
 		}
 		if console.Via == ConsoleNone {
 			v.add("/run/stop", "stop via command needs a console channel (console.via stdin or rcon)")
 		}
+	}
+	if stop.Via != StopCommand && len(stop.Commands) > 0 {
+		v.add("/run/stop/commands", "applies to stop via command only")
 	}
 	if stop.TimeoutSeconds < 1 || stop.TimeoutSeconds > 600 {
 		v.add("/run/stop/timeoutSeconds", "must be between 1 and 600")

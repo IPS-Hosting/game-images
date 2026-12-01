@@ -218,28 +218,33 @@ func (p process) stop(child *os.Process, stdin io.Writer, received os.Signal) {
 		return
 	}
 	if stdin != nil {
-		_, _ = io.WriteString(stdin, p.Stop.Command+"\n")
+		for _, command := range p.Stop.Commands {
+			_, _ = io.WriteString(stdin, command+"\n")
+		}
 		return
 	}
 	// RCON listens in the same network namespace: the container port on the loopback address. The game may close the
 	// connection while it stops, so only a failed connection counts as failure.
 	go func() {
-		if err := sendRcon(p.Console, p.Stop.Command); err != nil {
+		if err := sendRcon(p.Console, p.Stop.Commands); err != nil {
 			p.Log.Warn("cartridge: the stop command could not be sent over RCON, sending " + p.Stop.Signal + " instead: " + err.Error())
 			signalStop()
 		}
 	}()
 }
 
-// sendRcon sends a command over the RCON console of the start plan. Only an error before the command was sent counts:
-// the game may close the connection while it stops.
-func sendRcon(console *cartridge.PlanConsole, command string) error {
+// sendRcon sends the commands over the RCON console of the start plan, one after another: RCON answers a command when
+// the game has run it, so a save finishes before the quit. Only an error before a command was sent counts: the game may
+// close the connection while it stops.
+func sendRcon(console *cartridge.PlanConsole, commands []string) error {
 	if console == nil || console.Port == nil || console.Port.Container <= 0 || console.Port.Container > 65535 {
 		return errors.New("no RCON port")
 	}
-	err := rconSend("127.0.0.1", uint16(console.Port.Container), console.Password, command)
-	if err != nil && errors.Is(err, query.ErrRconNotSent) {
-		return err
+	for _, command := range commands {
+		err := rconSend("127.0.0.1", uint16(console.Port.Container), console.Password, command)
+		if err != nil && errors.Is(err, query.ErrRconNotSent) {
+			return err
+		}
 	}
 	return nil
 }

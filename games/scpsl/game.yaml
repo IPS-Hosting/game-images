@@ -46,7 +46,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: exit
+    commands: [exit]
     timeoutSeconds: 10
   ready:
     # TODO(M3): verify in the boot test.
