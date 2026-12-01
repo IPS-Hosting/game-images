@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -226,12 +227,59 @@ func treeHash(dir string, include func(rel string) bool) (string, error) {
 }
 
 // NewHub returns a Docker Hub client with the given HTTP client.
-func NewHub(client *http.Client) *Hub { return &Hub{client: client, base: "https://hub.docker.com"} }
+func NewHub(client *http.Client) *Hub {
+	return &Hub{client: client, base: "https://hub.docker.com", sleep: sleepContext}
+}
 
 // Hub reads tags from the Docker Hub API. Unlike manifest requests, tag lookups do not count as pulls.
 type Hub struct {
 	client *http.Client
 	base   string
+	// sleep waits between retries (a variable for tests).
+	sleep func(ctx context.Context, d time.Duration) error
+}
+
+// hubAttempts is how often a request is sent when Docker Hub limits the rate (429) or has a temporary error (5xx).
+// The plan asks for the tags of every image, which the anonymous rate limit of the Hub API does not always allow.
+const hubAttempts = 6
+
+// do sends a GET request and retries it on 429 and 5xx: after Retry-After when Docker Hub sends it, else after 2, 4,
+// 8, 16 and 32 seconds.
+func (h *Hub) do(request *http.Request) (*http.Response, error) {
+	sleep := h.sleep
+	if sleep == nil {
+		sleep = sleepContext
+	}
+	for attempt := 1; ; attempt++ {
+		response, err := h.client.Do(request)
+		if err != nil {
+			return nil, err
+		}
+		retry := response.StatusCode == http.StatusTooManyRequests || response.StatusCode >= 500
+		if !retry || attempt == hubAttempts {
+			return response, nil
+		}
+		wait := time.Duration(1<<attempt) * time.Second
+		if seconds, err := strconv.Atoi(response.Header.Get("Retry-After")); err == nil && seconds > 0 {
+			wait = min(time.Duration(seconds)*time.Second, 2*time.Minute)
+		}
+		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 1<<20))
+		response.Body.Close()
+		if err := sleep(request.Context(), wait); err != nil {
+			return nil, err
+		}
+	}
+}
+
+func sleepContext(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 func (h *Hub) TagExists(ctx context.Context, repository string, tag string) (bool, error) {
@@ -240,7 +288,7 @@ func (h *Hub) TagExists(ctx context.Context, repository string, tag string) (boo
 	if err != nil {
 		return false, err
 	}
-	response, err := h.client.Do(request)
+	response, err := h.do(request)
 	if err != nil {
 		return false, err
 	}
@@ -269,7 +317,7 @@ func (h *Hub) ResolveImage(ctx context.Context, ref string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	response, err := h.client.Do(request)
+	response, err := h.do(request)
 	if err != nil {
 		return "", err
 	}
