@@ -18,7 +18,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/armareforger:2026.12.01.5@sha256:459654529570ae34873f6b29a5dc4b961882fbd27d1571779fb99b53185ba451
   dataPath: /home/container
   exec:
     - ./ArmaReforgerServer
