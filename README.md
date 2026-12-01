@@ -88,8 +88,7 @@ cartridge catalog check           # definitions, build contexts, covers, config 
 cartridge catalog images check    # every pinned image exists in its registry (without pulling)
 ```
 
-Games with steamcmd stages copy steamcmd from `ipshosting/installer`. Until it is published, build it locally first:
-`docker build -t ipshosting/installer:v1 installer/`.
+Games with steamcmd stages copy steamcmd from the pinned `ipshosting/installer` (`DefaultInstallerImage`).
 
 Definitions imported from other catalogs (e.g. Pelican eggs, MIT) record their origin in `sources`. `cartridge import
 egg` writes such a draft; the TODO(import) comments list what it cannot know (ports, pinned digests, checksums, shell

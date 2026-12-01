@@ -10,11 +10,11 @@
 #   SHORT         game short (games/<SHORT>/game.yaml)
 #   VARIANT       value of the image variant setting ("" without variants)
 #   STEAMCMD      1: copy steamcmd of the installer image (/opt/cartridge) and install its 32-bit libraries
-#   INSTALLER     installer image (cartridge.DefaultInstallerImage)
+#   INSTALLER     installer image (cartridge.DefaultInstallerImage, always set by cartridge build)
 #   FINGERPRINT   build fingerprint (label, see `cartridge catalog plan`)
 #   BASE_COMMAND  JSON argv of the base image (label and /cartridge/base-command.json)
 ARG BASE
-ARG INSTALLER=docker.io/ipshosting/installer:v1
+ARG INSTALLER=docker.io/ipshosting/installer:latest
 ARG STEAMCMD=0
 
 FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS cartridge
@@ -38,21 +38,25 @@ ARG FINGERPRINT=""
 ARG BASE_COMMAND="[]"
 USER root
 
-# Tools of script stages (SPEC §8: curl, jq, unzip, tar, xz) and the 32-bit libraries of steamcmd. Bases without
-# apt or apk must bring them.
+# Tools of script stages (SPEC §8: curl, jq, unzip, tar, xz) and the 32-bit libraries of steamcmd. Only what is missing
+# is installed, with the package manager of the base: apt-get (Debian, Ubuntu), apk (Alpine) or microdnf/dnf/yum (Oracle
+# Linux and other RPM bases, e.g. the GraalVM variants of itzg/minecraft-server). Other bases must bring the tools.
 RUN set -eu; \
-	missing=0; for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null 2>&1 || missing=1; done; \
-	if [ "$STEAMCMD" = 1 ] && [ ! -e /usr/lib32/libstdc++.so.6 ] && [ ! -e /lib32/libstdc++.so.6 ]; then missing=1; fi; \
-	if [ "$missing" = 1 ]; then \
+	missing=""; for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"; done; \
+	lib32=0; if [ "$STEAMCMD" = 1 ] && [ ! -e /usr/lib32/libstdc++.so.6 ] && [ ! -e /lib32/libstdc++.so.6 ]; then lib32=1; fi; \
+	if [ -n "$missing" ] || [ "$lib32" = 1 ]; then \
 		if command -v apt-get >/dev/null 2>&1; then \
 			export DEBIAN_FRONTEND=noninteractive; apt-get update; \
 			apt-get install -y --no-install-recommends ca-certificates curl jq unzip tar gzip xz-utils; \
-			if [ "$STEAMCMD" = 1 ]; then apt-get install -y --no-install-recommends lib32gcc-s1 lib32stdc++6 || apt-get install -y --no-install-recommends lib32gcc1 lib32stdc++6; fi; \
+			if [ "$lib32" = 1 ]; then apt-get install -y --no-install-recommends lib32gcc-s1 lib32stdc++6 || apt-get install -y --no-install-recommends lib32gcc1 lib32stdc++6; fi; \
 			rm -rf /var/lib/apt/lists/*; \
 		elif command -v apk >/dev/null 2>&1; then \
 			apk add --no-cache ca-certificates curl jq unzip tar xz; \
+		elif rpm=$(command -v microdnf || command -v dnf || command -v yum); then \
+			if [ "$lib32" = 1 ]; then echo "steamcmd needs 32-bit libraries, which this RPM base does not provide" >&2; exit 1; fi; \
+			"$rpm" install -y $missing; "$rpm" clean all; \
 		else \
-			echo "the base image has neither apt-get nor apk to install the tools of script stages" >&2; exit 1; \
+			echo "the base image has no apt-get, apk, microdnf, dnf or yum to install the tools of script stages:$missing" >&2; exit 1; \
 		fi; \
 	fi
 
