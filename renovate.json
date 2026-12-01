@@ -31,7 +31,7 @@
       "automerge": false
     },
     {
-      "description": "Own images have CalVer build tags (YYYY.MM.DD[.N]; variants <variant>-YYYY.MM.DD[.N], which only update within their variant). A new build reaches game servers only through a new definition revision and its canary rollout, so there is no minimum release age. References that still use the moving major tag vN are left alone until they are switched to a CalVer tag.",
+      "description": "Own images have CalVer build tags (YYYY.MM.DD[.N]; variants <variant>-YYYY.MM.DD[.N], which only update within their variant). A new build reaches game servers only through a new definition revision and its canary rollout, so there is no minimum release age. References to the legacy images ipshosting/game-* with the moving major tag vN are left alone until they are switched to a CalVer tag.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ipshosting/**"],
       "versioning": "regex:^(?:(?<compatibility>[a-z0-9][a-z0-9._-]*)-)?(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})(?:\\.(?<build>\\d+))?$",

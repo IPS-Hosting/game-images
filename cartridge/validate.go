@@ -17,7 +17,8 @@ import (
 var imageReferencePattern = regexp.MustCompile(`^(?:[a-z0-9.-]+(?::[0-9]+)?/)?[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?(?:@sha256:[a-f0-9]{64})?$`)
 
 // OwnImagePrefixes are the platform's own repositories (including mirrors of external
-// images). Their tags are CalVer build tags (YYYY.MM.DD[.N]) plus the moving major tag vN.
+// images). Their tags are CalVer build tags (YYYY.MM.DD[.N]); the legacy images ipshosting/game-* have the moving
+// major tag vN.
 var OwnImagePrefixes = []string{"docker.io/ipshosting/", "ghcr.io/ips-hosting/"}
 
 // AllowedImagePrefixes are the external repositories definitions may use. Like own images, they must be pinned

@@ -10,11 +10,11 @@
 #   SHORT         game short (games/<SHORT>/game.yaml)
 #   VARIANT       value of the image variant setting ("" without variants)
 #   STEAMCMD      1: copy steamcmd of the installer image (/opt/cartridge) and install its 32-bit libraries
-#   INSTALLER     installer image (cartridge.DefaultInstallerImage)
+#   INSTALLER     installer image (cartridge.DefaultInstallerImage, always set by cartridge build)
 #   FINGERPRINT   build fingerprint (label, see `cartridge catalog plan`)
 #   BASE_COMMAND  JSON argv of the base image (label and /cartridge/base-command.json)
 ARG BASE
-ARG INSTALLER=docker.io/ipshosting/installer:v1
+ARG INSTALLER=docker.io/ipshosting/installer:latest
 ARG STEAMCMD=0
 
 FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS cartridge

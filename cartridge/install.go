@@ -8,11 +8,11 @@ import (
 	"strings"
 )
 
-// DefaultInstallerImage runs steamcmd, script and download stages. Like every image of a definition it is to be pinned
-// by a CalVer build tag and digest (Renovate updates it), so a new installer build reaches the game hosts only with an
-// ipsd release. Until the first CalVer build is published (after the merge of the installer), it is the major tag v1,
-// which `cartridge catalog plan` resolves to its current digest for the game images.
-const DefaultInstallerImage = "ipshosting/installer:v1"
+// DefaultInstallerImage runs steamcmd and script stages, and the game images of steamcmd games copy steamcmd from it.
+// Like every image of a definition it is pinned by a CalVer build tag and digest, and Renovate updates it: a new
+// installer build reaches the game hosts only with an ipsd release, and the game images with the pull request that
+// updates this constant (it is part of their fingerprint).
+const DefaultInstallerImage = "ipshosting/installer:2026.12.01@sha256:79319049b08e0609f22cc328caa4d329278cacefd9473f41e91dcf46b2f3a5d5"
 
 // SteamcmdRunscriptPath is where the driver places the generated steamcmd runscript inside
 // the installer container. Credentials and branch passwords go into the runscript, never

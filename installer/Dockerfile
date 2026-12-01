@@ -2,7 +2,7 @@
 # SPEC §8). Contract: steamcmd, curl, jq, unzip, tar, xz, $STEAMCMD_DIR (bootstrapped steamcmd
 # incl. linux32/linux64 steamclient.so), runs as non-root, works on a read-only root filesystem.
 #
-#   docker build -t ipshosting/installer:v1 installer/   (or podman build)
+#   docker build -t ipshosting/installer:dev installer/   (or podman build)
 FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 RUN export DEBIAN_FRONTEND=noninteractive \

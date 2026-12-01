@@ -511,7 +511,8 @@ Rules:
   mirrors) or from `AllowedImagePrefixes` (pelican-eggs, ptero-eggs and parkervcp yolks, itzg, the docker library).
 - Every image of a definition is pinned by tag and digest: `name:tag@sha256:…`. This includes own images.
 - A new image build therefore reaches game servers only through a new definition revision and its canary rollout.
-- Own images have CalVer build tags (`YYYY.MM.DD[.N]`) and the moving major tag `vN`.
+- Own images have CalVer build tags (`YYYY.MM.DD[.N]`). The images of the legacy implementation (`ipshosting/game-*`)
+  still have the moving major tag `vN`.
 - Renovate keeps tags and digests current.
 - The installer image of the install stages (`DefaultInstallerImage`, §8) is a constant of this module. It reaches
   the game hosts with an ipsd release.
