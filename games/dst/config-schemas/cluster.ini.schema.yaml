@@ -1,0 +1,209 @@
+# Keys of the Don't Starve Together cluster.ini (Klei "Dedicated Server Settings Guide"). Defaults are those of
+# the game.
+apiVersion: 1
+path: DoNotStarveTogether/config/server/cluster.ini
+format: ini
+name: cluster.ini
+description:
+  de: Die cluster.ini gilt für die Oberwelt und die Höhlen. Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The cluster.ini applies to the surface world and the caves. Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: NETWORK.cluster_name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+      - key: NETWORK.cluster_description
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers, die im Server Browser in den Details angezeigt wird.
+          en: The description of your server that is shown in the server details in the server browser.
+        type: STRING
+        default: ''
+      - key: NETWORK.cluster_password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: NETWORK.cluster_intention
+        name: { de: Spielstil, en: Server playstyle }
+        description:
+          de: Der Spielstil deines Servers, wie er im Server Browser angezeigt wird.
+          en: The playstyle of your server as shown in the server browser.
+        type: STRINGENUM
+        values:
+          - value: cooperative
+            label: { de: Kooperativ, en: Cooperative }
+          - value: social
+            label: { de: Gesellig, en: Social }
+          - value: competitive
+            label: { de: Wettkampf, en: Competitive }
+          - value: madness
+            label: { de: Wahnsinn, en: Madness }
+  - name: { de: Spiel, en: Gameplay }
+    fields:
+      - key: GAMEPLAY.game_mode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus deines Servers.
+          en: The game mode of your server.
+        type: STRINGENUM
+        default: survival
+        values:
+          - value: survival
+            label: { de: Überleben, en: Survival }
+          - value: endless
+            label: { de: Endlos, en: Endless }
+          - value: wilderness
+            label: { de: Wildnis, en: Wilderness }
+      - key: GAMEPLAY.max_players
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true }
+      - key: GAMEPLAY.pvp
+        name: PvP
+        description:
+          de: Ob sich Spieler gegenseitig Schaden zufügen können.
+          en: Whether players can damage each other.
+        type: BOOLEAN
+        default: 'false'
+      - key: GAMEPLAY.pause_when_empty
+        name: { de: Pause ohne Spieler, en: Pause when empty }
+        description:
+          de: Ob der Server pausiert, wenn kein Spieler verbunden ist.
+          en: Whether the server pauses when no players are connected.
+        type: BOOLEAN
+        default: 'false'
+      - key: GAMEPLAY.vote_enabled
+        name: { de: Abstimmungen, en: Voting }
+        description:
+          de: Ob Spieler Abstimmungen starten können, z. B. um einen Spieler vom Server zu werfen.
+          en: Whether players can start votes, e.g. to kick a player from the server.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Zugang, en: Access }
+    fields:
+      - key: NETWORK.whitelist_slots
+        name: { de: Reservierte Plätze, en: Whitelist slots }
+        description:
+          de: Wie viele Spielerplätze für Spieler auf der Whitelist reserviert sind. Trage die Klei-Benutzer-IDs der Spieler in die Datei whitelist.txt neben der cluster.ini ein.
+          en: How many player slots are reserved for whitelisted players. Add the Klei user IDs of the players to the file whitelist.txt next to the cluster.ini.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: STEAM.steam_group_id
+        name: { de: Steam-Gruppen-ID, en: Steam group ID }
+        description:
+          de: Die ID der Steam-Gruppe, die für die beiden folgenden Optionen verwendet wird.
+          en: The ID of the Steam group that is used for the two following options.
+        type: STRING
+        default: '0'
+        validation: { pattern: '[0-9]+' }
+      - key: STEAM.steam_group_only
+        name: { de: Nur Mitglieder der Steam-Gruppe, en: Steam group members only }
+        description:
+          de: Ob nur Mitglieder der Steam-Gruppe dem Server beitreten können.
+          en: Whether only members of the Steam group can join the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: STEAM.steam_group_admins
+        name: { de: Admins der Steam-Gruppe als Server-Admins, en: Steam group admins as server admins }
+        description:
+          de: Ob die Admins der Steam-Gruppe auch auf dem Server Admin-Rechte haben.
+          en: Whether the admins of the Steam group also have admin status on the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: NETWORK.lan_only_cluster
+        name: { de: Nur lokales Netzwerk, en: LAN only }
+        description:
+          de: Ob der Server nur Verbindungen aus dem lokalen Netzwerk annimmt. Bei einem gemieteten Server kann dann niemand beitreten.
+          en: Whether the server only accepts connections from the local network. Nobody can join a hosted server then.
+        type: BOOLEAN
+        default: 'false'
+      - key: NETWORK.offline_cluster
+        name: { de: Offline-Server, en: Offline cluster }
+        description:
+          de: Ob der Server offline läuft. Er wird dann nicht öffentlich gelistet, nur Spieler im lokalen Netzwerk können beitreten und Steam-Funktionen stehen nicht zur Verfügung.
+          en: Whether the server runs offline. It is not listed publicly then, only players on the local network can join and Steam features do not work.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Speichern und Konsole, en: Saving and console }
+    fields:
+      - key: NETWORK.autosaver_enabled
+        name: { de: Automatisch speichern, en: Autosave }
+        description:
+          de: Ob der Server am Ende jedes Tages im Spiel automatisch speichert. Beim Herunterfahren wird immer gespeichert.
+          en: Whether the server saves automatically at the end of each in-game day. It always saves on shutdown.
+        type: BOOLEAN
+        default: 'true'
+      - key: MISC.max_snapshots
+        name: { de: Max. Snapshots, en: Max snapshots }
+        description:
+          de: Wie viele Snapshots höchstens aufbewahrt werden. Bei jedem Speichern entsteht ein Snapshot, zu dem du den Server zurücksetzen kannst.
+          en: How many snapshots are kept at most. Every save creates a snapshot that you can roll the server back to.
+        type: NUMBER
+        default: '6'
+        validation: { integer: true }
+      - key: MISC.console_enabled
+        name: { de: Konsole, en: Console }
+        description:
+          de: Ob Lua-Befehle über die Konsole des Servers eingegeben werden können.
+          en: Whether Lua commands can be entered in the console of the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: NETWORK.tick_rate
+        name: { de: Tickrate, en: Tick rate }
+        description:
+          de: Wie oft pro Sekunde der Server Aktualisierungen an die Spieler sendet. Höhere Werte erzeugen mehr Datenverkehr. Es wird empfohlen, den Standardwert 15 beizubehalten.
+          en: How many times per second the server sends updates to the players. Higher values cause more network traffic. It is recommended to keep the default of 15.
+        type: NUMBER
+        default: '15'
+        validation: { integer: true }
+  - name: { de: Höhlen (Shards), en: Caves (shards) }
+    description:
+      de: Die Verbindung zwischen Oberwelt und Höhlen.
+      en: The connection between the surface world and the caves.
+    fields:
+      - key: SHARD.shard_enabled
+        name: { de: Höhlen, en: Caves }
+        description:
+          de: Ob der Server aus mehreren Welten (Oberwelt und Höhlen) besteht.
+          en: Whether the server consists of several worlds (surface world and caves).
+        type: BOOLEAN
+        default: 'false'
+      - key: SHARD.bind_ip
+        name: { de: Bind-Adresse, en: Bind address }
+        description:
+          de: Die Adresse, auf der die Oberwelt auf die Verbindung der Höhlen wartet.
+          en: The address on which the surface world listens for the connection of the caves.
+        type: STRING
+        default: 127.0.0.1
+      - key: SHARD.master_ip
+        name: { de: Adresse der Oberwelt, en: Master address }
+        description:
+          de: Die Adresse, über die sich die Höhlen mit der Oberwelt verbinden.
+          en: The address the caves use to connect to the surface world.
+        type: STRING
+      - key: SHARD.master_port
+        name: { de: Port der Oberwelt, en: Master port }
+        description:
+          de: Der UDP-Port, über den sich die Höhlen mit der Oberwelt verbinden.
+          en: The UDP port the caves use to connect to the surface world.
+        type: NUMBER
+        default: '10888'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: SHARD.cluster_key
+        name: { de: Shard-Schlüssel, en: Cluster key }
+        description:
+          de: Das Passwort, mit dem sich die Höhlen bei der Oberwelt anmelden.
+          en: The password the caves use to authenticate to the surface world.
+        type: HIDDENSTRING

@@ -1,0 +1,125 @@
+# Keys of the Hytale server config.json in the working directory of the server. Defaults are those of
+# the file the server creates on its first start and of the Hytale Server Manual (Update).
+apiVersion: 1
+path: config.json
+format: json
+name: config.json
+description:
+  de: Die Datei wird beim Start des Servers gelesen und vom Server selbst geschrieben. Bearbeite sie nur, während der Server gestoppt ist, sonst werden deine Änderungen überschrieben. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The file is read when the server starts and written by the server itself. Only edit it while the server is stopped, otherwise your changes are overwritten. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: ServerName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers.
+          en: The name of your server.
+        type: STRING
+        default: 'Hytale Server'
+      - key: MOTD
+        name: MOTD
+        description:
+          de: Die Nachricht des Tages deines Servers.
+          en: The message of the day of your server.
+        type: STRING
+        default: ''
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '100'
+        validation: { integer: true }
+      - key: MaxViewRadius
+        name: { de: Max. Sichtweite, en: Max view radius }
+        description:
+          de: Die maximale Sichtweite in Chunks. Die Sichtweite bestimmt maßgeblich den RAM-Verbrauch. Empfohlen werden höchstens 12 Chunks.
+          en: The maximum view distance in chunks. The view distance is the main driver for RAM usage. A maximum of 12 chunks is recommended.
+        type: NUMBER
+        default: '32'
+        validation: { integer: true }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: Defaults.World
+        name: { de: Standardwelt, en: Default world }
+        description:
+          de: Der Name der Welt, in der Spieler starten.
+          en: The name of the world players start in.
+        type: STRING
+        default: 'default'
+      - key: Defaults.GameMode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus, in dem Spieler starten, z. B. Adventure.
+          en: The game mode players start in, e.g. Adventure.
+        type: STRING
+        default: 'Adventure'
+  - name: { de: Updates, en: Updates }
+    fields:
+      - key: Update.Enabled
+        name: { de: Nach Updates suchen, en: Check for updates }
+        description:
+          de: Ob der Server selbst regelmäßig nach neuen Versionen sucht.
+          en: Whether the server itself checks for new versions regularly.
+        type: BOOLEAN
+        default: 'true'
+      - key: Update.CheckIntervalSeconds
+        name: { de: Prüfintervall, en: Check interval }
+        description:
+          de: In welchem Abstand in Sekunden der Server nach Updates sucht.
+          en: The interval in seconds between update checks.
+        type: NUMBER
+        default: '3600'
+        validation: { integer: true }
+      - key: Update.NotifyPlayersOnAvailable
+        name: { de: Spieler benachrichtigen, en: Notify players }
+        description:
+          de: Ob Spieler mit der passenden Berechtigung benachrichtigt werden, wenn ein Update verfügbar ist.
+          en: Whether players with the matching permission are notified when an update is available.
+        type: BOOLEAN
+        default: 'true'
+      - key: Update.RunBackupBeforeUpdate
+        name: { de: Backup vor Update, en: Backup before update }
+        description:
+          de: Ob vor dem Anwenden eines Updates ein vollständiges Backup erstellt wird. Dafür muss ein Backup-Verzeichnis eingerichtet sein.
+          en: Whether a full server backup runs before an update is applied. This needs a configured backup directory.
+        type: BOOLEAN
+        default: 'true'
+      - key: Update.BackupConfigBeforeUpdate
+        name: { de: Konfiguration vor Update sichern, en: Backup config before update }
+        description:
+          de: Ob config.json, permissions.json, bans.json und whitelist.json vor dem Anwenden eines Updates gesichert werden.
+          en: Whether config.json, permissions.json, bans.json and whitelist.json are backed up before an update is applied.
+        type: BOOLEAN
+        default: 'true'
+      - key: Update.AutoApplyMode
+        name: { de: Updates automatisch anwenden, en: Auto apply mode }
+        description:
+          de: Wann ein heruntergeladenes Update automatisch angewendet wird.
+          en: When a downloaded update is applied automatically.
+        type: STRINGENUM
+        default: 'Disabled'
+        values:
+          - value: 'Disabled'
+            label: { de: Nie, en: Never }
+          - value: 'WhenEmpty'
+            label: { de: Wenn kein Spieler online ist, en: When no players are online }
+          - value: 'Scheduled'
+            label: { de: 'Nach der Wartezeit, auch mit Spielern', en: 'After the delay, even with players online' }
+      - key: Update.AutoApplyDelayMinutes
+        name: { de: Wartezeit vor dem Anwenden, en: Auto apply delay }
+        description:
+          de: Wie viele Minuten der Server im Modus Scheduled wartet, bevor er ein Update anwendet.
+          en: How many minutes the server waits in Scheduled mode before applying an update.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 0 }

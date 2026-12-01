@@ -1,0 +1,233 @@
+# Keys of the Factorio data/server-settings.json. Defaults are the values of the
+# server-settings.example.json that ships with the headless server.
+apiVersion: 1
+path: data/server-settings.json
+format: json
+name: server-settings.json
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: name
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+      - key: description
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers in der Serverliste.
+          en: The description of your server in the server list.
+        type: STRING
+      - key: max_players
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können. Admins können auch einem vollen Server beitreten. 0 bedeutet unbegrenzt.
+          en: How many players can play on the server at the same time. Admins can join even a full server. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: ignore_player_limit_for_returning_players
+        name: { de: Spielerlimit für Rückkehrer ignorieren, en: Ignore player limit for returning players }
+        description:
+          de: Ob Spieler, die schon einmal auf dieser Karte gespielt haben, auch dann beitreten können, wenn das Spielerlimit erreicht ist.
+          en: Whether players who have already played on this map can join even when the player limit is reached.
+        type: BOOLEAN
+        default: 'false'
+      - key: game_password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: allow_commands
+        name: { de: Befehle erlauben, en: Allow commands }
+        description:
+          de: Wer Lua-Befehle wie /c in der Konsole ausführen darf.
+          en: Who may run Lua commands such as /c in the console.
+        type: STRINGENUM
+        default: 'admins-only'
+        values:
+          - value: 'true'
+            label: { de: Alle Spieler, en: All players }
+          - value: 'admins-only'
+            label: { de: Nur Admins, en: Admins only }
+          - value: 'false'
+            label: { de: Niemand, en: Nobody }
+  - name: { de: Serverliste, en: Server list }
+    fields:
+      - key: visibility.public
+        name: { de: Öffentlich, en: Public }
+        description:
+          de: Ob der Server in der öffentlichen Factorio Serverliste angezeigt wird. Dafür werden factorio.com Benutzername und Token benötigt.
+          en: Whether the server is shown in the public Factorio server list. This needs a factorio.com username and token.
+        type: BOOLEAN
+        default: 'true'
+      - key: visibility.lan
+        name: { de: Im LAN anzeigen, en: Show on LAN }
+        description:
+          de: Ob der Server im lokalen Netzwerk angekündigt wird.
+          en: Whether the server is announced on the local network.
+        type: BOOLEAN
+        default: 'true'
+      - key: username
+        name: { de: factorio.com Benutzername, en: factorio.com username }
+        description:
+          de: Der Benutzername deines factorio.com Accounts. Wird für öffentliche Server benötigt.
+          en: The username of your factorio.com account. Required for public servers.
+        type: STRING
+        default: ''
+      - key: token
+        name: { de: factorio.com Token, en: factorio.com token }
+        description:
+          de: Der Token deines factorio.com Accounts. Du findest ihn in deinem Profil auf factorio.com.
+          en: The token of your factorio.com account. You can find it in your profile on factorio.com.
+        type: HIDDENSTRING
+        default: ''
+      - key: password
+        name: { de: factorio.com Passwort, en: factorio.com password }
+        description:
+          de: Das Passwort deines factorio.com Accounts. Verwende stattdessen besser den Token und lasse dieses Feld leer.
+          en: The password of your factorio.com account. Better use the token instead and leave this field empty.
+        type: HIDDENSTRING
+        default: ''
+      - key: require_user_verification
+        name: { de: Spieler verifizieren, en: Verify users }
+        description:
+          de: Ob nur Spieler mit einem gültigen factorio.com Account dem Server beitreten können.
+          en: Whether only players with a valid factorio.com account can join the server.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Spielstand, en: Saving }
+    fields:
+      - key: autosave_interval
+        name: { de: Autosave-Intervall, en: Autosave interval }
+        description:
+          de: In welchem Abstand in Minuten der Server automatisch speichert.
+          en: The interval in minutes at which the server saves automatically.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 1 }
+      - key: autosave_slots
+        name: { de: Autosave-Slots, en: Autosave slots }
+        description:
+          de: Wie viele automatische Spielstände aufbewahrt werden. Der älteste wird jeweils überschrieben.
+          en: How many automatic saves are kept. The oldest one is overwritten each time.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 1 }
+      - key: autosave_only_on_server
+        name: { de: Autosave nur auf dem Server, en: Autosave only on server }
+        description:
+          de: Ob automatische Spielstände nur auf dem Server oder auch bei allen verbundenen Spielern gespeichert werden.
+          en: Whether autosaves are stored only on the server or also on all connected clients.
+        type: BOOLEAN
+        default: 'true'
+      - key: non_blocking_saving
+        name: { de: Speichern ohne Unterbrechung, en: Non-blocking saving }
+        description:
+          de: Experimentell. Der Server speichert im Hintergrund, ohne das Spiel anzuhalten. Aktiviere diese Option nur auf eigenes Risiko, da Spielstände verloren gehen können.
+          en: Experimental. The server saves in the background without pausing the game. Only turn this on at your own risk, as saves can be lost.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Spielablauf, en: Gameplay }
+    fields:
+      - key: auto_pause
+        name: { de: Pause ohne Spieler, en: Pause when empty }
+        description:
+          de: Ob das Spiel pausiert wird, solange kein Spieler auf dem Server ist.
+          en: Whether the game is paused while no player is on the server.
+        type: BOOLEAN
+        default: 'true'
+      - key: auto_pause_when_players_connect
+        name: { de: Pause beim Verbinden, en: Pause when players connect }
+        description:
+          de: Ob das Spiel pausiert wird, während sich ein Spieler mit dem Server verbindet.
+          en: Whether the game is paused while a player is connecting to the server.
+        type: BOOLEAN
+        default: 'false'
+      - key: only_admins_can_pause_the_game
+        name: { de: Nur Admins können pausieren, en: Only admins can pause }
+        description:
+          de: Ob nur Admins das Spiel pausieren können.
+          en: Whether only admins can pause the game.
+        type: BOOLEAN
+        default: 'true'
+      - key: afk_autokick_interval
+        name: { de: AFK-Kick, en: AFK kick }
+        description:
+          de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Kick.
+          en: After how many minutes of inactivity a player is kicked from the server. 0 disables the kick.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: max_upload_in_kilobytes_per_second
+        name: { de: Max. Upload, en: Max upload }
+        description:
+          de: Die maximale Upload-Geschwindigkeit in Kilobyte pro Sekunde, mit der die Karte an beitretende Spieler gesendet wird. 0 bedeutet unbegrenzt.
+          en: The maximum upload speed in kilobytes per second for sending the map to joining players. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: max_upload_slots
+        name: { de: Max. Upload-Slots, en: Max upload slots }
+        description:
+          de: Wie viele Spieler die Karte gleichzeitig herunterladen können. 0 bedeutet unbegrenzt.
+          en: How many players can download the map at the same time. 0 means unlimited.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 0 }
+      - key: minimum_latency_in_ticks
+        name: { de: Minimale Latenz, en: Minimum latency }
+        description:
+          de: Die minimale Latenz in Ticks. Ein Tick dauert bei normaler Spielgeschwindigkeit 16 ms. 0 bedeutet kein Minimum.
+          en: The minimum latency in ticks. One tick is 16 ms at normal game speed. 0 means no minimum.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: max_heartbeats_per_second
+        name: { de: Tickrate des Netzwerks, en: Network tick rate }
+        description:
+          de: Wie oft pro Sekunde der Server höchstens Spiel-Updates versendet, bevor er sie bündelt.
+          en: The maximum rate per second at which the server sends game updates before bundling them together.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 6, max: 240 }
+      - key: minimum_segment_size
+        name: { de: Minimale Segmentgröße, en: Minimum segment size }
+        description:
+          de: Lange Netzwerknachrichten werden in Segmente aufgeteilt. Dies ist die kleinste Segmentgröße, die bei vielen verbundenen Spielern verwendet wird. Änderungen können die Verbindung mancher Spieler verschlechtern.
+          en: Long network messages are split into segments. This is the smallest segment size, used when many players are connected. Changes can make the connection of some players less stable.
+        type: NUMBER
+        default: '25'
+        validation: { integer: true }
+      - key: minimum_segment_size_peer_count
+        name: { de: Spielerzahl für minimale Segmentgröße, en: Peer count for minimum segment size }
+        description:
+          de: Ab wie vielen verbundenen Spielern die minimale Segmentgröße verwendet wird.
+          en: The number of connected players from which the minimum segment size is used.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true }
+      - key: maximum_segment_size
+        name: { de: Maximale Segmentgröße, en: Maximum segment size }
+        description:
+          de: Die größte Segmentgröße, die bei wenigen verbundenen Spielern verwendet wird. Größere Segmente benötigen mehr Bandbreite.
+          en: The largest segment size, used when few players are connected. Larger segments need more bandwidth.
+        type: NUMBER
+        default: '100'
+        validation: { integer: true }
+      - key: maximum_segment_size_peer_count
+        name: { de: Spielerzahl für maximale Segmentgröße, en: Peer count for maximum segment size }
+        description:
+          de: Bis zu wie vielen verbundenen Spielern die maximale Segmentgröße verwendet wird.
+          en: The number of connected players up to which the maximum segment size is used.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true }

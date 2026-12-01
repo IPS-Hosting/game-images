@@ -1,0 +1,585 @@
+# Keys of the ARK: Survival Evolved GameUserSettings.ini of a dedicated server. Keys and defaults are
+# those of the official wiki (ark.wiki.gg, Server configuration).
+apiVersion: 1
+path: ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: GameUserSettings.ini
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Bearbeite die Datei nur, während der Server gestoppt ist, da er sie beim Beenden neu schreibt. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. Only edit the file while the server is stopped, because it rewrites the file on shutdown. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: SessionSettings.SessionName
+        managedBy: sessionName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+      - key: /Script/Engine.GameSession.MaxPlayers
+        managedBy: slots
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '70'
+        validation: { integer: true }
+      - key: ServerSettings.RCONEnabled
+        managedBy: rconEnabled
+        name: { de: RCON aktivieren, en: Enable RCON }
+        description:
+          de: Ob der Server Befehle über RCON annimmt.
+          en: Whether the server accepts commands over RCON.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.SpectatorPassword
+        name: { de: Zuschauer-Passwort, en: Spectator password }
+        description:
+          de: Das Passwort, mit dem Spieler ohne Adminrechte den Zuschauermodus nutzen können.
+          en: The password that lets players without admin rights use the spectator mode.
+        type: HIDDENSTRING
+        default: ''
+      - key: MessageOfTheDay.Message
+        name: { de: Nachricht des Tages, en: Message of the day }
+        description:
+          de: Die Nachricht, die Spielern beim Beitreten angezeigt wird. \n beginnt eine neue Zeile.
+          en: The message shown to players when they join. \n starts a new line.
+        type: STRING
+      - key: MessageOfTheDay.Duration
+        name: { de: Anzeigedauer der Nachricht, en: Message duration }
+        description:
+          de: Wie viele Sekunden die Nachricht des Tages angezeigt wird.
+          en: How many seconds the message of the day is displayed.
+        type: NUMBER
+        default: '20'
+        validation: { integer: true }
+      - key: ServerSettings.AutoSavePeriodMinutes
+        name: { de: Speicherintervall, en: Autosave interval }
+        description:
+          de: Alle wie viele Minuten der Server die Welt automatisch speichert.
+          en: Every how many minutes the server saves the world automatically.
+        type: NUMBER
+        default: '15.0'
+      - key: ServerSettings.AdminLogging
+        name: { de: Admin-Befehle protokollieren, en: Admin logging }
+        description:
+          de: Ob Admin-Befehle im Chat des Spiels protokolliert werden.
+          en: Whether admin commands are logged to the in-game chat.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Spielmodus, en: Game mode }
+    fields:
+      - key: ServerSettings.serverPVE
+        name: { de: PvE, en: PvE }
+        description:
+          de: Ob PvP abgeschaltet und der PvE-Modus aktiv ist.
+          en: Whether PvP is disabled and PvE mode is active.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.ServerHardcore
+        name: { de: Hardcore-Modus, en: Hardcore mode }
+        description:
+          de: Ob Spieler beim Tod ihren Charakter verlieren und wieder auf Level 1 beginnen.
+          en: Whether players lose their character on death and start again at level 1.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.DifficultyOffset
+        name: { de: Schwierigkeit, en: Difficulty offset }
+        description:
+          de: Die Schwierigkeitsstufe des Servers. Sie bestimmt das Level wilder Kreaturen und die Qualität der Beute.
+          en: The difficulty level of the server. It determines the level of wild creatures and the quality of loot.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.OverrideOfficialDifficulty
+        name: { de: Maximale Schwierigkeit, en: Override official difficulty }
+        description:
+          de: Überschreibt die Standard-Schwierigkeit der Karte. Mit 5.0 erreichen wilde Kreaturen bis zu Level 150. 0 verwendet den Standard der Karte.
+          en: Overrides the default difficulty of the map. With 5.0 wild creatures reach up to level 150. 0 uses the default of the map.
+        type: NUMBER
+        default: '0.0'
+      - key: ServerSettings.PreventOfflinePvP
+        name: { de: Offline-Raid-Schutz, en: Offline raid protection }
+        description:
+          de: Ob Gebäude und Kreaturen eines Stammes geschützt sind, solange alle Mitglieder offline sind.
+          en: Whether structures and creatures of a tribe are protected while all members are offline.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventOfflinePvPInterval
+        name: { de: Wartezeit des Offline-Raid-Schutzes, en: Offline raid protection delay }
+        description:
+          de: Wie viele Sekunden nach dem Ausloggen der Offline-Raid-Schutz aktiv wird.
+          en: How many seconds after logging out the offline raid protection becomes active.
+        type: NUMBER
+        default: '0.0'
+      - key: ServerSettings.PreventTribeAlliances
+        name: { de: Allianzen verbieten, en: Prevent tribe alliances }
+        description:
+          de: Ob Stämme keine Allianzen bilden können.
+          en: Whether tribes cannot form alliances.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventDiseases
+        name: { de: Krankheiten abschalten, en: Prevent diseases }
+        description:
+          de: Ob Krankheiten wie das Sumpffieber abgeschaltet sind.
+          en: Whether diseases such as Swamp Fever are disabled.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.NonPermanentDiseases
+        name: { de: Krankheiten nicht dauerhaft, en: Non-permanent diseases }
+        description:
+          de: Ob Spieler dauerhafte Krankheiten beim Respawn verlieren.
+          en: Whether players lose permanent diseases when they respawn.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Anzeige, en: Display and chat }
+    fields:
+      - key: ServerSettings.AllowThirdPersonPlayer
+        name: { de: Third-Person-Ansicht, en: Third person view }
+        description:
+          de: Ob Spieler die Third-Person-Ansicht verwenden können.
+          en: Whether players can use the third person view.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.ServerCrosshair
+        name: { de: Fadenkreuz, en: Crosshair }
+        description:
+          de: Ob das Fadenkreuz angezeigt wird.
+          en: Whether the crosshair is shown.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.ShowMapPlayerLocation
+        name: { de: Position auf der Karte, en: Show player location on map }
+        description:
+          de: Ob Spieler ihre eigene genaue Position auf der Karte sehen.
+          en: Whether players see their own precise position on the map.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.ShowFloatingDamageText
+        name: { de: Schadenszahlen, en: Floating damage text }
+        description:
+          de: Ob verursachter Schaden als aufsteigende Zahlen angezeigt wird.
+          en: Whether damage dealt is shown as floating numbers.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.AllowHitMarkers
+        name: { de: Treffermarker, en: Hit markers }
+        description:
+          de: Ob bei Treffern mit Fernkampfwaffen Treffermarker angezeigt werden.
+          en: Whether hit markers are shown for ranged attacks.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.DisableWeatherFog
+        name: { de: Nebel abschalten, en: Disable fog }
+        description:
+          de: Ob Nebel abgeschaltet ist.
+          en: Whether fog is disabled.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.globalVoiceChat
+        name: { de: Globaler Sprachchat, en: Global voice chat }
+        description:
+          de: Ob der Sprachchat auf der ganzen Karte zu hören ist.
+          en: Whether voice chat can be heard across the whole map.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.ProximityChat
+        name: { de: Chat nur in der Nähe, en: Proximity chat }
+        description:
+          de: Ob Chatnachrichten nur von Spielern in der Nähe gesehen werden.
+          en: Whether chat messages are only seen by nearby players.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.AlwaysNotifyPlayerLeft
+        name: { de: Verlassen melden, en: Notify when players leave }
+        description:
+          de: Ob alle Spieler benachrichtigt werden, wenn jemand den Server verlässt.
+          en: Whether all players are notified when someone leaves the server.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.DontAlwaysNotifyPlayerJoined
+        name: { de: Beitritte nicht melden, en: Do not notify when players join }
+        description:
+          de: Ob die Benachrichtigung abgeschaltet ist, wenn jemand dem Server beitritt.
+          en: Whether the notification is disabled when someone joins the server.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Raten, en: Rates }
+    fields:
+      - key: ServerSettings.XPMultiplier
+        name: { de: Erfahrung, en: XP multiplier }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler, Stämme und Kreaturen erhalten.
+          en: Multiplier for the XP that players, tribes and creatures receive.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.TamingSpeedMultiplier
+        name: { de: Zähmgeschwindigkeit, en: Taming speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit beim Zähmen. Ein höherer Wert zähmt schneller.
+          en: Multiplier for the taming speed. A higher value tames faster.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.HarvestAmountMultiplier
+        name: { de: Erntemenge, en: Harvest amount }
+        description:
+          de: Multiplikator für den Ertrag beim Ernten und Abbauen.
+          en: Multiplier for the yield from all harvesting activities.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.HarvestHealthMultiplier
+        name: { de: Haltbarkeit von Ressourcen, en: Harvest health }
+        description:
+          de: Multiplikator für die Lebenspunkte von Bäumen, Steinen und anderen abbaubaren Objekten. Ein höherer Wert erlaubt mehr Schläge pro Objekt.
+          en: Multiplier for the health of trees, rocks and other harvestable objects. A higher value allows more hits per object.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ResourcesRespawnPeriodMultiplier
+        name: { de: Nachwachsen von Ressourcen, en: Resources respawn period }
+        description:
+          de: Multiplikator für die Zeit, bis Ressourcen nachwachsen. Ein niedrigerer Wert lässt sie schneller nachwachsen.
+          en: Multiplier for the time until resources respawn. A lower value makes them respawn faster.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ItemStackSizeMultiplier
+        name: { de: Stapelgröße, en: Item stack size }
+        description:
+          de: Multiplikator für die Standard-Stapelgröße von Gegenständen.
+          en: Multiplier for the default stack size of items.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DinoCountMultiplier
+        name: { de: Anzahl wilder Kreaturen, en: Dino count }
+        description:
+          de: Multiplikator für die Anzahl der wilden Kreaturen auf der Karte.
+          en: Multiplier for the number of wild creatures on the map.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DayCycleSpeedScale
+        name: { de: Geschwindigkeit des Tagesablaufs, en: Day cycle speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit des gesamten Tag-Nacht-Wechsels. Ein höherer Wert verkürzt Tag und Nacht.
+          en: Multiplier for the speed of the whole day and night cycle. A higher value shortens day and night.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DayTimeSpeedScale
+        name: { de: Geschwindigkeit am Tag, en: Day time speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit des Tages im Verhältnis zur Nacht. Ein höherer Wert verkürzt den Tag.
+          en: Multiplier for the speed of the day relative to the night. A higher value shortens the day.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.NightTimeSpeedScale
+        name: { de: Geschwindigkeit in der Nacht, en: Night time speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit der Nacht im Verhältnis zum Tag. Ein höherer Wert verkürzt die Nacht.
+          en: Multiplier for the speed of the night relative to the day. A higher value shortens the night.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: ServerSettings.PlayerDamageMultiplier
+        name: { de: Schaden von Spielern, en: Player damage }
+        description:
+          de: Multiplikator für den Schaden, den Spieler verursachen.
+          en: Multiplier for the damage players deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerResistanceMultiplier
+        name: { de: Erlittener Schaden von Spielern, en: Player resistance }
+        description:
+          de: Multiplikator für den Schaden, den Spieler erleiden. Ein höherer Wert bedeutet mehr Schaden pro Treffer.
+          en: Multiplier for the damage players take. A higher value means more damage per hit.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerCharacterFoodDrainMultiplier
+        name: { de: Hunger, en: Player food drain }
+        description:
+          de: Multiplikator für den Nahrungsverbrauch von Spielern.
+          en: Multiplier for the food consumption of players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerCharacterWaterDrainMultiplier
+        name: { de: Durst, en: Player water drain }
+        description:
+          de: Multiplikator für den Wasserverbrauch von Spielern.
+          en: Multiplier for the water consumption of players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerCharacterStaminaDrainMultiplier
+        name: { de: Ausdauerverbrauch, en: Player stamina drain }
+        description:
+          de: Multiplikator für den Ausdauerverbrauch von Spielern.
+          en: Multiplier for the stamina consumption of players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerCharacterHealthRecoveryMultiplier
+        name: { de: Lebensregeneration, en: Player health recovery }
+        description:
+          de: Multiplikator für die Lebensregeneration von Spielern.
+          en: Multiplier for the health recovery of players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PreventSpawnAnimations
+        name: { de: Aufwach-Animation überspringen, en: Prevent spawn animations }
+        description:
+          de: Ob Spieler beim Respawn ohne Aufwach-Animation erscheinen.
+          en: Whether players respawn without the wake-up animation.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Kreaturen, en: Creatures }
+    fields:
+      - key: ServerSettings.DinoDamageMultiplier
+        name: { de: Schaden wilder Kreaturen, en: Wild dino damage }
+        description:
+          de: Multiplikator für den Schaden, den wilde Kreaturen verursachen.
+          en: Multiplier for the damage wild creatures deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DinoResistanceMultiplier
+        name: { de: Erlittener Schaden wilder Kreaturen, en: Wild dino resistance }
+        description:
+          de: Multiplikator für den Schaden, den wilde Kreaturen erleiden. Ein höherer Wert bedeutet mehr Schaden pro Treffer.
+          en: Multiplier for the damage wild creatures take. A higher value means more damage per hit.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.TamedDinoDamageMultiplier
+        name: { de: Schaden gezähmter Kreaturen, en: Tamed dino damage }
+        description:
+          de: Multiplikator für den Schaden, den gezähmte Kreaturen verursachen.
+          en: Multiplier for the damage tamed creatures deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.TamedDinoResistanceMultiplier
+        name: { de: Erlittener Schaden gezähmter Kreaturen, en: Tamed dino resistance }
+        description:
+          de: Multiplikator für den Schaden, den gezähmte Kreaturen erleiden. Ein höherer Wert bedeutet mehr Schaden pro Treffer.
+          en: Multiplier for the damage tamed creatures take. A higher value means more damage per hit.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DinoCharacterFoodDrainMultiplier
+        name: { de: Hunger von Kreaturen, en: Dino food drain }
+        description:
+          de: Multiplikator für den Nahrungsverbrauch von Kreaturen.
+          en: Multiplier for the food consumption of creatures.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DinoCharacterStaminaDrainMultiplier
+        name: { de: Ausdauerverbrauch von Kreaturen, en: Dino stamina drain }
+        description:
+          de: Multiplikator für den Ausdauerverbrauch von Kreaturen.
+          en: Multiplier for the stamina consumption of creatures.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DinoCharacterHealthRecoveryMultiplier
+        name: { de: Lebensregeneration von Kreaturen, en: Dino health recovery }
+        description:
+          de: Multiplikator für die Lebensregeneration von Kreaturen.
+          en: Multiplier for the health recovery of creatures.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.MaxTamedDinos
+        name: { de: Maximal gezähmte Kreaturen, en: Max tamed dinos }
+        description:
+          de: Wie viele gezähmte Kreaturen es auf dem gesamten Server höchstens geben kann.
+          en: The maximum number of tamed creatures on the whole server.
+        type: NUMBER
+        default: '5000.0'
+      - key: ServerSettings.MaxPersonalTamedDinos
+        name: { de: Gezähmte Kreaturen pro Stamm, en: Max tamed dinos per tribe }
+        description:
+          de: Wie viele gezähmte Kreaturen ein Stamm höchstens haben kann. 0 schaltet die Begrenzung ab.
+          en: The maximum number of tamed creatures per tribe. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: ServerSettings.AllowAnyoneBabyImprintCuddle
+        name: { de: Jeder darf Babys prägen, en: Anyone can imprint babies }
+        description:
+          de: Ob sich jeder um Babys kümmern kann, nicht nur der Spieler, der sie geprägt hat.
+          en: Whether anyone can take care of baby creatures, not only the player who imprinted them.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.DisableImprintDinoBuff
+        name: { de: Prägungsbonus abschalten, en: Disable imprint buff }
+        description:
+          de: Ob der Bonus auf die Werte einer Kreatur abgeschaltet ist, den der prägende Spieler beim Reiten erhält.
+          en: Whether the stat bonus is disabled that the imprinting player gets when riding a creature.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.AllowFlyingStaminaRecovery
+        name: { de: Ausdauer-Regeneration im Flug, en: Flying stamina recovery }
+        description:
+          de: Ob Flugkreaturen Ausdauer regenerieren, während ein Spieler auf ihnen sitzt.
+          en: Whether flyers recover stamina while a player is riding them.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.AllowRaidDinoFeeding
+        name: { de: Titanosaurier füttern, en: Allow raid dino feeding }
+        description:
+          de: Ob Titanosaurier gefüttert und damit dauerhaft gehalten werden können.
+          en: Whether Titanosaurs can be fed and thereby kept permanently.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventMateBoost
+        name: { de: Paarungsbonus abschalten, en: Prevent mate boost }
+        description:
+          de: Ob der Paarungsbonus von Kreaturen abgeschaltet ist.
+          en: Whether the mate boost of creatures is disabled.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.DisableDinoDecayPvE
+        name: { de: Kreaturen-Verfall im PvE abschalten, en: Disable dino decay in PvE }
+        description:
+          de: Ob gezähmte Kreaturen im PvE nicht nach längerer Abwesenheit des Besitzers beanspruchbar werden.
+          en: Whether tamed creatures in PvE do not become claimable after the owner has been away for a longer time.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PvEDinoDecayPeriodMultiplier
+        name: { de: Verfallszeit von Kreaturen im PvE, en: PvE dino decay period }
+        description:
+          de: Multiplikator für die Zeit, nach der gezähmte Kreaturen im PvE beanspruchbar werden.
+          en: Multiplier for the time after which tamed creatures in PvE become claimable.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Gebäude, en: Structures }
+    fields:
+      - key: ServerSettings.StructureDamageMultiplier
+        name: { de: Schaden von Gebäuden, en: Structure damage }
+        description:
+          de: Multiplikator für den Schaden, den Gebäude wie Stachelwände verursachen.
+          en: Multiplier for the damage structures such as spike walls deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.StructureResistanceMultiplier
+        name: { de: Erlittener Schaden von Gebäuden, en: Structure resistance }
+        description:
+          de: Multiplikator für den Schaden, den Gebäude erleiden. Ein höherer Wert bedeutet mehr Schaden pro Treffer.
+          en: Multiplier for the damage structures take. A higher value means more damage per hit.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.TheMaxStructuresInRange
+        name: { de: Maximale Gebäude im Umkreis, en: Max structures in range }
+        description:
+          de: Wie viele Gebäudeteile innerhalb eines festen Umkreises höchstens gebaut werden können.
+          en: The maximum number of structures that can be built within a fixed range.
+        type: NUMBER
+        default: '10500'
+        validation: { integer: true }
+      - key: ServerSettings.PerPlatformMaxStructuresMultiplier
+        name: { de: Gebäude auf Plattformen, en: Structures per platform }
+        description:
+          de: Multiplikator für die Anzahl der Gebäudeteile, die auf Plattformsätteln und Flößen platziert werden können.
+          en: Multiplier for the number of structures that can be placed on platform saddles and rafts.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.AllowCaveBuildingPvE
+        name: { de: Bauen in Höhlen (PvE), en: Cave building (PvE) }
+        description:
+          de: Ob im PvE in Höhlen gebaut werden kann.
+          en: Whether building in caves is allowed in PvE.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.AllowCaveBuildingPvP
+        name: { de: Bauen in Höhlen (PvP), en: Cave building (PvP) }
+        description:
+          de: Ob im PvP in Höhlen gebaut werden kann.
+          en: Whether building in caves is allowed in PvP.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.AlwaysAllowStructurePickup
+        name: { de: Gebäude immer aufhebbar, en: Always allow structure pickup }
+        description:
+          de: Ob Gebäudeteile jederzeit wieder aufgehoben werden können, nicht nur kurz nach dem Platzieren.
+          en: Whether structures can be picked up at any time, not only shortly after placing them.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.StructurePickupTimeAfterPlacement
+        name: { de: Aufhebzeit nach dem Platzieren, en: Structure pickup time after placement }
+        description:
+          de: Wie viele Sekunden nach dem Platzieren ein Gebäudeteil wieder aufgehoben werden kann.
+          en: How many seconds after placement a structure can be picked up again.
+        type: NUMBER
+        default: '30.0'
+      - key: ServerSettings.StructurePickupHoldDuration
+        name: { de: Haltedauer zum Aufheben, en: Structure pickup hold duration }
+        description:
+          de: Wie viele Sekunden die Taste zum Aufheben gehalten werden muss. 0 hebt sofort auf.
+          en: How many seconds the pickup key must be held. 0 picks up instantly.
+        type: NUMBER
+        default: '0.5'
+      - key: ServerSettings.AllowIntegratedSPlusStructures
+        name: { de: S+-Gebäude, en: Integrated S+ structures }
+        description:
+          de: Ob die ins Spiel integrierten Gebäude aus Structures Plus verfügbar sind.
+          en: Whether the integrated Structures Plus structures are available.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.DisableStructureDecayPvE
+        name: { de: Gebäudeverfall im PvE abschalten, en: Disable structure decay in PvE }
+        description:
+          de: Ob Gebäude im PvE nicht mit der Zeit verfallen.
+          en: Whether structures in PvE do not decay over time.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PvEStructureDecayPeriodMultiplier
+        name: { de: Verfallszeit von Gebäuden im PvE, en: PvE structure decay period }
+        description:
+          de: Multiplikator für die Zeit, nach der Gebäude im PvE verfallen.
+          en: Multiplier for the time after which structures in PvE decay.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Transfers, en: Transfers }
+    fields:
+      - key: ServerSettings.noTributeDownloads
+        name: { de: Downloads verbieten, en: No tribute downloads }
+        description:
+          de: Ob keine Charaktere, Gegenstände und Kreaturen von anderen Servern heruntergeladen werden können.
+          en: Whether no characters, items and creatures can be downloaded from other servers.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventDownloadSurvivors
+        name: { de: Download von Charakteren verbieten, en: Prevent survivor downloads }
+        description:
+          de: Ob keine Charaktere von anderen Servern heruntergeladen werden können.
+          en: Whether no characters can be downloaded from other servers.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventDownloadItems
+        name: { de: Download von Gegenständen verbieten, en: Prevent item downloads }
+        description:
+          de: Ob keine Gegenstände von anderen Servern heruntergeladen werden können.
+          en: Whether no items can be downloaded from other servers.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventDownloadDinos
+        name: { de: Download von Kreaturen verbieten, en: Prevent dino downloads }
+        description:
+          de: Ob keine Kreaturen von anderen Servern heruntergeladen werden können.
+          en: Whether no creatures can be downloaded from other servers.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventUploadSurvivors
+        name: { de: Upload von Charakteren verbieten, en: Prevent survivor uploads }
+        description:
+          de: Ob keine Charaktere hochgeladen werden können.
+          en: Whether no characters can be uploaded.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventUploadItems
+        name: { de: Upload von Gegenständen verbieten, en: Prevent item uploads }
+        description:
+          de: Ob keine Gegenstände hochgeladen werden können.
+          en: Whether no items can be uploaded.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.PreventUploadDinos
+        name: { de: Upload von Kreaturen verbieten, en: Prevent dino uploads }
+        description:
+          de: Ob keine Kreaturen hochgeladen werden können.
+          en: Whether no creatures can be uploaded.
+        type: BOOLEAN
+        default: 'False'

@@ -1,0 +1,373 @@
+# Keys of the serverconfig.txt of tModLoader, which reads the config file of the Terraria server
+# (terraria.wiki.gg/wiki/Server). Defaults are those of the Terraria server.
+apiVersion: 1
+path: serverconfig.txt
+format: kv
+booleans: { 'true': '1', 'false': '0' }
+name: serverconfig.txt
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: maxplayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können (1 bis 255).
+          en: How many players can play on the server at the same time (1 to 255).
+        type: NUMBER
+        default: '16'
+        validation: { integer: true, min: 1, max: 255 }
+      - key: password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: motd
+        name: { de: Begrüßungsnachricht, en: Message of the day }
+        description:
+          de: Die Nachricht, die Spielern beim Beitritt auf den Server angezeigt wird.
+          en: The message shown to players when they join the server.
+        type: STRING
+        default: ''
+      - key: language
+        name: { de: Sprache, en: Language }
+        description:
+          de: Die Sprache der Servermeldungen.
+          en: The language of the server messages.
+        type: STRINGENUM
+        values:
+          - value: en-US
+            label: { de: Englisch, en: English }
+          - value: de-DE
+            label: { de: Deutsch, en: German }
+          - value: it-IT
+            label: { de: Italienisch, en: Italian }
+          - value: fr-FR
+            label: { de: Französisch, en: French }
+          - value: es-ES
+            label: { de: Spanisch, en: Spanish }
+          - value: ru-RU
+            label: { de: Russisch, en: Russian }
+          - value: zh-Hans
+            label: { de: Chinesisch, en: Chinese }
+          - value: pt-BR
+            label: { de: Portugiesisch, en: Portuguese }
+          - value: pl-PL
+            label: { de: Polnisch, en: Polish }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: world
+        name: { de: Weltdatei, en: World file }
+        description:
+          de: Der Pfad der Weltdatei, die beim Start geladen wird.
+          en: The path of the world file that is loaded at start.
+        type: STRING
+      - key: worldpath
+        name: { de: Weltordner, en: World folder }
+        description:
+          de: Der Ordner, in dem die Weltdateien gespeichert werden.
+          en: The folder in which the world files are stored.
+        type: STRING
+      - key: worldname
+        name: { de: Weltname, en: World name }
+        description:
+          de: Der Name der Welt, wenn beim Start eine neue Welt erzeugt wird.
+          en: The name of the world when a new world is created at start.
+        type: STRING
+      - key: autocreate
+        name: { de: Weltgröße, en: World size }
+        description:
+          de: Erzeugt beim Start eine neue Welt in dieser Größe, wenn die Weltdatei nicht existiert.
+          en: Creates a new world of this size at start if the world file does not exist.
+        type: STRINGENUM
+        values:
+          - value: '1'
+            label: { de: Klein, en: Small }
+          - value: '2'
+            label: { de: Mittel, en: Medium }
+          - value: '3'
+            label: { de: Groß, en: Large }
+      - key: difficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        description:
+          de: Die Schwierigkeit einer neu erzeugten Welt. Hat keine Auswirkung auf eine bestehende Welt.
+          en: The difficulty of a newly created world. Has no effect on an existing world.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Klassisch, en: Classic }
+          - value: '1'
+            label: { de: Experte, en: Expert }
+          - value: '2'
+            label: { de: Meister, en: Master }
+          - value: '3'
+            label: { de: Reise, en: Journey }
+      - key: seed
+        name: Seed
+        description:
+          de: Der Seed einer neu erzeugten Welt. Leerlassen für einen zufälligen Seed.
+          en: The seed of a newly created world. Leave empty for a random seed.
+        type: STRING
+        default: ''
+  - name: { de: Sicherheit, en: Security }
+    fields:
+      - key: secure
+        name: { de: Cheat-Schutz, en: Cheat protection }
+        description:
+          de: Ob der zusätzliche Cheat-Schutz des Servers aktiv ist.
+          en: Whether the additional cheat protection of the server is active.
+        type: BOOLEAN
+      - key: banlist
+        name: { de: Bannliste, en: Ban list }
+        description:
+          de: Der Pfad der Datei, in der gebannte Spieler gespeichert werden.
+          en: The path of the file in which banned players are stored.
+        type: STRING
+        default: banlist.txt
+  - name: { de: Netzwerk und Performance, en: Network and performance }
+    fields:
+      - key: port
+        name: Port
+        description:
+          de: Der Port, auf dem der Server erreichbar ist.
+          en: The port on which the server can be reached.
+        type: NUMBER
+        default: '7777'
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: upnp
+        name: UPnP
+        description:
+          de: Ob der Server den Port automatisch per UPnP am Router freigibt.
+          en: Whether the server forwards its port on the router automatically with UPnP.
+        type: BOOLEAN
+      - key: npcstream
+        name: { de: NPC-Stream, en: NPC stream }
+        description:
+          de: Verringert das Springen von Gegnern, erhöht aber den Datenverkehr. Je kleiner der Wert, desto weniger springen Gegner. 0 deaktiviert die Funktion.
+          en: Reduces enemy skipping but increases bandwidth usage. The lower the value, the less enemies skip. 0 turns it off.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: priority
+        name: { de: Prozesspriorität, en: Process priority }
+        description:
+          de: Die Priorität des Serverprozesses im Betriebssystem.
+          en: The priority of the server process in the operating system.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Echtzeit, en: Realtime }
+          - value: '1'
+            label: { de: Hoch, en: High }
+          - value: '2'
+            label: { de: Höher als normal, en: Above normal }
+          - value: '3'
+            label: Normal
+          - value: '4'
+            label: { de: Niedriger als normal, en: Below normal }
+          - value: '5'
+            label: { de: Leerlauf, en: Idle }
+  - name: { de: Reisemodus, en: Journey mode }
+    description:
+      de: Wer die Kräfte des Reisemodus verwenden darf. Nur für Welten im Reisemodus.
+      en: Who may use the Journey mode powers. Only for worlds in Journey mode.
+    fields:
+      - key: journeypermission_time_setfrozen
+        name: { de: 'Zeit anhalten', en: 'Freeze time' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_time_setdawn
+        name: { de: 'Zeit auf Morgengrauen setzen', en: 'Set time to dawn' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_time_setnoon
+        name: { de: 'Zeit auf Mittag setzen', en: 'Set time to noon' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_time_setdusk
+        name: { de: 'Zeit auf Abenddämmerung setzen', en: 'Set time to dusk' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_time_setmidnight
+        name: { de: 'Zeit auf Mitternacht setzen', en: 'Set time to midnight' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_time_setspeed
+        name: { de: 'Zeitgeschwindigkeit ändern', en: 'Change time speed' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_godmode
+        name: { de: 'Gottmodus', en: 'God mode' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_wind_setstrength
+        name: { de: 'Windstärke ändern', en: 'Change wind strength' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_wind_setfrozen
+        name: { de: 'Wind anhalten', en: 'Freeze wind' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_rain_setstrength
+        name: { de: 'Regenstärke ändern', en: 'Change rain strength' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_rain_setfrozen
+        name: { de: 'Regen anhalten', en: 'Freeze rain' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_increaseplacementrange
+        name: { de: 'Platzierungsreichweite erhöhen', en: 'Increase placement range' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_setdifficulty
+        name: { de: 'Schwierigkeit ändern', en: 'Change difficulty' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_biomespread_setfrozen
+        name: { de: 'Biom-Ausbreitung anhalten', en: 'Freeze biome spread' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }
+      - key: journeypermission_setspawnrate
+        name: { de: 'Spawnrate von Gegnern ändern', en: 'Change enemy spawn rate' }
+        description:
+          de: Wer diese Kraft des Reisemodus verwenden darf.
+          en: Who may use this Journey mode power.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Für alle gesperrt, en: Locked for everyone }
+          - value: '1'
+            label: { de: Nur der Host, en: Host only }
+          - value: '2'
+            label: { de: Alle Spieler, en: Everyone }

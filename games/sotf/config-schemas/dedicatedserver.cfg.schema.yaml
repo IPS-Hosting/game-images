@@ -1,0 +1,346 @@
+# Keys of the Sons of the Forest dedicatedserver.cfg (a JSON document). Defaults and allowed values are
+# those of the official dedicated server guide; it documents no defaults for CustomGameModeSettings.
+apiVersion: 1
+path: serverconfig/dedicatedserver.cfg
+format: json
+name: dedicatedserver.cfg
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: ServerName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
+          en: The name of your server as shown in the server list.
+        type: STRING
+        default: 'Sons Of The Forest Server (dedicated)'
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+        validation: { maxLength: 40 }
+      - key: MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        default: '8'
+        validation: { integer: true, min: 1, max: 8 }
+      - key: LanOnly
+        name: { de: Nur LAN, en: LAN only }
+        description:
+          de: Ob der Server nur im lokalen Netzwerk sichtbar ist.
+          en: Whether the server is only visible in the local network.
+        type: BOOLEAN
+        default: 'false'
+      - key: SkipNetworkAccessibilityTest
+        managedBy: skipNetworkTest
+        name: { de: Netzwerktest überspringen, en: Skip network test }
+        description:
+          de: Ob der Server beim Start die Prüfung überspringt, ob er von außen erreichbar ist.
+          en: Whether the server skips the check at startup whether it is reachable from outside.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Spielstand, en: Save }
+    fields:
+      - key: GameMode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus für neue Spielstände. Beim Laden eines vorhandenen Spielstands wird er ignoriert. Mit Custom gelten die Einstellungen unter CustomGameModeSettings.
+          en: The game mode for new saves. It is ignored when an existing save is loaded. With Custom the settings under CustomGameModeSettings apply.
+        type: STRINGENUM
+        default: 'Normal'
+        values:
+          - value: 'Normal'
+            label: Normal
+          - value: 'Hard'
+            label: { de: Schwer, en: Hard }
+          - value: 'HardSurvival'
+            label: Hard Survival
+          - value: 'Peaceful'
+            label: { de: Friedlich, en: Peaceful }
+          - value: 'Creative'
+            label: { de: Kreativ, en: Creative }
+          - value: 'Custom'
+            label: { de: Benutzerdefiniert, en: Custom }
+      - key: SaveMode
+        name: { de: Speichermodus, en: Save mode }
+        description:
+          de: Ob der Server den Spielstand im Speicherplatz fortsetzt oder bei jedem Start einen neuen beginnt.
+          en: Whether the server continues the save in the save slot or begins a new one on every start.
+        type: STRINGENUM
+        default: 'Continue'
+        values:
+          - value: 'Continue'
+            label: { de: Fortsetzen, en: Continue }
+          - value: 'New'
+            label: { de: Neu beginnen, en: Start over }
+      - key: SaveSlot
+        name: { de: Speicherplatz, en: Save slot }
+        description:
+          de: Die Nummer des Spielstands, den der Server lädt.
+          en: The number of the save the server loads.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 1 }
+      - key: SaveInterval
+        name: { de: Speicherintervall, en: Save interval }
+        description:
+          de: Alle wie viele Sekunden der Server den Spielstand automatisch speichert.
+          en: Every how many seconds the server saves the game automatically.
+        type: NUMBER
+        default: '600'
+        validation: { integer: true }
+  - name: { de: Leistung und Logs, en: Performance and logs }
+    fields:
+      - key: IdleDayCycleSpeed
+        name: { de: Zeitablauf ohne Spieler, en: Day cycle speed when idle }
+        description:
+          de: Wie schnell die Zeit vergeht, solange kein Spieler verbunden ist, im Verhältnis zur normalen Geschwindigkeit. 0 hält die Zeit an.
+          en: How fast time passes while no player is connected, relative to the normal speed. 0 stops time.
+        type: NUMBER
+        default: '0.0'
+        validation: { min: 0, max: 1 }
+      - key: IdleTargetFramerate
+        name: { de: Framerate ohne Spieler, en: Target framerate when idle }
+        description:
+          de: Die Framerate, die der Server anstrebt, solange kein Spieler verbunden ist.
+          en: The framerate the server aims for while no player is connected.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 1 }
+      - key: ActiveTargetFramerate
+        name: { de: Framerate mit Spielern, en: Target framerate when active }
+        description:
+          de: Die Framerate, die der Server anstrebt, sobald Spieler verbunden sind.
+          en: The framerate the server aims for while players are connected.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 10 }
+      - key: TimestampLogEntries
+        name: { de: Zeitstempel in Logs, en: Timestamp log entries }
+        description:
+          de: Ob jeder Logeintrag einen Zeitstempel erhält.
+          en: Whether every log entry gets a timestamp.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Spieleinstellungen, en: Game settings }
+    description:
+      de: Diese Einstellungen gelten in jedem Spielmodus.
+      en: These settings apply in every game mode.
+    fields:
+      - key: GameSettings.Gameplay\.TreeRegrowth
+        name: { de: Bäume wachsen nach, en: Tree regrowth }
+        description:
+          de: Ob gefällte Bäume nachwachsen, wenn Spieler schlafen.
+          en: Whether felled trees grow back when players sleep.
+        type: BOOLEAN
+      - key: GameSettings.Structure\.Damage
+        name: { de: Gebäudeschaden, en: Structure damage }
+        description:
+          de: Ob Gebäude beschädigt werden können.
+          en: Whether buildings can be damaged.
+        type: BOOLEAN
+  - name: { de: Benutzerdefinierter Spielmodus, en: Custom game mode }
+    description:
+      de: Diese Einstellungen gelten nur für neue Spielstände im Spielmodus Custom.
+      en: These settings only apply to new saves in the game mode Custom.
+    fields:
+      - key: CustomGameModeSettings.GameSetting\.Multiplayer\.Cheats
+        name: Cheats
+        description:
+          de: Ob Cheats auf dem Server erlaubt sind.
+          en: Whether cheats are allowed on the server.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemySpawn
+        name: { de: Gegner, en: Enemies }
+        description:
+          de: Ob Gegner in der Welt erscheinen.
+          en: Whether enemies spawn in the world.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemyHealth
+        name: { de: Gegner-Lebenspunkte, en: Enemy health }
+        description:
+          de: Wie viele Lebenspunkte Gegner haben.
+          en: How much health enemies have.
+        type: STRINGENUM
+        values: &lowNormalHigh
+          - value: 'Low'
+            label: { de: Niedrig, en: Low }
+          - value: 'Normal'
+            label: Normal
+          - value: 'High'
+            label: { de: Hoch, en: High }
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemyDamage
+        name: { de: Gegner-Schaden, en: Enemy damage }
+        description:
+          de: Wie viel Schaden Gegner verursachen.
+          en: How much damage enemies deal.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemyArmour
+        name: { de: Gegner-Rüstung, en: Enemy armour }
+        description:
+          de: Wie stark die Rüstung der Gegner ist.
+          en: How strong the armour of enemies is.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemyAggression
+        name: { de: Gegner-Aggressivität, en: Enemy aggression }
+        description:
+          de: Wie aggressiv sich Gegner verhalten.
+          en: How aggressively enemies behave.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Vail\.EnemySearchParties
+        name: { de: Suchtrupps, en: Enemy search parties }
+        description:
+          de: Wie häufig Gegner Suchtrupps losschicken.
+          en: How often enemies send out search parties.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Vail\.AnimalSpawnRate
+        name: { de: Tiere, en: Animal spawn rate }
+        description:
+          de: Wie viele Tiere in der Welt erscheinen.
+          en: How many animals spawn in the world.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Environment\.StartingSeason
+        name: { de: Jahreszeit zu Beginn, en: Starting season }
+        description:
+          de: Die Jahreszeit, in der ein neuer Spielstand beginnt.
+          en: The season in which a new save starts.
+        type: STRINGENUM
+        values:
+          - value: 'Spring'
+            label: { de: Frühling, en: Spring }
+          - value: 'Summer'
+            label: { de: Sommer, en: Summer }
+          - value: 'Autumn'
+            label: { de: Herbst, en: Autumn }
+          - value: 'Winter'
+            label: Winter
+      - key: CustomGameModeSettings.GameSetting\.Environment\.SeasonLength
+        name: { de: Länge der Jahreszeiten, en: Season length }
+        description:
+          de: Wie lange eine Jahreszeit dauert.
+          en: How long a season lasts.
+        type: STRINGENUM
+        values: &length
+          - value: 'Short'
+            label: { de: Kurz, en: Short }
+          - value: 'Default'
+            label: { de: Standard, en: Default }
+          - value: 'Long'
+            label: { de: Lang, en: Long }
+          - value: 'Realistic'
+            label: { de: Realistisch, en: Realistic }
+      - key: CustomGameModeSettings.GameSetting\.Environment\.DayLength
+        name: { de: Tageslänge, en: Day length }
+        description:
+          de: Wie lange ein Tag dauert.
+          en: How long a day lasts.
+        type: STRINGENUM
+        values: *length
+      - key: CustomGameModeSettings.GameSetting\.Environment\.PrecipitationFrequency
+        name: { de: Niederschlag, en: Precipitation frequency }
+        description:
+          de: Wie häufig es regnet oder schneit.
+          en: How often it rains or snows.
+        type: STRINGENUM
+        values:
+          - value: 'Low'
+            label: { de: Niedrig, en: Low }
+          - value: 'Default'
+            label: { de: Standard, en: Default }
+          - value: 'High'
+            label: { de: Hoch, en: High }
+      - key: CustomGameModeSettings.GameSetting\.Survival\.ConsumableEffects
+        name: { de: Schaden durch Hunger und Durst, en: Consumable effects }
+        description:
+          de: Wie viel Schaden Spieler bei niedrigem Hunger- und Durstwert nehmen.
+          en: How much damage players take when hydration and fullness are low.
+        type: STRINGENUM
+        values:
+          - value: 'Normal'
+            label: Normal
+          - value: 'Hard'
+            label: { de: Schwer, en: Hard }
+      - key: CustomGameModeSettings.GameSetting\.Survival\.PlayerStatsDamage
+        name: { de: Schaden durch schlechte Nahrung, en: Player stats damage }
+        description:
+          de: Ob und wie stark schlechte oder verdorbene Nahrung und Getränke Spielern schaden.
+          en: Whether and how much bad or rotten food and drinks damage players.
+        type: STRINGENUM
+        values: &offNormalHard
+          - value: 'Off'
+            label: { de: Aus, en: 'Off' }
+          - value: 'Normal'
+            label: Normal
+          - value: 'Hard'
+            label: { de: Schwer, en: Hard }
+      - key: CustomGameModeSettings.GameSetting\.Survival\.ColdPenalties
+        name: { de: Auswirkungen von Kälte, en: Cold penalties }
+        description:
+          de: Wie stark Kälte die Regeneration von Leben und Ausdauer verlangsamt.
+          en: How much cold slows down the regeneration of health and stamina.
+        type: STRINGENUM
+        values: *offNormalHard
+      - key: CustomGameModeSettings.GameSetting\.Survival\.StatRegenerationPenalty
+        name: { de: Langsamere Regeneration, en: Stat regeneration penalty }
+        description:
+          de: Wie stark die Regeneration von Leben und Ausdauer verlangsamt wird.
+          en: How much the regeneration of health and stamina is slowed down.
+        type: STRINGENUM
+        values: *offNormalHard
+      - key: CustomGameModeSettings.GameSetting\.Survival\.ReducedFoodInContainers
+        name: { de: Weniger Nahrung in Behältern, en: Reduced food in containers }
+        description:
+          de: Ob in Behältern weniger Nahrung zu finden ist.
+          en: Whether containers hold less food.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Survival\.SingleUseContainers
+        name: { de: Behälter nur einmal plünderbar, en: Single use containers }
+        description:
+          de: Ob Behälter nur einmal geöffnet werden können.
+          en: Whether containers can only be opened once.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Survival\.BuildingResistance
+        name: { de: Widerstand von Gebäuden, en: Building resistance }
+        description:
+          de: Wie viel Schaden Gebäude aushalten.
+          en: How much damage buildings withstand.
+        type: STRINGENUM
+        values: *lowNormalHigh
+      - key: CustomGameModeSettings.GameSetting\.Survival\.CreativeMode
+        name: { de: Kreativmodus, en: Creative mode }
+        description:
+          de: Ob der Spielstand im Kreativmodus läuft.
+          en: Whether the save runs in creative mode.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Survival\.PlayersImmortalMode
+        name: { de: Unsterbliche Spieler, en: Immortal players }
+        description:
+          de: Ob Spieler nicht sterben können.
+          en: Whether players cannot die.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.FreeForm\.ForcePlaceFullLoad
+        name: { de: Volle Ladung platzieren, en: Force place full load }
+        description:
+          de: Ob getragenes Baumaterial (Steine, Stein- und Holzböden) mit einem Klick komplett platziert wird.
+          en: Whether carried building material (stones, stone and wood floors) is placed completely with one click.
+        type: BOOLEAN
+      - key: CustomGameModeSettings.GameSetting\.Construction\.NoCuttingsSpawn
+        name: { de: Keine Holzreste, en: No cuttings }
+        description:
+          de: Ob beim Zuschneiden keine Reststücke entstehen.
+          en: Whether cutting leaves no cuttings behind.
+        type: BOOLEAN

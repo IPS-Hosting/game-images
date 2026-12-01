@@ -1,0 +1,682 @@
+# Convars of the Team Fortress 2 server.cfg. Defaults are those of the game. Convars that the definition
+# passes on the command line from a setting (hostname, sv_password, rcon_password, sv_setsteamaccount)
+# are left out.
+apiVersion: 1
+path: tf/cfg/server.cfg
+format: cfg
+name: server.cfg
+description:
+  de: Die server.cfg wird bei jedem Kartenwechsel ausgeführt. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The server.cfg is executed on every map change. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: sv_tags
+        name: { de: Server-Tags, en: Server tags }
+        description:
+          de: Durch Kommas getrennte Tags, mit denen Spieler deinen Server im Server Browser finden können.
+          en: Comma-separated tags that help players find your server in the server browser.
+        type: STRING
+        default: ''
+      - key: sv_visiblemaxplayers
+        name: { de: Angezeigte max. Spieler, en: Visible max players }
+        description:
+          de: Überschreibt die maximale Spielerzahl, die im Server Browser angezeigt wird. -1 zeigt die tatsächliche Anzahl.
+          en: Overrides the maximum number of players shown in the server browser. -1 shows the real number.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true, min: -1 }
+      - key: sv_steamgroup
+        name: { de: Steam-Gruppe, en: Steam group }
+        description:
+          de: Die ID der Steam Gruppe, zu der dieser Server gehört. Du findest sie auf der Admin-Seite der Gruppe in der Steam Community.
+          en: The ID of the Steam group this server belongs to. You can find it on the admin page of the group in the Steam community.
+        type: STRING
+        default: ''
+      - key: sv_cheats
+        name: Cheats
+        description:
+          de: Ob Cheats aktiviert sein sollen.
+          en: Whether cheats are enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_pausable
+        name: { de: Pausieren erlauben, en: Allow pausing }
+        description:
+          de: Ob das Spiel auf dem Server pausiert werden kann.
+          en: Whether the game on the server can be paused.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_pure
+        name: { de: Reiner Server, en: Pure server }
+        description:
+          de: Ob Spieler eigene Spieldateien (z. B. Modelle und Sounds) verwenden dürfen.
+          en: Whether players may use their own game files (e.g. models and sounds).
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Eigene Dateien erlaubt, en: Custom files allowed }
+          - value: '1'
+            label: { de: Nur Dateien der Whitelist, en: Only files from the whitelist }
+          - value: '2'
+            label: { de: Nur Originaldateien, en: Only original files }
+      - key: sv_pure_kick_clients
+        name: { de: Bei abweichenden Dateien kicken, en: Kick on mismatching files }
+        description:
+          de: Ob Spieler mit abweichenden Dateien gekickt werden. Sonst erhalten sie nur eine Warnung.
+          en: Whether players with mismatching files are kicked. Otherwise they only get a warning.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_timeout
+        name: Timeout
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort die Verbindung zu einem Spieler getrennt wird.
+          en: After how many seconds without a response the connection to a player is dropped.
+        type: NUMBER
+        default: '65'
+        validation: { min: 0 }
+      - key: mapcyclefile
+        name: { de: Mapcycle-Datei, en: Map cycle file }
+        description:
+          de: Der Name der Textdatei im Ordner cfg, welche die Reihenfolge der Karten festlegt.
+          en: The name of the text file in the cfg folder that defines the order of the maps.
+        type: STRING
+        default: mapcycle.txt
+      - key: motdfile
+        name: { de: MOTD-Datei, en: MOTD file }
+        description:
+          de: Die Datei mit der Nachricht des Tages, die Spielern beim Beitritt angezeigt wird.
+          en: The file with the message of the day that is shown to players when they join.
+        type: STRING
+        default: motd.txt
+  - name: { de: Kommunikation, en: Communication }
+    fields:
+      - key: sv_voiceenable
+        name: { de: Voice-Chat, en: Voice chat }
+        description:
+          de: Ob Spieler den Voice-Chat verwenden können.
+          en: Whether players can use voice chat.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_alltalk
+        name: Alltalk
+        description:
+          de: Ob Spieler alle anderen Spieler hören, unabhängig vom Team.
+          en: Whether players hear all other players, regardless of team.
+        type: BOOLEAN
+        default: '0'
+      - key: tf_gravetalk
+        name: { de: Tote Spieler hören, en: Hear dead players }
+        description:
+          de: Ob lebende Spieler den Text- und Voice-Chat toter Spieler mitbekommen.
+          en: Whether living players hear dead players using text and voice chat.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Runden und Kartenwechsel, en: Rounds and map change }
+    fields:
+      - key: mp_timelimit
+        name: { de: Zeitlimit, en: Time limit }
+        description:
+          de: Die Spielzeit pro Karte in Minuten. 0 deaktiviert das Limit.
+          en: The game time per map in minutes. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: mp_winlimit
+        name: { de: Siegpunkte, en: Win limit }
+        description:
+          de: Bei wie vielen Punkten eines Teams die Karte gewechselt wird. 0 deaktiviert das Limit.
+          en: The score one team must reach before the map changes. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: mp_maxrounds
+        name: { de: Max. Runden, en: Max rounds }
+        description:
+          de: Nach wie vielen Runden die Karte gewechselt wird. 0 deaktiviert das Limit.
+          en: After how many rounds the map changes. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: mp_match_end_at_timelimit
+        name: { de: Bei Zeitlimit sofort beenden, en: End match at time limit }
+        description:
+          de: Ob das Match beim Erreichen des Zeitlimits sofort endet, statt das Ende der laufenden Runde abzuwarten.
+          en: Whether the match ends as soon as the time limit is reached instead of waiting for the end of the current round.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_bonusroundtime
+        name: { de: Zeit nach Rundensieg, en: Time after round win }
+        description:
+          de: Wie viele Sekunden nach einem Rundensieg die nächste Runde startet.
+          en: How many seconds after a round win the next round starts.
+        type: NUMBER
+        default: '15'
+        validation: { min: 5, max: 15 }
+      - key: mp_waitingforplayers_time
+        name: { de: Warten auf Spieler, en: Waiting for players }
+        description:
+          de: Wie viele Sekunden zu Beginn einer Karte auf weitere Spieler gewartet wird.
+          en: How many seconds the server waits for more players at the start of a map.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: mp_stalemate_enable
+        name: Sudden Death
+        description:
+          de: Ob bei einem Unentschieden eine Sudden-Death-Runde gespielt wird.
+          en: Whether a sudden death round is played when a round ends in a stalemate.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_stalemate_timelimit
+        name: { de: Zeitlimit Sudden Death, en: Sudden death time limit }
+        description:
+          de: Wie viele Sekunden eine Sudden-Death-Runde höchstens dauert.
+          en: The time limit of a sudden death round in seconds.
+        type: NUMBER
+        default: '240'
+        validation: { min: 0 }
+      - key: tf_flag_caps_per_round
+        name: { de: Eroberungen pro Runde, en: Captures per round }
+        description:
+          de: Wie viele Eroberungen auf CTF und PASS Time Karten eine Runde entscheiden. 0 deaktiviert das Limit.
+          en: The number of captures that decide a round on CTF and PASS Time maps. 0 disables the limit.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true, min: 0 }
+      - key: mp_disable_respawn_times
+        name: { de: Sofortiger Respawn, en: Instant respawn }
+        description:
+          de: Ob Spieler ohne Wartezeit wieder einsteigen.
+          en: Whether players respawn without waiting.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_respawnwavetime
+        name: { de: Zeit zwischen Respawn-Wellen, en: Time between respawn waves }
+        description:
+          de: Wie viele Sekunden zwischen zwei Respawn-Wellen liegen.
+          en: How many seconds lie between two respawn waves.
+        type: NUMBER
+        default: '10.0'
+        validation: { min: 0 }
+  - name: Teams
+    fields:
+      - key: mp_autoteambalance
+        name: { de: Teams automatisch ausgleichen, en: Auto team balance }
+        description:
+          de: Wie der Server unausgeglichene Teams ausgleicht.
+          en: How the server balances unbalanced teams.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Aus, en: 'Off' }
+          - value: '1'
+            label: { de: Spieler automatisch wechseln, en: Switch players automatically }
+          - value: '2'
+            label: { de: Nach Freiwilligen fragen, en: Ask for volunteers }
+      - key: mp_teams_unbalance_limit
+        name: { de: Max. Spielerunterschied, en: Max player difference }
+        description:
+          de: Ab wie vielen Spielern Unterschied die Teams als unausgeglichen gelten. 0 deaktiviert die Prüfung.
+          en: The player difference from which teams count as unbalanced. 0 disables the check.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0, max: 30 }
+      - key: mp_forceautoteam
+        name: { de: Teams automatisch zuweisen, en: Force auto team }
+        description:
+          de: Ob Spieler beim Beitritt automatisch einem Team zugewiesen werden.
+          en: Whether players are assigned to a team automatically when they join.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_scrambleteams_auto
+        name: { de: Teams automatisch mischen, en: Auto scramble teams }
+        description:
+          de: Ob der Server die Teams automatisch neu mischt, wenn ein Team deutlich führt.
+          en: Whether the server scrambles the teams automatically when one team leads clearly.
+        type: BOOLEAN
+        default: '1'
+      - key: mp_scrambleteams_auto_windifference
+        name: { de: Vorsprung für Mischen, en: Lead for scramble }
+        description:
+          de: Mit wie vielen Rundensiegen ein Team führen muss, damit die Teams automatisch gemischt werden.
+          en: The number of round wins a team must lead by to trigger an automatic scramble.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: mp_friendlyfire
+        name: Friendly Fire
+        description:
+          de: Ob Spieler ihre Teammitglieder verletzen können.
+          en: Whether players can injure members of their own team.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_allowspectators
+        name: { de: Zuschauer erlauben, en: Allow spectators }
+        description:
+          de: Ob Spieler dem Zuschauer-Team beitreten können.
+          en: Whether players can join the spectator team.
+        type: BOOLEAN
+        default: '1'
+      - key: mp_idlemaxtime
+        name: { de: Max. Inaktivität, en: Max idle time }
+        description:
+          de: Wie viele Minuten ein Spieler inaktiv sein darf.
+          en: How many minutes a player is allowed to be idle.
+        type: NUMBER
+        default: '3'
+        validation: { min: 0 }
+      - key: mp_idledealmethod
+        name: { de: Umgang mit inaktiven Spielern, en: Idle player handling }
+        description:
+          de: Was mit Spielern passiert, die zu lange inaktiv sind.
+          en: What happens to players who are idle for too long.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Nichts, en: Nothing }
+          - value: '1'
+            label: { de: 'Erst Zuschauer, dann Kick', en: 'Move to spectators, then kick' }
+          - value: '2'
+            label: { de: Sofort kicken, en: Kick immediately }
+      - key: mp_highlander
+        name: Highlander
+        description:
+          de: Ob jede Klasse pro Team nur einmal gespielt werden darf.
+          en: Whether each class may only be played once per team.
+        type: BOOLEAN
+        default: '0'
+      - key: tf_classlimit
+        name: { de: Klassenlimit, en: Class limit }
+        description:
+          de: Wie viele Spieler höchstens dieselbe Klasse spielen dürfen. 0 deaktiviert das Limit.
+          en: The maximum number of players that can play the same class. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+  - name: { de: Spiel, en: Game }
+    fields:
+      - key: tf_weapon_criticals
+        name: { de: Zufällige kritische Treffer, en: Random crits }
+        description:
+          de: Ob zufällige kritische Treffer aktiviert sind.
+          en: Whether random crits are enabled.
+        type: BOOLEAN
+        default: '1'
+      - key: tf_weapon_criticals_melee
+        name: { de: Kritische Treffer im Nahkampf, en: Melee crits }
+        description:
+          de: Ob Nahkampfwaffen zufällige kritische Treffer landen können.
+          en: Whether melee weapons can randomly crit.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Nie, en: Never }
+          - value: '1'
+            label: { de: 'Nur, wenn zufällige kritische Treffer aktiv sind', en: Only if random crits are enabled }
+          - value: '2'
+            label: { de: Immer, en: Always }
+      - key: tf_damage_disablespread
+        name: { de: Zufällige Schadensstreuung aus, en: Disable random damage spread }
+        description:
+          de: Ob die zufällige Streuung des Schadens deaktiviert ist.
+          en: Whether the random spread applied to all player damage is disabled.
+        type: BOOLEAN
+        default: '1'
+      - key: tf_use_fixed_weaponspreads
+        name: { de: Feste Waffenstreuung, en: Fixed weapon spreads }
+        description:
+          de: Ob Waffen mit mehreren Kugeln pro Schuss (z. B. Schrotflinten) ein festes Streumuster verwenden.
+          en: Whether weapons that fire several pellets per shot (e.g. shotguns) use a fixed spread pattern.
+        type: BOOLEAN
+        default: '0'
+      - key: tf_medieval
+        name: { de: Mittelalter-Modus, en: Medieval mode }
+        description:
+          de: Ob der Mittelalter-Modus aktiviert ist.
+          en: Whether medieval mode is enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: tf_forced_holiday
+        name: { de: Erzwungenes Event, en: Forced holiday }
+        description:
+          de: Aktiviert ein saisonales Event unabhängig vom Datum.
+          en: Enables a seasonal event regardless of the date.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Keines, en: None }
+          - value: '1'
+            label: { de: Geburtstag, en: Birthday }
+          - value: '2'
+            label: Halloween
+          - value: '3'
+            label: { de: Weihnachten, en: Christmas }
+      - key: tf_playergib
+        name: { de: Spieler zerfetzen, en: Player gibbing }
+        description:
+          de: Ob Spieler bei Explosionen in Einzelteile zerfallen.
+          en: Whether players are gibbed by explosions.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Nie, en: Never }
+          - value: '1'
+            label: Normal
+          - value: '2'
+            label: { de: Immer, en: Always }
+      - key: tf_avoidteammates_pushaway
+        name: { de: Teammitglieder wegschieben, en: Push teammates away }
+        description:
+          de: Ob sich Teammitglieder gegenseitig wegschieben, wenn sie an derselben Stelle stehen.
+          en: Whether teammates push each other away when they stand in the same place.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_gravity
+        name: { de: Schwerkraft, en: Gravity }
+        description:
+          de: Die Schwerkraft der Spielwelt.
+          en: The gravity of the game world.
+        type: NUMBER
+        default: '800'
+  - name: Bots
+    fields:
+      - key: tf_bot_quota
+        name: { de: Anzahl Bots, en: Number of bots }
+        description:
+          de: Wie viele Bots insgesamt im Spiel sind.
+          en: The total number of bots in the game.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: tf_bot_quota_mode
+        name: { de: Bot-Modus, en: Bot quota mode }
+        description:
+          de: Wie die Anzahl der Bots angewendet wird.
+          en: How the number of bots is applied.
+        type: STRINGENUM
+        default: normal
+        values:
+          - value: normal
+            label: { de: Feste Anzahl, en: Fixed number }
+          - value: fill
+            label: { de: Mit Bots auf diese Spielerzahl auffüllen, en: Fill up to this number of players }
+          - value: match
+            label: { de: Verhältnis zu Spielern, en: Ratio to players }
+      - key: tf_bot_difficulty
+        name: { de: Bot-Schwierigkeit, en: Bot difficulty }
+        description:
+          de: Wie gut die Bots spielen.
+          en: How skilled the bots are.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Einfach, en: Easy }
+          - value: '1'
+            label: Normal
+          - value: '2'
+            label: { de: Schwer, en: Hard }
+          - value: '3'
+            label: { de: Experte, en: Expert }
+      - key: tf_bot_join_after_player
+        name: { de: Bots warten auf Spieler, en: Bots wait for players }
+        description:
+          de: Ob Bots erst beitreten, wenn ein Spieler auf dem Server ist.
+          en: Whether bots only join once a player is on the server.
+        type: BOOLEAN
+        default: '1'
+      - key: tf_bot_auto_vacate
+        name: { de: Bots machen Platz, en: Bots make room }
+        description:
+          de: Ob Bots den Server automatisch verlassen, um Platz für Spieler zu machen.
+          en: Whether bots leave automatically to make room for players.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Abstimmungen, en: Votes }
+    fields:
+      - key: sv_allow_votes
+        name: { de: Abstimmungen erlauben, en: Allow votes }
+        description:
+          de: Ob Spieler Abstimmungen starten können.
+          en: Whether players can call votes.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_kick_allowed
+        name: { de: Kick-Abstimmungen, en: Kick votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, einen Spieler vom Server zu kicken.
+          en: Whether players can call votes to kick players from the server.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_vote_issue_changelevel_allowed
+        name: { de: Kartenwechsel-Abstimmungen, en: Change level votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, die Karte sofort zu wechseln.
+          en: Whether players can call votes to change the map.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_vote_issue_nextlevel_allowed
+        name: { de: Abstimmungen über nächste Karte, en: Next level votes }
+        description:
+          de: Ob Spieler über die nächste Karte abstimmen können.
+          en: Whether players can call votes to set the next map.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_restart_game_allowed
+        name: { de: Neustart-Abstimmungen, en: Restart votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, das Spiel neu zu starten.
+          en: Whether players can call votes to restart the game.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_vote_issue_scramble_teams_allowed
+        name: { de: Abstimmungen über Teams mischen, en: Scramble votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, die Teams neu zu mischen.
+          en: Whether players can call votes to scramble the teams.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_quorum_ratio
+        name: { de: Benötigte Zustimmung, en: Required ratio }
+        description:
+          de: Welcher Anteil der stimmberechtigten Spieler mindestens zustimmen muss, damit eine Abstimmung erfolgreich ist (0.1 bis 1).
+          en: The minimum ratio of eligible players needed to pass a vote (0.1 to 1).
+        type: NUMBER
+        default: '0.6'
+        validation: { min: 0.1, max: 1 }
+      - key: sv_vote_failure_timer
+        name: { de: Sperrzeit nach gescheiterter Abstimmung, en: Cooldown after failed vote }
+        description:
+          de: Wie viele Sekunden eine gescheiterte Abstimmung nicht erneut gestartet werden kann.
+          en: For how many seconds a failed vote cannot be called again.
+        type: NUMBER
+        default: '300'
+        validation: { min: 0 }
+      - key: sv_vote_creation_timer
+        name: { de: Wartezeit zwischen Abstimmungen, en: Time between votes }
+        description:
+          de: Wie viele Sekunden ein Spieler warten muss, bevor er eine weitere Abstimmung starten kann.
+          en: How many seconds a player must wait before calling another vote.
+        type: NUMBER
+        default: '150'
+        validation: { min: 0 }
+  - name: { de: Turniermodus, en: Tournament mode }
+    fields:
+      - key: mp_tournament
+        name: { de: Turniermodus, en: Tournament mode }
+        description:
+          de: Ob der Turniermodus aktiviert ist, in dem beide Teams ihre Bereitschaft bestätigen müssen.
+          en: Whether tournament mode is enabled, in which both teams have to confirm that they are ready.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_tournament_stopwatch
+        name: { de: Stoppuhr-Modus, en: Stopwatch mode }
+        description:
+          de: Ob im Turniermodus der Stoppuhr-Modus verwendet wird.
+          en: Whether stopwatch mode is used in tournament mode.
+        type: BOOLEAN
+        default: '1'
+  - name: Downloads
+    fields:
+      - key: sv_downloadurl
+        name: { de: FastDL-URL, en: FastDL URL }
+        description:
+          de: Die URL, von der Spieler fehlende Dateien herunterladen. Leerlassen, wenn FastDL nicht genutzt wird.
+          en: The URL that players download missing files from. Leave empty if FastDL is not used.
+        type: STRING
+        default: ''
+      - key: sv_allowdownload
+        name: { de: Downloads vom Server erlauben, en: Allow downloads from the server }
+        description:
+          de: Ob Spieler Dateien direkt vom Server herunterladen können.
+          en: Whether players can download files directly from the server.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_allowupload
+        name: { de: Uploads erlauben, en: Allow uploads }
+        description:
+          de: Ob Spieler eigene Inhalte (wie Sprays) auf den Server hochladen können.
+          en: Whether players can upload their own content (such as sprays) to the server.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: sv_minrate
+        name: { de: Min. Bandbreite, en: Min rate }
+        description:
+          de: Die minimale Bandbreite pro Spieler in Bytes pro Sekunde. 0 bedeutet unbegrenzt.
+          en: The minimum bandwidth per player in bytes per second. 0 means unlimited.
+        type: NUMBER
+        default: '3500'
+        validation: { integer: true, min: 0 }
+      - key: sv_maxrate
+        name: { de: Max. Bandbreite, en: Max rate }
+        description:
+          de: Die maximale Bandbreite pro Spieler in Bytes pro Sekunde. 0 bedeutet unbegrenzt.
+          en: The maximum bandwidth per player in bytes per second. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: sv_minupdaterate
+        name: { de: Min. Updaterate, en: Min update rate }
+        description:
+          de: Wie viele Updates pro Sekunde der Server mindestens an Spieler sendet.
+          en: The minimum number of updates per second that the server sends to players.
+        type: NUMBER
+        default: '10'
+        validation: { min: 0 }
+      - key: sv_maxupdaterate
+        name: { de: Max. Updaterate, en: Max update rate }
+        description:
+          de: Wie viele Updates pro Sekunde der Server höchstens an Spieler sendet.
+          en: The maximum number of updates per second that the server sends to players.
+        type: NUMBER
+        default: '66'
+        validation: { min: 0 }
+      - key: sv_mincmdrate
+        name: { de: Min. Cmdrate, en: Min command rate }
+        description:
+          de: Der kleinste Wert, den Spieler für cl_cmdrate verwenden können. 0 bedeutet unbegrenzt.
+          en: The lowest value players can use for cl_cmdrate. 0 means unlimited.
+        type: NUMBER
+        default: '10'
+        validation: { min: 0 }
+      - key: sv_maxcmdrate
+        name: { de: Max. Cmdrate, en: Max command rate }
+        description:
+          de: Der größte Wert, den Spieler für cl_cmdrate verwenden können. Gilt nur, wenn die Min. Cmdrate größer als 0 ist.
+          en: The highest value players can use for cl_cmdrate. Only applies if the min command rate is greater than 0.
+        type: NUMBER
+        default: '66'
+        validation: { min: 0 }
+  - name: SourceTV
+    fields:
+      - key: tv_enable
+        name: { de: SourceTV aktivieren, en: Enable SourceTV }
+        description:
+          de: Ob SourceTV auf dem Server aktiv ist. Die Änderung wird nach einem Kartenwechsel wirksam.
+          en: Whether SourceTV is active on the server. The change takes effect after a map change.
+        type: BOOLEAN
+        default: '0'
+      - key: tv_name
+        name: { de: SourceTV-Name, en: SourceTV name }
+        description:
+          de: Der Name, unter dem SourceTV auf dem Server erscheint.
+          en: The name under which SourceTV appears on the server.
+        type: STRING
+        default: SourceTV
+      - key: tv_delay
+        name: { de: Verzögerung, en: Delay }
+        description:
+          de: Um wie viele Sekunden die Übertragung verzögert wird.
+          en: By how many seconds the broadcast is delayed.
+        type: NUMBER
+        default: '30'
+        validation: { min: 0, max: 120 }
+      - key: tv_password
+        name: { de: SourceTV-Passwort, en: SourceTV password }
+        description:
+          de: Das Passwort, welches Zuschauer für SourceTV benötigen. Leerlassen für kein Passwort.
+          en: The password spectators need for SourceTV. Leave empty for no password.
+        type: HIDDENSTRING
+        default: ''
+      - key: tv_maxclients
+        name: { de: Max. SourceTV-Zuschauer, en: Max SourceTV clients }
+        description:
+          de: Wie viele Zuschauer sich gleichzeitig mit SourceTV verbinden können.
+          en: How many spectators can connect to SourceTV at the same time.
+        type: NUMBER
+        default: '128'
+        validation: { integer: true, min: 0, max: 255 }
+      - key: tv_autorecord
+        name: { de: Automatisch aufnehmen, en: Auto record }
+        description:
+          de: Ob alle Spiele automatisch als SourceTV Demo aufgenommen werden.
+          en: Whether all games are recorded automatically as SourceTV demos.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: Logs und RCON, en: Logs and RCON }
+    fields:
+      - key: sv_logfile
+        name: { de: In Logdatei schreiben, en: Write log file }
+        description:
+          de: Ob Serverinformationen in eine Logdatei geschrieben werden, wenn das Logging aktiv ist.
+          en: Whether server information is written to a log file when logging is active.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_logbans
+        name: { de: Bans loggen, en: Log bans }
+        description:
+          de: Ob Bans in den Server Logs festgehalten werden.
+          en: Whether bans are recorded in the server logs.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_logecho
+        name: { de: Logs in der Konsole, en: Echo logs to console }
+        description:
+          de: Ob Log-Einträge auch in der Konsole ausgegeben werden.
+          en: Whether log entries are also printed to the console.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_rcon_banpenalty
+        name: { de: RCON-Sperrdauer, en: RCON ban penalty }
+        description:
+          de: Wie viele Minuten Nutzer gesperrt werden, deren RCON-Anmeldung zu oft fehlschlägt.
+          en: How many minutes users are banned when their RCON authentication fails too often.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: sv_rcon_maxfailures
+        name: { de: Max. RCON-Fehlversuche, en: Max RCON failures }
+        description:
+          de: Nach wie vielen fehlgeschlagenen RCON-Anmeldungen ein Nutzer gesperrt wird.
+          en: After how many failed RCON authentications a user is banned.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 1, max: 20 }

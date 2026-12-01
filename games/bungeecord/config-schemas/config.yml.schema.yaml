@@ -1,0 +1,215 @@
+# Keys of the BungeeCord config.yml (also used by Waterfall). Defaults are those of the config.yml that
+# BungeeCord creates at the first start. The keys below listeners address the first listener; Velocity
+# does not read this file (it uses velocity.toml).
+apiVersion: 1
+path: config.yml
+format: yaml
+name: config.yml
+description:
+  de: Die Konfiguration von BungeeCord und Waterfall. Änderungen werden nach einem Neustart des Proxys übernommen. Server, Berechtigungen und weitere Listener kannst du im Texteditor bearbeiten.
+  en: The configuration of BungeeCord and Waterfall. Changes take effect after a restart of the proxy. You can edit servers, permissions and further listeners in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: player_limit
+        name: { de: Spielerlimit, en: Player limit }
+        description:
+          de: Wie viele Spieler sich insgesamt mit dem Proxy verbinden können. Bei 0 oder weniger gibt es kein Limit.
+          en: How many players can connect to the proxy in total. With 0 or below there is no limit.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true }
+      - key: online_mode
+        name: { de: Online-Modus, en: Online mode }
+        description:
+          de: Ob der Proxy Spieler bei den Mojang Servern authentifiziert. Ist die Option deaktiviert, können auch Spieler ohne gültigen Minecraft Account beitreten.
+          en: Whether the proxy authenticates players with the Mojang servers. When disabled, players without a valid Minecraft account can join too.
+        type: BOOLEAN
+        default: 'true'
+      - key: ip_forward
+        name: { de: IP-Weiterleitung, en: IP forwarding }
+        description:
+          de: Ob die echte IP-Adresse und UUID der Spieler an die Server hinter dem Proxy weitergegeben werden. Die Server müssen dafür ebenfalls konfiguriert sein (bungeecord in der spigot.yml).
+          en: Whether the real IP address and UUID of the players are forwarded to the servers behind the proxy. The servers have to be configured for this too (bungeecord in spigot.yml).
+        type: BOOLEAN
+        default: 'false'
+      - key: forge_support
+        name: { de: Forge-Unterstützung, en: Forge support }
+        description:
+          de: Ob der Proxy Spieler mit Forge unterstützt.
+          en: Whether the proxy supports Forge clients.
+        type: BOOLEAN
+        default: 'false'
+      - key: prevent_proxy_connections
+        name: { de: Proxy-Verbindungen verhindern, en: Prevent proxy connections }
+        description:
+          de: Ob die IP-Adresse beitretender Spieler an Mojang gesendet wird, um zu prüfen, ob sie sich über einen Proxy oder ein VPN verbinden.
+          en: Whether the IP address of connecting players is sent to Mojang to check if they connect through a proxy or VPN.
+        type: BOOLEAN
+        default: 'false'
+  - name: Listener
+    description:
+      de: Einstellungen des ersten Listeners, über den sich Spieler mit dem Proxy verbinden.
+      en: Settings of the first listener that players use to connect to the proxy.
+    fields:
+      - key: listeners.0.host
+        name: { de: Adresse und Port, en: Address and port }
+        description:
+          de: Die IP-Adresse und der Port, auf denen der Proxy Verbindungen annimmt. Verwende 0.0.0.0 als Adresse und den Port deines Servers.
+          en: The IP address and port the proxy listens on. Use 0.0.0.0 as the address and the port of your server.
+        type: STRING
+        default: '0.0.0.0:25577'
+      - key: listeners.0.motd
+        name: MOTD
+        description:
+          de: Die Nachricht, die unter dem Servernamen in der Serverliste angezeigt wird.
+          en: The message shown below the server name in the server list.
+        type: STRING
+        default: '&1Another Bungee server'
+      - key: listeners.0.max_players
+        name: { de: Angezeigte max. Spieler, en: Displayed max players }
+        description:
+          de: Die maximale Spielerzahl, die in der Serverliste angezeigt wird. Der Wert begrenzt die Spielerzahl nicht, dafür gibt es das Spielerlimit.
+          en: The maximum number of players shown in the server list. The value does not limit the number of players, the player limit does.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0 }
+      - key: listeners.0.force_default_server
+        name: { de: Immer mit Standardserver verbinden, en: Force default server }
+        description:
+          de: Ob Spieler beim Beitritt immer mit dem Standardserver verbunden werden. Sonst kommen sie auf den Server, auf dem sie zuletzt waren.
+          en: Whether players are always connected to the default server when they join. Otherwise they join the server they were last connected to.
+        type: BOOLEAN
+        default: 'false'
+      - key: listeners.0.ping_passthrough
+        name: { de: Ping weiterreichen, en: Ping passthrough }
+        description:
+          de: Ob in der Serverliste die MOTD und Spielerzahl des Zielservers statt der des Proxys angezeigt werden.
+          en: Whether the server list shows the MOTD and player count of the target server instead of those of the proxy.
+        type: BOOLEAN
+        default: 'false'
+      - key: listeners.0.tab_list
+        name: { de: Tab-Liste, en: Tab list }
+        description:
+          de: Welche Spieler in der Tab-Liste angezeigt werden.
+          en: Which players are shown in the tab list.
+        type: STRINGENUM
+        default: GLOBAL_PING
+        values:
+          - value: GLOBAL_PING
+            label: { de: Alle Spieler des Proxys mit Ping, en: All players of the proxy with ping }
+          - value: GLOBAL
+            label: { de: Alle Spieler des Proxys ohne Ping, en: All players of the proxy without ping }
+          - value: SERVER
+            label: { de: Nur Spieler des eigenen Servers, en: Only players of the own server }
+      - key: listeners.0.tab_size
+        name: { de: Größe der Tab-Liste, en: Tab list size }
+        description:
+          de: Wie viele Spieler in der Tab-Liste angezeigt werden.
+          en: How many players are shown in the tab list.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 0 }
+      - key: listeners.0.bind_local_address
+        name: { de: Lokale Adresse binden, en: Bind local address }
+        description:
+          de: Ob der Proxy für Verbindungen zu deinen Servern die Adresse verwendet, auf der er selbst Verbindungen annimmt. Nur relevant, wenn das System mehrere IP-Adressen hat.
+          en: Whether the proxy uses the address it listens on for connections to your servers. Only relevant if the system has several IP addresses.
+        type: BOOLEAN
+        default: 'true'
+      - key: listeners.0.proxy_protocol
+        name: { de: PROXY-Protokoll, en: PROXY protocol }
+        description:
+          de: Ob der Listener das PROXY-Protokoll von HAProxy erwartet. Die meisten Nutzer benötigen diese Option nicht.
+          en: Whether the listener expects the HAProxy PROXY protocol. Most users do not need this option.
+        type: BOOLEAN
+        default: 'false'
+      - key: listeners.0.query_enabled
+        name: { de: Query aktivieren, en: Enable query }
+        description:
+          de: Ob die UDP Query aktiviert ist.
+          en: Whether the UDP query is enabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: listeners.0.query_port
+        name: { de: Query-Port, en: Query port }
+        description:
+          de: Der UDP Port, auf dem die Query läuft.
+          en: The UDP port the query runs on.
+        type: NUMBER
+        default: '25577'
+        validation: { integer: true, min: 1, max: 65535 }
+  - name: { de: Verbindungen, en: Connections }
+    fields:
+      - key: timeout
+        name: Timeout
+        description:
+          de: Nach wie vielen Millisekunden ohne Antwort eine Verbindung getrennt wird.
+          en: After how many milliseconds without a response a connection is closed.
+        type: NUMBER
+        default: '30000'
+        validation: { integer: true, min: 0 }
+      - key: server_connect_timeout
+        name: { de: Timeout beim Verbinden mit Servern, en: Server connect timeout }
+        description:
+          de: Wie viele Millisekunden der Proxy versucht, einen Spieler mit einem Server zu verbinden, bevor er abbricht.
+          en: How many milliseconds the proxy tries to connect a player to a server before it gives up.
+        type: NUMBER
+        default: '5000'
+        validation: { integer: true, min: 0 }
+      - key: remote_ping_timeout
+        name: { de: Timeout beim Server-Ping, en: Remote ping timeout }
+        description:
+          de: Wie viele Millisekunden der Proxy auf die Antwort eines Servers wartet, wenn er dessen Spielerzahl abfragt.
+          en: How many milliseconds the proxy waits for the response of a server when it queries its player count.
+        type: NUMBER
+        default: '5000'
+        validation: { integer: true, min: 0 }
+      - key: remote_ping_cache
+        name: { de: Cache für Server-Pings, en: Remote ping cache }
+        description:
+          de: Wie viele Millisekunden der Proxy das Ergebnis eines Server-Pings wiederverwendet. -1 deaktiviert den Cache.
+          en: For how many milliseconds the proxy reuses the result of a server ping. -1 disables the cache.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true, min: -1 }
+      - key: connection_throttle
+        name: { de: Verbindungsdrosselung, en: Connection throttle }
+        description:
+          de: Wie viele Millisekunden eine IP-Adresse warten muss, bevor sie sich nach zu vielen Verbindungsversuchen erneut verbinden kann.
+          en: How many milliseconds an IP address has to wait before it can connect again after too many connection attempts.
+        type: NUMBER
+        default: '4000'
+        validation: { integer: true, min: 0 }
+      - key: connection_throttle_limit
+        name: { de: Limit der Verbindungsdrosselung, en: Connection throttle limit }
+        description:
+          de: Wie viele Verbindungsversuche eine IP-Adresse innerhalb der Zeit der Verbindungsdrosselung machen darf.
+          en: How many connection attempts an IP address may make within the connection throttle time.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true, min: 0 }
+      - key: network_compression_threshold
+        name: { de: Komprimierungs-Schwelle, en: Compression threshold }
+        description:
+          de: Ab welcher Größe in Bytes Netzwerkpakete komprimiert werden.
+          en: The size in bytes from which network packets are compressed.
+        type: NUMBER
+        default: '256'
+        validation: { integer: true }
+  - name: Logs
+    fields:
+      - key: log_commands
+        name: { de: Befehle loggen, en: Log commands }
+        description:
+          de: Ob Befehle des Proxys, die Spieler ausführen, in der Konsole ausgegeben werden.
+          en: Whether proxy commands run by players are printed to the console.
+        type: BOOLEAN
+        default: 'false'
+      - key: log_pings
+        name: { de: Pings loggen, en: Log pings }
+        description:
+          de: Ob Anfragen aus der Serverliste in der Konsole ausgegeben werden.
+          en: Whether server list pings are printed to the console.
+        type: BOOLEAN
+        default: 'true'

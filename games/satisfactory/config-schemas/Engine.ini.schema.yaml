@@ -1,0 +1,83 @@
+# Keys of the Satisfactory dedicated server Engine.ini. Keys and defaults are those of the official wiki
+# (satisfactory.wiki.gg, Dedicated servers/Configuration files).
+apiVersion: 1
+path: FactoryGame/Saved/Config/LinuxServer/Engine.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: Engine.ini
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Spielstände, en: Saves }
+    fields:
+      - key: /Script/FactoryGame.FGSaveSession.mNumRotatingAutosaves
+        name: { de: Anzahl Autosaves, en: Number of autosaves }
+        description:
+          de: Wie viele automatische Spielstände der Server aufbewahrt, bevor der älteste überschrieben wird.
+          en: How many autosaves the server keeps before the oldest one is overwritten.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true }
+  - name: { de: Netzwerk, en: Network }
+    fields:
+      - key: /Script/OnlineSubsystemUtils.IpNetDriver.InitialConnectTimeout
+        name: { de: Timeout beim Verbindungsaufbau, en: Initial connect timeout }
+        description:
+          de: Wie viele Sekunden der Server auf den Aufbau einer neuen Verbindung wartet, bevor er sie verwirft. Ein höherer Wert hilft Spielern mit langsamer Hardware oder Verbindung.
+          en: How many seconds the server waits for a new connection to be established before dropping it. A higher value helps players with slow hardware or a slow connection.
+        type: NUMBER
+      - key: /Script/OnlineSubsystemUtils.IpNetDriver.ConnectionTimeout
+        name: { de: Verbindungs-Timeout, en: Connection timeout }
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort eine bestehende Verbindung als abgebrochen gilt.
+          en: After how many seconds without a response an established connection counts as timed out.
+        type: NUMBER
+      - key: /Script/OnlineSubsystemUtils.IpNetDriver.NetServerMaxTickRate
+        name: { de: Maximale Tickrate, en: Max tick rate }
+        description:
+          de: Wie viele Ticks pro Sekunde der Server höchstens berechnet. Der Server erreicht den Wert nur, wenn die Hardware es zulässt. Setze die Tickrate des Epic-Netzwerktreibers auf denselben Wert.
+          en: The maximum number of ticks per second the server computes. The server only reaches the value if the hardware allows it. Set the tick rate of the Epic network driver to the same value.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+      - key: /Script/OnlineSubsystemUtils.IpNetDriver.LanServerMaxTickRate
+        name: { de: Maximale Tickrate (LAN), en: Max tick rate (LAN) }
+        description:
+          de: Wie viele Ticks pro Sekunde der Server im lokalen Netzwerk höchstens berechnet.
+          en: The maximum number of ticks per second the server computes in the local network.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+      - key: /Script/SocketSubsystemEpic.EpicNetDriver.NetServerMaxTickRate
+        name: { de: Maximale Tickrate (Epic), en: Max tick rate (Epic) }
+        description:
+          de: Wie viele Ticks pro Sekunde der Server über den Epic-Netzwerktreiber höchstens berechnet.
+          en: The maximum number of ticks per second the server computes with the Epic network driver.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+      - key: /Script/SocketSubsystemEpic.EpicNetDriver.LanServerMaxTickRate
+        name: { de: 'Maximale Tickrate (Epic, LAN)', en: 'Max tick rate (Epic, LAN)' }
+        description:
+          de: Wie viele Ticks pro Sekunde der Server über den Epic-Netzwerktreiber im lokalen Netzwerk höchstens berechnet.
+          en: The maximum number of ticks per second the server computes with the Epic network driver in the local network.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+      - key: /Script/Engine.Engine.NetClientTicksPerSecond
+        name: { de: Client-Ticks pro Sekunde, en: Client ticks per second }
+        description:
+          de: Die Tickrate für die Clients. Setze den Wert zusammen mit der maximalen Tickrate.
+          en: The tick rate for the clients. Set the value together with the max tick rate.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true }
+  - name: { de: Sonstiges, en: Other }
+    fields:
+      - key: CrashReportClient.bImplicitSend
+        name: { de: Absturzberichte senden, en: Send crash reports }
+        description:
+          de: Ob der Server Absturzberichte automatisch an die Entwickler hochlädt. Unter Linux lädt der Server sie standardmäßig hoch.
+          en: Whether the server uploads crash reports to the developers automatically. On Linux the server uploads them by default.
+        type: BOOLEAN

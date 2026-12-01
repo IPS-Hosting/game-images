@@ -1,0 +1,143 @@
+# V Rising — Windows server under Wine; migration target for the existing platform game.
+# Legacy sources: ipsd game/vrising.go, vrising/entrypoint.sh. Setting keys and paths (saves in
+# data/) match the production game.
+# STATUS: partly boot-tested (2026-11-27): install and ready ok, the A2S query was not
+# answered (see query); production needs the Wine runtime (M3)
+#
+# Own image with wine + xvfb; WINEPREFIX stays at the production default ~/.wine inside the data
+# directory.
+apiVersion: 1
+
+short: vrising
+name: V Rising
+steamAppId: 1604030
+tags: [survival, open-world, co-op, pvp, crafting, building]
+
+sources:
+  - kind: manual
+
+run:
+  image: ipshosting/game-vrising:v2@sha256:f273ff73298296a580fde2a108e313586ff6a630b4bf47e058c3df438f6914dc
+  dataPath: /home/ips-hosting
+  env:
+    WINEPREFIX: /home/ips-hosting/.wine
+    WINEDEBUG: -all
+  # Empty settings are left out, so ServerHostSettings.json keeps the value (production behaviour).
+  exec:
+    - xvfb-run
+    - -a
+    - wine
+    - VRisingServer.exe
+    - -persistentDataPath
+    - ./data
+    - -address
+    - 0.0.0.0
+    - -gamePort
+    - '{{ (.Port "game").Container }}'
+    - -queryPort
+    - '{{ (.Port "query").Container }}'
+    - arg: -saveName
+      value: '{{ .Setting "saveName" }}'
+    - arg: -serverName
+      value: '{{ .Setting "serverName" }}'
+    - arg: -maxConnectedUsers
+      value: '{{ .Setting "maxConnectedUsers" }}'
+    - arg: -maxConnectedAdmins
+      value: '{{ .Setting "maxConnectedAdmins" }}'
+  # TODO(M3): no console in production; RCON (ServerHostSettings.json Rcon) would allow a save before stop.
+  console:
+    via: none
+  stop:
+    via: signal
+    signal: SIGINT
+    timeoutSeconds: 30
+  ready:
+    pattern: 'Startup Completed'
+  # xvfb-run and Wine need a writable /tmp (root filesystem is read-only).
+  tmpfs: [/tmp]
+
+install:
+  - kind: steamcmd
+    appId: 1829350
+    platform: windows
+    beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
+
+query:
+  # TODO(M4): the boot test got no A2S answer on the query port (default ServerHostSettings.json).
+  # Compare with a production server before the migration; without an answer the panel shows no
+  # players or map.
+  protocol: a2s
+  port: query
+
+# TODO(M4): verify groups against the production port rows (not in the api seeds).
+ports:
+  - { identifier: game,  protocol: UDP, default: 27015, group: 0 }
+  - { identifier: query, protocol: UDP, default: 27016, group: 0 }
+
+settings:
+  - key: serverName
+    name: { de: Servername, en: Server name }
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
+    type: STRING
+    validation: { maxLength: 128 }
+  - key: saveName
+    name: { de: Spielstand, en: Save name }
+    description:
+      de: Name des Spielstands (Ordner unter data/Saves). Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Name of the save (folder under data/Saves). Leave empty to use the value from ServerHostSettings.json.
+    type: STRING
+    category: world
+    validation: { pattern: '^[^/\\]*$', maxLength: 64 }
+  - key: maxConnectedUsers
+    name: { de: Maximale Spieler, en: Max players }
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
+    type: NUMBER
+    validation: { integer: true, min: 1, max: 128 }
+  - key: maxConnectedAdmins
+    name: { de: Zusätzliche Admin-Plätze, en: Admin slots }
+    description:
+      de: Admins, die auch bei vollem Server beitreten dürfen. Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Admins that can join even when the server is full. Leave empty to use the value from ServerHostSettings.json.
+    type: NUMBER
+    category: admin
+    validation: { integer: true, min: 0, max: 32 }
+  - key: betaBranch
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
+    type: STRING
+    default: public
+    category: steamBeta
+  - key: betaPassword
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
+    type: HIDDENSTRING
+    category: steamBeta
+
+# Re-created on install or by Wine; saves and settings are in data/.
+backupIgnore:
+  - /.wine/**
+  - /steamapps/**
+  - /GameAssembly.dll
+  - /UnityPlayer.dll
+
+protectedFiles:
+  - { path: /VRisingServer.exe, readOnly: true }
+  - { path: /VRisingServer_Data/Managed/**, readOnly: true }
+
+requirements:
+  minCpuThreads: 2
+  minRam: 4096
+  minDiskspace: 8
+
+# Game image ipshosting/vrising (SPEC §16): the base is built from Dockerfile in this directory
+# (the image of the legacy implementation without its entrypoint.sh).
+build:
+  context: .

@@ -1,0 +1,547 @@
+# Keys of the Project Zomboid server options (Zomboid/Server/<serverName>.ini). The file is named after the
+# setting serverName; this schema describes the file of the default name "servertest". The server writes the
+# file on its first start as plain key=value lines with # comments (no sections, no escaping), hence format kv.
+# Keys, defaults and ranges are those of https://pzwiki.net/wiki/Server_settings (build 42).
+# Not described: DefaultPort and UDPPort (the start command passes the ports), RCON, Discord, anti-cheat.
+apiVersion: 1
+path: Zomboid/Server/servertest.ini
+format: kv
+name: servertest.ini
+description:
+  de: Die Server-Optionen der Konfiguration „servertest“. Die Datei wird beim ersten Start des Servers angelegt, Änderungen werden nach einem Neustart übernommen. Hast du den Servernamen (Konfiguration) geändert, heißt die Datei wie dieser Name und du bearbeitest sie im Texteditor. Einstellungen, die hier nicht aufgeführt sind, kannst du ebenfalls im Texteditor bearbeiten.
+  en: The server options of the config "servertest". The file is created on the first start of the server, changes take effect after a restart. If you changed the server config name, the file is named after it and you edit it in the text editor. You can also edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: PublicName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser des Spiels und von Steam angezeigt wird.
+          en: The name of your server as shown in the server browser of the game and of Steam.
+        type: STRING
+        default: My PZ Server
+      - key: PublicDescription
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers im Server Browser des Spiels.
+          en: The description of your server in the server browser of the game.
+        type: STRING
+        default: ''
+      - key: Public
+        name: { de: Öffentlich, en: Public }
+        description:
+          de: Ob der Server im Server Browser des Spiels angezeigt wird. Server mit Steam sind im Server Browser von Steam immer sichtbar.
+          en: Whether the server is shown in the server browser of the game. Servers with Steam are always visible in the Steam server browser.
+        type: BOOLEAN
+        default: 'false'
+      - key: Password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Verwende kein Passwort, das du auch woanders nutzt.
+          en: The password that is required to join the server. Do not use a password that you also use elsewhere.
+        type: HIDDENSTRING
+        default: ''
+      - key: MaxPlayers
+        name: { de: Maximale Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server sein können. Admins zählen nicht mit.
+          en: How many players can be on the server at the same time. Admins do not count.
+        type: NUMBER
+        default: '32'
+        validation: { integer: true, min: 1, max: 100 }
+      - key: Open
+        name: { de: Offen für neue Spieler, en: Open to new players }
+        description:
+          de: Ob Spieler ohne Account in der Whitelist beitreten können. Ist dies deaktiviert, müssen Admins die Accounts von Hand anlegen.
+          en: Whether players without an account in the whitelist can join. If this is disabled, admins have to create the accounts by hand.
+        type: BOOLEAN
+        default: 'true'
+      - key: DropOffWhiteListAfterDeath
+        name: { de: Nach dem Tod von der Whitelist entfernen, en: Drop off whitelist after death }
+        description:
+          de: Ob der Account eines Spielers nach dem Tod von der Whitelist entfernt wird. Auf Servern, die nicht offen sind, kann er dann keinen neuen Charakter erstellen.
+          en: Whether the account of a player is removed from the whitelist after death. On servers that are not open, they cannot create a new character then.
+        type: BOOLEAN
+        default: 'false'
+      - key: MaxAccountsPerUser
+        name: { de: Max. Accounts pro Steam-Nutzer, en: Max accounts per Steam user }
+        description:
+          de: Wie viele verschiedene Accounts ein Steam-Nutzer auf diesem Server anlegen kann. 0 bedeutet unbegrenzt.
+          en: How many different accounts a Steam user can create on this server. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: AllowNonAsciiUsername
+        name: { de: Nicht-ASCII-Benutzernamen, en: Non-ASCII usernames }
+        description:
+          de: Ob Benutzernamen Zeichen außerhalb von ASCII enthalten dürfen, zum Beispiel kyrillische.
+          en: Whether usernames may contain non-ASCII characters, for example Cyrillic ones.
+        type: BOOLEAN
+        default: 'false'
+      - key: ServerWelcomeMessage
+        name: { de: Willkommensnachricht, en: Welcome message }
+        description:
+          de: Die Nachricht, die Spieler direkt nach dem Login im Chat sehen. <LINE> beginnt eine neue Zeile, <RGB:1,0,0> färbt den folgenden Text (hier rot).
+          en: The message players see in the chat right after login. <LINE> starts a new line, <RGB:1,0,0> colors the following text (here red).
+        type: STRING
+      - key: PauseEmpty
+        name: { de: Pausieren ohne Spieler, en: Pause when empty }
+        description:
+          de: Ob die Spielzeit anhält, wenn kein Spieler online ist.
+          en: Whether game time stops when no players are online.
+        type: BOOLEAN
+        default: 'true'
+      - key: PingLimit
+        name: { de: Ping-Limit, en: Ping limit }
+        description:
+          de: Ab welchem Ping in Millisekunden ein Spieler gekickt wird. 0 deaktiviert das Limit.
+          en: The ping in milliseconds above which a player is kicked. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: SaveWorldEveryMinutes
+        name: { de: Welt speichern alle (Minuten), en: Save world every (minutes) }
+        description:
+          de: Nach wie vielen realen Minuten die geladenen Teile der Karte gespeichert werden. Mit 0 wird die Karte nur gespeichert, wenn Spieler einen geladenen Bereich verlassen.
+          en: After how many real-world minutes the loaded parts of the map are saved. With 0 the map is saved only when players leave a loaded area.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: SteamVAC
+        managedBy: steamVAC
+        name: { de: VAC aktiviert, en: VAC enabled }
+        description:
+          de: Ob Valve Anti-Cheat aktiv ist.
+          en: Whether Valve Anti-Cheat is active.
+        type: BOOLEAN
+        default: 'true'
+      - key: DoLuaChecksum
+        name: { de: Spieldateien prüfen, en: Check game files }
+        description:
+          de: Ob Spieler gekickt werden, deren Spieldateien nicht mit denen des Servers übereinstimmen.
+          en: Whether players whose game files do not match those of the server are kicked.
+        type: BOOLEAN
+        default: 'true'
+  - name: { de: Mods und Karte, en: Mods and map }
+    fields:
+      - key: WorkshopItems
+        name: { de: Workshop-Items, en: Workshop items }
+        description:
+          de: Die Workshop-IDs der Mods, die der Server herunterlädt, getrennt durch Semikolons. Beispiel 514427485;513111049
+          en: The Workshop IDs of the mods the server downloads, separated by semicolons. Example 514427485;513111049
+        type: STRING
+        default: ''
+      - key: Mods
+        name: { de: Mods, en: Mods }
+        description:
+          de: Die Mod-IDs der Mods, die geladen werden. Du findest die ID in der Datei mod.info der Mod.
+          en: The mod IDs of the mods that are loaded. You find the ID in the mod.info file of the mod.
+        type: STRING
+        default: ''
+      - key: Map
+        name: { de: Karte, en: Map }
+        description:
+          de: Die Karte, die geladen wird. Für eine Karte aus einer Mod trägst du den Namen ihres Ordners unter media/maps ein.
+          en: The map that is loaded. For a map from a mod, enter the name of its folder under media/maps.
+        type: STRING
+        default: Muldraugh, KY
+      - key: SpawnPoint
+        name: { de: Spawnpunkt, en: Spawn point }
+        description:
+          de: Die Koordinaten x,y,z, an denen jeder neue Spieler spawnt. 0,0,0 deaktiviert den festen Spawnpunkt.
+          en: The coordinates x,y,z at which every new player spawns. 0,0,0 disables the fixed spawn point.
+        type: STRING
+        default: 0,0,0
+        validation: { pattern: '[0-9]+,[0-9]+,[0-9]+' }
+      - key: SpawnItems
+        name: { de: Start-Items, en: Spawn items }
+        description:
+          de: Die Item-Typen, mit denen neue Spieler spawnen, getrennt durch Kommas. Beispiel Base.Axe,Base.Bag_BigHikingBag
+          en: The item types new players spawn with, separated by commas. Example Base.Axe,Base.Bag_BigHikingBag
+        type: STRING
+        default: ''
+  - name: { de: PvP, en: PvP }
+    fields:
+      - key: PVP
+        name: { de: PvP, en: PvP }
+        description:
+          de: Ob Spieler andere Spieler verletzen und töten können.
+          en: Whether players can hurt and kill other players.
+        type: BOOLEAN
+        default: 'true'
+      - key: SafetySystem
+        name: { de: Sicherheitssystem, en: Safety system }
+        description:
+          de: Ob Spieler den PvP-Modus einzeln ein- und ausschalten können. Ein Spieler kann einen anderen dann nur verletzen, wenn mindestens einer von beiden im PvP-Modus ist. Ist dies deaktiviert, können sich Spieler bei aktivem PvP jederzeit verletzen.
+          en: Whether players can enter and leave PvP mode individually. A player can then only hurt another one when at least one of them is in PvP mode. If this is disabled, players can hurt each other at any time when PvP is enabled.
+        type: BOOLEAN
+        default: 'true'
+      - key: ShowSafety
+        name: { de: PvP-Modus anzeigen, en: Show PvP mode }
+        description:
+          de: Ob über Spielern im PvP-Modus ein Totenkopf angezeigt wird.
+          en: Whether a skull icon is shown over players who are in PvP mode.
+        type: BOOLEAN
+        default: 'true'
+      - key: SafetyToggleTimer
+        name: { de: Dauer des Wechsels in den PvP-Modus, en: PvP mode toggle time }
+        description:
+          de: Wie lange es dauert, bis ein Spieler den PvP-Modus betritt oder verlässt.
+          en: How long it takes for a player to enter or leave PvP mode.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0, max: 1000 }
+      - key: SafetyCooldownTimer
+        name: { de: Abklingzeit des PvP-Modus, en: PvP mode cooldown }
+        description:
+          de: Wie lange ein Spieler nach einem Wechsel warten muss, bis er den PvP-Modus erneut betreten oder verlassen kann.
+          en: How long a player has to wait after a change before they can enter or leave PvP mode again.
+        type: NUMBER
+        default: '3'
+        validation: { integer: true, min: 0, max: 1000 }
+      - key: PVPMeleeDamageModifier
+        name: { de: Nahkampfschaden im PvP, en: PvP melee damage }
+        description:
+          de: Der Schadensmultiplikator für Nahkampfangriffe zwischen Spielern.
+          en: The damage multiplier for melee attacks between players.
+        type: NUMBER
+        default: '30.0'
+        validation: { min: 0, max: 500 }
+      - key: PVPFirearmDamageModifier
+        name: { de: Schusswaffenschaden im PvP, en: PvP firearm damage }
+        description:
+          de: Der Schadensmultiplikator für Fernkampfangriffe zwischen Spielern.
+          en: The damage multiplier for ranged attacks between players.
+        type: NUMBER
+        default: '50.0'
+        validation: { min: 0, max: 500 }
+      - key: PVPMeleeWhileHitReaction
+        name: { de: Zuschlagen während eines Treffers, en: Melee while hit }
+        description:
+          de: Ob ein Spieler erneut zuschlagen kann, während er von einem anderen Spieler getroffen wird.
+          en: Whether a player can hit again while being struck by another player.
+        type: BOOLEAN
+        default: 'false'
+      - key: PlayerBumpPlayer
+        name: { de: Spieler umrennen, en: Player bumps player }
+        description:
+          de: Ob Spieler andere Spieler anrempeln und umwerfen, wenn sie durch sie hindurchrennen.
+          en: Whether players bump and knock over other players when running through them.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: DisplayUserName
+        name: { de: Benutzernamen anzeigen, en: Display usernames }
+        description:
+          de: Ob Benutzernamen über den Köpfen der Spieler angezeigt werden.
+          en: Whether usernames are displayed above the heads of players.
+        type: BOOLEAN
+        default: 'true'
+      - key: ShowFirstAndLastName
+        name: { de: Vor- und Nachnamen anzeigen, en: Show first and last name }
+        description:
+          de: Ob Vor- und Nachname des Charakters über den Köpfen der Spieler angezeigt werden.
+          en: Whether the first and last name of the character are displayed above the heads of players.
+        type: BOOLEAN
+        default: 'false'
+      - key: MouseOverToSeeDisplayName
+        name: { de: Namen nur beim Überfahren mit der Maus, en: Mouse over to see names }
+        description:
+          de: Ob Spieler mit der Maus über einen anderen Spieler fahren müssen, um dessen Namen zu sehen.
+          en: Whether players have to mouse over another player to see their name.
+        type: BOOLEAN
+        default: 'true'
+      - key: HidePlayersBehindYou
+        name: { de: Spieler hinter dir ausblenden, en: Hide players behind you }
+        description:
+          de: Ob Spieler, die du nicht sehen kannst, wie Zombies ausgeblendet werden.
+          en: Whether players you cannot see are hidden like zombies.
+        type: BOOLEAN
+        default: 'true'
+      - key: MapRemotePlayerVisibility
+        name: { de: Spieler auf der Karte, en: Players on the map }
+        description:
+          de: Welche anderen Spieler auf der Karte im Spiel angezeigt werden.
+          en: Which other players are shown on the in-game map.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '1'
+            label: { de: Niemand, en: Hidden }
+          - value: '2'
+            label: { de: Freunde, en: Friends }
+          - value: '3'
+            label: { de: Freunde und Spieler in der Nähe, en: Friends and nearby players }
+          - value: '4'
+            label: { de: Alle, en: Everyone }
+      - key: SteamScoreboard
+        name: { de: Steam-Namen in der Spielerliste, en: Steam names in the player list }
+        description:
+          de: Ob Steam-Benutzernamen und Avatare in der Spielerliste angezeigt werden.
+          en: Whether Steam usernames and avatars are shown in the player list.
+        type: BOOLEAN
+        default: 'false'
+      - key: HideAdminsInPlayerList
+        name: { de: Admins in der Spielerliste verbergen, en: Hide admins in the player list }
+        description:
+          de: Ob Admins in der Spielerliste verborgen werden.
+          en: Whether admins are hidden in the player list.
+        type: BOOLEAN
+        default: 'false'
+      - key: AnnounceDeath
+        name: { de: Tode ankündigen, en: Announce deaths }
+        description:
+          de: Ob bei jedem Tod eines Spielers eine Nachricht an alle im Chat angezeigt wird.
+          en: Whether a global message is shown in the chat every time a player dies.
+        type: BOOLEAN
+        default: 'false'
+      - key: AllowCoop
+        name: { de: Koop und Splitscreen, en: Co-op and split screen }
+        description:
+          de: Ob Koop- und Splitscreen-Spieler erlaubt sind.
+          en: Whether co-op and split screen players are allowed.
+        type: BOOLEAN
+        default: 'true'
+      - key: PlayerRespawnWithSelf
+        name: { de: Respawn am Todesort, en: Respawn at place of death }
+        description:
+          de: Ob Spieler an den Koordinaten respawnen können, an denen sie gestorben sind.
+          en: Whether players can respawn at the coordinates where they died.
+        type: BOOLEAN
+        default: 'false'
+      - key: PlayerRespawnWithOther
+        name: { de: Respawn beim Mitspieler, en: Respawn with other player }
+        description:
+          de: Ob Spieler am Standort eines Splitscreen- oder Remote-Play-Mitspielers respawnen können.
+          en: Whether players can respawn at the location of a split screen or Remote Play player.
+        type: BOOLEAN
+        default: 'false'
+      - key: SleepAllowed
+        name: { de: Schlafen erlaubt, en: Sleep allowed }
+        description:
+          de: Ob Spieler schlafen können, wenn ihr Charakter müde wird. Sie müssen aber nicht schlafen.
+          en: Whether players can sleep when their character becomes tired. They do not need to sleep though.
+        type: BOOLEAN
+        default: 'false'
+      - key: SleepNeeded
+        name: { de: Schlafen nötig, en: Sleep needed }
+        description:
+          de: Ob Spieler müde werden und schlafen müssen. Wird ignoriert, wenn Schlafen nicht erlaubt ist.
+          en: Whether players get tired and need to sleep. Ignored when sleep is not allowed.
+        type: BOOLEAN
+        default: 'false'
+      - key: FastForwardMultiplier
+        name: { de: Zeitraffer beim Schlafen, en: Fast forward while sleeping }
+        description:
+          de: Der Faktor, um den die Zeit schneller vergeht, während Spieler schlafen.
+          en: The factor by which time passes faster while players sleep.
+        type: NUMBER
+        default: '40.0'
+        validation: { min: 1, max: 100 }
+  - name: { de: Chat und Sprache, en: Chat and voice }
+    fields:
+      - key: GlobalChat
+        name: { de: Globaler Chat, en: Global chat }
+        description:
+          de: Ob der globale Chat aktiv ist.
+          en: Whether global chat is active.
+        type: BOOLEAN
+        default: 'true'
+      - key: VoiceEnable
+        name: { de: Sprachchat, en: Voice chat }
+        description:
+          de: Ob der Sprachchat aktiv ist.
+          en: Whether voice chat is active.
+        type: BOOLEAN
+        default: 'true'
+      - key: Voice3D
+        name: { de: Richtungsabhängiger Sprachchat, en: Directional voice chat }
+        description:
+          de: Ob der Sprachchat richtungsabhängig wiedergegeben wird.
+          en: Whether voice chat is played with directional audio.
+        type: BOOLEAN
+        default: 'true'
+      - key: VoiceMinDistance
+        name: { de: Min. Reichweite des Sprachchats, en: Voice min distance }
+        description:
+          de: Die minimale Entfernung in Feldern, über die der Sprachchat zu hören ist.
+          en: The minimum distance in tiles over which voice chat can be heard.
+        type: NUMBER
+        default: '10.0'
+        validation: { min: 0, max: 100000 }
+      - key: VoiceMaxDistance
+        name: { de: Max. Reichweite des Sprachchats, en: Voice max distance }
+        description:
+          de: Die maximale Entfernung in Feldern, über die der Sprachchat zu hören ist.
+          en: The maximum distance in tiles over which voice chat can be heard.
+        type: NUMBER
+        default: '100.0'
+        validation: { min: 0, max: 100000 }
+  - name: { de: Safehouses, en: Safehouses }
+    fields:
+      - key: PlayerSafehouse
+        name: { de: Safehouses für Spieler, en: Player safehouses }
+        description:
+          de: Ob Admins und Spieler Safehouses beanspruchen können.
+          en: Whether both admins and players can claim safehouses.
+        type: BOOLEAN
+        default: 'false'
+      - key: AdminSafehouse
+        name: { de: Safehouses nur für Admins, en: Admin safehouses }
+        description:
+          de: Ob nur Admins Safehouses beanspruchen können.
+          en: Whether only admins can claim safehouses.
+        type: BOOLEAN
+        default: 'false'
+      - key: SafehouseAllowTrepass
+        name: { de: Betreten durch Fremde, en: Allow trespassing }
+        description:
+          de: Ob Spieler, die kein Mitglied sind, ein Safehouse ohne Einladung betreten können.
+          en: Whether non-members can enter a safehouse without being invited.
+        type: BOOLEAN
+        default: 'true'
+      - key: SafehouseAllowFire
+        name: { de: Feuerschaden, en: Allow fire }
+        description:
+          de: Ob Feuer Safehouses beschädigen kann.
+          en: Whether fire can damage safehouses.
+        type: BOOLEAN
+        default: 'true'
+      - key: SafehouseAllowLoot
+        name: { de: Plündern durch Fremde, en: Allow looting }
+        description:
+          de: Ob Spieler, die kein Mitglied sind, Items aus Safehouses nehmen können.
+          en: Whether non-members can take items from safehouses.
+        type: BOOLEAN
+        default: 'true'
+      - key: SafehouseAllowRespawn
+        name: { de: Respawn im Safehouse, en: Respawn in safehouse }
+        description:
+          de: Ob Spieler in einem Safehouse respawnen, in dem sie vor ihrem Tod Mitglied waren.
+          en: Whether players respawn in a safehouse they were a member of before they died.
+        type: BOOLEAN
+        default: 'false'
+      - key: SafehouseAllowNonResidential
+        name: { de: Auch Nicht-Wohngebäude, en: Allow non-residential buildings }
+        description:
+          de: Ob Spieler auch Gebäude beanspruchen können, die keine Wohngebäude sind.
+          en: Whether players can also claim non-residential buildings.
+        type: BOOLEAN
+        default: 'false'
+      - key: SafehouseDaySurvivedToClaim
+        name: { de: Überlebte Tage bis zum Safehouse, en: Days survived to claim }
+        description:
+          de: Wie viele Tage im Spiel ein Spieler überlebt haben muss, bevor er ein Safehouse beanspruchen kann.
+          en: How many in-game days a player must have survived before they can claim a safehouse.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: SafeHouseRemovalTime
+        name: { de: Entfernen bei Abwesenheit (Stunden), en: Removal time (hours) }
+        description:
+          de: Nach wie vielen realen Stunden ohne Besuch ein Spieler automatisch aus seinem Safehouse entfernt wird.
+          en: After how many real-world hours without a visit a player is automatically removed from their safehouse.
+        type: NUMBER
+        default: '144'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: SafehousePreventsLootRespawn
+        name: { de: Kein Loot-Respawn in Safehouses, en: No loot respawn in safehouses }
+        description:
+          de: Ob in Gebäuden, die als Safehouse beansprucht sind, keine Items mehr nachspawnen.
+          en: Whether items no longer respawn in buildings that are claimed as a safehouse.
+        type: BOOLEAN
+        default: 'true'
+      - key: DisableSafehouseWhenOwnerConnected
+        name: { de: Schutz nur bei Abwesenheit, en: Protection only while offline }
+        description:
+          de: Ob ein Safehouse wie ein normales Haus behandelt wird, solange einer seiner Besitzer verbunden ist. Es ist dann nur geschützt, wenn der Besitzer offline ist.
+          en: Whether a safehouse acts like a normal house while one of its owners is connected. It is then only protected when the owner is offline.
+        type: BOOLEAN
+        default: 'false'
+  - name: { de: Fraktionen, en: Factions }
+    fields:
+      - key: Faction
+        name: { de: Fraktionen, en: Factions }
+        description:
+          de: Ob Spieler Fraktionen gründen können.
+          en: Whether players can create factions.
+        type: BOOLEAN
+        default: 'true'
+      - key: FactionDaySurvivedToCreate
+        name: { de: Überlebte Tage bis zur Gründung, en: Days survived to create }
+        description:
+          de: Wie viele Tage im Spiel ein Spieler überlebt haben muss, bevor er eine Fraktion gründen kann.
+          en: How many in-game days a player must have survived before they can create a faction.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 2147483647 }
+      - key: FactionPlayersRequiredForTag
+        name: { de: Mitglieder für ein Tag, en: Players required for tag }
+        description:
+          de: Wie viele Mitglieder eine Fraktion braucht, bevor ihr Besitzer ein Gruppen-Tag anlegen kann.
+          en: How many members a faction needs before its owner can create a group tag.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 1, max: 2147483647 }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: NoFire
+        name: { de: Kein Feuer, en: No fire }
+        description:
+          de: Ob jede Art von Feuer außer Lagerfeuern deaktiviert ist.
+          en: Whether all forms of fire except campfires are disabled.
+        type: BOOLEAN
+        default: 'false'
+      - key: AllowDestructionBySledgehammer
+        name: { de: Zerstören mit dem Vorschlaghammer, en: Destruction by sledgehammer }
+        description:
+          de: Ob Spieler Objekte der Welt mit dem Vorschlaghammer zerstören können.
+          en: Whether players can destroy world objects with sledgehammers.
+        type: BOOLEAN
+        default: 'true'
+      - key: SledgehammerOnlyInSafehouse
+        name: { de: Vorschlaghammer nur im Safehouse, en: Sledgehammer only in safehouse }
+        description:
+          de: Ob Spieler Objekte der Welt nur in ihrem eigenen Safehouse zerstören können. Dafür muss das Zerstören mit dem Vorschlaghammer erlaubt sein.
+          en: Whether players can destroy world objects only in their own safehouse. This requires destruction by sledgehammer to be allowed.
+        type: BOOLEAN
+        default: 'false'
+      - key: ItemNumbersLimitPerContainer
+        name: { de: Max. Items pro Behälter, en: Max items per container }
+        description:
+          de: Wie viele Items höchstens in einem Behälter liegen können. Auch kleine Items wie einzelne Nägel zählen mit. 0 bedeutet unbegrenzt.
+          en: How many items can be placed in a container at most. Small items such as individual nails count as well. 0 means unlimited.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 9000 }
+      - key: BloodSplatLifespanDays
+        name: { de: Lebensdauer von Blutspritzern (Tage), en: Blood splat lifespan (days) }
+        description:
+          de: Nach wie vielen Tagen alte Blutspritzer entfernt werden. Mit 0 verschwinden sie nie.
+          en: After how many days old blood splats are removed. With 0 they never disappear.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0, max: 365 }
+      - key: CarEngineAttractionModifier
+        name: { de: Anziehung von Zombies durch Autos, en: Car engine attraction }
+        description:
+          de: Verändert die Reichweite, in der Autos Zombies anziehen. Niedrigere Werte können gegen Lags helfen.
+          en: Modifies the range in which cars attract zombies. Lower values can help with lag.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0, max: 10 }
+      - key: TrashDeleteAll
+        name: { de: Alles löschen an Mülleimern, en: Delete all on bins }
+        description:
+          de: Ob Spieler an Mülleimern die Schaltfläche „Alles löschen“ verwenden können.
+          en: Whether players can use the "delete all" button on bins.
+        type: BOOLEAN
+        default: 'false'
+      - key: DisableVehicleTowing
+        name: { de: Abschleppen deaktivieren, en: Disable vehicle towing }
+        description:
+          de: Ob das Abschleppen von Fahrzeugen deaktiviert ist.
+          en: Whether vehicle towing is disabled.
+        type: BOOLEAN
+        default: 'false'

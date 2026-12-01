@@ -1,0 +1,454 @@
+# Sandbox settings of an Abiotic Factor world. The file is kept per world save; this schema describes
+# the file of the default world "Cascade". Keys, defaults and ranges are those of the official
+# dedicated server documentation (DFJacob/AbioticFactorDedicatedServer).
+apiVersion: 1
+path: AbioticFactor/Saved/SaveGames/Server/Worlds/Cascade/SandboxSettings.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: SandboxSettings.ini
+description:
+  de: Sandbox-Einstellungen der Welt „Cascade“. Änderungen werden nach einem Neustart des Servers übernommen. Hat deine Welt einen anderen Namen, liegt die Datei im Ordner dieser Welt.
+  en: Sandbox settings of the world "Cascade". Changes take effect after a server restart. If your world has a different name, the file is in the folder of that world.
+categories:
+  - name: { de: Schwierigkeit, en: Difficulty }
+    fields:
+      - key: SandboxSettings.GameDifficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        description:
+          de: Bestimmt, wie viele Gegner in manchen Bereichen auftauchen, wie aggressiv sie sind und wie schnell sie im Kampf reagieren. Eine höhere Stufe als Normal schaltet die dynamische Schwierigkeit ab, die sich sonst an die Spielerzahl anpasst.
+          en: Determines how many enemies appear in some areas, how aggressive they are and how fast they react in combat. A level above Normal turns off the dynamic difficulty that otherwise adapts to the number of players.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '1'
+            label: Normal
+          - value: '2'
+            label: { de: Schwer, en: Hard }
+          - value: '3'
+            label: { de: Apokalyptisch, en: Apocalyptic }
+      - key: SandboxSettings.HardcoreMode
+        name: { de: Hardcore-Modus, en: Hardcore mode }
+        description:
+          de: Ob Charaktere nur ein Leben haben. Die Schwierigkeit wird dabei auf Apokalyptisch festgelegt. Admins können gestorbene Charaktere wiederbeleben.
+          en: Whether characters only have one life. The difficulty is forced to Apocalyptic. Admins can revive dead characters.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.AllowIronMode
+        name: { de: Iron Mode erlauben, en: Allow Iron Mode }
+        description:
+          de: Ob Spieler im Hardcore-Modus den Startberuf Iron Mode wählen können, der das Spiel deutlich schwerer macht.
+          en: Whether players can choose the starting job Iron Mode in hardcore mode, which makes the game much more difficult.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.DeathPenalties
+        name: { de: Strafe beim Tod, en: Death penalties }
+        description:
+          de: Was Spieler verlieren, wenn sie nach dem Tod wieder einsteigen.
+          en: What players lose when they respawn after death.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Alle Gegenstände behalten, en: Keep all items }
+          - value: '1'
+            label: { de: Ausrüstung und Schnellleiste behalten, en: Keep equipped items and hotbar }
+          - value: '2'
+            label: { de: Nur Schnellleiste behalten, en: Keep hotbar only }
+          - value: '3'
+            label: { de: Nur Ausrüstung behalten, en: Keep equipped items only }
+          - value: '4'
+            label: { de: Alle Gegenstände samt Schnellleiste verlieren, en: Lose all items including hotbar }
+          - value: '5'
+            label: { de: Alle Gegenstände werden zerstört, en: All items are destroyed }
+      - key: SandboxSettings.DurabilityLossOnDeathMultiplier
+        name: { de: Haltbarkeitsverlust beim Tod, en: Durability loss on death }
+        description:
+          de: Wie viel Haltbarkeit Waffen und Gegenstände im Inventar beim Wiedereinstieg verlieren.
+          en: How much durability weapons and items in the inventory lose on respawn.
+        type: NUMBER
+        default: '0.1'
+        validation: { min: 0, max: 1 }
+  - name: { de: Welt, en: World }
+    fields:
+      - key: SandboxSettings.LootRespawnEnabled
+        name: { de: Ressourcen erscheinen neu, en: Loot respawn }
+        description:
+          de: Ob Ressourcen in der Anlage von selbst wieder erscheinen. Möbel erscheinen nicht neu. Sinnvoll für öffentliche Server, bringt das Sammeln von Ressourcen aber aus dem Gleichgewicht.
+          en: Whether resources respawn around the facility on their own. Furniture does not respawn. Useful for public servers, but it unbalances resource gathering.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.PowerSocketsOffAtNight
+        name: { de: Strom nachts aus, en: Power sockets off at night }
+        description:
+          de: Ob der Strom in der Anlage und an den Steckdosen nachts abgeschaltet wird. Wenn deaktiviert, wird das Spiel deutlich einfacher.
+          en: Whether power in the facility and at the power sockets is shut off at night. If turned off, the game becomes much easier.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.DayNightCycleState
+        name: { de: Tag-Nacht-Wechsel, en: Day night cycle }
+        description:
+          de: Schaltet den Wechsel zwischen Tag und Nacht ab. Manche Dinge passieren nur am Tag oder nur in der Nacht, sodass einige Gegenstände dann nicht mehr erreichbar sein können.
+          en: Disables the transition between day and night. Some things only happen during the day or at night, so some items may become unobtainable.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: Normal
+          - value: '1'
+            label: { de: Immer Tag, en: Always day }
+          - value: '2'
+            label: { de: Immer Nacht, en: Always night }
+      - key: SandboxSettings.DayNightCycleSpeedMultiplier
+        name: { de: Geschwindigkeit des Tagesablaufs, en: Day night cycle speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit von Tag und Nacht. Ein höherer Wert lässt die Uhrzeit schneller vergehen. Andere Abklingzeiten und Respawn-Zeiten bleiben unverändert.
+          en: Multiplier for the speed of day and night. A higher value makes clock time pass faster. Other cooldowns and respawn times are not affected.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.1, max: 3 }
+      - key: SandboxSettings.WeatherFrequency
+        name: { de: Wetterereignisse, en: Weather frequency }
+        description:
+          de: Wie oft Wetterereignisse ausgelöst werden.
+          en: How often weather events are triggered.
+        type: STRINGENUM
+        default: '3'
+        values:
+          - value: '1'
+            label: { de: Nie, en: Never }
+          - value: '2'
+            label: { de: Selten, en: Infrequent }
+          - value: '3'
+            label: Normal
+          - value: '4'
+            label: { de: Häufig, en: Frequent }
+          - value: '5'
+            label: { de: Täglich, en: Daily }
+      - key: SandboxSettings.SinkRefillRate
+        name: { de: Auffüllrate der Waschbecken, en: Sink refill rate }
+        description:
+          de: Wie schnell sich Waschbecken wieder mit Wasser füllen. 0 schaltet das Auffüllen ab.
+          en: How fast sinks refill with water. 0 disables the refill.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 10 }
+      - key: SandboxSettings.TaintedSinkWater
+        name: { de: Verunreinigtes Wasser, en: Tainted sink water }
+        description:
+          de: Ob Waschbecken und ähnliche Wasserquellen verunreinigtes statt sauberes Wasser liefern.
+          en: Whether sinks and similar water sources provide tainted water instead of clean water.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.FoodSpoilSpeedMultiplier
+        name: { de: Verderben von Nahrung, en: Food spoil speed }
+        description:
+          de: Wie schnell Nahrung verdirbt. 0 verhindert das Verderben.
+          en: How fast food spoils. 0 prevents food from spoiling.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.RefrigerationEffectivenessMultiplier
+        name: { de: Wirkung der Kühlung, en: Refrigeration effectiveness }
+        description:
+          de: Wie gut gekühlte Gegenstände haltbar bleiben und wie gut warme Gegenstände ihre Wärme halten.
+          en: How well refrigerated items are preserved and how well hot items keep their heat.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.InvisibleRadiation
+        name: { de: Unsichtbare Strahlung, en: Invisible radiation }
+        description:
+          de: Ob Strahlung keinen Bildschirmeffekt zeigt, sodass Spieler einen Geigerzähler brauchen, um sie zu erkennen.
+          en: Whether radiation shows no screen effect, so that players need a Geiger counter to detect it.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.RadiationDealsDamage
+        name: { de: Strahlung verursacht Schaden, en: Radiation deals damage }
+        description:
+          de: Ob Strahlung direkt Schaden an der Gesundheit verursacht. Das macht das Spiel deutlich schwerer.
+          en: Whether radiation actively deals damage to health. This makes the game much more difficult.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.HomeWorlds
+        name: { de: Heimatwelten, en: Home worlds }
+        description:
+          de: Ob Spieler in dieser Welt die Portalwelten der Heimatwelten betreten können.
+          en: Whether players can enter the home world portal worlds in this world.
+        type: BOOLEAN
+        default: 'True'
+  - name: { de: Bauen und Lagern, en: Building and storage }
+    fields:
+      - key: SandboxSettings.StorageByTag
+        name: { de: Lagerung nach Gegenstandstyp, en: Storage by item type }
+        description:
+          de: Ob Behälter nur bestimmte Gegenstandstypen aufnehmen, z. B. Kühlschränke nur Nahrung.
+          en: Whether containers only accept certain item types, e.g. refrigerators only food.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.StructuralSupportLimit
+        name: { de: Stapellimit, en: Structural support limit }
+        description:
+          de: Wie viele Möbel und andere platzierbare Objekte aufeinander gestapelt werden können. 0 hebt die Begrenzung auf.
+          en: How much furniture and other deployables can be stacked on each other. 0 removes the limit.
+        type: NUMBER
+        default: '5'
+        validation: { integer: true, min: 0 }
+      - key: SandboxSettings.BridgeSupports
+        name: { de: Stützen für Brücken, en: Bridge supports }
+        description:
+          de: Wie viel Abstützung Brücken benötigen. 0 bedeutet, dass keine zusätzliche Abstützung nötig ist.
+          en: How much support bridges need. 0 means that no additional support is required.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: SandboxSettings.PlayerFurnitureDestruction
+        name: { de: Möbel werden zerstört, en: Furniture destruction }
+        description:
+          de: Ob von Spielern gebaute Möbel zerstört werden, wenn ihre Haltbarkeit auf 0 fällt. Wenn deaktiviert, werden sie stattdessen verpackt.
+          en: Whether furniture built by players is destroyed when its durability drops to 0. If turned off, it is packaged instead.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.BaseInventorySize
+        name: { de: Inventargröße ohne Rucksack, en: Base inventory size }
+        description:
+          de: Wie viele Inventarplätze Spieler ohne Rucksack haben.
+          en: How many inventory slots players have without a backpack.
+        type: NUMBER
+        default: '12'
+        validation: { integer: true }
+      - key: SandboxSettings.ItemStackSizeMultiplier
+        name: { de: Stapelgröße, en: Item stack size }
+        description:
+          de: Multiplikator dafür, wie viele Gegenstände in einen Inventarplatz passen. Nicht stapelbare Gegenstände sind ausgenommen.
+          en: Multiplier for how many items fit into one inventory slot. Items that are not stackable are excluded.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 1, max: 30 }
+      - key: SandboxSettings.ItemWeightMultiplier
+        name: { de: Gewicht von Gegenständen, en: Item weight }
+        description:
+          de: Multiplikator für das Gewicht von Gegenständen im Inventar. Ein Wert unter 1 macht Gegenstände leichter.
+          en: Multiplier for the weight of items in the inventory. A value below 1 makes items lighter.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 5 }
+      - key: SandboxSettings.ItemDurabilityMultiplier
+        name: { de: Haltbarkeit von Gegenständen, en: Item durability }
+        description:
+          de: Multiplikator für die Haltbarkeit von Gegenständen. Ein Wert unter 1 lässt Gegenstände schneller kaputtgehen.
+          en: Multiplier for the durability of items. A value below 1 makes items break faster.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.1, max: 10 }
+  - name: { de: Gegner, en: Enemies }
+    fields:
+      - key: SandboxSettings.EnemySpawnRate
+        name: { de: Respawn-Rate der Gegner, en: Enemy spawn rate }
+        description:
+          de: Wie schnell Gegner wieder erscheinen. Ein höherer Wert lässt Gegner schneller wieder erscheinen.
+          en: How fast enemies respawn. A higher value makes enemies respawn more quickly.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.5, max: 3 }
+      - key: SandboxSettings.MaximizeEnemySpawns
+        name: { de: Alle Spawnpunkte aktiv, en: Maximize enemy spawns }
+        description:
+          de: Ob alle Spawnpunkte für Gegner aktiv sind, unabhängig von Schwierigkeit und Spielerzahl.
+          en: Whether all spawn points for enemies are enabled, regardless of the difficulty and the number of players.
+        type: BOOLEAN
+        default: 'False'
+      - key: SandboxSettings.EnemyHealthMultiplier
+        name: { de: Lebenspunkte der Gegner, en: Enemy health }
+        description:
+          de: Multiplikator für die Lebenspunkte der Gegner.
+          en: Multiplier for the health of enemies.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.75, max: 3 }
+      - key: SandboxSettings.EnemyPlayerDamageMultiplier
+        name: { de: Schaden der Gegner an Spielern, en: Enemy damage to players }
+        description:
+          de: Multiplikator für den Schaden, den Gegner Spielern zufügen.
+          en: Multiplier for the damage enemies deal to players.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.25, max: 3 }
+      - key: SandboxSettings.EnemyDeployableDamageMultiplier
+        name: { de: Schaden der Gegner an Objekten, en: Enemy damage to deployables }
+        description:
+          de: Multiplikator für den Schaden, den Gegner an platzierten Objekten verursachen. Ein niedriger Wert macht Basen widerstandsfähiger.
+          en: Multiplier for the damage enemies deal to deployables. A lower value makes bases more resistant.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 5 }
+      - key: SandboxSettings.DetectionSpeedMultiplier
+        name: { de: Entdeckungsgeschwindigkeit, en: Detection speed }
+        description:
+          de: Wie schnell Gegner Spieler entdecken. Bei einem Wert über 1 entdecken sie Spieler schneller als normal.
+          en: How fast enemies detect players. With a value above 1 they detect players faster than normal.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0.1, max: 3 }
+      - key: SandboxSettings.EnemyAccuracy
+        name: { de: Treffsicherheit der Gegner, en: Enemy accuracy }
+        description:
+          de: Wie genau Gegner im Durchschnitt zielen.
+          en: How accurately enemies aim on average.
+        type: STRINGENUM
+        default: '2'
+        values:
+          - value: '0'
+            label: { de: Miserabel, en: Pathetic }
+          - value: '1'
+            label: { de: Niedrig, en: Low }
+          - value: '2'
+            label: { de: Standard, en: Default }
+          - value: '3'
+            label: { de: Hoch, en: High }
+          - value: '4'
+            label: { de: Präzise, en: Precise }
+      - key: SandboxSettings.ApocalypticAbilities
+        name: { de: Apokalyptische Fähigkeiten, en: Apocalyptic abilities }
+        description:
+          de: Ob alle Gegner ihre apokalyptischen Fähigkeiten einsetzen, auch wenn die Schwierigkeit nicht Apokalyptisch ist.
+          en: Whether all enemies use their apocalyptic abilities even if the difficulty is not Apocalyptic.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Spieler, en: Players }
+    fields:
+      - key: SandboxSettings.DamageToAlliesMultiplier
+        name: { de: Schaden an Mitspielern, en: Damage to allies }
+        description:
+          de: Wie viel Schaden Spieler anderen Spielern zufügen, als Anteil des normalen Schadens. Für PvP sollte der Wert mindestens 1 betragen.
+          en: How much damage players deal to other players, as a proportion of normal damage. For PvP the value should be at least 1.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0, max: 3 }
+      - key: SandboxSettings.HungerSpeedMultiplier
+        name: { de: Hunger, en: Hunger speed }
+        description:
+          de: Wie schnell der Hunger zunimmt. Bei einem höheren Wert müssen Spieler öfter essen.
+          en: How fast hunger increases. With a higher value players need to eat more often.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.ThirstSpeedMultiplier
+        name: { de: Durst, en: Thirst speed }
+        description:
+          de: Wie schnell der Durst zunimmt. Bei einem höheren Wert müssen Spieler öfter trinken.
+          en: How fast thirst increases. With a higher value players need to drink more often.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.FatigueSpeedMultiplier
+        name: { de: Müdigkeit, en: Fatigue speed }
+        description:
+          de: Wie schnell die Müdigkeit zunimmt. Bei einem höheren Wert werden Spieler schneller müde.
+          en: How fast fatigue increases. With a higher value players get sleepy more quickly.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.ContinenceSpeedMultiplier
+        name: { de: Harndrang, en: Continence speed }
+        description:
+          de: Wie schnell die Kontinenz abnimmt. Bei einem höheren Wert müssen Spieler öfter auf die Toilette.
+          en: How fast continence drains. With a higher value players have to use the toilet more often.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 2 }
+      - key: SandboxSettings.PlayerXPGainMultiplier
+        name: { de: Erfahrungspunkte, en: XP gain }
+        description:
+          de: Wie schnell Spieler Erfahrungspunkte sammeln. Bei 0 können Spieler ihre Fähigkeiten nicht mehr verbessern.
+          en: How fast players gain XP. With 0 players cannot level up their skills anymore.
+        type: NUMBER
+        default: '1.0'
+        validation: { min: 0, max: 3 }
+      - key: SandboxSettings.BonusPerkPoints
+        name: { de: Zusätzliche Perk-Punkte, en: Bonus perk points }
+        description:
+          de: Wie viele Perk-Punkte Spieler zusätzlich zu den Punkten ihres Berufs erhalten. Negative Werte ziehen Punkte ab.
+          en: How many perk points players get on top of the points of their job. Negative values deduct points.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true }
+      - key: SandboxSettings.FirstTimeStartingWeapon
+        name: { de: Startwaffe, en: Starting weapon }
+        description:
+          de: Die Waffe, die Spieler beim ersten Betreten der Welt zusätzlich zu den Startgegenständen ihres Berufs erhalten.
+          en: The weapon players receive when they enter the world for the first time, in addition to the starting items of their job.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Keine, en: None }
+          - value: '1'
+            label: Shiv
+          - value: '2'
+            label: { de: Tischbein, en: Desk Leg }
+          - value: '3'
+            label: { de: Küchenmesser, en: Kitchen Knife }
+          - value: '4'
+            label: Starter Baton
+          - value: '5'
+            label: Pipe Club
+          - value: '6'
+            label: { de: Zufällig, en: Random }
+      - key: SandboxSettings.AllowCharacterReset
+        name: { de: Charakter zurücksetzen erlauben, en: Allow character reset }
+        description:
+          de: Ob Spieler ihre Berufe, Fähigkeiten und Eigenschaften später im Spiel zurücksetzen können.
+          en: Whether players can reset their jobs, skills and traits later in the game.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.DisableResearchMinigame
+        name: { de: Forschungs-Minispiel abschalten, en: Disable research minigame }
+        description:
+          de: Ob neue Rezepte sofort freigeschaltet werden, ohne das Forschungs-Minispiel.
+          en: Whether new recipes are unlocked right away, without the research minigame.
+        type: BOOLEAN
+        default: 'False'
+  - name: { de: Mehrspieler, en: Multiplayer }
+    fields:
+      - key: SandboxSettings.ShowDeathMessages
+        name: { de: Todesmeldungen anzeigen, en: Show death messages }
+        description:
+          de: Ob Spieler benachrichtigt werden, wenn jemand getötet wird.
+          en: Whether players are notified when someone is killed.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.AllowRecipeSharing
+        name: { de: Rezepte teilen erlauben, en: Allow recipe sharing }
+        description:
+          de: Ob Spieler Rezepte mit anderen Spielern teilen können.
+          en: Whether players can share item recipes with other players.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.AllowPagers
+        name: { de: Pager erlauben, en: Allow pagers }
+        description:
+          de: Ob Spieler Pager verwenden können. Ohne Pager ist es schwerer, andere Spieler zu finden.
+          en: Whether players can use pagers. Without pagers it is harder to find other players.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.AllowTransmog
+        name: { de: Transmogrifikation erlauben, en: Allow transmog }
+        description:
+          de: Ob Spieler ihrer Rüstung das Aussehen anderer Rüstungsteile geben können.
+          en: Whether players can make their armor look like other pieces of armor.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.HostAccessPlayerCorpses
+        name: { de: Host kann Todesbeutel öffnen, en: Host can access death bags }
+        description:
+          de: Ob der Host auf die Gegenstände in den Todesbeuteln zugreifen kann, die Spieler beim Tod fallen lassen.
+          en: Whether the host can access the items in the death bags that players drop on death.
+        type: BOOLEAN
+        default: 'True'
+      - key: SandboxSettings.AllowLocalOnlyMods
+        name: { de: Lokale kosmetische Mods erlauben, en: Allow local only mods }
+        description:
+          de: Ob Spieler mit eigenen, rein lokalen kosmetischen Mods beitreten können.
+          en: Whether players can join with their own local only cosmetic mods enabled.
+        type: BOOLEAN
+        default: 'True'

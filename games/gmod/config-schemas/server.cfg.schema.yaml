@@ -1,0 +1,215 @@
+# Convars of the Garry's Mod server.cfg. Defaults are those of the game (or of the sandbox gamemode for the
+# sbox_* convars), not the values that are written to a new server.cfg.
+apiVersion: 1
+path: garrysmod/cfg/server.cfg
+format: cfg
+name: server.cfg
+description:
+  de: Die server.cfg wird bei jedem Kartenwechsel ausgeführt. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The server.cfg is executed on every map change. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: hostname
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+      - key: sv_password
+        name: { de: Server-Passwort, en: Server password }
+        description:
+          de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
+          en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
+        type: HIDDENSTRING
+        default: ''
+      - key: rcon_password
+        name: { de: RCON-Passwort, en: RCON password }
+        description:
+          de: Das Passwort für den Zugriff über RCON. Leerlassen, um RCON zu deaktivieren (empfohlen).
+          en: The password for access over RCON. Leave empty to disable RCON (recommended).
+        type: HIDDENSTRING
+        default: ''
+      - key: sv_loadingurl
+        name: { de: Ladebildschirm-URL, en: Loading screen URL }
+        description:
+          de: Die URL einer Webseite, welche beim Beitritt auf den Server angezeigt wird.
+          en: The URL of a web page that is shown while joining the server.
+        type: STRING
+        default: ''
+      - key: sv_location
+        name: { de: Standort, en: Location }
+        description:
+          de: Zweistelliger Ländercode (z. B. de), der als Flagge neben dem Server im Server Browser angezeigt wird.
+          en: Two-letter country code (e.g. de) that is shown as a flag next to the server in the server browser.
+        type: STRING
+        default: ''
+      - key: sv_region
+        name: Region
+        description:
+          de: Die Region, in der der Server gelistet wird. Wird von den meisten Server Browsern nicht mehr verwendet.
+          en: The region the server is listed in. Most server browsers no longer use it.
+        type: STRINGENUM
+        default: '255'
+        values:
+          - value: '0'
+            label: { de: USA Ostküste, en: US East Coast }
+          - value: '1'
+            label: { de: USA Westküste, en: US West Coast }
+          - value: '2'
+            label: { de: Südamerika, en: South America }
+          - value: '3'
+            label: { de: Europa, en: Europe }
+          - value: '4'
+            label: { de: Asien, en: Asia }
+          - value: '5'
+            label: { de: Australien, en: Australia }
+          - value: '6'
+            label: { de: Naher Osten, en: Middle East }
+          - value: '7'
+            label: { de: Afrika, en: Africa }
+          - value: '255'
+            label: { de: Weltweit, en: Worldwide }
+  - name: Downloads
+    fields:
+      - key: sv_downloadurl
+        name: { de: FastDL-URL, en: FastDL URL }
+        description:
+          de: Die URL des FastDL Servers, von dem Spieler Inhalte herunterladen. Leerlassen, wenn FastDL nicht genutzt wird.
+          en: The URL of the FastDL server that players download content from. Leave empty if FastDL is not used.
+        type: STRING
+        default: ''
+      - key: sv_allowdownload
+        name: { de: Downloads vom Server erlauben, en: Allow downloads from the server }
+        description:
+          de: Ob Spieler Dateien über das interne Download System von Source (sehr langsam) herunterladen können.
+          en: Whether players can download files through the built-in download system of Source (very slow).
+        type: BOOLEAN
+        default: '1'
+      - key: sv_allowupload
+        name: { de: Uploads erlauben, en: Allow uploads }
+        description:
+          de: Ob Spieler eigene Inhalte (wie Sprays) auf den Server hochladen können.
+          en: Whether players can upload their own content (such as sprays) to the server.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Spiel, en: Game }
+    fields:
+      - key: sv_allowcslua
+        name: { de: Clientseitiges Lua erlauben, en: Allow client-side Lua }
+        description:
+          de: Ob Spieler eigene Lua Scripts mit lua_run_cl oder lua_openscript_cl ausführen können.
+          en: Whether players can run their own Lua scripts with lua_run_cl or lua_openscript_cl.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_cheats
+        name: Cheats
+        description:
+          de: Ob Cheats aktiviert sein sollen.
+          en: Whether cheats are enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_voiceenable
+        name: { de: Voice-Chat, en: Voice chat }
+        description:
+          de: Ob Spieler den Voice-Chat verwenden können.
+          en: Whether players can use voice chat.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_hibernate_think
+        name: { de: Ohne Spieler weiterlaufen, en: Keep running without players }
+        description:
+          de: Ob der Server auch Thinks ausführen soll, wenn keine Spieler auf dem Server sind. Wird für manche DRMs benötigt.
+          en: Whether the server keeps running thinks when no players are on the server. Some DRMs need this.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_timeout
+        name: Timeout
+        description:
+          de: Nach wie vielen Sekunden ohne Antwort die Verbindung zu einem Spieler getrennt wird.
+          en: After how many seconds without a response the connection to a player is dropped.
+        type: NUMBER
+        default: '65'
+        validation: { min: 0 }
+  - name: Sandbox
+    description:
+      de: Diese Einstellungen gelten nur für den Sandbox Gamemode.
+      en: These settings only apply to the Sandbox gamemode.
+    fields:
+      - key: sbox_noclip
+        name: Noclip
+        description:
+          de: Ob Spieler Noclip verwenden können.
+          en: Whether players can use noclip.
+        type: BOOLEAN
+        default: '1'
+      - key: sbox_godmode
+        name: Godmode
+        description:
+          de: Ob alle Spieler unverwundbar sind.
+          en: Whether all players are invulnerable.
+        type: BOOLEAN
+        default: '0'
+      - key: sbox_playershurtplayers
+        name: { de: Spieler können Spielern schaden, en: Players can hurt players }
+        description:
+          de: Ob Spieler sich gegenseitig Schaden zufügen können.
+          en: Whether players can damage each other.
+        type: BOOLEAN
+        default: '1'
+      - key: sbox_weapons
+        name: { de: Waffen, en: Weapons }
+        description:
+          de: Ob Spieler beim Spawnen die Standardwaffen erhalten.
+          en: Whether players get the default weapons when they spawn.
+        type: BOOLEAN
+        default: '1'
+      - key: sbox_maxprops
+        name: { de: Max. Props, en: Max props }
+        description:
+          de: Wie viele Props ein Spieler maximal erstellen kann.
+          en: The maximum number of props a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxragdolls
+        name: { de: Max. Ragdolls, en: Max ragdolls }
+        description:
+          de: Wie viele Ragdolls ein Spieler maximal erstellen kann.
+          en: The maximum number of ragdolls a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxvehicles
+        name: { de: Max. Fahrzeuge, en: Max vehicles }
+        description:
+          de: Wie viele Fahrzeuge ein Spieler maximal erstellen kann.
+          en: The maximum number of vehicles a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxnpcs
+        name: { de: Max. NPCs, en: Max NPCs }
+        description:
+          de: Wie viele NPCs ein Spieler maximal erstellen kann.
+          en: The maximum number of NPCs a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxsents
+        name: { de: Max. Entities, en: Max entities }
+        description:
+          de: Wie viele Entities ein Spieler maximal erstellen kann.
+          en: The maximum number of entities a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxeffects
+        name: { de: Max. Effekte, en: Max effects }
+        description:
+          de: Wie viele Effekte ein Spieler maximal erstellen kann.
+          en: The maximum number of effects a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxballoons
+        name: { de: Max. Ballons, en: Max balloons }
+        description:
+          de: Wie viele Ballons ein Spieler maximal erstellen kann.
+          en: The maximum number of balloons a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }

@@ -1,0 +1,461 @@
+# Keys of the Conan Exiles ServerSettings.ini. Keys and defaults are those of the server settings table
+# of the official Conan Exiles wiki (Server Configuration); a default is only given where the table
+# states one.
+apiVersion: 1
+path: ConanSandbox/Saved/Config/LinuxServer/ServerSettings.ini
+format: ini
+booleans: { 'true': 'True', 'false': 'False' }
+name: ServerSettings.ini
+description:
+  de: Änderungen werden nach einem Neustart des Servers übernommen. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: Changes take effect after a server restart. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: ServerSettings.AdminPassword
+        name: { de: Admin-Passwort, en: Admin password }
+        description:
+          de: Das Passwort, mit dem Spieler im Spiel Adminrechte erhalten.
+          en: The password that gives players admin rights in the game.
+        type: HIDDENSTRING
+      - key: ServerSettings.MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        validation: { integer: true }
+      - key: ServerSettings.ServerMessageOfTheDay
+        name: { de: Nachricht des Tages, en: Message of the day }
+        description:
+          de: Die Nachricht, die Spielern beim Beitreten angezeigt wird.
+          en: The message shown to players when they join.
+        type: STRING
+      - key: ServerSettings.serverRegion
+        name: { de: Region, en: Server region }
+        description:
+          de: Die Region, unter der dein Server in der Serverliste gefiltert wird. Wähle die Region, in der die meisten deiner Spieler wohnen.
+          en: The region your server is filtered by in the server list. Choose the region where most of your players live.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Europa, en: Europe }
+          - value: '1'
+            label: { de: Nordamerika, en: North America }
+          - value: '2'
+            label: { de: Asien, en: Asia }
+          - value: '3'
+            label: { de: Australien, en: Australia }
+          - value: '4'
+            label: { de: Südamerika, en: South America }
+          - value: '5'
+            label: Japan
+      - key: ServerSettings.IsBattlEyeEnabled
+        name: { de: BattlEye aktivieren, en: Enable BattlEye }
+        description:
+          de: Ob der BattlEye-Cheatschutz auf dem Server aktiv ist.
+          en: Whether the BattlEye cheat protection is active on the server.
+        type: BOOLEAN
+      - key: ServerSettings.MaxNudity
+        name: { de: Maximale Nacktheit, en: Maximum nudity }
+        description:
+          de: Wie viel Nacktheit auf dem Server höchstens dargestellt wird. Spieler können in ihrem Spiel weniger einstellen, aber nicht mehr.
+          en: The maximum amount of nudity shown on the server. Players can choose less in their game, but not more.
+        type: STRINGENUM
+        values:
+          - value: '0'
+            label: { de: Keine, en: None }
+          - value: '1'
+            label: { de: Teilweise, en: Partial }
+          - value: '2'
+            label: { de: Vollständig, en: Full }
+      - key: ServerSettings.clanMaxSize
+        name: { de: Maximale Clangröße, en: Clan max size }
+        description:
+          de: Wie viele Mitglieder ein Clan höchstens haben kann. Ist die Grenze erreicht, können keine weiteren Mitglieder beitreten.
+          en: The maximum number of members a clan can have. Once the limit is reached, no new members can join.
+        type: NUMBER
+        validation: { integer: true }
+      - key: ServerSettings.EnableSandStorm
+        name: { de: Sandstürme, en: Sandstorms }
+        description:
+          de: Ob regelmäßig Sandstürme über die Verbannten Lande ziehen.
+          en: Whether sandstorms periodically sweep across the Exiled Lands.
+        type: BOOLEAN
+  - name: PvP
+    fields:
+      - key: ServerSettings.PVPEnabled
+        name: { de: PvP aktivieren, en: PvP enabled }
+        description:
+          de: Ob Spieler gegeneinander kämpfen können.
+          en: Whether players can fight each other.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.RestrictPVPTime
+        name: { de: PvP zeitlich beschränken, en: Time-restrict PvP }
+        description:
+          de: Ob PvP nur in den festgelegten Zeiträumen möglich ist.
+          en: Whether PvP is only possible within the set time periods.
+        type: BOOLEAN
+      - key: ServerSettings.PVPBlitzServer
+        name: PvP Blitz
+        description:
+          de: Ob der Fortschritt beschleunigt ist, damit Spieler schneller ins PvP der höheren Stufen kommen.
+          en: Whether progression is faster in order to get players into higher-tier PvP quicker.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.CanDamagePlayerOwnedStructures
+        name: { de: Gebäude von Spielern angreifbar, en: Can damage player owned structures }
+        description:
+          de: Ob Spieler die Gebäude anderer Spieler angreifen und zerstören können.
+          en: Whether players can attack and destroy the structures of other players.
+        type: BOOLEAN
+      - key: ServerSettings.RestrictPVPBuildingDamageTime
+        name: { de: Gebäudeschaden zeitlich beschränken, en: Time-restrict PvP building damage }
+        description:
+          de: Ob Spieler die Gebäude anderer Spieler nur in den festgelegten Zeiträumen angreifen können.
+          en: Whether players can only attack the structures of other players within the set time periods.
+        type: BOOLEAN
+      - key: ServerSettings.NoOwnership
+        name: { de: Kein Besitz, en: No ownership }
+        description:
+          de: Ob die Besitzregeln abgeschaltet sind. Dann können alle Spieler alle Truhen plündern, alle Maschinen benutzen und alle Gebäude abbauen.
+          en: Whether the ownership rules are turned off. All players can then loot all chests, use all machines and dismantle all buildings.
+        type: BOOLEAN
+      - key: ServerSettings.ContainersIgnoreOwnership
+        name: { de: Behälter ohne Besitzer, en: Containers ignore ownership }
+        description:
+          de: Ob alle Behälter für andere Spieler offen sind. Einzelne Truhen lassen sich dann abschließen.
+          en: Whether all containers are open to other players. Some chests can then be locked.
+        type: BOOLEAN
+      - key: ServerSettings.DropEquipmentOnDeath
+        name: { de: Ausrüstung beim Tod verlieren, en: Drop equipment on death }
+        description:
+          de: Ob getötete Spieler ihre Ausrüstung fallen lassen. Wenn deaktiviert, behalten sie ihre gesamte Ausrüstung.
+          en: Whether players who are killed drop their equipment. If turned off, they keep all of their equipment.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.EverybodyCanLootCorpse
+        name: { de: Jeder kann Leichen plündern, en: Everybody can loot corpses }
+        description:
+          de: Ob jeder die Leiche eines toten Spielers plündern kann. Wenn deaktiviert, kann nur der Spieler selbst seine Gegenstände zurückholen.
+          en: Whether anybody can loot the corpse of a dead player. If turned off, only the player can recover the items from the corpse.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.LogoutCharactersRemainInTheWorld
+        name: { de: Ausgeloggte Charaktere bleiben in der Welt, en: Logged out characters remain in the world }
+        description:
+          de: Ob die Körper von Spielern bewusstlos in der Welt bleiben, während sie offline sind.
+          en: Whether the bodies of players remain in the world in an unconscious state while they are offline.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.AvatarsDisabled
+        name: { de: Avatare deaktivieren, en: Disable avatars }
+        description:
+          de: Ob das Beschwören von Avataren auf dem Server verboten ist.
+          en: Whether avatars cannot be summoned on this server.
+        type: BOOLEAN
+        default: 'False'
+      - key: ServerSettings.DisableLandclaimNotifications
+        name: { de: Landanspruch-Meldungen abschalten, en: Disable landclaim notifications }
+        description:
+          de: Ob die Benachrichtigungen zu Landansprüchen abgeschaltet sind.
+          en: Whether the notifications about land claims are turned off.
+        type: BOOLEAN
+  - name: { de: Fortschritt, en: Progression }
+    fields:
+      - key: ServerSettings.PlayerXPRateMultiplier
+        name: { de: Erfahrung insgesamt, en: XP rate }
+        description:
+          de: Multiplikator für alle Arten von Erfahrungspunkten, die Spieler erhalten.
+          en: Multiplier for all types of XP that players receive.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerXPTimeMultiplier
+        name: { de: Erfahrung über Zeit, en: XP over time }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler mit der Zeit allein durch Überleben erhalten.
+          en: Multiplier for the XP players receive passively over time, simply for surviving.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerXPKillMultiplier
+        name: { de: Erfahrung für Kills, en: XP for kills }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler für das Töten von Monstern und Spielern erhalten.
+          en: Multiplier for the XP players receive for killing monsters and players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerXPHarvestMultiplier
+        name: { de: Erfahrung fürs Ernten, en: XP for harvesting }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler für das Ernten von Ressourcen erhalten.
+          en: Multiplier for the XP players receive for harvesting.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerXPCraftMultiplier
+        name: { de: Erfahrung fürs Herstellen, en: XP for crafting }
+        description:
+          de: Multiplikator für die Erfahrungspunkte, die Spieler für das Herstellen von Gegenständen erhalten.
+          en: Multiplier for the XP players receive for crafting.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Tag und Nacht, en: Day and night }
+    fields:
+      - key: ServerSettings.DayCycleSpeedScale
+        name: { de: Geschwindigkeit des Tagesablaufs, en: Day cycle speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit des gesamten 24-Stunden-Tages. Er gilt zusätzlich zu den folgenden Einstellungen. Ein höherer Wert verkürzt den Tag.
+          en: Multiplier for the speed of the entire 24 hour day cycle. It is applied in addition to the settings below. A higher value shortens the day.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DayTimeSpeedScale
+        name: { de: Geschwindigkeit am Tag, en: Day time speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit der Tagesstunden (7:00 bis 16:59 Uhr Spielzeit).
+          en: Multiplier for the speed of the daytime hours (7:00 to 16:59 in-game time).
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.NightTimeSpeedScale
+        name: { de: Geschwindigkeit in der Nacht, en: Night time speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit der Nachtstunden (19:00 bis 4:59 Uhr Spielzeit).
+          en: Multiplier for the speed of the nighttime hours (19:00 to 4:59 in-game time).
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.DawnDuskSpeedScale
+        name: { de: Geschwindigkeit der Dämmerung, en: Dawn and dusk speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit von Morgendämmerung (5:00 bis 6:59 Uhr) und Abenddämmerung (17:00 bis 18:59 Uhr).
+          en: Multiplier for the speed of dawn (5:00 to 6:59) and dusk (17:00 to 18:59).
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.UseClientCatchUpTime
+        name: { de: Aufholzeit verwenden, en: Use catch up time }
+        description:
+          de: Ob neue Charaktere zu einer festen Tageszeit starten, bis die Serverzeit sie eingeholt hat. Wenn deaktiviert, starten neue Spieler zur aktuellen Serverzeit.
+          en: Whether new characters start at a fixed time of day until the server time has caught up with them. If turned off, new players start at the current server time.
+        type: BOOLEAN
+        default: 'True'
+      - key: ServerSettings.ClientCatchUpTime
+        name: { de: Aufholzeit, en: Catch up time }
+        description:
+          de: Die Tageszeit, zu der neue Charaktere starten, z. B. 12.0 für Mittag.
+          en: The time of day at which new characters start, e.g. 12.0 for noon.
+        type: NUMBER
+  - name: { de: Überleben, en: Survival }
+    fields:
+      - key: ServerSettings.StaminaCostMultiplier
+        name: { de: Ausdauerkosten, en: Stamina cost }
+        description:
+          de: Multiplikator für die Ausdauer, die Spieler pro Aktion verbrauchen.
+          en: Multiplier for the amount of stamina players use per action.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerActiveThirstMultiplier
+        name: { de: Durst (aktiv), en: Thirst (active) }
+        description:
+          de: Wie schnell Spieler Wasser verlieren, während sie aktiv sind.
+          en: How fast players lose water while they are active.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerActiveHungerMultiplier
+        name: { de: Hunger (aktiv), en: Hunger (active) }
+        description:
+          de: Wie schnell Spieler Nahrung verlieren, während sie aktiv sind.
+          en: How fast players lose food while they are active.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerIdleThirstMultiplier
+        name: { de: Durst (untätig), en: Thirst (idle) }
+        description:
+          de: Wie schnell Spieler Wasser verlieren, während sie untätig sind.
+          en: How fast players lose water while they are idle.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerIdleHungerMultiplier
+        name: { de: Hunger (untätig), en: Hunger (idle) }
+        description:
+          de: Wie schnell Spieler Nahrung verlieren, während sie untätig sind.
+          en: How fast players lose food while they are idle.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerCorruptionGainMultiplier
+        name: { de: Verderbnis, en: Corruption gain }
+        description:
+          de: Multiplikator für die Verderbnis, die Spieler erhalten.
+          en: Multiplier for the corruption players receive.
+        type: NUMBER
+      - key: ServerSettings.ThrallCorruptionRemovalMultiplier
+        name: { de: Verderbnis-Abbau durch Sklaven, en: Thrall corruption removal }
+        description:
+          de: Wie schnell Unterhalter-Sklaven die Verderbnis von Spielern abbauen. Ein höherer Wert beschleunigt den Abbau.
+          en: How fast entertainer thralls remove the corruption of players. A higher value speeds up the removal.
+        type: NUMBER
+      - key: ServerSettings.ItemSpoilRateScale
+        name: { de: Verderben von Nahrung, en: Item spoil rate }
+        description:
+          de: Wie schnell Nahrung verdirbt. Bei einem kleineren Wert hält Nahrung länger.
+          en: How fast food spoils. With a smaller value food lasts longer.
+        type: NUMBER
+        default: '1.0'
+  - name: { de: Kampf, en: Combat }
+    fields:
+      - key: ServerSettings.PlayerDamageMultiplier
+        name: { de: Schaden von Spielern, en: Player damage }
+        description:
+          de: Multiplikator für den Schaden, den Spieler verursachen.
+          en: Multiplier for the damage that players deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.PlayerDamageTakenMultiplier
+        name: { de: Schaden an Spielern, en: Player damage taken }
+        description:
+          de: Multiplikator für den Schaden, den Spieler erleiden.
+          en: Multiplier for the damage that players receive.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.NPCDamageMultiplier
+        name: { de: Schaden von NPCs, en: NPC damage }
+        description:
+          de: Multiplikator für den Schaden, den NPCs und Monster verursachen.
+          en: Multiplier for the damage that NPCs and monsters deal.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.NPCDamageTakenMultiplier
+        name: { de: Schaden an NPCs, en: NPC damage taken }
+        description:
+          de: Multiplikator für den Schaden, den NPCs und Monster erleiden.
+          en: Multiplier for the damage that NPCs and monsters receive.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ThrallDamageToPlayersMultiplier
+        name: { de: Schaden von Sklaven an Spielern, en: Thrall damage to players }
+        description:
+          de: Multiplikator für den Schaden, den Sklaven Spielern zufügen.
+          en: Multiplier for the damage that thralls deal to players.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.FriendlyFireDamageMultiplier
+        name: { de: Eigenbeschuss, en: Friendly fire damage }
+        description:
+          de: Multiplikator für den Schaden, den Spieler verbündeten Spielern zufügen.
+          en: Multiplier for the damage a player deals to a friendly player.
+        type: NUMBER
+      - key: ServerSettings.BuildingDamageMultiplier
+        name: { de: Schaden an Gebäuden, en: Building damage }
+        description:
+          de: Multiplikator für den Schaden, den Gebäude erleiden.
+          en: Multiplier for the damage a building receives.
+        type: NUMBER
+      - key: ServerSettings.DurabilityMultiplier
+        name: { de: Haltbarkeitsverlust, en: Durability damage }
+        description:
+          de: Multiplikator für den Haltbarkeitsverlust von Gegenständen bei Benutzung oder Beschädigung. Bei 0 verlieren sie keine Haltbarkeit.
+          en: Multiplier for the durability damage items take when used or damaged. With 0 they lose no durability.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.NPCRespawnMultiplier
+        name: { de: Respawn von NPCs, en: NPC respawn }
+        description:
+          de: Multiplikator für die Zeit, nach der getötete NPCs wieder erscheinen. Viele NPCs beachten den Wert nicht.
+          en: Multiplier for the time after which killed NPCs respawn. Many NPCs do not respect the value.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ThrallWakeupTime
+        name: { de: Aufwachzeit von Sklaven, en: Thrall wakeup time }
+        description:
+          de: Wie viele Sekunden ein niedergeschlagener Sklave bewusstlos bleibt.
+          en: How many seconds a knocked out thrall remains unconscious.
+        type: NUMBER
+  - name: { de: Ernten und Herstellen, en: Harvesting and crafting }
+    fields:
+      - key: ServerSettings.HarvestAmountMultiplier
+        name: { de: Erntemenge, en: Harvest amount }
+        description:
+          de: Multiplikator für die Menge an Ressourcen, die beim Ernten gewonnen wird.
+          en: Multiplier for the amount of resources gathered when harvesting.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ResourceRespawnSpeedMultiplier
+        name: { de: Nachwachsen von Ressourcen, en: Resource respawn speed }
+        description:
+          de: Multiplikator für die Geschwindigkeit, mit der geerntete Ressourcen nachwachsen. Ein höherer Wert lässt sie schneller nachwachsen.
+          en: Multiplier for the speed at which harvested resources respawn. A higher value makes them respawn faster.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.LandClaimRadiusMultiplier
+        name: { de: Radius des Landanspruchs, en: Land claim radius }
+        description:
+          de: Multiplikator für den Radius, in dem Gebäude Land beanspruchen. Er beeinflusst das Nachwachsen von Ressourcen und NPCs sowie die Möglichkeit anderer Spieler, in der Nähe zu bauen.
+          en: Multiplier for the radius in which buildings claim land. It affects the respawn of resources and NPCs and the ability of other players to claim nearby land.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ItemConvertionMultiplier
+        name: { de: Herstellungszeit, en: Crafting time }
+        description:
+          de: Multiplikator für die Herstellungszeit. Ein Wert über 1 macht das Herstellen langsamer, ein Wert unter 1 schneller.
+          en: Multiplier for the time to craft. A value above 1 makes crafting slower, a value below 1 faster.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.ThrallConversionMultiplier
+        name: { de: Umwandlungszeit von Sklaven, en: Thrall conversion time }
+        description:
+          de: Multiplikator für die Zeit, die das Brechen von Sklaven dauert. Ein Wert unter 1 macht es schneller.
+          en: Multiplier for the time it takes to convert thralls. A value below 1 makes it faster.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.FuelBurnTimeMultiplier
+        name: { de: Brenndauer, en: Fuel burn time }
+        description:
+          de: Multiplikator für die Brenndauer von Brennstoff. Ein höherer Wert lässt Brennstoff länger brennen.
+          en: Multiplier for the time fuel burns. A higher value makes fuel burn longer.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.CraftingCostMultiplier
+        name: { de: Herstellungskosten, en: Crafting cost }
+        description:
+          de: Multiplikator für die Menge an Ressourcen, die zum Herstellen eines Gegenstands benötigt wird.
+          en: Multiplier for the amount of resources needed to craft an item.
+        type: NUMBER
+        default: '1.0'
+      - key: ServerSettings.AnimalPenCraftingTimeMultiplier
+        name: { de: Herstellungszeit im Tiergehege, en: Animal pen crafting time }
+        description:
+          de: Multiplikator für die Herstellungszeit in Tiergehegen. Ein Wert über 1 macht sie langsamer, ein Wert unter 1 schneller.
+          en: Multiplier for the time to craft in animal pens. A value above 1 makes it slower, a value below 1 faster.
+        type: NUMBER
+  - name: { de: Verfall, en: Abandonment }
+    fields:
+      - key: ServerSettings.DisableBuildingAbandonment
+        name: { de: Gebäudeverfall abschalten, en: Disable building abandonment }
+        description:
+          de: Ob der Verfall von Gebäuden mit der Zeit abgeschaltet ist.
+          en: Whether the decay of buildings over time is turned off.
+        type: BOOLEAN
+      - key: ServerSettings.BuildingDecayTimeMultiplier
+        name: { de: Verfallszeit von Gebäuden, en: Building decay time }
+        description:
+          de: Multiplikator für die Zeit, bis Gebäudeteile verfallen. Ein höherer Wert verlängert die Zeit.
+          en: Multiplier for the time it takes for building pieces to decay. A higher value increases the time.
+        type: NUMBER
+  - name: Chat
+    fields:
+      - key: ServerSettings.ChatHasGlobal
+        name: { de: Globaler Chat, en: Global chat }
+        description:
+          de: Ob es einen globalen Chatkanal gibt, in dem alle Spieler schreiben können.
+          en: Whether there is a global chat channel all players can speak in.
+        type: BOOLEAN
+      - key: ServerSettings.ChatLocalRadius
+        name: { de: Radius des lokalen Chats, en: Local chat radius }
+        description:
+          de: In welchem Radius um einen Spieler der lokale Chat zu lesen ist, in Zentimetern.
+          en: The radius around a player in which local chat is broadcast, in centimeters.
+        type: NUMBER
+      - key: ServerSettings.ChatMaxMessageLength
+        name: { de: Maximale Nachrichtenlänge, en: Max message length }
+        description:
+          de: Wie viele Zeichen eine Chatnachricht höchstens haben kann.
+          en: The maximum number of characters in a chat message.
+        type: NUMBER
+        validation: { integer: true }

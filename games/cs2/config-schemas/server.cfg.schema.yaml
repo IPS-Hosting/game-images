@@ -1,0 +1,623 @@
+# Convars of the Counter-Strike 2 server.cfg. Defaults are those of the game code, not the values that the
+# game mode configs (gamemode_*.cfg) set. Convars that the definition passes on the command line from a
+# setting (hostname, sv_password, rcon_password, sv_setsteamaccount, game_type, game_mode) are left out.
+apiVersion: 1
+path: game/csgo/cfg/server.cfg
+format: cfg
+name: server.cfg
+description:
+  de: Die server.cfg wird bei jedem Kartenwechsel ausgeführt. Die Config des Spielmodus (gamemode_*.cfg) wird danach geladen und kann Spielregeln überschreiben. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The server.cfg is executed on every map change. The config of the game mode (gamemode_*.cfg) is loaded afterwards and can override game rules. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: sv_tags
+        name: { de: Server-Tags, en: Server tags }
+        description:
+          de: Durch Kommas getrennte Tags, mit denen Spieler deinen Server im Server Browser finden können.
+          en: Comma-separated tags that help players find your server in the server browser.
+        type: STRING
+        default: ''
+      - key: sv_visiblemaxplayers
+        name: { de: Angezeigte max. Spieler, en: Visible max players }
+        description:
+          de: Überschreibt die maximale Spielerzahl, die im Server Browser angezeigt wird. -1 zeigt die tatsächliche Anzahl.
+          en: Overrides the maximum number of players shown in the server browser. -1 shows the real number.
+        type: NUMBER
+        default: '-1'
+        validation: { integer: true, min: -1 }
+      - key: sv_steamgroup
+        name: { de: Steam-Gruppe, en: Steam group }
+        description:
+          de: Die ID der Steam Gruppe, zu der dieser Server gehört. Du findest sie auf der Admin-Seite der Gruppe in der Steam Community.
+          en: The ID of the Steam group this server belongs to. You can find it on the admin page of the group in the Steam community.
+        type: STRING
+        default: ''
+      - key: sv_steamgroup_exclusive
+        name: { de: Nur für Steam-Gruppe, en: Steam group only }
+        description:
+          de: Ob nur Mitglieder der Steam Gruppe dem leeren Server beitreten können. Andere Spieler können erst beitreten, wenn bereits jemand spielt.
+          en: Whether only members of the Steam group can join the empty server. Other players can only join once someone is playing.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_cheats
+        name: Cheats
+        description:
+          de: Ob Cheats aktiviert sein sollen.
+          en: Whether cheats are enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_pausable
+        name: { de: Pausieren erlauben, en: Allow pausing }
+        description:
+          de: Ob das Spiel auf dem Server pausiert werden kann.
+          en: Whether the game on the server can be paused.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_hibernate_when_empty
+        name: { de: Ruhezustand ohne Spieler, en: Hibernate when empty }
+        description:
+          de: Ob der Server in einen Modus mit sehr geringer CPU-Last wechselt, wenn keine Spieler verbunden sind.
+          en: Whether the server switches to a mode with very low CPU usage when no players are connected.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_kick_ban_duration
+        name: { de: Sperre nach Kick, en: Ban after kick }
+        description:
+          de: Wie viele Minuten ein gekickter Spieler vom Server gesperrt bleibt.
+          en: How many minutes a kicked player stays banned from the server.
+        type: NUMBER
+        default: '15'
+        validation: { min: 0 }
+  - name: { de: Kommunikation, en: Communication }
+    fields:
+      - key: sv_voiceenable
+        name: { de: Voice-Chat, en: Voice chat }
+        description:
+          de: Ob Spieler den Voice-Chat verwenden können.
+          en: Whether players can use voice chat.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_alltalk
+        name: Alltalk
+        description:
+          de: Ob Spieler den Voice-Chat aller anderen Spieler hören, unabhängig vom Team.
+          en: Whether players hear the voice chat of all other players, regardless of team.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_full_alltalk
+        name: { de: Alltalk mit Zuschauern, en: Alltalk including spectators }
+        description:
+          de: Ob jeder Spieler, auch Zuschauer, mit jedem anderen Spieler sprechen kann.
+          en: Whether any player, including spectators, can speak to any other player.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_deadtalk
+        name: { de: Tote sprechen mit Lebenden, en: Dead players talk to the living }
+        description:
+          de: Ob tote Spieler per Voice- und Text-Chat mit lebenden Spielern sprechen können.
+          en: Whether dead players can speak to living players over voice and text chat.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_auto_full_alltalk_during_warmup_half_end
+        name: { de: Alltalk in Spielpausen, en: Alltalk during breaks }
+        description:
+          de: Ob in der Aufwärmphase, zur Halbzeit und am Ende des Matches automatisch alle Spieler miteinander sprechen können.
+          en: Whether all players can automatically talk to each other during warmup, at halftime and at the end of the match.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Match, en: Match }
+    fields:
+      - key: mp_maxrounds
+        name: { de: Max. Runden, en: Max rounds }
+        description:
+          de: Nach wie vielen Runden die Karte gewechselt wird. 0 deaktiviert das Limit.
+          en: After how many rounds the map changes. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: mp_timelimit
+        name: { de: Zeitlimit, en: Time limit }
+        description:
+          de: Die Spielzeit pro Karte in Minuten. 0 deaktiviert das Limit.
+          en: The game time per map in minutes. 0 disables the limit.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: mp_roundtime
+        name: { de: Rundenzeit, en: Round time }
+        description:
+          de: Wie viele Minuten eine Runde dauert.
+          en: How many minutes a round takes.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0.1, max: 60 }
+      - key: mp_roundtime_defuse
+        name: { de: Rundenzeit Bombenentschärfung, en: Round time bomb defusal }
+        description:
+          de: Wie viele Minuten eine Runde auf Karten mit Bombenentschärfung dauert. Bei 0 gilt die allgemeine Rundenzeit.
+          en: How many minutes a round takes on bomb defusal maps. With 0 the general round time applies.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0, max: 60 }
+      - key: mp_roundtime_hostage
+        name: { de: Rundenzeit Geiselrettung, en: Round time hostage rescue }
+        description:
+          de: Wie viele Minuten eine Runde auf Karten mit Geiselrettung dauert. Bei 0 gilt die allgemeine Rundenzeit.
+          en: How many minutes a round takes on hostage rescue maps. With 0 the general round time applies.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0, max: 60 }
+      - key: mp_freezetime
+        name: Freezetime
+        description:
+          de: Wie viele Sekunden die Spieler zu Beginn einer Runde eingefroren sind.
+          en: How many seconds players are frozen at the start of a round.
+        type: NUMBER
+        default: '6'
+        validation: { min: 0, max: 60 }
+      - key: mp_buytime
+        name: { de: Kaufzeit, en: Buy time }
+        description:
+          de: Wie viele Sekunden nach Rundenbeginn Spieler einkaufen können.
+          en: For how many seconds after the round start players can buy items.
+        type: NUMBER
+        default: '90'
+        validation: { min: 0 }
+      - key: mp_c4timer
+        name: { de: C4-Timer, en: C4 timer }
+        description:
+          de: Wie viele Sekunden nach dem Scharfmachen die Bombe explodiert.
+          en: How many seconds after arming the bomb explodes.
+        type: NUMBER
+        default: '40'
+        validation: { min: 10 }
+      - key: mp_round_restart_delay
+        name: { de: Pause nach Rundenende, en: Delay after round end }
+        description:
+          de: Wie viele Sekunden nach einem Rundensieg die nächste Runde startet.
+          en: How many seconds after a round win the next round starts.
+        type: NUMBER
+        default: '7'
+        validation: { min: 0 }
+      - key: mp_halftime
+        name: { de: Seitenwechsel zur Halbzeit, en: Switch sides at halftime }
+        description:
+          de: Ob die Teams zur Halbzeit die Seiten wechseln.
+          en: Whether the teams switch sides at halftime.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_halftime_duration
+        name: { de: Dauer der Halbzeit, en: Halftime duration }
+        description:
+          de: Wie viele Sekunden die Halbzeitpause dauert.
+          en: How many seconds the halftime break lasts.
+        type: NUMBER
+        default: '15'
+        validation: { min: 0, max: 300 }
+      - key: mp_overtime_enable
+        name: { de: Verlängerung, en: Overtime }
+        description:
+          de: Ob bei einem Unentschieden eine Verlängerung gespielt wird.
+          en: Whether overtime is played when a match ends in a tie.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_overtime_maxrounds
+        name: { de: Runden in der Verlängerung, en: Overtime rounds }
+        description:
+          de: Wie viele zusätzliche Runden in einer Verlängerung gespielt werden.
+          en: How many additional rounds are played in an overtime.
+        type: NUMBER
+        default: '6'
+        validation: { integer: true, min: 0 }
+      - key: mp_warmuptime
+        name: { de: Aufwärmzeit, en: Warmup time }
+        description:
+          de: Wie viele Sekunden die Aufwärmphase dauert.
+          en: How many seconds the warmup period lasts.
+        type: NUMBER
+        default: '30'
+        validation: { min: 5 }
+      - key: mp_warmup_pausetimer
+        name: { de: Aufwärmphase anhalten, en: Pause warmup timer }
+        description:
+          de: Ob die Aufwärmphase unbegrenzt läuft, bis der Timer wieder fortgesetzt wird.
+          en: Whether the warmup runs indefinitely until the timer is resumed.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_match_end_restart
+        name: { de: Karte nach Match neu starten, en: Restart map after match }
+        description:
+          de: Ob am Ende eines Matches die aktuelle Karte neu gestartet wird, statt eine neue Karte zu laden.
+          en: Whether the current map restarts at the end of a match instead of loading a new map.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_match_restart_delay
+        name: { de: Pause nach Matchende, en: Delay after match end }
+        description:
+          de: Wie viele Sekunden nach dem Ende eines Matches das nächste Match startet.
+          en: How many seconds after the end of a match the next match starts.
+        type: NUMBER
+        default: '25'
+        validation: { min: 1, max: 9999 }
+      - key: mp_endmatch_votenextmap
+        name: { de: Abstimmung über nächste Karte, en: Vote for next map }
+        description:
+          de: Ob die Spieler am Ende eines Matches über die nächste Karte abstimmen.
+          en: Whether players vote for the next map at the end of a match.
+        type: BOOLEAN
+        default: '1'
+  - name: Teams
+    fields:
+      - key: mp_autoteambalance
+        name: { de: Teams automatisch ausgleichen, en: Auto team balance }
+        description:
+          de: Ob der Server die Teams automatisch ausgleicht.
+          en: Whether the server balances the teams automatically.
+        type: BOOLEAN
+        default: '1'
+      - key: mp_limitteams
+        name: { de: Max. Spielerunterschied, en: Max player difference }
+        description:
+          de: Wie viele Spieler ein Team mehr haben darf als das andere. 0 deaktiviert die Prüfung.
+          en: How many more players one team may have than the other. 0 disables the check.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0, max: 30 }
+      - key: mp_friendlyfire
+        name: Friendly Fire
+        description:
+          de: Ob Spieler ihre Teammitglieder verletzen können.
+          en: Whether players can injure members of their own team.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_autokick
+        name: { de: Automatischer Kick, en: Auto kick }
+        description:
+          de: Ob inaktive Spieler und Spieler, die Teammitglieder töten oder verletzen, automatisch gekickt werden.
+          en: Whether idle players and players who kill or damage team members are kicked automatically.
+        type: BOOLEAN
+        default: '1'
+      - key: mp_tkpunish
+        name: { de: Teamkiller bestrafen, en: Punish team killers }
+        description:
+          de: Ob Spieler, die Teammitglieder getötet oder verletzt haben, in der nächsten Runde bestraft werden.
+          en: Whether players who killed or damaged team members are punished in the next round.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_solid_teammates
+        name: { de: Kollision mit Teammitgliedern, en: Teammate collision }
+        description:
+          de: Wie Spieler mit ihren Teammitgliedern kollidieren.
+          en: How players collide with their teammates.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Keine Kollision, en: No collision }
+          - value: '1'
+            label: { de: Volle Kollision, en: Fully solid }
+          - value: '2'
+            label: { de: Nur auf Köpfen stehen, en: Can only stand on heads }
+      - key: mp_spectators_max
+        name: { de: Max. Zuschauer, en: Max spectators }
+        description:
+          de: Wie viele Zuschauer in einem Match erlaubt sind.
+          en: How many spectators are allowed in a match.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: mp_respawn_on_death_ct
+        name: { de: Respawn für CTs, en: Respawn for CTs }
+        description:
+          de: Ob Counter-Terroristen nach dem Tod wieder einsteigen.
+          en: Whether counter-terrorists respawn after dying.
+        type: BOOLEAN
+        default: '0'
+      - key: mp_respawn_on_death_t
+        name: { de: Respawn für Ts, en: Respawn for Ts }
+        description:
+          de: Ob Terroristen nach dem Tod wieder einsteigen.
+          en: Whether terrorists respawn after dying.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: Geld und Ausrüstung, en: Money and equipment }
+    fields:
+      - key: mp_startmoney
+        name: { de: Startgeld, en: Start money }
+        description:
+          de: Wie viel Geld jeder Spieler zu Beginn erhält.
+          en: How much money each player gets at the start.
+        type: NUMBER
+        default: '800'
+        validation: { integer: true, min: 0 }
+      - key: mp_maxmoney
+        name: { de: Max. Geld, en: Max money }
+        description:
+          de: Wie viel Geld ein Spieler höchstens besitzen kann.
+          en: The maximum amount of money a player can have.
+        type: NUMBER
+        default: '16000'
+        validation: { integer: true, min: 0 }
+      - key: mp_buy_anywhere
+        name: { de: Überall einkaufen, en: Buy anywhere }
+        description:
+          de: Welche Teams überall einkaufen können, nicht nur in den Kaufzonen.
+          en: Which teams can buy anywhere, not only in buy zones.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Niemand, en: Nobody }
+          - value: '1'
+            label: { de: Beide Teams, en: Both teams }
+          - value: '2'
+            label: { de: Terroristen, en: Terrorists }
+          - value: '3'
+            label: { de: Counter-Terroristen, en: Counter-Terrorists }
+      - key: mp_defuser_allocation
+        name: { de: Entschärfungskits, en: Defuse kits }
+        description:
+          de: Wie Entschärfungskits zu Beginn einer Runde an die Counter-Terroristen verteilt werden.
+          en: How defuse kits are given to the counter-terrorists at the start of a round.
+        type: STRINGENUM
+        default: '0'
+        values:
+          - value: '0'
+            label: { de: Keine, en: None }
+          - value: '1'
+            label: { de: Zufällig, en: Random }
+          - value: '2'
+            label: { de: Jeder, en: Everyone }
+      - key: mp_death_drop_gun
+        name: { de: Waffe beim Tod fallen lassen, en: Drop gun on death }
+        description:
+          de: Welche Waffe ein Spieler beim Tod fallen lässt.
+          en: Which gun a player drops on death.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Keine, en: None }
+          - value: '1'
+            label: { de: Beste Waffe, en: Best gun }
+          - value: '2'
+            label: { de: Aktuelle oder beste Waffe, en: Current or best gun }
+          - value: '3'
+            label: { de: Beide, en: Both }
+  - name: Bots
+    fields:
+      - key: bot_quota
+        name: { de: Anzahl Bots, en: Number of bots }
+        description:
+          de: Wie viele Bots insgesamt im Spiel sind.
+          en: The total number of bots in the game.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 0 }
+      - key: bot_quota_mode
+        name: { de: Bot-Modus, en: Bot quota mode }
+        description:
+          de: Wie die Anzahl der Bots angewendet wird.
+          en: How the number of bots is applied.
+        type: STRINGENUM
+        default: normal
+        values:
+          - value: normal
+            label: { de: Feste Anzahl, en: Fixed number }
+          - value: fill
+            label: { de: Mit Bots auffüllen, en: Fill up with bots }
+          - value: match
+            label: { de: Verhältnis zu Spielern, en: Ratio to players }
+      - key: bot_difficulty
+        name: { de: Bot-Schwierigkeit, en: Bot difficulty }
+        description:
+          de: Wie gut die Bots spielen.
+          en: How skilled the bots are.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Einfach, en: Easy }
+          - value: '1'
+            label: Normal
+          - value: '2'
+            label: { de: Schwer, en: Hard }
+          - value: '3'
+            label: { de: Experte, en: Expert }
+      - key: bot_join_team
+        name: { de: Team der Bots, en: Bot team }
+        description:
+          de: Welchem Team die Bots beitreten.
+          en: Which team the bots join.
+        type: STRINGENUM
+        default: any
+        values:
+          - value: any
+            label: { de: Beliebig, en: Any }
+          - value: T
+            label: { de: Terroristen, en: Terrorists }
+          - value: CT
+            label: { de: Counter-Terroristen, en: Counter-Terrorists }
+      - key: bot_chatter
+        name: { de: Bot-Funk, en: Bot chatter }
+        description:
+          de: Wie viel die Bots über Funk sprechen.
+          en: How much the bots talk over the radio.
+        type: STRINGENUM
+        default: normal
+        values:
+          - value: 'off'
+            label: { de: Aus, en: 'Off' }
+          - value: radio
+            label: { de: Nur Funkbefehle, en: Radio commands only }
+          - value: minimal
+            label: Minimal
+          - value: normal
+            label: Normal
+      - key: bot_join_after_player
+        name: { de: Bots warten auf Spieler, en: Bots wait for players }
+        description:
+          de: Ob Bots erst beitreten, wenn ein Spieler auf dem Server ist.
+          en: Whether bots only join once a player is on the server.
+        type: BOOLEAN
+        default: '1'
+      - key: bot_auto_vacate
+        name: { de: Bots machen Platz, en: Bots make room }
+        description:
+          de: Ob Bots den Server automatisch verlassen, um Platz für Spieler zu machen.
+          en: Whether bots leave automatically to make room for players.
+        type: BOOLEAN
+        default: '1'
+  - name: { de: Abstimmungen, en: Votes }
+    fields:
+      - key: sv_allow_votes
+        name: { de: Abstimmungen erlauben, en: Allow votes }
+        description:
+          de: Ob Spieler Abstimmungen starten können.
+          en: Whether players can call votes.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_kick_allowed
+        name: { de: Kick-Abstimmungen, en: Kick votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, einen Spieler vom Server zu kicken.
+          en: Whether players can vote to kick a player from the server.
+        type: BOOLEAN
+        default: '1'
+      - key: sv_vote_issue_restart_game_allowed
+        name: { de: Neustart-Abstimmungen, en: Restart votes }
+        description:
+          de: Ob Spieler darüber abstimmen können, das Spiel neu zu starten.
+          en: Whether players can vote to restart the game.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_vote_allow_spectators
+        name: { de: Zuschauer dürfen Abstimmungen starten, en: Spectators may call votes }
+        description:
+          de: Ob Zuschauer Abstimmungen starten können.
+          en: Whether spectators can call votes.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_vote_quorum_ratio
+        name: { de: Benötigte Beteiligung, en: Required quorum }
+        description:
+          de: Welcher Anteil der Spieler mindestens abstimmen muss, damit eine Abstimmung gültig ist (0.01 bis 1).
+          en: The minimum ratio of players that must vote for a vote to be valid (0.01 to 1).
+        type: NUMBER
+        default: '0.501'
+        validation: { min: 0.01, max: 1 }
+      - key: sv_vote_failure_timer
+        name: { de: Sperrzeit nach gescheiterter Abstimmung, en: Cooldown after failed vote }
+        description:
+          de: Wie viele Sekunden eine gescheiterte Abstimmung nicht erneut gestartet werden kann.
+          en: For how many seconds a failed vote cannot be called again.
+        type: NUMBER
+        default: '300'
+        validation: { min: 0 }
+  - name: { de: Bewegung, en: Movement }
+    fields:
+      - key: sv_gravity
+        name: { de: Schwerkraft, en: Gravity }
+        description:
+          de: Die Schwerkraft der Spielwelt.
+          en: The gravity of the game world.
+        type: NUMBER
+        default: '800'
+      - key: sv_airaccelerate
+        name: { de: Beschleunigung in der Luft, en: Air acceleration }
+        description:
+          de: Wie stark Spieler in der Luft beschleunigen können. Höhere Werte erleichtern Surfen und Bunnyhopping.
+          en: How much players can accelerate in the air. Higher values make surfing and bunny hopping easier.
+        type: NUMBER
+        default: '12'
+      - key: sv_enablebunnyhopping
+        name: Bunnyhopping
+        description:
+          de: Ob Spieler beim Springen schneller als das 1,1-Fache der Höchstgeschwindigkeit werden können.
+          en: Whether the jump speed can exceed 1.1 times the maximum speed.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_autobunnyhopping
+        name: { de: Automatisches Bunnyhopping, en: Auto bunny hopping }
+        description:
+          de: Ob Spieler automatisch erneut springen, solange sie die Sprungtaste halten.
+          en: Whether players jump again automatically while holding the jump button.
+        type: BOOLEAN
+        default: '0'
+  - name: SourceTV
+    fields:
+      - key: tv_enable
+        name: { de: SourceTV aktivieren, en: Enable SourceTV }
+        description:
+          de: Ob SourceTV auf dem Server aktiv ist. Die Änderung wird nach einem Kartenwechsel wirksam.
+          en: Whether SourceTV is active on the server. The change takes effect after a map change.
+        type: BOOLEAN
+        default: '0'
+      - key: tv_name
+        name: { de: SourceTV-Name, en: SourceTV name }
+        description:
+          de: Der Name, unter dem SourceTV auf dem Server erscheint.
+          en: The name under which SourceTV appears on the server.
+        type: STRING
+        default: SourceTV
+      - key: tv_delay
+        name: { de: Verzögerung, en: Delay }
+        description:
+          de: Um wie viele Sekunden die Übertragung verzögert wird.
+          en: By how many seconds the broadcast is delayed.
+        type: NUMBER
+        default: '120'
+        validation: { min: 0, max: 960 }
+      - key: tv_password
+        name: { de: SourceTV-Passwort, en: SourceTV password }
+        description:
+          de: Das Passwort, welches Zuschauer für SourceTV benötigen. Leerlassen für kein Passwort.
+          en: The password spectators need for SourceTV. Leave empty for no password.
+        type: HIDDENSTRING
+        default: ''
+      - key: tv_maxclients
+        name: { de: Max. SourceTV-Zuschauer, en: Max SourceTV clients }
+        description:
+          de: Wie viele Zuschauer sich gleichzeitig mit SourceTV verbinden können.
+          en: How many spectators can connect to SourceTV at the same time.
+        type: NUMBER
+        default: '128'
+        validation: { integer: true, min: 0, max: 255 }
+      - key: tv_autorecord
+        name: { de: Automatisch aufnehmen, en: Auto record }
+        description:
+          de: Ob alle Spiele automatisch als SourceTV Demo aufgenommen werden.
+          en: Whether all games are recorded automatically as SourceTV demos.
+        type: BOOLEAN
+        default: '0'
+  - name: Logs
+    fields:
+      - key: sv_logfile
+        name: { de: In Logdatei schreiben, en: Write log file }
+        description:
+          de: Ob Serverinformationen in eine Logdatei geschrieben werden.
+          en: Whether server information is written to a log file.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_log_onefile
+        name: { de: Nur eine Logdatei, en: Single log file }
+        description:
+          de: Ob alle Serverinformationen in nur eine Logdatei geschrieben werden.
+          en: Whether all server information is written to only one log file.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_logbans
+        name: { de: Bans loggen, en: Log bans }
+        description:
+          de: Ob Bans in den Server Logs festgehalten werden.
+          en: Whether bans are recorded in the server logs.
+        type: BOOLEAN
+        default: '0'
+      - key: sv_logecho
+        name: { de: Logs in der Konsole, en: Echo logs to console }
+        description:
+          de: Ob Log-Einträge auch in der Konsole ausgegeben werden.
+          en: Whether log entries are also printed to the console.
+        type: BOOLEAN
+        default: '1'

@@ -1,0 +1,196 @@
+name: "Game images"
+
+# One image ipshosting/<short> per game (cartridge SPEC §16), built from its definition. The plan job compares the
+# fingerprint of every image (definition, base, build context, runner sources) with the published fingerprint tags
+# and builds only what changed, so Renovate updates of a base image rebuild exactly the affected games, and the
+# Renovate update of a reference to the image itself rebuilds nothing.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated game shorts (default: every game)"
+        required: false
+        default: ""
+      all:
+        description: "Rebuild even when the fingerprint is already published"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Builds run one after another, so two runs never compute the same CalVer tag.
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cartridge/go.mod
+          cache-dependency-path: cartridge/go.sum
+
+      - name: Plan the builds
+        id: plan
+        working-directory: cartridge
+        env:
+          ONLY: ${{ inputs.only }}
+          ALL: ${{ inputs.all && '-all' || '' }}
+        run: |
+          matrix=$(go run ./cmd/cartridge catalog plan $ALL ${ONLY:+-only "$ONLY"})
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq -r '.[] | "\(.image):\(.tags[0])"'
+
+  build:
+    name: ${{ matrix.image }} ${{ matrix.variant }}
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cartridge/go.mod
+          cache-dependency-path: cartridge/go.sum
+
+      - name: Build
+        working-directory: cartridge
+        env:
+          ENTRY: ${{ toJSON(matrix) }}
+          CARTRIDGE_ENGINE: podman
+        run: |
+          printf '%s' "$ENTRY" > "$RUNNER_TEMP/entry.json"
+          go run ./cmd/cartridge catalog build "$RUNNER_TEMP/entry.json"
+
+      - name: Check the image contract
+        env:
+          IMAGE: docker.io/${{ matrix.image }}:${{ matrix.tags[0] }}
+          FINGERPRINT: ${{ matrix.fingerprint }}
+        run: |
+          podman run --rm --entrypoint /bin/sh "$IMAGE" -ec '
+            test -x /usr/local/bin/cartridge
+            test -f /cartridge/game.yaml -a -f /cartridge/image-env.json -a -f /cartridge/base-command.json
+            for tool in curl jq unzip tar xz; do command -v "$tool" >/dev/null; done'
+          test "$(podman image inspect "$IMAGE" --format '{{ index .Config.Labels "com.ips-hosting.cartridge.fingerprint" }}')" = "$FINGERPRINT"
+
+      - name: Save the image
+        env:
+          IMAGE: docker.io/${{ matrix.image }}:${{ matrix.tags[0] }}
+        run: podman save --format oci-archive -o "$RUNNER_TEMP/image.tar" "$IMAGE"
+
+      - name: Upload the image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.short }}-${{ matrix.fingerprint }}
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+          compression-level: 0
+
+  # Pushes in a job of its own that runs no code of the repository: the build job runs the cartridge code, its Go
+  # modules and the RUN steps of third-party base images, which must never see the Docker Hub credentials.
+  # Only builds of main are pushed, also when the workflow is dispatched on another branch (the docker-hub environment
+  # should allow main only, too).
+  push:
+    name: Push ${{ matrix.image }} ${{ matrix.variant }}
+    needs: [plan, build]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: docker-hub
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ matrix.short }}-${{ matrix.fingerprint }}
+          path: ${{ runner.temp }}/image
+
+      - name: Push
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          IMAGE: docker.io/${{ matrix.image }}
+          ENTRY: ${{ toJSON(matrix) }}
+          FINGERPRINT: ${{ matrix.fingerprint }}
+        run: |
+          archive="oci-archive:$RUNNER_TEMP/image/image.tar"
+          # The artifact must be the image of this entry: the build job runs untrusted code (base image RUN steps).
+          label=$(skopeo inspect "$archive" | jq -r '.Labels["com.ips-hosting.cartridge.fingerprint"] // ""')
+          if [ "$label" != "$FINGERPRINT" ]; then
+            echo "::error::the artifact has fingerprint '$label', the plan expects $FINGERPRINT"
+            exit 1
+          fi
+          printf '%s' "$DOCKER_HUB_PASSWORD" | skopeo login docker.io --username "$DOCKER_HUB_USERNAME" --password-stdin
+          # CalVer tags are never overwritten. The plan picked a free one, but a re-run of an older run (or a private
+          # repository, whose tags the plan cannot see) would push it again and move the moving tags back. Docker Hub
+          # answers "access denied" for a repository that does not exist yet (the first push creates it).
+          calver=$(printf '%s' "$ENTRY" | jq -r '.tags[0]')
+          if output=$(skopeo inspect --raw "docker://$IMAGE:$calver" 2>&1); then
+            echo "::error::$IMAGE:$calver exists already; start a new run instead of re-running this one"
+            exit 1
+          elif ! printf '%s' "$output" | grep -qiE 'manifest unknown|name unknown|not found|requested access to the resource is denied'; then
+            echo "::error::cannot check $IMAGE:$calver: $output"
+            exit 1
+          fi
+          # The fingerprint tag goes last: it marks the build as complete for the next plan.
+          for tag in $(printf '%s' "$ENTRY" | jq -r '.tags[]'); do
+            skopeo copy --retry-times 3 "$archive" "docker://$IMAGE:$tag"
+          done
+          skopeo logout docker.io
+
+      - name: Checkout the README
+        if: contains(matrix.tags, 'latest')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: games
+          persist-credentials: false
+
+      - name: Update the Docker Hub description
+        if: contains(matrix.tags, 'latest')
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          REPOSITORY: ${{ matrix.image }}
+          DESCRIPTION: ${{ matrix.description }}
+          README: ${{ matrix.readme }}
+        # Plain Docker Hub API calls instead of a third-party action: only actions created by GitHub are allowed.
+        run: |
+          token=$(jq -n --arg u "$DOCKER_HUB_USERNAME" --arg p "$DOCKER_HUB_PASSWORD" '{username: $u, password: $p}' |
+            curl -fsS --retry 3 -H 'Content-Type: application/json' --data-binary @- https://hub.docker.com/v2/users/login | jq -r .token)
+          echo "::add-mask::$token"
+          jq -n --arg d "$DESCRIPTION" --rawfile r "$README" '{description: $d, full_description: $r}' |
+            curl -fsS --retry 3 -o /dev/null -X PATCH -H "Authorization: JWT $token" -H 'Content-Type: application/json' \
+              --data-binary @- "https://hub.docker.com/v2/repositories/$REPOSITORY/"

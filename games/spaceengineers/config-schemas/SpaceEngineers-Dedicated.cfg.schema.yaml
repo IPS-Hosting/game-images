@@ -1,0 +1,159 @@
+# Server settings of the Space Engineers dedicated server (SpaceEngineers-Dedicated.cfg). The keys are those of
+# the config template of the dedicated server. The session settings in this file are only used for a new world:
+# an existing world reads them from its Sandbox_config.sbc, which has a schema of its own.
+apiVersion: 1
+path: config/SpaceEngineers-Dedicated.cfg
+format: xml
+name: SpaceEngineers-Dedicated.cfg
+description:
+  de: Die Einstellungen des Servers. Die Spielregeln deiner Welt (z. B. Multiplikatoren, Limits, Schaden) stehen in der Datei Sandbox_config.sbc der Welt. Stoppe den Server, bevor du die Datei bearbeitest. Einstellungen, die hier nicht aufgeführt sind, kannst du im Texteditor bearbeiten.
+  en: The settings of the server. The game rules of your world (e.g. multipliers, limits, damage) are in the file Sandbox_config.sbc of the world. Stop the server before you edit the file. You can edit settings that are not listed here in the text editor.
+categories:
+  - name: { de: Allgemein, en: General }
+    fields:
+      - key: MyConfigDedicated.ServerName
+        name: { de: Servername, en: Server name }
+        description:
+          de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
+          en: The name of your server as shown in the server browser.
+        type: STRING
+      - key: MyConfigDedicated.ServerDescription
+        name: { de: Beschreibung, en: Description }
+        description:
+          de: Die Beschreibung deines Servers, die im Server Browser angezeigt wird.
+          en: The description of your server that is shown in the server browser.
+        type: STRING
+      - key: MyConfigDedicated.GroupID
+        name: { de: Steam-Gruppen-ID, en: Steam group ID }
+        description:
+          de: Die ID einer Steam-Gruppe. Ist sie gesetzt, können nur Mitglieder dieser Gruppe dem Server beitreten. 0 bedeutet keine Einschränkung.
+          en: The ID of a Steam group. If set, only members of this group can join the server. 0 means no restriction.
+        type: STRING
+        validation: { pattern: '[0-9]+' }
+      - key: MyConfigDedicated.PauseGameWhenEmpty
+        name: { de: Pause ohne Spieler, en: Pause when empty }
+        description:
+          de: Ob die Simulation pausiert, wenn kein Spieler verbunden ist.
+          en: Whether the simulation pauses when no players are connected.
+        type: BOOLEAN
+      - key: MyConfigDedicated.SaveChatToLog
+        name: { de: Chat protokollieren, en: Save chat to log }
+        description:
+          de: Ob Chatnachrichten in die Logdatei des Servers geschrieben werden.
+          en: Whether chat messages are written to the log file of the server.
+        type: BOOLEAN
+      - key: MyConfigDedicated.ChatAntiSpamEnabled
+        name: { de: Spam-Schutz im Chat, en: Chat anti-spam }
+        description:
+          de: Ob der Spam-Schutz für den Chat aktiv ist.
+          en: Whether the anti-spam protection for the chat is active.
+        type: BOOLEAN
+      - key: MyConfigDedicated.AutodetectDependencies
+        name: { de: Mod-Abhängigkeiten erkennen, en: Autodetect mod dependencies }
+        description:
+          de: Ob der Server Abhängigkeiten von Mods automatisch erkennt und lädt.
+          en: Whether the server detects and loads dependencies of mods automatically.
+        type: BOOLEAN
+  - name: { de: Welt und Netzwerk, en: World and network }
+    fields:
+      - key: MyConfigDedicated.WorldName
+        name: { de: Weltname, en: World name }
+        description:
+          de: Der Name der Welt.
+          en: The name of the world.
+        type: STRING
+      - key: MyConfigDedicated.LoadWorld
+        name: { de: Weltdatei, en: World file }
+        description:
+          de: Der Pfad der Welt, die beim Start geladen wird.
+          en: The path of the world that is loaded at start.
+        type: STRING
+      - key: MyConfigDedicated.IP
+        name: { de: IP-Adresse, en: IP address }
+        description:
+          de: Die IP-Adresse, auf der der Server erreichbar ist.
+          en: The IP address on which the server can be reached.
+        type: STRING
+      - key: MyConfigDedicated.ServerPort
+        name: Port
+        description:
+          de: Der Port, auf dem der Server erreichbar ist.
+          en: The port on which the server can be reached.
+        type: NUMBER
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: MyConfigDedicated.SteamPort
+        name: { de: Steam-Port, en: Steam port }
+        description:
+          de: Der Port für die Kommunikation mit Steam.
+          en: The port for the communication with Steam.
+        type: NUMBER
+        validation: { integer: true, min: 1, max: 65535 }
+      - key: MyConfigDedicated.RemoteApiEnabled
+        name: Remote API
+        description:
+          de: Ob die Remote API des Servers aktiv ist.
+          en: Whether the remote API of the server is active.
+        type: BOOLEAN
+  - name: { de: Welteinstellungen für neue Welten, en: Session settings for new worlds }
+    description:
+      de: Diese Einstellungen gelten für eine neue Welt. Die Einstellungen einer bestehenden Welt stehen in ihrer Sandbox_config.sbc.
+      en: These settings apply to a new world. The settings of an existing world are in its Sandbox_config.sbc.
+    fields:
+      - key: MyConfigDedicated.SessionSettings.GameMode
+        name: { de: Spielmodus, en: Game mode }
+        description:
+          de: Der Spielmodus der Welt.
+          en: The game mode of the world.
+        type: STRINGENUM
+        values:
+          - value: Survival
+            label: { de: Überleben, en: Survival }
+          - value: Creative
+            label: { de: Kreativ, en: Creative }
+      - key: MyConfigDedicated.SessionSettings.OnlineMode
+        name: { de: Sichtbarkeit, en: Visibility }
+        description:
+          de: Wer dem Server beitreten kann.
+          en: Who can join the server.
+        type: STRINGENUM
+        values:
+          - value: PUBLIC
+            label: { de: Öffentlich, en: Public }
+          - value: FRIENDS
+            label: { de: Nur Freunde, en: Friends only }
+          - value: PRIVATE
+            label: { de: Privat, en: Private }
+          - value: OFFLINE
+            label: Offline
+      - key: MyConfigDedicated.SessionSettings.MaxPlayers
+        name: { de: Max. Spieler, en: Max players }
+        description:
+          de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
+          en: How many players can play on the server at the same time.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyConfigDedicated.SessionSettings.AutoSaveInMinutes
+        name: { de: Autosave-Intervall, en: Autosave interval }
+        description:
+          de: Alle wie viele Minuten die Welt automatisch gespeichert wird. 0 deaktiviert das automatische Speichern.
+          en: Every how many minutes the world is saved automatically. 0 disables autosave.
+        type: NUMBER
+        validation: { integer: true }
+      - key: MyConfigDedicated.SessionSettings.EnableSaving
+        name: { de: Speichern, en: Saving }
+        description:
+          de: Ob die Welt gespeichert wird.
+          en: Whether the world is saved.
+        type: BOOLEAN
+      - key: MyConfigDedicated.SessionSettings.ExperimentalMode
+        name: { de: Experimenteller Modus, en: Experimental mode }
+        description:
+          de: Ob der experimentelle Modus aktiv ist. Mods und Ingame-Skripte benötigen ihn.
+          en: Whether experimental mode is active. Mods and in-game scripts need it.
+        type: BOOLEAN
+      - key: MyConfigDedicated.SessionSettings.EnableIngameScripts
+        name: { de: Ingame-Skripte, en: In-game scripts }
+        description:
+          de: Ob programmierbare Blöcke Skripte ausführen können.
+          en: Whether programmable blocks can run scripts.
+        type: BOOLEAN
