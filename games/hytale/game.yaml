@@ -92,7 +92,7 @@ install:
       cd "$HOME"
       downloader=hytale-launcher/hytale-downloader-linux-amd64
       fetch_downloader() {
-        wget -q -O hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
+        curl -fsSL -o hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
         unzip -o -d hytale-launcher hytale-downloader.zip hytale-downloader-linux-amd64
         rm hytale-downloader.zip
       }

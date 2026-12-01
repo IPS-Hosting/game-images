@@ -93,7 +93,7 @@ func DockerfileBases(root string, rel string) ([]Base, error) {
 }
 
 // CheckDockerfileBases checks that every base of the Dockerfiles of the repository is pinned by tag and digest and
-// comes from an allowed registry (cartridge.CheckImage), like the images of the definitions. It returns the bases and
+// comes from an allowed registry (cartridge.CheckBuildImage), like the images of the definitions. It returns the bases and
 // one error line per problem.
 func CheckDockerfileBases(root string) ([]Base, []string, error) {
 	files, err := Dockerfiles(root)
@@ -108,7 +108,7 @@ func CheckDockerfileBases(root string) ([]Base, []string, error) {
 			return nil, nil, err
 		}
 		for _, base := range bases {
-			if err := cartridge.CheckImage(base.Image); err != nil {
+			if err := cartridge.CheckBuildImage(base.Image); err != nil {
 				problems = append(problems, fmt.Sprintf("%s:%d: %v", base.File, base.Line, err))
 			}
 		}

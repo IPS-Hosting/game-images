@@ -31,6 +31,12 @@ var AllowedImagePrefixes = []string{
 	"docker.io/library/",
 }
 
+// BuildImagePrefixes are the external repositories that Dockerfiles of game images may build from in addition
+// (FROM, COPY --from), e.g. the .NET runtimes. Definitions cannot use them.
+var BuildImagePrefixes = []string{
+	"mcr.microsoft.com/dotnet/",
+}
+
 // Tags is the controlled tag vocabulary.
 var Tags = []string{
 	"action", "adventure", "battle-royale", "building", "co-op", "crafting", "fps", "horror",
@@ -117,6 +123,20 @@ func CheckImage(reference string) error {
 		}
 	}
 	return fmt.Errorf("image %q is not from an allowed registry (%s)", reference, strings.Join(append(slices.Clone(OwnImagePrefixes), AllowedImagePrefixes...), ", "))
+}
+
+// CheckBuildImage checks a base of a Dockerfile of a game image (FROM, COPY --from): like CheckImage, but it also
+// allows BuildImagePrefixes.
+func CheckBuildImage(reference string) error {
+	if imageReferencePattern.MatchString(reference) {
+		normalized := NormalizeImage(reference)
+		for _, prefix := range BuildImagePrefixes {
+			if strings.HasPrefix(normalized, prefix) {
+				return checkPinned(reference)
+			}
+		}
+	}
+	return CheckImage(reference)
 }
 
 // checkPinned requires a tag and a digest: every image, also our own, is pinned, so that a new image build reaches

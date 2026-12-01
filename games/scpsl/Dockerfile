@@ -1,25 +1,7 @@
-FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
-
-# mono-runtime is required by SCP:SL
-# libGDI+ is required by some popular plugins like https://umod.org/plugins/sign-artist
+# Base of ipshosting/scpsl (cartridge SPEC §16): ipshosting/steam plus Mono (LocalAdmin and the server) and libgdiplus
+# (needed by popular plugins).
+FROM docker.io/ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
 RUN export DEBIAN_FRONTEND=noninteractive \
-	&& groupadd -g 4711 ips-hosting \
-	&& useradd -m -d /home/ips-hosting -u 4711 -g 4711 ips-hosting \
 	&& apt-get update \
-	&& apt-get install -y lib32stdc++6 lib32gcc-s1 wget tar tzdata mono-runtime libgdiplus curl \
-	&& apt-get clean \
-	&& rm -rf /var/lib/apt/* /tmp/* /var/tmp/*
-
-
-USER ips-hosting
-WORKDIR /home/ips-hosting
-VOLUME /home/ips-hosting
-
-ENV HOME=/home/ips-hosting
-
-# https://github.com/northwood-studios/LocalAdmin-V2/issues/18#issuecomment-758485918
-ENV HOME=/home/ips-hosting
-
-EXPOSE 7777/udp
-EXPOSE 7777/tcp
-
+	&& apt-get install -y --no-install-recommends mono-runtime libgdiplus \
+	&& rm -rf /var/lib/apt/lists/*
