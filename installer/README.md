@@ -12,7 +12,10 @@ The image contains:
 - steamcmd, bootstrapped at build time, in `$STEAMCMD_DIR` (`/opt/steamcmd`), including
   `linux32/steamclient.so` and `linux64/steamclient.so`
 - `steamcmd` on the `PATH`: a wrapper that runs a writable copy of `$STEAMCMD_DIR` (the root
-  filesystem is read-only) and retries steamcmd's random exit code 8 ("Missing configuration")
+  filesystem is read-only), retries steamcmd's random exit code 8 ("Missing configuration") and, when
+  Steam no longer serves the depot manifest of the installed build (state 0x6, "Access Denied" in the
+  content log, read from `$HOME/Steam/logs` and `logs/` of steamcmd), runs once more without the app
+  manifest; steamcmd then installs the current build again (Palworld: the full 4.9 GB)
 - `curl`, `jq`, `unzip`, `tar`, `gzip`, `xz`, `bzip2`, `procps`
 - a non-root user (uid 1000); ipsd runs stages with the uid of the game server
 
