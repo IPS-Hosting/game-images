@@ -168,6 +168,6 @@ requirements:
   minDiskspace: 4
 
 # Game image ipshosting/valheim (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
+# (ipshosting/steam plus a few packages).
 build:
   context: .

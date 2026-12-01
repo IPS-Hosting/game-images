@@ -270,7 +270,6 @@ requirements:
   minRam: 8192
   minDiskspace: 30
 
-# Game image ipshosting/ark (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
+# Game image ipshosting/ark (SPEC §16): the base ipshosting/steam has everything the server needs.
 build:
-  context: .
+  base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4

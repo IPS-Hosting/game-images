@@ -518,7 +518,8 @@ Rules:
   the game hosts with an ipsd release.
 - The same rules hold for the bases of the Dockerfiles of the repository (`FROM` and `COPY --from=<image>` in
   `games/**/Dockerfile`, `installer/`, `bases/*/` and `cartridge/image/`): pinned by tag and digest, from an allowed
-  registry (§15).
+  registry (§15). Dockerfiles may also build from `BuildImagePrefixes` (the .NET runtimes of `mcr.microsoft.com/dotnet/`),
+  which definitions cannot use (`cartridge.CheckBuildImage`).
 - Game images are built for `linux/amd64` only: steamcmd and almost every dedicated server exist only for x86-64.
   The `cartridge` binary itself is also built for `linux/arm64` (ipsd embeds both).
 

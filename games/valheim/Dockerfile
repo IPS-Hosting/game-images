@@ -1,20 +1,6 @@
-FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
-
+# Base of ipshosting/valheim (cartridge SPEC §16): ipshosting/steam plus PulseAudio and the unversioned library names Unity loads.
+FROM docker.io/ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
 RUN export DEBIAN_FRONTEND=noninteractive \
-	&& groupadd -g 4711 ips-hosting \
-	&& useradd -m -d /home/ips-hosting -u 4711 -g 4711 ips-hosting \
 	&& apt-get update \
-	&& apt-get install -y lib32stdc++6 lib32gcc-s1 wget tar tzdata libsdl2-dev libatomic1 libpulse-dev libpulse0 libc6-dev curl \
-	&& apt-get clean \
-	&& rm -rf /var/lib/apt/* /tmp/* /var/tmp/*
-
-
-USER ips-hosting
-WORKDIR /home/ips-hosting
-VOLUME /home/ips-hosting
-
-ENV HOME=/home/ips-hosting
-
-EXPOSE 2456/udp
-EXPOSE 2457/udp
-
+	&& apt-get install -y --no-install-recommends libpulse0 libpulse-dev libc6-dev \
+	&& rm -rf /var/lib/apt/lists/*

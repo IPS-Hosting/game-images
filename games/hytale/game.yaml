@@ -5,8 +5,8 @@
 #     stop with /stop, persistent /etc/machine-id, query of the WebServer plugin)
 #   - game-images hytale/Dockerfile + hytale/entrypoint.sh (start and install reimplemented below;
 #     the image's start function only builds the same java command line)
-# STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
-# production needs the M3 installer
+# STATUS: not boot-tested beyond the device login (2026-12-01, steam base): the install shows the login URL and
+# code; a Hytale account is needed for the rest
 #
 # Mods: the CurseForge mods of the setting cfMods are installed before every start
 #   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
@@ -92,7 +92,7 @@ install:
       cd "$HOME"
       downloader=hytale-launcher/hytale-downloader-linux-amd64
       fetch_downloader() {
-        wget -q -O hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
+        curl -fsSL -o hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
         unzip -o -d hytale-launcher hytale-downloader.zip hytale-downloader-linux-amd64
         rm hytale-downloader.zip
       }
@@ -108,13 +108,19 @@ install:
       if [ -f Server/HytaleServer.jar ]; then
         current=$(java -XX:AOTCache=Server/HytaleServer.aot -jar Server/HytaleServer.jar --version 2>&1 | grep -oE "[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?" | head -n1 || true)
       fi
-      latest=$("$downloader" -print-version -patchline "$PATCHLINE" 2>/dev/null || true)
+      # Without credentials, -print-version already asks for the device login on stdout, which the command
+      # substitution would hide: then the download below shows the login URL and code.
+      credentials="$HOME/.hytale-downloader-credentials.json"
+      latest=""
+      if [ -f "$credentials" ]; then
+        latest=$("$downloader" -credentials-path "$credentials" -print-version -patchline "$PATCHLINE" 2>/dev/null || true)
+      fi
       if [ -n "$current" ] && { [ -z "$latest" ] || [ "$current" = "$latest" ]; }; then
         echo "Hytale server ${current} is up to date"
         exit 0
       fi
       echo "Installing Hytale server ${latest:-(latest)} (${PATCHLINE})"
-      "$downloader" -credentials-path "$HOME/.hytale-downloader-credentials.json" -download-path "$HOME/$PATCHLINE.zip" -patchline "$PATCHLINE"
+      "$downloader" -credentials-path "$credentials" -download-path "$HOME/$PATCHLINE.zip" -patchline "$PATCHLINE"
       unzip -o "$PATCHLINE.zip"
       rm "$PATCHLINE.zip"
 
