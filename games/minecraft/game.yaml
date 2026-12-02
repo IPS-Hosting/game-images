@@ -1,20 +1,4 @@
-# Minecraft (Java Edition) — itzg server image; migration target for the existing platform game.
-# Legacy sources:
-#   - ipsd game/minecraft.go (image per javaVersion, itzg environment, JVM heap from box RAM,
-#     EULA check, FTB IGNORE_OFFLINE pre-start fix, GameSpy4 query with server list ping fallback)
-#   - api prisma/seed GameSetting.ts / GameSettingValue.ts / GamePort.ts (names, descriptions, ports)
-#   - frontend pages/gsi/[id]/settings.vue (which settings are shown per server type)
-# STATUS: boot-tested (2026-12-01, java21 and java21-graalvm with minecraftVersion 1.21.1)
-#
 # The itzg image installs and updates the server itself at every start (no install stages).
-# Setting keys, enum values and port identifiers follow ipsd, which wins over the stale seeds.
-#
-# TODO(M4): defaults of the settings that exist only in ipsd (initHeapMemoryPercentage,
-#   useAikarFlag, useMeowiceFlags, fabricLauncherVersion, fabricLoaderVersion, cfApiKey,
-#   modrinthModpack and the newer server.properties keys) and the javaVersion/type defaults
-#   are not in the seeds; verify them against the production game_setting rows.
-# TODO(M4): production BOOLEAN rows of this game use 'true'/'false' (seed defaults); the
-#   definition uses '0'/'1'. The migration has to normalise stored values ('true' -> '1').
 apiVersion: 1
 
 short: minecraft
@@ -39,12 +23,12 @@ run:
       25-graalvm: itzg/minecraft-server:java25-graalvm@sha256:8e92db0dae7a44e3707f86a6c386020bebe1b2b8d7effd4ca72c3b9bdbd61cb7
       STABLE: itzg/minecraft-server:stable@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2
       LATEST: itzg/minecraft-server:latest@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3
-  # The itzg image expects its data at /data; production mounts the server volume there.
+  # The itzg image expects its data at /data.
   dataPath: /data
-  # No tmpfs at /tmp: the private tmp directory (bind mount, like production) is writable and
-  # JNA (oshi system report) loads its native library from there.
-  # Boolean settings render as true/false and stay empty when the setting has no value, exactly
-  # like ipsd's boolSettingEnvValue, so the image keeps its own default in that case.
+  # No tmpfs at /tmp: the private tmp directory is writable and JNA (oshi system report) loads its
+  # native library from there.
+  # Boolean settings render as true/false and stay empty when the setting has no value, so the
+  # image keeps its own default in that case.
   env:
     VERSION: '{{ .Setting "minecraftVersion" }}'
 
@@ -104,19 +88,15 @@ run:
     USE_NATIVE_TRANSPORT: '{{ if .Setting "useNativeTransport" }}{{ .SettingBool "useNativeTransport" }}{{ end }}'
     SIMULATION_DISTANCE: '{{ .Setting "simulationDistance" }}'
 
-    # Server type. ipsd sets TYPE and the type specific variables only for the matching type;
-    # here they render empty otherwise, which the image treats as unset. An unknown type
-    # leaves TYPE empty (image default VANILLA), as in ipsd.
+    # Server type. The type specific variables render empty for other types, which the image
+    # treats as unset. An unknown type leaves TYPE empty (image default VANILLA).
     TYPE: >-
       {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
     FABRIC_LAUNCHER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLauncherVersion" }}{{ end }}'
-    # TODO(M4): ipsd passes the loader version as FABRID_LOADER_VERSION (typo), so the image
-    #   ignores it in production. Kept as is to not change running servers; switch to
-    #   FABRIC_LOADER_VERSION together with the migration once it is announced.
-    FABRID_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
+    FABRIC_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
     FORGE_VERSION: '{{ if eq (.Setting "type") "Forge" }}{{ .Setting "forgeVersion" }}{{ end }}'
     CF_API_KEY: '{{ if eq (.Setting "type") "CurseForge" }}{{ .Setting "cfApiKey" }}{{ end }}'
-    # cfModpack: an https URL is a modpack page URL, anything else a slug (as in ipsd).
+    # cfModpack: an https URL is a modpack page URL, anything else a slug.
     CF_PAGE_URL: >-
       {{ $m := .Setting "cfModpack" }}{{ if and (eq (.Setting "type") "CurseForge") (hasPrefix "https://" (lower $m)) }}{{ $m }}{{ end }}
     CF_SLUG: >-
@@ -126,8 +106,8 @@ run:
     MODRINTH_MODPACK: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpack" }}{{ end }}'
     CUSTOM_SERVER: '{{ if eq (.Setting "type") "Custom" }}{{ .Setting "customServer" }}{{ end }}'
   # Constant variables and the type specific ones are exported here (run.env is limited to 64
-  # entries). Empty variables are unset so that the image keeps its own defaults (ipsd does not
-  # set the type specific ones for other types). Then the image entrypoint runs, as in production.
+  # entries). Empty variables are unset so that the image keeps its own defaults. Then the image
+  # entrypoint runs.
   shell: |
     export GUI=FALSE LOG_TIMESTAMP=true OVERRIDE_SERVER_PROPERTIES=true SERVER_IP=0.0.0.0 ENABLE_QUERY=true
     export OVERRIDE_WHITELIST="$ENABLE_WHITELIST"
@@ -153,7 +133,7 @@ run:
     pattern: 'Done \([0-9.,]+m?s\)! For help, type'
 
 # Some modpack start scripts ping the internet before starting; ping cannot work without
-# NET_RAW, so the check is disabled (ipsd DisableGameServerOnlineChecks).
+# NET_RAW, so the check is disabled.
 config:
   - path: FeedTheBeast/settings.cfg
     format: properties
@@ -166,7 +146,7 @@ players:
   leavePattern: ': (?P<name>[A-Za-z0-9_]{1,16}) left the game$'
 
 # GameSpy4 (enable-query is always on) on the UDP game port, server list ping on the TCP
-# port as fallback, exactly like ipsd.
+# port as fallback.
 query:
   protocol: minecraft
   port: game
@@ -705,7 +685,6 @@ settings:
     description:
       de: Das Passwort, welches zum Verbinden via Rcon benötigt wird.
       en: The password required to connect over RCON.
-    # TODO(M4): STRING in production (seed); HIDDENSTRING here, the value is a secret.
     type: HIDDENSTRING
     default: ''
     category: admin
@@ -759,7 +738,7 @@ preconditions:
       en: The Modrinth type needs a modpack.
     severity: warning
 
-  # Minecraft 26.1 and newer need Java 25 (UnsupportedClassVersionError with an older Java; boot test 2026-12-01).
+  # Minecraft 26.1 and newer need Java 25 (UnsupportedClassVersionError with an older Java).
   - check:
       any:
         - { setting: javaVersion, in: [LATEST, '25', 25-graalvm] }
@@ -774,7 +753,6 @@ requirements:
   minRam: 2048
   minDiskspace: 5
 
-# Game images ipshosting/minecraft:<tag> (SPEC §16), one per Java version.
 build:
   variants:
     '8': { base: itzg/minecraft-server:java8@sha256:0c2235209b6774892af89430f1f40479dcd8c2d04cf3d47b7df8922d0574cdb2, tag: java8 }

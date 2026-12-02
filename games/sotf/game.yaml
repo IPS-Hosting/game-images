@@ -1,8 +1,4 @@
-# Sons of the Forest — new game, Windows-only dedicated server under Wine, based on the Pelican egg.
-# STATUS: boot-tested (2026-12-01, saveMode New; 2026-11-28 saveMode Continue)
-#
-# Runs under the pelican wine_latest yolk. Start arguments, ports, ready line and the config file
-# follow the pelican egg; the winetricks setup of the yolk entrypoint runs once as an install stage.
+# Windows-only dedicated server, run under Wine.
 # Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
@@ -32,7 +28,7 @@ run:
     SKIP_NETWORK_TEST: '{{ ternary "true" "false" (.SettingBool "skipNetworkTest") }}'
   # `wine` runs the server as its own Unix process (start.exe /exec stays the parent and ignores
   # SIGINT), so the trap forwards the stop signal to the server: it saves ("Emergency Shutdown",
-  # autosave) and exits. Boot test 2026-11-28: stop in 6 s.
+  # autosave) and exits.
   shell: |
     if [ ! -f "$WINEPREFIX/system.reg" ]; then
       echo "The Wine prefix is missing. Reinstall the server to recreate it." >&2
@@ -85,16 +81,15 @@ run:
     pattern: '#DSL Dedicated server loaded\.'
 
 install:
-  # Steamworks redistributable (steamclient64.dll and friends), installed like the pelican yolks do.
+  # Steamworks redistributable (steamclient64.dll and friends).
   - kind: steamcmd
     appId: 1007
     platform: windows
   - kind: steamcmd
     appId: 2465200
     platform: windows
-  # Wine prefix with the runtime the egg installs at every boot (WINETRICKS_RUN). The egg also lists
-  # wine-mono, but mscoree is disabled at runtime (yolk default WINEDLLOVERRIDES), so it is left out.
-  # winetricks skips verbs that are already installed.
+  # Wine prefix with the Visual C++ 2019 runtime. wine-mono is not installed because mscoree is disabled
+  # at runtime (WINEDLLOVERRIDES). winetricks skips verbs that are already installed.
   - kind: script
     image: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b
     env:
@@ -258,6 +253,5 @@ requirements:
   minRam: 8192
   minDiskspace: 15
 
-# Game image ipshosting/sotf (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:wine_latest@sha256:1d4cc591785abceb9faae159dcf6ce686d5327d4abfa4ba40db74937aa9a3b7b

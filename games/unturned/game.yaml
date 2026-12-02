@@ -1,7 +1,3 @@
-# Unturned — new game, derived from the Pelican egg (games-steamcmd unturned).
-# STATUS: partly boot-tested (2026-11-27): install and start ok; ready not reached with a dummy
-#   GSLT, k_EResultAccountNotFound, needs a real GSLT)
-#
 # Server options live in Servers/IPS/Server/Commands.dat (one "Command value" per line); the
 # managed commands are set before every start, all other lines stay. Internet servers need a
 # Game Server Login Token (GSLT) of the customer.
@@ -48,7 +44,7 @@ install:
 
 hooks:
   postInstall:
-    # The headless server loads steamclient.so from its plugin directory (as in the egg).
+    # The headless server loads steamclient.so from its plugin directory.
     - symlink:
         target: steamworks/linux64/steamclient.so
         link: Unturned_Headless_Data/Plugins/x86_64/steamclient.so
@@ -129,7 +125,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-# TODO(M3): check that empty "Password"/"Welcome" lines clear the value without errors.
 config:
   - path: Servers/IPS/Server/Commands.dat
     format: kv
@@ -171,6 +166,5 @@ requirements:
   minRam: 2048
   minDiskspace: 8
 
-# Game image ipshosting/unturned (SPEC §16).
 build:
   base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4

@@ -141,7 +141,7 @@ func CheckBuildImage(reference string) error {
 }
 
 // checkPinned requires a tag and a digest: every image, also our own, is pinned, so that a new image build reaches
-// game servers only through a new definition revision (and its canary rollout).
+// game servers only through a new definition revision.
 func checkPinned(reference string) error {
 	name, _, _ := strings.Cut(reference, "@")
 	if !strings.Contains(path.Base(name), ":") || !strings.Contains(reference, "@sha256:") {

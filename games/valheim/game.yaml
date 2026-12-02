@@ -1,7 +1,3 @@
-# Valheim — migration target for the existing platform game.
-# Legacy sources: ipsd game/valheim.go, valheim/entrypoint.sh. Setting keys, defaults and paths
-# match the production game so that existing servers keep their values and saves.
-# STATUS: boot-tested (2026-12-01) with the own image ipshosting/valheim, also on the steam base
 apiVersion: 1
 
 short: valheim
@@ -26,8 +22,7 @@ run:
     BACKUPSHORT: '{{ .Setting "backupshort" }}'
     BACKUPLONG: '{{ .Setting "backuplong" }}'
     CROSSPLAY: '{{ .SettingBool "crossplay" | boolInt }}'
-  # Shell start: BepInEx/ValheimPlus need the doorstop variables only when the mod loader is
-  # installed, exactly like the production entrypoint.
+  # BepInEx/ValheimPlus need the doorstop variables, set only when the mod loader is installed.
   shell: |
     if [ -d BepInEx ]; then
       export DOORSTOP_ENABLE=TRUE
@@ -157,7 +152,6 @@ backupIgnore:
 protectedFiles:
   - { path: /valheim_server.x86_64, readOnly: true }
 
-# The production game shows neither a map nor a Steam connect button.
 flags:
   showMap: false
   steamConnect: false
@@ -167,7 +161,5 @@ requirements:
   minRam: 2048
   minDiskspace: 4
 
-# Game image ipshosting/valheim (SPEC §16): the base is built from Dockerfile in this directory
-# (ipshosting/steam plus a few packages).
 build:
   context: .

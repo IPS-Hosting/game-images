@@ -1,9 +1,5 @@
-# s&box — new game without a Pelican egg, written from the official dedicated server notes (sbox.game).
-# STATUS: boot-tested (2026-11-27)
-# NOTE: hosting terms to confirm with the publisher
-#
-# The server loads game and map packages from sbox.game at runtime; players connect via Steam
-# Datagram Relay or directly via the game port.
+# Follows the official dedicated server notes (sbox.game). The server loads game and map packages from sbox.game at
+# runtime; players connect via Steam Datagram Relay or directly via the game port.
 apiVersion: 1
 
 short: sbox
@@ -43,14 +39,13 @@ install:
   - kind: steamcmd
     appId: 1892930
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # The Linux server no longer ships the Steam client library: link it from the Steamworks SDK
-  # redistributable to ~/.steam/sdk64.
+  # The Linux server does not ship the Steam client library: link it from the Steamworks SDK redistributable to
+  # ~/.steam/sdk64.
   - kind: steamcmd
     appId: 1007
     dir: steamworks
     steamSdk: true
 
-# TODO(M3): verify that the query port answers A2S.
 query:
   protocol: a2s
   port: query
@@ -119,6 +114,5 @@ requirements:
   minRam: 2048
   minDiskspace: 10
 
-# Game image ipshosting/sbox (SPEC §16).
 build:
   base: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452

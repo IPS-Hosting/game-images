@@ -1,17 +1,3 @@
-# Eco — survival and civilisation sandbox; migration target for the existing platform game.
-# Legacy sources:
-#   - ipsd game/eco.go (image ipshosting/game-eco:v2, steam install with beta branch, query of
-#     the web server's /info endpoint)
-#   - game-images eco/Dockerfile + eco/entrypoint.sh (steamcmd app 739590 into the data
-#     directory, start ./EcoServer in the data directory)
-# STATUS: boot-tested (2026-12-01, steam base with ASP.NET Core 8.0.34)
-#
-# The steamcmd part of the entrypoint is replaced by a steamcmd stage; the server binary runs
-# in the production image.
-#
-# TODO(M4): the api seeds have no GamePort/GameSetting rows for this game. Ports follow the
-#   image (3000/udp game, 3001/tcp web) and setting keys follow ipsd; verify identifiers,
-#   defaults, groups and static against the production rows.
 apiVersion: 1
 
 short: eco
@@ -25,13 +11,13 @@ sources:
 run:
   image: ipshosting/eco:2026.12.01.3@sha256:11e1a788fccd76092f732daf24d91b6ce332a32e23bf902159a0154458f4b038
   dataPath: /home/ips-hosting
-  # Production binds a writable per-server /tmp into the container.
+  # The server needs a writable /tmp.
   tmpfs: [/tmp]
   env:
     USER_TOKEN: '{{ .Setting "userToken" }}'
-  # Current Eco versions authenticate the server with Strange Cloud at start and quit without
-  # credentials ("Authentication to Strange Cloud failed ... use -offline"). With a server token
-  # the server starts online, without one in offline mode.
+  # Eco authenticates the server with Strange Cloud at start and quits without credentials
+  # ("Authentication to Strange Cloud failed ... use -offline"). With a server token the server starts
+  # online, without one in offline mode.
   shell: |
     if [ -n "$USER_TOKEN" ]; then
       set -- -userToken="$USER_TOKEN"
@@ -48,7 +34,7 @@ run:
     # The server saves the world on SIGTERM; a fresh world already takes more than 10 s.
     timeoutSeconds: 60
   ready:
-    pattern: 'Web Server now listening on'   # ready string of the Pelican eco egg
+    pattern: 'Web Server now listening on'
 
 install:
   - kind: steamcmd
@@ -61,7 +47,7 @@ install:
     dir: steamworks
     steamSdk: true
 
-# Production does not pass the ports to the server; Eco reads them from Configs/Network.eco
+# The ports are not passed on the command line; Eco reads them from Configs/Network.eco
 # (created on first start). Keep that file in line with the allocated container ports.
 config:
   - path: Configs/Network.eco
@@ -71,7 +57,7 @@ config:
       GameServerPort: '{{ (.Port "game").Container }}'
       WebServerPort: '{{ (.Port "web").Container }}'
 
-# The web server answers /info with OnlinePlayers and TotalPlayers (ipsd uses only these).
+# The web server answers /info with OnlinePlayers and TotalPlayers.
 query:
   protocol: http
   port: web
@@ -134,7 +120,5 @@ requirements:
   minRam: 4096
   minDiskspace: 10
 
-# Game image ipshosting/eco (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

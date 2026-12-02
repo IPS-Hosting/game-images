@@ -510,7 +510,7 @@ Rules:
 - Images come from the own repositories (`OwnImagePrefixes`: `ipshosting/*` and `ghcr.io/ips-hosting/*`, including
   mirrors) or from `AllowedImagePrefixes` (pelican-eggs, ptero-eggs and parkervcp yolks, itzg, the docker library).
 - Every image of a definition is pinned by tag and digest: `name:tag@sha256:…`. This includes own images.
-- A new image build therefore reaches game servers only through a new definition revision and its canary rollout.
+- A new image build therefore reaches game servers only through a new definition revision.
 - Own images have CalVer build tags (`YYYY.MM.DD[.N]`). The images of the legacy implementation (`ipshosting/game-*`)
   still have the moving major tag `vN`.
 - Renovate keeps tags and digests current.

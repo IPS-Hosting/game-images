@@ -1,9 +1,4 @@
-# Conan Exiles — new game (Enhanced, native Linux server), derived from the Pelican egg (games-steamcmd conan_exiles).
-# STATUS: boot-tested (2026-12-01, steam base): the stop on SIGINT took up to 3m16s after 11 minutes of uptime
-# (timeoutSeconds 300); 8.7 of 9 GB memory used (minRam 10240)
-#
-# Since the Enhanced update the dedicated server ships a native Linux binary, so no Wine runtime
-# is needed (the legacy egg used Wine).
+# The Enhanced dedicated server ships a native Linux binary, so no Wine runtime is needed.
 apiVersion: 1
 
 short: conan
@@ -37,8 +32,8 @@ run:
   stop:
     via: signal
     signal: SIGINT
-    # The shutdown (world save, server-directory requests) took 75 s to 3m16s in the boot tests: a silent pause after
-    # the BattlEye teardown grows with the uptime. RCON shutdown ends at once with exit code 1 and without saving.
+    # The shutdown (world save, server-directory requests) can take more than 3 minutes: a silent pause after the
+    # BattlEye teardown grows with the uptime. RCON shutdown ends at once with exit code 1 and without saving.
     timeoutSeconds: 300
   ready:
     pattern: 'Started SourceServerQueries'
@@ -108,7 +103,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-# TODO(M3): verify the config directory of the Enhanced Linux server (LinuxServer vs WindowsServer).
 config:
   - path: ConanSandbox/Saved/Config/LinuxServer/Game.ini
     format: ini
@@ -143,10 +137,9 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  # 8.7 GB in use after 11 minutes with a save (boot test 2026-12-01).
+  # The server uses close to 9 GB of memory with a loaded save.
   minRam: 10240
   minDiskspace: 35
 
-# Game image ipshosting/conan (SPEC §16).
 build:
   base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4

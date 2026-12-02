@@ -1,11 +1,3 @@
-# Palworld — migration target for the existing platform game.
-# Legacy sources: ipsd game/palworld.go, palworld/entrypoint.sh. Setting keys, port identifiers and
-# the data layout match the production game.
-# STATUS: boot-tested (2026-12-01, v1.0.5, own image): stop over RCON; the preStart hooks added the RCON keys to an
-# ini of production data that lacked them. Shutdown does not save in v1.0.5, so the stop saves first (not boot-tested
-# yet). Production data of 2024 (v0.3.5) fails the update with 0x6 (the old depot manifest is no longer
-# served); it installs after steamapps/appmanifest_2394010.acf is removed (open).
-#
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
 # touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON
 # with it (and adds the keys when the file lacks them), an empty admin password clears AdminPassword and
@@ -38,7 +30,7 @@ run:
     - '{{ (.Port "game").Exposed }}'
     - arg: -publiclobby
       when: { setting: enableCommunityServer, truthy: true }
-    # Production enables the multi-threading flags from 2 CPU threads on.
+    # The multi-threading flags are enabled from 2 CPU threads on.
     - arg: '{{ if ge .Server.CpuThreads 2 }}-useperfthreads{{ end }}'
     - arg: '{{ if ge .Server.CpuThreads 2 }}-NoAsyncLoadingThread{{ end }}'
     - arg: '{{ if ge .Server.CpuThreads 2 }}-UseMultithreadForDS{{ end }}'
@@ -49,12 +41,11 @@ run:
     passwordSetting: adminPassword
   stop:
     via: command
-    # Shutdown does not save in v1.0.5 (up to 30 s since the last autosave were lost): Save first. RCON answers Save
-    # once the world is saved.
+    # Shutdown does not save (everything since the last autosave would be lost), so Save runs first. RCON answers
+    # Save once the world is saved.
     commands: [Save, Shutdown 5]
     timeoutSeconds: 45
-  # Logged about 0.5 s after RCON listens (boot test 2026-12-01, v1.0.5); earlier lines come before RCON, so a stop
-  # right after them could not save. Versions before 1.0 do not log it: their servers are updated on install.
+  # Logged about 0.5 s after RCON listens; earlier lines come before RCON, so a stop right after them could not save.
   ready:
     pattern: 'Running Palworld dedicated server on'
 
@@ -70,7 +61,7 @@ hooks:
   preStart:
     - ensureDir: { path: Pal/Saved/Config/LinuxServer }
     - copyIfMissing: { from: DefaultPalWorldSettings.ini, to: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini }
-    # An admin password enables RCON. Older files lack some of the three keys (a tuple with only the changed
+    # An admin password enables RCON. The file can lack some of the three keys (a tuple with only the changed
     # options), and replace cannot add a missing key: the keys are removed wherever they are and inserted again at the
     # start of OptionSettings. Applied twice, this gives the same file.
     - when: { setting: adminPassword, notEquals: '' }
@@ -125,7 +116,7 @@ hooks:
         pattern: 'RCONEnabled=(?i:false|true)'
         replacement: RCONEnabled=False
 
-# Production queried Info + ShowPlayers over RCON; ShowPlayers prints a CSV header plus one line per player.
+# ShowPlayers prints a CSV header plus one line per player.
 query:
   protocol: rcon
   port: rcon
@@ -133,7 +124,6 @@ query:
   countLinesCommand: ShowPlayers
   countLinesSkip: 1
 
-# TODO(M4): verify the groups against the production port rows (not in the api seeds).
 ports:
   - { identifier: game, protocol: UDP, default: 8211,  group: 0 }
   - { identifier: rcon, protocol: TCP, default: 25575, group: 1 }
@@ -151,8 +141,7 @@ settings:
       en: Shows the server in the community server list.
     type: BOOLEAN
     default: '0'
-  # New setting. TODO(M4): the migration fills it from AdminPassword of the existing ini, because an
-  # empty value clears AdminPassword and disables RCON (hooks above).
+  # An empty value clears AdminPassword and disables RCON (hooks above).
   - key: adminPassword
     name: { de: Admin-Passwort (RCON), en: Admin password (RCON) }
     description:
@@ -205,7 +194,5 @@ requirements:
   minRam: 8192
   minDiskspace: 10
 
-# Game image ipshosting/palworld (SPEC §16): the base is built from Dockerfile in this directory
-# (ipshosting/steam plus a few packages).
 build:
   context: .

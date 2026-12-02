@@ -1,8 +1,3 @@
-# ARK: Survival Evolved — migration target for the existing platform game.
-# Legacy sources: ipsd game/ark.go (env, RCON console, query, backup ignore list), ark/entrypoint.sh
-# (start command, install, symlinks) and the api seeds (settings, ports, files). Setting keys,
-# defaults, ports and the data layout match production.
-# STATUS: boot-tested (2026-12-01, own image, also on the steam base; exits with 134 on SIGINT, but quickly)
 apiVersion: 1
 
 short: ark
@@ -14,8 +9,6 @@ sources:
   - kind: manual
 
 run:
-  # Production image (lib32gcc for the bundled steamcmd). Its entrypoint is not used: it runs
-  # steamcmd on every start without a command.
   image: ipshosting/ark:2026.12.01.4@sha256:207f4b386f0f688eb62f149396236bffa7f85603b9c9df28364c6481db8ef5a8
   dataPath: /home/ips-hosting
   workingDir: ShooterGame/Binaries/Linux
@@ -38,10 +31,8 @@ run:
     ALLOW_FLYER_CARRY_PVE: '{{ .SettingBool "allowFlyerCarryPvE" | boolInt }}'
     NO_BATTLEYE: '{{ .SettingBool "noBattleye" | boolInt }}'
     PUBLIC_IP: '{{ .Server.IPv4 }}'
-  # Same command line as entrypoint.sh start(), with one fix: the travel URL is a single argument.
-  # Production built it with eval, so a session name with spaces reached the server as several
-  # arguments and ARK used only the first word (boot test 2026-11-28: "ARK:" instead of the full
-  # name; quoted, the full name is listed).
+  # The travel URL must be a single argument: otherwise a session name with spaces reaches the
+  # server as several arguments and ARK uses only the first word.
   shell: |
     url="$MAP?listen?MultiHome=0.0.0.0?Port=$GAME_PORT?QueryPort=$QUERY_PORT?RCONPort=$RCON_PORT?RCONEnabled=$RCON_ENABLED?MaxPlayers=$MAX_PLAYERS"
     if [ -n "$SESSION_NAME" ]; then url="$url?SessionName=$SESSION_NAME"; fi
@@ -57,29 +48,25 @@ run:
     if [ "$FORCE_ALLOW_CAVE_FLYERS" = 1 ]; then set -- "$@" -ForceAllowCaveFlyers; fi
     if [ "$NO_BATTLEYE" = 1 ]; then set -- "$@" -NoBattlEye; fi
     exec ./ShooterGameServer "$url" "$@"
-  # ARK ignores stdin; ipsd sent console commands over RCON.
-  # TODO(M4): ipsd used a setting "rconPassword" that the seeds do not have. ARK authenticates
-  # RCON with ServerAdminPassword, which is used here; check the production setting rows.
+  # ARK ignores stdin, so console commands go over RCON. ARK authenticates RCON with
+  # ServerAdminPassword.
   console:
     via: rcon
     port: rcon
     passwordSetting: serverAdminPassword
   stop:
-    # Production sent SIGTERM to the entrypoint shell, which ignored it, so the server was
-    # killed after 10 s. SIGINT reaches the server directly; it saves TheIsland.ark and exits
-    # within seconds (boot test 2026-11-28).
+    # On SIGINT the server saves the world and exits within seconds (with exit code 134).
     via: signal
     signal: SIGINT
     timeoutSeconds: 60
   # No ready pattern: ARK prints nothing after the Steam init to stdout (not even with -log, and
-  # ShooterGame.log stays empty), so the server counts as ready once it runs. Boot test 2026-11-28:
-  # A2S answers after about 100 s.
+  # ShooterGame.log stays empty), so the server counts as ready once it runs. A2S answers after
+  # about 100 s.
 
 install:
   - kind: steamcmd
     appId: 376030
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # post_update() of the production image:
   # - copy the Steam client libraries from steamcmd once
   # - install the steamcmd copy that -automanagedmods uses
   #   (https://steamcommunity.com/app/346110/discussions/0/2523653167135099429/)
@@ -115,8 +102,6 @@ query:
 ports:
   - { identifier: game,      protocol: UDP, default: 7777,  group: 0 }
   # ARK uses Port+1 implicitly; the port is only reserved.
-  # TODO(M4): production identifier is "rawSocket" (not allowed by the port id pattern); the
-  # migration renames the port rows to "rawsocket".
   - { identifier: rawsocket, protocol: UDP, default: 7778,  group: 0 }
   - { identifier: query,     protocol: UDP, default: 27015, group: 1 }
   - { identifier: rcon,      protocol: TCP, default: 27020, group: 2 }
@@ -160,7 +145,6 @@ settings:
       de: Erlaubt Flugsaurier in Höhlen (-ForceAllowCaveFlyers).
       en: Allows flying creatures in caves (-ForceAllowCaveFlyers).
     type: BOOLEAN
-    # TODO(M4): the production default is 'false'; the migration maps 'true'/'false' to '1'/'0'.
     default: '0'
     category: gameplay
   - key: allowFlyerCarryPvE
@@ -250,7 +234,7 @@ protectedFiles:
   - { path: '/ShooterGame/Binaries/**[!txt]', readOnly: true }
   - { path: /Engine/**, readOnly: true }
 
-# From ipsd game/ark.go BackupIgnoreList: binaries and downloadable content.
+# Binaries and downloadable content.
 backupIgnore:
   - /.steam
   - /Engine
@@ -270,6 +254,5 @@ requirements:
   minRam: 8192
   minDiskspace: 30
 
-# Game image ipshosting/ark (SPEC §16): the base ipshosting/steam has everything the server needs.
 build:
   base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
