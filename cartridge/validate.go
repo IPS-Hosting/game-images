@@ -353,7 +353,16 @@ func (v *validator) checkPorts() {
 		if !portIDPattern.MatchString(port.Identifier) {
 			v.add(at+"/identifier", "must match %s", portIDPattern)
 		}
+		if strings.HasPrefix(port.Identifier, ReservedPortPrefix) {
+			v.add(at+"/identifier", "must not start with %q: the prefix is reserved for extra ports of game servers", ReservedPortPrefix)
+		}
 		v.oneOf(at+"/protocol", port.Protocol, "TCP", "UDP")
+		if port.AppProtocol != "" {
+			v.oneOf(at+"/appProtocol", port.AppProtocol, PortAppHTTP, PortAppMinecraft)
+			if port.Protocol != "TCP" {
+				v.add(at+"/appProtocol", "%s needs protocol TCP", port.AppProtocol)
+			}
+		}
 		if port.Default < MinExposedPort || port.Default > 65535 {
 			v.add(at+"/default", "must be a port number from %d to 65535", MinExposedPort)
 		}

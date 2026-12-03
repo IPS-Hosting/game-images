@@ -397,13 +397,16 @@
       "additionalProperties": false,
       "required": ["identifier", "protocol", "default"],
       "properties": {
-        "identifier": { "$ref": "#/$defs/portIdentifier" },
+        "identifier": { "$ref": "#/$defs/portIdentifier", "not": { "pattern": "^extra_" }, "description": "The prefix extra_ is reserved for extra ports of game servers." },
         "name": { "$ref": "#/$defs/i18n" },
         "protocol": { "enum": ["TCP", "UDP"] },
         "default": { "type": "integer", "minimum": 1024, "maximum": 65535 },
         "group": { "type": "integer", "minimum": 0, "maximum": 255, "default": 0 },
-        "static": { "type": "boolean", "default": false }
-      }
+        "static": { "type": "boolean", "default": false },
+        "appProtocol": { "enum": ["http", "minecraft"], "description": "What speaks on the port: http (served with HTTPS under a name of the game server) or minecraft (SRV records). Needs protocol TCP." }
+      },
+      "if": { "required": ["appProtocol"] },
+      "then": { "properties": { "protocol": { "const": "TCP" } } }
     },
     "settingValue": {
       "type": "object",

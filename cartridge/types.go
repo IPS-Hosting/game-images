@@ -357,7 +357,20 @@ type Port struct {
 	Default    int    `yaml:"default" json:"default"`
 	Group      int    `yaml:"group,omitempty" json:"group,omitempty"`
 	Static     bool   `yaml:"static,omitempty" json:"static,omitempty"`
+	// AppProtocol is what speaks on the port: PortAppHTTP or PortAppMinecraft, or empty.
+	AppProtocol string `yaml:"appProtocol,omitempty" json:"appProtocol,omitempty"`
 }
+
+// Application protocols of ports (Port.AppProtocol).
+const (
+	// PortAppHTTP is a plain HTTP server. The platform serves it with HTTPS under a name of the game server.
+	PortAppHTTP = "http"
+	// PortAppMinecraft is the game port of Minecraft (Java Edition). The platform creates SRV records for it.
+	PortAppMinecraft = "minecraft"
+)
+
+// ReservedPortPrefix starts the identifiers of ports that the platform adds to a game server (extra ports).
+const ReservedPortPrefix = "extra_"
 
 // Setting types (identical to the platform GameSettingType enum).
 const (

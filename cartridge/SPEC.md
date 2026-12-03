@@ -293,9 +293,19 @@ A definition has at most 16 ports.
 | `default` | 1024 to 65535. Lower ports belong to services of the host. |
 | `group` | 0 to 255, default 0. Ports of one group keep their spacing when they are allocated. |
 | `static` | The container port stays `default`; only the exposed port is allocated. Without it, the container port is the exposed port. |
+| `appProtocol` | Optional. What speaks on the port: `http` or `minecraft`. Needs protocol `TCP`. |
 
 - `default` and `protocol` together must be unique.
 - The generated environment names must be unique. So `game` and `game_exposed` cannot both exist.
+- Identifiers must not start with `extra_`. The prefix belongs to extra ports that the platform adds to single game
+  servers.
+
+**App protocols**
+
+| Value | The platform |
+|---|---|
+| `http` | Can serve the port with HTTPS under a name of the game server. Such a port is then not published on its own. |
+| `minecraft` | Creates SRV records (`_minecraft._tcp`) for the name of the game server. |
 
 ## 7. Templates and conditions
 
