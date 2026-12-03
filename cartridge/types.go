@@ -357,11 +357,12 @@ type Port struct {
 	Default    int    `yaml:"default" json:"default"`
 	Group      int    `yaml:"group,omitempty" json:"group,omitempty"`
 	Static     bool   `yaml:"static,omitempty" json:"static,omitempty"`
-	// AppProtocol is what speaks on the port: PortAppHTTP or PortAppMinecraft, or empty.
+	// AppProtocol is what speaks on the port, or empty. Any value is allowed; the platform acts on the known ones
+	// (PortAppHTTP, PortAppMinecraft) for TCP ports and ignores the others.
 	AppProtocol string `yaml:"appProtocol,omitempty" json:"appProtocol,omitempty"`
 }
 
-// Application protocols of ports (Port.AppProtocol).
+// Application protocols of ports that the platform acts on (Port.AppProtocol).
 const (
 	// PortAppHTTP is a plain HTTP server. The platform serves it with HTTPS under a name of the game server.
 	PortAppHTTP = "http"

@@ -75,8 +75,9 @@ func TestSchemaAndParseAgree(t *testing.T) {
 		strings.Replace(valid, "image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "image: '{{ .Setting \"a\" }}'", 1): false,
 		strings.Replace(valid, "format: xml", "format: template", 1):                                                                                                            false,
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: http }", 1):                             true,
-		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: UDP, default: 8100, appProtocol: http }", 1):                             false,
-		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: ftp }", 1):                              false,
+		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: UDP, default: 8100, appProtocol: http }", 1):                             true,
+		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: mumble }", 1):                           true,
+		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: HTTP }", 1):                             false,
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: extra_map, protocol: TCP, default: 8100 }", 1):                                          false,
 	}
 	for doc, ok := range cases {

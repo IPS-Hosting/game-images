@@ -91,6 +91,7 @@ const maxTmpfs = 8
 var (
 	shortPattern        = regexp.MustCompile(`^[a-z0-9]{1,32}$`)
 	portIDPattern       = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
+	appProtocolPattern  = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 	envNamePattern      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
 	checksumPattern     = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 	sha256Pattern       = regexp.MustCompile(`^[a-f0-9]{64}$`)
@@ -357,11 +358,8 @@ func (v *validator) checkPorts() {
 			v.add(at+"/identifier", "must not start with %q: the prefix is reserved for extra ports of game servers", ReservedPortPrefix)
 		}
 		v.oneOf(at+"/protocol", port.Protocol, "TCP", "UDP")
-		if port.AppProtocol != "" {
-			v.oneOf(at+"/appProtocol", port.AppProtocol, PortAppHTTP, PortAppMinecraft)
-			if port.Protocol != "TCP" {
-				v.add(at+"/appProtocol", "%s needs protocol TCP", port.AppProtocol)
-			}
+		if port.AppProtocol != "" && !appProtocolPattern.MatchString(port.AppProtocol) {
+			v.add(at+"/appProtocol", "must match %s", appProtocolPattern)
 		}
 		if port.Default < MinExposedPort || port.Default > 65535 {
 			v.add(at+"/default", "must be a port number from %d to 65535", MinExposedPort)

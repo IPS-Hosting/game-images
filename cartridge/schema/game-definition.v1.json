@@ -403,10 +403,8 @@
         "default": { "type": "integer", "minimum": 1024, "maximum": 65535 },
         "group": { "type": "integer", "minimum": 0, "maximum": 255, "default": 0 },
         "static": { "type": "boolean", "default": false },
-        "appProtocol": { "enum": ["http", "minecraft"], "description": "What speaks on the port: http (served with HTTPS under a name of the game server) or minecraft (SRV records). Needs protocol TCP." }
-      },
-      "if": { "required": ["appProtocol"] },
-      "then": { "properties": { "protocol": { "const": "TCP" } } }
+        "appProtocol": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "What speaks on the port. The platform acts on http and minecraft for TCP ports and ignores other values." }
+      }
     },
     "settingValue": {
       "type": "object",
