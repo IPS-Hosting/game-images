@@ -1,8 +1,4 @@
-# Conan Exiles — new game (Enhanced, native Linux server), derived from the Pelican egg (games-steamcmd conan_exiles).
-# STATUS: boot-tested (2026-11-28)
-#
-# Since the Enhanced update the dedicated server ships a native Linux binary, so no Wine runtime
-# is needed (the legacy egg used Wine).
+# The Enhanced dedicated server ships a native Linux binary, so no Wine runtime is needed.
 apiVersion: 1
 
 short: conan
@@ -16,7 +12,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/conan:2026.12.01.5@sha256:009ad603f2aec17bf05b8d154a9e80cc33e1909204ba8a75739494bd87db1f3f
   dataPath: /home/container
   exec:
     - ./ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping
@@ -36,8 +32,9 @@ run:
   stop:
     via: signal
     signal: SIGINT
-    # The shutdown (world save, server-directory requests) took about 80s in the boot test.
-    timeoutSeconds: 120
+    # The shutdown (world save, server-directory requests) can take more than 3 minutes: a silent pause after the
+    # BattlEye teardown grows with the uptime. RCON shutdown ends at once with exit code 1 and without saving.
+    timeoutSeconds: 300
   ready:
     pattern: 'Started SourceServerQueries'
 
@@ -106,7 +103,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-# TODO(M3): verify the config directory of the Enhanced Linux server (LinuxServer vs WindowsServer).
 config:
   - path: ConanSandbox/Saved/Config/LinuxServer/Game.ini
     format: ini
@@ -141,9 +137,9 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  minRam: 6144
+  # The server uses close to 9 GB of memory with a loaded save.
+  minRam: 10240
   minDiskspace: 35
 
-# Game image ipshosting/conan (SPEC §16).
 build:
-  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4

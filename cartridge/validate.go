@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
@@ -17,7 +18,8 @@ import (
 var imageReferencePattern = regexp.MustCompile(`^(?:[a-z0-9.-]+(?::[0-9]+)?/)?[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?(?:@sha256:[a-f0-9]{64})?$`)
 
 // OwnImagePrefixes are the platform's own repositories (including mirrors of external
-// images). Their tags are CalVer build tags (YYYY.MM.DD[.N]) plus the moving major tag vN.
+// images). Their tags are CalVer build tags (YYYY.MM.DD[.N]); the legacy images ipshosting/game-* have the moving
+// major tag vN.
 var OwnImagePrefixes = []string{"docker.io/ipshosting/", "ghcr.io/ips-hosting/"}
 
 // AllowedImagePrefixes are the external repositories definitions may use. Like own images, they must be pinned
@@ -28,6 +30,12 @@ var AllowedImagePrefixes = []string{
 	"ghcr.io/ptero-eggs/",
 	"docker.io/itzg/",
 	"docker.io/library/",
+}
+
+// BuildImagePrefixes are the external repositories that Dockerfiles of game images may build from in addition
+// (FROM, COPY --from), e.g. the .NET runtimes. Definitions cannot use them.
+var BuildImagePrefixes = []string{
+	"mcr.microsoft.com/dotnet/",
 }
 
 // Tags is the controlled tag vocabulary.
@@ -118,8 +126,22 @@ func CheckImage(reference string) error {
 	return fmt.Errorf("image %q is not from an allowed registry (%s)", reference, strings.Join(append(slices.Clone(OwnImagePrefixes), AllowedImagePrefixes...), ", "))
 }
 
+// CheckBuildImage checks a base of a Dockerfile of a game image (FROM, COPY --from): like CheckImage, but it also
+// allows BuildImagePrefixes.
+func CheckBuildImage(reference string) error {
+	if imageReferencePattern.MatchString(reference) {
+		normalized := NormalizeImage(reference)
+		for _, prefix := range BuildImagePrefixes {
+			if strings.HasPrefix(normalized, prefix) {
+				return checkPinned(reference)
+			}
+		}
+	}
+	return CheckImage(reference)
+}
+
 // checkPinned requires a tag and a digest: every image, also our own, is pinned, so that a new image build reaches
-// game servers only through a new definition revision (and its canary rollout).
+// game servers only through a new definition revision.
 func checkPinned(reference string) error {
 	name, _, _ := strings.Cut(reference, "@")
 	if !strings.Contains(path.Base(name), ":") || !strings.Contains(reference, "@sha256:") {
@@ -440,17 +462,37 @@ func (v *validator) checkRun() {
 	} else if console.Port != "" || console.PasswordSetting != "" {
 		v.add("/run/console", "port and passwordSetting apply to rcon only")
 	}
+	if console.Enter != "" {
+		v.oneOf("/run/console/enter", console.Enter, EnterLF, EnterCR)
+		if console.Via != ConsoleStdin {
+			v.add("/run/console/enter", "applies to console via stdin only")
+		}
+	}
+	if console.Terminal != "" {
+		v.oneOf("/run/console/terminal", console.Terminal, TerminalStdin, TerminalControlling)
+		if console.Via != ConsoleStdin {
+			v.add("/run/console/terminal", "applies to console via stdin only")
+		}
+	}
 
 	stop := run.Stop
 	v.oneOf("/run/stop/via", stop.Via, StopSignal, StopCommand)
 	v.oneOf("/run/stop/signal", stop.Signal, "SIGTERM", "SIGINT", "SIGQUIT", "SIGHUP", "SIGKILL")
 	if stop.Via == StopCommand {
-		if stop.Command == "" {
-			v.add("/run/stop/command", "required for stop via command")
+		if len(stop.Commands) == 0 || len(stop.Commands) > MaxStopCommands {
+			v.add("/run/stop/commands", "stop via command needs 1 to %d commands", MaxStopCommands)
+		}
+		for i, command := range stop.Commands {
+			if command == "" || len(command) > 256 || strings.ContainsFunc(command, unicode.IsControl) {
+				v.add(fmt.Sprintf("/run/stop/commands/%d", i), "must be 1 to 256 characters without control characters")
+			}
 		}
 		if console.Via == ConsoleNone {
 			v.add("/run/stop", "stop via command needs a console channel (console.via stdin or rcon)")
 		}
+	}
+	if stop.Via != StopCommand && len(stop.Commands) > 0 {
+		v.add("/run/stop/commands", "applies to stop via command only")
 	}
 	if stop.TimeoutSeconds < 1 || stop.TimeoutSeconds > 600 {
 		v.add("/run/stop/timeoutSeconds", "must be between 1 and 600")

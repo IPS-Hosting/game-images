@@ -1,8 +1,5 @@
-# Core Keeper — new game, derived from the Pelican egg (games-steamcmd core_keeper).
-# STATUS: boot-tested (2026-11-27)
-#
-# The server needs an X display; like the egg it runs under Xvfb (started directly instead of
-# xvfb-run, so the stop signal reaches the server) and logs to a file that is mirrored to stdout.
+# The server needs an X display; it runs under Xvfb (started directly instead of xvfb-run, so the
+# stop signal reaches the server) and logs to a file that is mirrored to stdout.
 # Players join via the Game ID from GameID.txt or, with the game port, directly via IP.
 apiVersion: 1
 
@@ -17,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/corekeeper:2026.12.01.5@sha256:291034e3c63a056b9c34d15027f37c24a93f62f86ebf1f5dd291277a6c4302ad
   dataPath: /home/container
   tmpfs: [/tmp]
   env:
@@ -137,6 +134,5 @@ requirements:
   minRam: 2048
   minDiskspace: 3
 
-# Game image ipshosting/corekeeper (SPEC §16).
 build:
-  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  context: .

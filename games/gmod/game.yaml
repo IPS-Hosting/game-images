@@ -1,13 +1,5 @@
-# Garry's Mod — migration target for the existing platform game.
-# Legacy sources: ipsd game/gmod.go (env, stop command, query, backup ignore list), gmod/entrypoint.sh
-# and gmod/mount.cfg (start command, install, CSS content) and the api seeds (settings, ports, files).
-# Setting keys, defaults, ports and the data layout match production, so existing servers keep
-# their values, addons and saves.
-# STATUS: boot-tested (2026-11-27, with an installer stand-in); production needs the M3 installer
-# image (script stage for the Steam client libraries and the CSS content)
-#
-# The production game does not manage server.cfg (hostname, passwords and rcon_password stay in
-# garrysmod/cfg/server.cfg, owned by the customer), so this definition does not either.
+# server.cfg is not managed: hostname, passwords and rcon_password stay in garrysmod/cfg/server.cfg, which belongs
+# to the server owner.
 apiVersion: 1
 
 short: gmod
@@ -19,12 +11,10 @@ sources:
   - kind: manual
 
 run:
-  # The production image provides the 32-bit runtime libraries srcds needs. Its entrypoint is
-  # not used: it runs steamcmd on every start without a command.
-  image: ipshosting/game-gmod:v3@sha256:fb97ae832eb2764b86dcdcde3a0a4308bc4436567a58a4b7e0cfc18182d3bbf1
+  # The image provides the 32-bit runtime libraries srcds needs.
+  image: ipshosting/gmod:2026.12.01.4@sha256:3fe1221c2028f5f5098c686e7dc3cf9e401a69329e5bcfe3ee51c372418fa766
   dataPath: /home/ips-hosting
-  # Argument order and flags as in entrypoint.sh start(). Unlike the production eval, every
-  # value is exactly one argument, and empty optional values drop their flag.
+  # Empty optional values drop their flag.
   exec:
     - '{{ if .SettingBool "useX64" }}./srcds_run_x64{{ else }}./srcds_run{{ end }}'
     - -game
@@ -65,7 +55,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: quit
+    commands: [quit]
     timeoutSeconds: 10
   ready:
     pattern: 'Connection to Steam servers successful'
@@ -74,13 +64,12 @@ install:
   - kind: steamcmd
     appId: 4020
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Same steps as post_update(), download_content() and mount_content() of the production image.
   # - The Steam client libraries are copied from steamcmd once (the server's own linux32
   #   directory does not ship them).
   # - Counter-Strike: Source content (app 232330) is mounted because many maps use its props.
-  #   Only the .vpk archives are kept in .ips-hosting/content/cstrike. Production downloads
-  #   them again on every install/validate; here they are downloaded only when missing.
-  # - mount.cfg is written when it is missing. Production overwrote it on every install/validate.
+  #   Only the .vpk archives are kept in .ips-hosting/content/cstrike; they are downloaded only
+  #   when missing.
+  # - mount.cfg is written only when it is missing.
   - kind: script
     shell: |
       set -eu
@@ -224,8 +213,6 @@ settings:
       de: Startet die 64-Bit-Version des Servers (srcds_run_x64). Sie ist nicht in allen Branches vorhanden, z. B. in der Branch x86-64.
       en: Starts the 64-bit version of the server (srcds_run_x64). It is not available on every branch; the x86-64 branch has it.
     type: BOOLEAN
-    # TODO(M4): the production default is 'false' and stored values may be 'true'/'false';
-    # the migration maps them to '1'/'0'.
     default: '0'
     category: advanced
   - key: betaBranch
@@ -257,7 +244,7 @@ protectedFiles:
   - { path: /srcds_run_x64, readOnly: true }
   - { path: /srcds_linux64, readOnly: true }
 
-# From ipsd game/gmod.go BackupIgnoreList: binaries and downloadable content.
+# Binaries and downloadable content.
 backupIgnore:
   - /.ips-hosting/content
   - /.steam
@@ -281,7 +268,5 @@ requirements:
   minRam: 2048
   minDiskspace: 15
 
-# Game image ipshosting/gmod (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

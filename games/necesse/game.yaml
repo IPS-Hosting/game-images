@@ -1,6 +1,4 @@
-# Necesse — new game (dedicated server with bundled Java runtime), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
+# The dedicated server brings its own Java runtime.
 # Server options are passed on the command line, which overrides cfg/server.cfg.
 apiVersion: 1
 
@@ -45,7 +43,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: stop          # saves the world, then quits
+    commands: [stop]          # saves the world, then quits
     timeoutSeconds: 60
   ready:
     pattern: 'Type help for list of commands\.'
@@ -113,6 +111,5 @@ requirements:
   minRam: 1024
   minDiskspace: 2
 
-# Game image ipshosting/necesse (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:debian@sha256:f4e18fadc9b2f2d1a300bffee78e5b87cccde4544e512acc36a1d370c1340121

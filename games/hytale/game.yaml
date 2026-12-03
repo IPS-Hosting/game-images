@@ -1,29 +1,9 @@
-# Hytale — migration target for the existing platform game.
-# Legacy sources:
-#   - ipsd game/hytale.go (image ipshosting/game-hytale:v1, JVM heap relative to box RAM,
-#     optional backup/owner/op flags, install via the image's install_update_game command,
-#     stop with /stop, persistent /etc/machine-id, query of the WebServer plugin)
-#   - game-images hytale/Dockerfile + hytale/entrypoint.sh (start and install reimplemented below;
-#     the image's start function only builds the same java command line)
-# STATUS: not boot-tested: the installer needs a device login with a Hytale account (2026-11-27);
-# production needs the M3 installer
-#
 # Mods: the CurseForge mods of the setting cfMods are installed before every start
 #   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
 #   are the Nitrado WebServer and Query plugins, which the query needs.
 # Query: the Nitrado Query plugin over HTTPS (self-signed) with HTTP basic auth.
-#   preStart writes the service account the former ipsd wrote (same file and name, so no stale
-#   account stays) with a bcrypt hash of the generated setting queryPassword.
-# TODO(M4): check the production default of cfMods (the panel may have added the plugins).
-# TODO(M4): ipsd keeps the machine id in .machine-id in the data directory (part of backups).
-#   run.machineId creates a new id in the private directory, which changes the hardware UUID
-#   Hytale sees (encrypted auth persistence may need a new /auth login). The migration has to
-#   seed the driver's id from the existing .machine-id.
-# TODO(M4): validate sets FORCE_UPDATE=true in ipsd (re-download even when up to date); a
-#   script stage cannot tell install, update and validate apart.
-# TODO(M4): the api seeds have no rows for this game. Setting keys follow ipsd, ports follow
-#   the image (5520/udp game, 5523/tcp web = game + 3, the WebServer plugin default); verify
-#   identifiers, types, defaults, groups and static against the production rows.
+#   preStart writes the service account with a bcrypt hash of the generated setting queryPassword.
+# The web port is the game port + 3, the default of the WebServer plugin.
 apiVersion: 1
 
 short: hytale
@@ -34,9 +14,10 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-hytale:v1@sha256:e22665046536ef6dfaeb6d88461c9aa40ad3f7e6d3d1c918e89714bb522277b8
+  image: ipshosting/hytale:2026.12.01.3@sha256:1797c0cf50580384b79b823184da6005013a97e0a11dbdb5aed3f843da3ce6dd
   dataPath: /home/ips-hosting
-  # Production binds a writable per-server /tmp and a stable /etc/machine-id into the container.
+  # Hytale derives its hardware UUID from the machine id; the encrypted auth persistence needs it
+  # to stay stable.
   tmpfs: [/tmp]
   machineId: true
   exec:
@@ -73,18 +54,18 @@ run:
     via: stdin
   stop:
     via: command
-    command: /stop
+    commands: [/stop]
     timeoutSeconds: 10
   ready:
     pattern: 'Hytale Server Booted!'
 
 # The install stage installs or updates the Hytale downloader and the server files of the
-# selected patchline (formerly install_update_game of the legacy image). On the first install the downloader asks for a
-# device login with a Hytale account (link in the install log). Default plugins are not
-# installed; plugins come from CurseForge mods.
+# selected patchline. On the first install the downloader asks for a device login with a Hytale
+# account (link in the install log). Default plugins are not installed; plugins come from
+# CurseForge mods.
 install:
   - kind: script
-    image: ipshosting/game-hytale:v1@sha256:e22665046536ef6dfaeb6d88461c9aa40ad3f7e6d3d1c918e89714bb522277b8
+    image: ipshosting/hytale:2026.12.01.3@sha256:1797c0cf50580384b79b823184da6005013a97e0a11dbdb5aed3f843da3ce6dd
     env:
       PATCHLINE: '{{ .Setting "patchline" }}'
     shell: |
@@ -92,7 +73,7 @@ install:
       cd "$HOME"
       downloader=hytale-launcher/hytale-downloader-linux-amd64
       fetch_downloader() {
-        wget -q -O hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
+        curl -fsSL -o hytale-downloader.zip https://downloader.hytale.com/hytale-downloader.zip
         unzip -o -d hytale-launcher hytale-downloader.zip hytale-downloader-linux-amd64
         rm hytale-downloader.zip
       }
@@ -108,13 +89,19 @@ install:
       if [ -f Server/HytaleServer.jar ]; then
         current=$(java -XX:AOTCache=Server/HytaleServer.aot -jar Server/HytaleServer.jar --version 2>&1 | grep -oE "[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?" | head -n1 || true)
       fi
-      latest=$("$downloader" -print-version -patchline "$PATCHLINE" 2>/dev/null || true)
+      # Without credentials, -print-version already asks for the device login on stdout, which the command
+      # substitution would hide: then the download below shows the login URL and code.
+      credentials="$HOME/.hytale-downloader-credentials.json"
+      latest=""
+      if [ -f "$credentials" ]; then
+        latest=$("$downloader" -credentials-path "$credentials" -print-version -patchline "$PATCHLINE" 2>/dev/null || true)
+      fi
       if [ -n "$current" ] && { [ -z "$latest" ] || [ "$current" = "$latest" ]; }; then
         echo "Hytale server ${current} is up to date"
         exit 0
       fi
       echo "Installing Hytale server ${latest:-(latest)} (${PATCHLINE})"
-      "$downloader" -credentials-path "$HOME/.hytale-downloader-credentials.json" -download-path "$HOME/$PATCHLINE.zip" -patchline "$PATCHLINE"
+      "$downloader" -credentials-path "$credentials" -download-path "$HOME/$PATCHLINE.zip" -patchline "$PATCHLINE"
       unzip -o "$PATCHLINE.zip"
       rm "$PATCHLINE.zip"
 
@@ -270,7 +257,5 @@ requirements:
   minRam: 4096
   minDiskspace: 10
 
-# Game image ipshosting/hytale (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

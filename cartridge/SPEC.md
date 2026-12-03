@@ -510,11 +510,18 @@ Rules:
 - Images come from the own repositories (`OwnImagePrefixes`: `ipshosting/*` and `ghcr.io/ips-hosting/*`, including
   mirrors) or from `AllowedImagePrefixes` (pelican-eggs, ptero-eggs and parkervcp yolks, itzg, the docker library).
 - Every image of a definition is pinned by tag and digest: `name:tag@sha256:…`. This includes own images.
-- A new image build therefore reaches game servers only through a new definition revision and its canary rollout.
-- Own images have CalVer build tags (`YYYY.MM.DD[.N]`) and the moving major tag `vN`.
+- A new image build therefore reaches game servers only through a new definition revision.
+- Own images have CalVer build tags (`YYYY.MM.DD[.N]`). The images of the legacy implementation (`ipshosting/game-*`)
+  still have the moving major tag `vN`.
 - Renovate keeps tags and digests current.
 - The installer image of the install stages (`DefaultInstallerImage`, §8) is a constant of this module. It reaches
   the game hosts with an ipsd release.
+- The same rules hold for the bases of the Dockerfiles of the repository (`FROM` and `COPY --from=<image>` in
+  `games/**/Dockerfile`, `installer/`, `bases/*/` and `cartridge/image/`): pinned by tag and digest, from an allowed
+  registry (§15). Dockerfiles may also build from `BuildImagePrefixes` (the .NET runtimes of `mcr.microsoft.com/dotnet/`),
+  which definitions cannot use (`cartridge.CheckBuildImage`).
+- Game images are built for `linux/amd64` only: steamcmd and almost every dedicated server exist only for x86-64.
+  The `cartridge` binary itself is also built for `linux/arm64` (ipsd embeds both).
 
 **Hardening.** On the platform, the game container runs unprivileged, with a read-only root, without capabilities
 and with no-new-privileges. A game image started as root drops to `PUID`:`PGID` (§16).
@@ -743,15 +750,16 @@ them, `cartridge run` none of them; the generated README shows the ports.
 
 | Value | Meaning |
 |---|---|
-| `stdin` | The default. Commands go to the stdin of the game. |
+| `stdin` | The default. Commands go to the stdin of the game. `enter` is what the game reads for Enter: `lf` (default) or `cr` (Rust). `terminal: controlling` makes the pseudo terminal also the controlling terminal of the game (below). |
 | `rcon` | Commands go over RCON. Needs `port` and `passwordSetting` (a HIDDENSTRING). |
 | `none` | No console. |
 
 **Stop** (`run.stop`)
 
 - `via: signal` is the default. `signal` is `SIGTERM` (default), `SIGINT`, `SIGQUIT`, `SIGHUP` or `SIGKILL`.
-- `via: command` sends `command` (1 to 256 characters) over the console. It needs a console: `console.via` is not
-  `none`.
+- `via: command` sends `commands` over the console, one after another: 1 to 8 commands of 1 to 256 characters
+  without control characters, e.g. `[Save, Shutdown 5]` when the quit does not save. It needs a console:
+  `console.via` is not `none`. `commands` is only allowed with `via: command`.
 - `timeoutSeconds` is 1 to 600, default 10.
 
 How the stop works:
@@ -760,11 +768,22 @@ How the stop works:
    works the same.
 2. The runner turns the first SIGTERM or SIGINT into the stop of the definition:
    - `via: signal`: it sends `signal` to the game.
-   - `via: command` with `console.via: stdin`: it writes `command` and a line break to the stdin of the game. The
-     console of the container is copied into the same stdin, so the panel console keeps working.
-   - `via: command` with `console.via: rcon`: it sends `command` over RCON to `127.0.0.1` and the container port of the
-     RCON port, with the password of the plan. When the command cannot be sent (no connection, failed login), it
-     sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
+   - `via: command` with `console.via: stdin`: it writes each command and Enter to the stdin of the game. The console of
+     the container is copied into the same stdin, so the panel console keeps working.
+     - This stdin is a pseudo terminal of the runner in canonical mode: some servers read their console only from a
+       terminal (srcds prints nothing on a pipe). The echo of the terminal is discarded.
+     - With `console.terminal: controlling`, the game runs in a session of its own with this terminal as its
+       controlling terminal (`/dev/tty`): the Mono console driver of Rust reads its console from `/dev/tty`, not from
+       stdin, and would otherwise read the terminal of the container. Not for srcds: its engine output then goes to
+       `/dev/tty`, where the runner discards it.
+     - When no terminal can be opened, stdin is a pipe.
+     - The runner turns every line feed of the console and the stop command into a carriage return, the Enter key. The
+       terminal hands it to the game as a line feed (ICRNL); with `console.enter: cr` it is set up without ICRNL, so
+       the game reads the carriage return. A pipe carries a line feed, or a carriage return with `enter: cr`. Rust sets
+       its terminal non-canonical and ends a line only at a carriage return.
+   - `via: command` with `console.via: rcon`: it sends the commands over RCON to `127.0.0.1` and the container port of
+     the RCON port, with the password of the plan, each after the answer to the one before (a save finishes before the
+     quit). When a command cannot be sent (no connection, failed login), it sends `signal` instead. An error after sending does not count: the game may close the connection while it stops.
 3. When the game has not exited after `timeoutSeconds`, the runner kills it with SIGKILL. The exit code is then 137.
 4. Further signals are forwarded unchanged.
 
@@ -943,7 +962,11 @@ A definition is valid when it passes three levels.
    - When all of this passes, `Parse` renders the start and install plans with all settings at their defaults.
      Generated settings get a placeholder. A definition that does not render with its defaults is invalid.
 3. **Catalog** (`cartridge check`, `cartridge catalog check`, CI): the directory name, the build context, the cover,
-   the config schemas and the generated READMEs (§4.3, §14, §16).
+   the config schemas and the generated READMEs (§4.3, §14, §16). `cartridge catalog check` also checks that every
+   base of a Dockerfile of the repository is pinned and allowed (§9.1).
+4. **Registries** (`cartridge catalog images check`, CI): every pinned image of the definitions and of the
+   Dockerfiles exists in its registry with that digest and has `linux/amd64`, checked with the registry v2 API without
+   pulling. A missing tag of an own image is a warning (it is published after the merge).
 
 ## 16. Game images
 
@@ -965,6 +988,19 @@ the root `README.md`. CI checks that they are current.
   `latest`.
 - With `build`, the `image` of a script stage must be the run image, because standalone the game image runs the stages
   itself.
+
+**Bases.** A Linux dedicated server that is installed with steamcmd builds on the own base image `ipshosting/steam`
+(`bases/steam/`, Debian with the 32-bit runtime of steamcmd, common server libraries, the tools of script stages and the
+locale `en_US.UTF-8`; no steamcmd, no user, no entrypoint):
+
+- without extra packages: `build.base: ipshosting/steam:<CalVer>@sha256:…`;
+- with extra packages: `build.context: .` and a small `games/<short>/Dockerfile` that starts `FROM` the pinned base
+  and installs them.
+
+Every own base is a directory `bases/<name>/` with `Dockerfile`, `README.md` (Docker Hub description), `DESCRIPTION`
+(one line) and `check.sh` (its contract); the `bases` workflow builds it as `ipshosting/<name>` (§17). A derived base
+(e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
+a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican yolks), Source and DayZ (parkervcp).
 
 **Image contents** (`cartridge/image/Dockerfile`)
 
@@ -1057,9 +1093,10 @@ exits with 143. It works in four steps:
 
 | Workflow | When | What |
 |---|---|---|
-| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `cartridge/`, `installer/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
+| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `cartridge/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
+| `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.
 

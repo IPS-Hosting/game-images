@@ -208,3 +208,33 @@ func TestFingerprintFollowsTheInstaller(t *testing.T) {
 		t.Fatal("a new installer build kept the fingerprint")
 	}
 }
+
+func TestHubRetriesRateLimits(t *testing.T) {
+	calls := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls < 3 {
+			w.Header().Set("Retry-After", "7")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+	var waits []time.Duration
+	hub := &Hub{client: server.Client(), base: server.URL, sleep: func(_ context.Context, d time.Duration) error {
+		waits = append(waits, d)
+		return nil
+	}}
+	exists, err := hub.TagExists(t.Context(), "ipshosting/valheim", "fp-1")
+	if err != nil || !exists || calls != 3 || len(waits) != 2 || waits[0] != 7*time.Second {
+		t.Fatalf("exists %v err %v calls %d waits %v", exists, err, calls, waits)
+	}
+
+	// Still limited after every attempt: the error names the status.
+	calls = -100
+	waits = nil
+	if _, err := hub.TagExists(t.Context(), "ipshosting/valheim", "fp-1"); err == nil || !strings.Contains(err.Error(), "429") || len(waits) != hubAttempts-1 {
+		t.Fatalf("err %v waits %v", err, waits)
+	}
+}

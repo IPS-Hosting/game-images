@@ -1,8 +1,5 @@
-# Vintage Story — new game (dedicated server, .NET 10), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
-# The server is a pinned download from cdn.vintagestory.at; updates are a reviewed version bump
-# of the install stage (url, checksum). Players need their own game licence.
+# The dedicated server runs on .NET 10. It is a pinned download from cdn.vintagestory.at; a new server
+# version needs a new url and checksum in the install stage. Players need their own game licence.
 apiVersion: 1
 
 short: vintagestory
@@ -33,13 +30,12 @@ run:
     via: stdin
   stop:
     via: command
-    command: /stop
+    commands: [/stop]
     timeoutSeconds: 60
   ready:
     pattern: 'Dedicated Server now running on Port '
 
 install:
-  # Vintage Story 1.22.7 (vs_server_linux-x64_1.22.7.tar.gz)
   - kind: download
     url: https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.7.tar.gz
     checksum: sha256:a7d4a520604590a96de812ee6c6baf4404d43d86cf1ec4fbac1b3a580b52c847
@@ -139,6 +135,5 @@ requirements:
   minRam: 2048
   minDiskspace: 4
 
-# Game image ipshosting/vintagestory (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:dotnet_10@sha256:147007122e9fc26b7c4ab437e42789a1738b9fb15a269e0f797d92425e0eeea7

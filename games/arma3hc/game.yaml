@@ -1,11 +1,6 @@
-# ARMA 3 headless client — runs the NPC simulation for an ARMA 3 server; migration target for the existing platform game.
-# Legacy sources: ipsd game/arma3_client.go + game/base_arma3.go, arma3/entrypoint.sh in MODE=client,
-# api seeds. Setting keys and defaults match the production game.
-# STATUS: validated (boot-test risks: needs a paired arma3 server, host Steam login)
-#
 # A headless client connects to a separate ARMA 3 server and takes over the NPC simulation; it opens
 # no ports of its own. The server files (app 233780) need a Steam account that owns ARMA 3 (host
-# login), so no script stages.
+# login), so there are no script stages.
 apiVersion: 1
 
 short: arma3hc
@@ -17,7 +12,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/game-arma3:v3@sha256:c89981188c39fcda4200af1dce78d66d422755d69c73a74f50fa3f493c418e10
+  image: ipshosting/arma3hc:2026.12.01.4@sha256:952c49eef3994745c7f6e4ce6a6b6a610c4567673cfcde577e5b2614d2dfb80e
   dataPath: /home/ips-hosting
   env:
     USE_X64: '{{ .SettingBool "useX64" | boolInt }}'
@@ -26,10 +21,10 @@ run:
     GAME_SERVER_PORT: '{{ .Setting "gameServerPort" }}'
     GAME_SERVER_PASSWORD: '{{ .Setting "gameServerPassword" }}'
     LIMIT_FPS: '{{ .Setting "limitFPS" }}'
-    # Same mapping as production (see games/arma3).
+    # Same mod mapping as games/arma3: DLC keys stay as they are, folder names become mods/<lowercase name>.
     MODS: >-
       {{ range $i, $m := .SettingList "mods" }}{{ if $i }};{{ end }}{{ if or (eq $m "ws") (eq $m "csla") (eq $m "vn") (eq $m "gm") (eq $m "spe") (eq $m "rf") (eq $m "ef") }}{{ $m }}{{ else }}mods/{{ $m | replace " " "_" | lower }}{{ end }}{{ end }}
-  # Production never extracts keys for the headless client (EXTRACT_MOD_KEYS=false).
+  # The headless client does not extract mod keys.
   shell: |
     mkdir -p mods
     find -L mods -depth -exec rename -f 's/(.*)\/([^\/]*)/$1\/\L$2/' {} +
@@ -44,8 +39,7 @@ run:
     via: signal
     signal: SIGINT
     timeoutSeconds: 15
-  # No ready pattern: the client only gets ready once the configured server accepts it, which a boot
-  # test cannot provide. TODO(M3): boot test with a paired arma3 server.
+  # No ready pattern: the client only gets ready once the configured server accepts it.
 
 install:
   - kind: steamcmd
@@ -81,7 +75,7 @@ settings:
     type: NUMBER
     default: '2302'
     validation: { integer: true, min: 1, max: 65535 }
-  # Production type is STRING; HIDDENSTRING keeps the value out of the panel (values are unchanged).
+  # HIDDENSTRING keeps the password hidden in the panel.
   - key: gameServerPassword
     name: { de: Gameserver-Passwort, en: Game server password }
     description:
@@ -159,7 +153,5 @@ requirements:
   minRam: 2048
   minDiskspace: 20
 
-# Game image ipshosting/arma3hc (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

@@ -1,7 +1,4 @@
-# nanos world — new game without a Pelican egg, written from the official server manual (docs.nanos-world.com).
-# STATUS: boot-tested (2026-11-27)
-# NOTE: hosting terms to confirm with the publisher
-#
+# Server documentation: https://docs.nanos-world.com
 # The server rewrites Config.toml at every start, so all managed options are passed on the command
 # line (without --save), and everything else stays editable in Config.toml.
 apiVersion: 1
@@ -51,7 +48,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: stop
+    commands: [stop]
     timeoutSeconds: 20
 
 install:
@@ -142,6 +139,5 @@ requirements:
   minRam: 1024
   minDiskspace: 2
 
-# Game image ipshosting/nanosworld (SPEC §16).
 build:
   base: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452

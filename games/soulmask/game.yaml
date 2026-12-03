@@ -1,6 +1,3 @@
-# Soulmask — new game, derived from the Pelican egg (games-steamcmd soulmask).
-# STATUS: boot-tested (2026-11-28)
-#
 # The admin console is the unauthenticated "echo" (telnet) port; it stays inside the container
 # (never published) and the start shell forwards the panel console to it.
 apiVersion: 1
@@ -16,7 +13,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/soulmask:2026.12.01.5@sha256:faadd908d8f69bdf2082536f3bf11c8e2a392c4fcf217b0459d5004d62a303ed
   dataPath: /home/container
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'
@@ -41,7 +38,8 @@ run:
       kill -0 "$server" 2>/dev/null || break
       sleep 2
     done
-    nc 127.0.0.1 18888 <&3 >/dev/null 2>&1 &
+    # The answers of the echo port go to the server log.
+    nc 127.0.0.1 18888 <&3 2>/dev/null &
     status=0
     wait "$server" || status=$?
     while kill -0 "$server" 2>/dev/null; do wait "$server" || status=$?; done
@@ -59,7 +57,7 @@ install:
   - kind: steamcmd
     appId: 3017300
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Steamworks SDK redistributable (the egg installs it as well): linux64/steamclient.so.
+  # Steamworks SDK redistributable: linux64/steamclient.so.
   - kind: steamcmd
     appId: 1007
     dir: steamworks
@@ -151,9 +149,9 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  minRam: 8192
+  # Loading a save can take more than 9 GB of memory.
+  minRam: 12288
   minDiskspace: 20
 
-# Game image ipshosting/soulmask (SPEC §16).
 build:
-  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  context: .

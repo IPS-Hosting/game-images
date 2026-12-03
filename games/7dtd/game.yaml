@@ -1,9 +1,3 @@
-# 7 Days to Die — new game, derived from the Pelican egg (games-steamcmd 7_days_to_die).
-# STATUS: boot-tested (2026-11-27) with the former settings difficulty, bloodMoonFrequency and dayNightLength;
-# the SandboxCode setting (V3.0, 2026-11-30) is not boot-tested yet
-#
-# The egg attaches a telnet client to the admin console; here the start shell forwards the
-# panel console (stdin) to the telnet port, which stays loopback-only (no telnet password).
 apiVersion: 1
 
 short: 7dtd
@@ -17,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/7dtd:2026.12.01.5@sha256:9e5b0a9ce9b1e6799808a42b0de208f58e2032cf907368129f7da2d61ede8e71
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: .
@@ -43,7 +37,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: shutdown
+    commands: [shutdown]
     timeoutSeconds: 120
   ready:
     pattern: 'StartGame done'
@@ -58,8 +52,8 @@ install:
     dir: steamworks
     steamSdk: true
 
-# The server answers Steam (A2S) queries on the game port; 26901 is a network port without query
-# (boot test 2026-11-27: connection refused there).
+# The server answers Steam (A2S) queries on the game port; 26901 is a network port that does not answer
+# queries.
 query:
   protocol: a2s
   port: game
@@ -146,9 +140,8 @@ settings:
     default: MyGame
     category: world
     validation: { required: true, maxLength: 64, pattern: '[A-Za-z0-9 _-]+' }
-  # Since V3.0 the game rules (difficulty, blood moon, day length, loot, zombies, ...) are no longer
-  # properties of serverconfig.xml: one SandboxCode holds them (release notes, "Server Admin notes for
-  # Sandbox Options and legacy property removal": https://7daystodie.com/v3-0-dead-hot-summer-release-notes/).
+  # From V3.0 on, the game rules (difficulty, blood moon, day length, loot, zombies, ...) are not properties
+  # of serverconfig.xml; one SandboxCode holds them (https://7daystodie.com/v3-0-dead-hot-summer-release-notes/).
   - key: sandboxCode
     name: { de: Sandbox-Code, en: Sandbox code }
     description:
@@ -180,7 +173,7 @@ settings:
     category: steamBeta
 
 # The server ships serverconfig.xml, which updates overwrite. The managed copy keeps all other
-# options the customer changes; network and telnet options are enforced.
+# options the user changes; network and telnet options are enforced.
 config:
   - path: sdtdserver.xml
     format: xml
@@ -221,6 +214,5 @@ requirements:
   minRam: 8192
   minDiskspace: 20
 
-# Game image ipshosting/7dtd (SPEC §16).
 build:
-  base: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  context: .

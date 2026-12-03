@@ -1,7 +1,3 @@
-# Satisfactory — migration target for the existing platform game.
-# Legacy sources: ipsd game/satisfactory.go, satisfactory/entrypoint.sh. Ports and setting keys
-# follow the production game; the production port rows are verified before the switch (M4).
-# STATUS: boot-tested (2026-11-28) with the own image ipshosting/game-satisfactory:v3
 apiVersion: 1
 
 short: satisfactory
@@ -15,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/game-satisfactory:v3@sha256:87829819e09404c80d5d385e67028682c6431cd786709aa9a30dfa7cee5d979c
+  image: ipshosting/satisfactory:2026.12.01.4@sha256:23a568cd048726b1c4a18cfa69da726dfb4beeae9e303a4a82afa93175f83712
   dataPath: /home/ips-hosting
   workingDir: Engine/Binaries/Linux
   env:
@@ -42,18 +38,16 @@ install:
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
     steamSdk: true
 
-# Shortcuts in the data root, as created by the production post_update.
+# Shortcuts in the data root to the config, log and save directories.
 hooks:
   postInstall:
     - symlink: { target: FactoryGame/Saved/Config/LinuxServer, link: Config }
     - symlink: { target: FactoryGame/Saved/Logs, link: Logs }
     - symlink: { target: .config/Epic/FactoryGame/Saved/SaveGames, link: SaveGames }
 
-# Satisfactory 1.0 dropped the separate A2S query port 15777 that production still queries: the boot
-# test (2026-11-27) found nothing listening there. The 1.0 server state is only available over
-# the HTTPS API (POST /api/v1 on the api port) or the custom UDP protocol on the game port, which no
-# cartridge query protocol covers, so the query is "none".
-# TODO(M4): drop the query port row with the migration; query the HTTPS API once the driver can.
+# The server has no A2S query port: nothing listens on the query port, which stays reserved but unused. The server
+# state is only available over the HTTPS API (POST /api/v1 on the api port) or the custom UDP protocol on the game
+# port, which no cartridge query protocol covers, so the query is "none".
 query:
   protocol: none
 
@@ -103,7 +97,6 @@ backupIgnore:
   - /FactoryGame/Content/**
   - /steamapps/**
 
-# The production game shows neither a map nor a Steam connect button.
 flags:
   showMap: false
   steamConnect: false
@@ -113,7 +106,5 @@ requirements:
   minRam: 8192
   minDiskspace: 15
 
-# Game image ipshosting/satisfactory (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
-  context: .
+  base: ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4

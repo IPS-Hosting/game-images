@@ -1,8 +1,5 @@
-# Terraria — new game (vanilla dedicated server), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
-# The server is a pinned download from terraria.org; updates are a reviewed version bump of the
-# install stage (url, checksum) and of the version directory in run.shell.
+# Vanilla dedicated server. The server is a pinned download from terraria.org; updates are a
+# reviewed version bump of the install stage (url, checksum) and of the version directory in run.shell.
 # The zip stores no executable bits, so the start script sets them before exec.
 apiVersion: 1
 
@@ -29,7 +26,7 @@ run:
     via: stdin
   stop:
     via: command
-    command: exit          # saves the world, then quits
+    commands: [exit]          # saves the world, then quits
     timeoutSeconds: 60
   ready:
     pattern: "Type 'help' for a list of commands"
@@ -157,6 +154,5 @@ requirements:
   minRam: 1024
   minDiskspace: 2
 
-# Game image ipshosting/terraria (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:debian@sha256:f4e18fadc9b2f2d1a300bffee78e5b87cccde4544e512acc36a1d370c1340121

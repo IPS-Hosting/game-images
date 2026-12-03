@@ -1,11 +1,4 @@
-# Enshrouded — new game, Windows-only dedicated server under Proton, written from the official docs.
-# STATUS: boot-tested (2026-11-27)
-#
-# GE-Proton comes from the pelican steamcmd:proton yolk. Ports, start command, ready line and
-# config keys follow the official server documentation and the pelican egg
-# (enshrouded/egg-enshrouded.yaml at the pinned commit). That egg is AGPL licensed, unlike the
-# rest of the egg repository, so this file is written by hand from the documented facts and
-# records the egg as a manual reference only.
+# Windows-only dedicated server, run under GE-Proton.
 # Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
@@ -70,7 +63,7 @@ run:
     pattern: "\\[Session\\] 'HostOnline' \\(up\\)!"
 
 install:
-  # Steamworks redistributable (steamclient64.dll and friends), installed like the pelican yolks do.
+  # Steamworks redistributable (steamclient64.dll and friends).
   - kind: steamcmd
     appId: 1007
     platform: windows
@@ -78,7 +71,7 @@ install:
     appId: 2278520
     platform: windows
   # Proton bridges the Steam API (lsteamclient) to the Linux steamclient.so; the redistributable has
-  # no current one ("No SteamClient023"). Copied from the installer's steamcmd, as the egg does.
+  # no current one ("No SteamClient023"), so it is copied from the installer's steamcmd.
   - kind: script
     shell: |
       set -eu
@@ -211,6 +204,5 @@ requirements:
   minRam: 6144
   minDiskspace: 10
 
-# Game image ipshosting/enshrouded (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/steamcmd:proton@sha256:099a9eba9b0e623c124680fd011948d09b2f5b24f49b0776b5821ff35e5b2530

@@ -1,12 +1,6 @@
-# ARMA 3 — dedicated server; migration target for the existing platform game.
-# Legacy sources: ipsd game/arma3_server.go + game/base_arma3.go, arma3/entrypoint.sh, api seeds.
-# Setting keys, defaults and the data layout match the production game so that existing servers
-# keep their values, profiles and missions.
-# STATUS: validated (boot-test risks: host Steam login, steamclient.so, mod pipeline in the start shell)
-#
 # The dedicated server (app 233780) is only downloadable with a Steam account that owns ARMA 3, so the
 # install and the workshop use the host login. Host-login definitions cannot have script stages, which
-# is why the production mod pipeline (lowercase file names, key extraction) runs in the start shell.
+# is why the mod preparation (lowercase file names, key extraction) runs in the start shell.
 apiVersion: 1
 
 short: arma3
@@ -18,9 +12,8 @@ sources:
   - kind: manual
 
 run:
-  # Own image (Ubuntu with the 32/64-bit runtime libraries and perl rename); only the server binary
-  # is executed, the old entrypoint (steamcmd on every start) is not used.
-  image: ipshosting/game-arma3:v3@sha256:c89981188c39fcda4200af1dce78d66d422755d69c73a74f50fa3f493c418e10
+  # The image provides the 32/64-bit runtime libraries and perl rename; only the server binary is executed.
+  image: ipshosting/arma3:2026.12.01.4@sha256:0ed6d693e3122aa0dd2fe89a84c4182b6d189f5a72752ee5ba7fc589c0c0420e
   dataPath: /home/ips-hosting
   env:
     USE_X64: '{{ .SettingBool "useX64" | boolInt }}'
@@ -32,8 +25,8 @@ run:
     LOAD_MISSION_TO_MEMORY: '{{ .SettingBool "loadMissionToMemory" | boolInt }}'
     EXTRACT_MOD_KEYS: '{{ .SettingBool "extractModKeys" | boolInt }}'
     LIMIT_FPS: '{{ .Setting "limitFPS" }}'
-    # Same mapping as production: creator DLCs are passed as they are, every other entry (folder name
-    # or workshop id) becomes mods/<lowercase name with underscores>.
+    # Creator DLCs are passed as they are, every other entry (folder name or workshop id) becomes
+    # mods/<lowercase name with underscores>.
     MODS: >-
       {{ range $i, $m := .SettingList "mods" }}{{ if $i }};{{ end }}{{ if or (eq $m "ws") (eq $m "csla") (eq $m "vn") (eq $m "gm") (eq $m "spe") (eq $m "rf") (eq $m "ef") }}{{ $m }}{{ else }}mods/{{ $m | replace " " "_" | lower }}{{ end }}{{ end }}
     SERVER_MODS: >-
@@ -53,7 +46,7 @@ run:
     if [ "$AUTO_INIT" = "1" ]; then set -- "$@" -autoInit; fi
     if [ "$LOAD_MISSION_TO_MEMORY" = "1" ]; then set -- "$@" -loadMissionToMemory; fi
     exec "$BIN" "$@"
-  # The server does not read stdin (production: console commands disabled).
+  # The server does not read stdin.
   console:
     via: none
   stop:
@@ -68,9 +61,7 @@ install:
     appId: 233780
     login: host
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-  # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32 like the
-  # production post_update (which copied the steamcmd client libraries). Existing servers keep
-  # their copied files (the cartridge runner never replaces a regular file).
+  # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32.
   - kind: steamcmd
     appId: 1007
     dir: steamworks
@@ -78,8 +69,7 @@ install:
 
 # Numeric entries of mods/serverMods are Steam Workshop items of ARMA 3 (107410): the driver downloads them with the
 # host login and links them as mods/<id>, exactly the path the -mod argument above references. Other entries are
-# folders of the customer (or creator DLCs) and are left alone. Symlinks into the production layout
-# (Steam/steamapps/workshop/content/107410/<id>) are replaced; TODO(M4): the migration removes the old downloads.
+# folders of the server owner (or creator DLCs) and are left alone.
 mods:
   - provider: steamworkshop
     settings: [mods, serverMods]
@@ -90,8 +80,6 @@ query:
   protocol: a2s
   port: query
 
-# Production port rows (api seed ids 5–9). TODO(M4): production identifiers are `VON` and `battlEye`;
-# v1 identifiers are lowercase, the migration renames the rows (ipsd reads only game and query).
 ports:
   - { identifier: game,     protocol: UDP, default: 2302, group: 0 }
   - { identifier: query,    protocol: UDP, default: 2303, group: 0 }
@@ -195,7 +183,7 @@ protectedFiles:
   - { path: /arma3server, readOnly: true }
   - { path: /arma3server_x64, readOnly: true }
 
-# Base game content and old workshop downloads are restored by steamcmd.
+# Base game content and workshop downloads are restored by steamcmd.
 backupIgnore:
   - /addons/**
   - /Steam/steamapps/workshop/**
@@ -207,7 +195,5 @@ requirements:
   minRam: 4096
   minDiskspace: 20
 
-# Game image ipshosting/arma3 (SPEC §16): the base is built from Dockerfile in this directory
-# (the image of the legacy implementation without its entrypoint.sh).
 build:
   context: .

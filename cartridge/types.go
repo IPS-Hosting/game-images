@@ -230,7 +230,24 @@ type Console struct {
 	Via             string `yaml:"via,omitempty" json:"via"`
 	Port            string `yaml:"port,omitempty" json:"port,omitempty"`
 	PasswordSetting string `yaml:"passwordSetting,omitempty" json:"passwordSetting,omitempty"`
+	// Enter is what the game reads for the Enter key on its stdin: EnterLF (default) or EnterCR (Rust).
+	Enter string `yaml:"enter,omitempty" json:"enter,omitempty"`
+	// Terminal is TerminalStdin (default: the pseudo terminal of the runner is stdin of the game) or
+	// TerminalControlling (it is also the controlling terminal, /dev/tty: Rust reads its console from there).
+	Terminal string `yaml:"terminal,omitempty" json:"terminal,omitempty"`
 }
+
+// Line endings of console.enter.
+const (
+	EnterLF = "lf"
+	EnterCR = "cr"
+)
+
+// Terminals of console.terminal.
+const (
+	TerminalStdin       = "stdin"
+	TerminalControlling = "controlling"
+)
 
 // Stop methods.
 const (
@@ -238,12 +255,16 @@ const (
 	StopCommand = "command"
 )
 
+// MaxStopCommands limits run.stop.commands.
+const MaxStopCommands = 8
+
 // Stop describes the graceful stop.
 type Stop struct {
-	Via            string `yaml:"via,omitempty" json:"via"`
-	Signal         string `yaml:"signal,omitempty" json:"signal"`
-	Command        string `yaml:"command,omitempty" json:"command,omitempty"`
-	TimeoutSeconds int    `yaml:"timeoutSeconds,omitempty" json:"timeoutSeconds"`
+	Via    string `yaml:"via,omitempty" json:"via"`
+	Signal string `yaml:"signal,omitempty" json:"signal"`
+	// Commands are sent one after another over the console (stdin or RCON), e.g. a save before the quit.
+	Commands       []string `yaml:"commands,omitempty" json:"commands,omitempty"`
+	TimeoutSeconds int      `yaml:"timeoutSeconds,omitempty" json:"timeoutSeconds"`
 }
 
 // Ready marks the server as running once the pattern matches a console line.

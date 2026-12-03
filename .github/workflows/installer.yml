@@ -5,9 +5,8 @@ on:
   workflow_dispatch:
 
   # No schedule: a new build only follows a change of the image (including Renovate updates of the pinned base
-  # image). Every build gets a new CalVer tag, which Renovate pins in cartridge (DefaultInstallerImage). Until the
-  # first build is pinned there (the constant is still the moving tag v1), a push of v1 reaches the game hosts on their
-  # next install, and the next game image plan rebuilds the images that copy steamcmd from it.
+  # image). Every build gets a new CalVer tag, which Renovate pins in cartridge (DefaultInstallerImage): a new build
+  # reaches game hosts and game images only through that pull request.
   push:
     branches:
       - main
@@ -25,7 +24,6 @@ concurrency:
 
 env:
   IMAGE: ipshosting/installer
-  VERSION: 1
   DOCKER_HUB_DESCRIPTION: "Install stages (steamcmd, scripts) of IPS Hosting game definitions"
 
 jobs:
@@ -106,7 +104,7 @@ jobs:
             echo "::error::cannot check $IMAGE:$TAG: $output"
             exit 1
           fi
-          for tag in "$TAG" "v$VERSION" latest; do
+          for tag in "$TAG" latest; do
             skopeo copy --retry-times 3 "oci-archive:$RUNNER_TEMP/image/image.tar" "docker://docker.io/$IMAGE:$tag"
           done
           skopeo logout docker.io

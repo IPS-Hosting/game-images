@@ -1,9 +1,5 @@
-# Abiotic Factor — new game, Windows-only dedicated server under Proton, based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
-# GE-Proton comes from the pelican steamcmd:proton yolk. Start arguments, ports and ready line
-# follow the pelican egg; further launch parameters follow the official server documentation
-# (DFJacob/AbioticFactorDedicatedServer wiki). Sandbox settings stay per world (game default).
+# Windows-only dedicated server, run under GE-Proton. Launch parameters: official server documentation
+# (wiki of DFJacob/AbioticFactorDedicatedServer on GitHub). Sandbox settings stay per world (game default).
 # Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.
 apiVersion: 1
 
@@ -87,7 +83,7 @@ run:
     pattern: 'LogInit: Display: Engine is initialized\.'
 
 install:
-  # Steamworks redistributable (steamclient64.dll and friends), installed like the pelican yolks do.
+  # Steamworks redistributable (steamclient64.dll and friends).
   - kind: steamcmd
     appId: 1007
     platform: windows
@@ -95,7 +91,7 @@ install:
     appId: 2857200
     platform: windows
   # Proton bridges the Steam API (lsteamclient) to the Linux steamclient.so; without a current one
-  # "Steam Dedicated Server API failed to initialize". Copied from the installer's steamcmd.
+  # "Steam Dedicated Server API failed to initialize", so it is copied from the installer's steamcmd.
   - kind: script
     shell: |
       set -eu
@@ -184,6 +180,5 @@ requirements:
   minRam: 4096
   minDiskspace: 10
 
-# Game image ipshosting/abioticfactor (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/steamcmd:proton@sha256:099a9eba9b0e623c124680fd011948d09b2f5b24f49b0776b5821ff35e5b2530

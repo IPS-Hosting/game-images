@@ -1,8 +1,5 @@
-# Factorio — new game (headless server), based on the Pelican egg.
-# STATUS: boot-tested (2026-11-27)
-#
-# The headless build is a pinned download from factorio.com; updates are a reviewed version bump
-# of the install stage (url, checksum). Space Age content is available to players who own it.
+# The headless build is a pinned download from factorio.com; a new server version needs a new url and
+# checksum in the install stage. Space Age content is available to players who own it.
 apiVersion: 1
 
 short: factorio
@@ -33,13 +30,12 @@ run:
     via: stdin
   stop:
     via: command
-    command: /quit         # saves, then quits
+    commands: [/quit]         # saves, then quits
     timeoutSeconds: 60
   ready:
     pattern: 'Hosting game at'
 
 install:
-  # Factorio 2.1.25 headless (factorio-headless_linux_2.1.25.tar.xz)
   - kind: download
     url: https://factorio.com/get-download/2.1.25/headless/linux64
     checksum: sha256:78da2f5aa99e9e0af7586d6bf82c04aae91165d53036720dabb26e855688f3ae
@@ -218,6 +214,5 @@ requirements:
   minRam: 2048
   minDiskspace: 3
 
-# Game image ipshosting/factorio (SPEC §16).
 build:
   base: ghcr.io/pelican-eggs/yolks:debian@sha256:f4e18fadc9b2f2d1a300bffee78e5b87cccde4544e512acc36a1d370c1340121

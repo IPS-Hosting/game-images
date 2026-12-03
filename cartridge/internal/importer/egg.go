@@ -276,7 +276,7 @@ func (c *converter) stop() {
 		c.line("    signal: SIGTERM")
 	default:
 		c.line("    via: command")
-		c.line("    command: %s", quote(stop))
+		c.line("    commands: [%s]", quote(stop))
 	}
 	c.line("    timeoutSeconds: 60")
 }
