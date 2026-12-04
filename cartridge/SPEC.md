@@ -307,8 +307,8 @@ Any value is allowed, so that new app protocols need no change of the format. Th
 
 | Value | The platform |
 |---|---|
-| `http` | Can serve the port with HTTPS under a name of the game server. Such a port is then not published on its own. |
-| `minecraft` | Creates SRV records (`_minecraft._tcp`) for the name of the game server. |
+| `http` | Lets the game server owner serve the port with HTTPS under a name of the game server (a web service). While a web service uses the port, the port is not published on its own. |
+| `minecraft` | The Java Edition protocol. Creates SRV records (`_minecraft._tcp`) for the name of the game server. |
 
 ## 7. Templates and conditions
 
