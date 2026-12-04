@@ -40,7 +40,7 @@ artwork that the publisher uploaded for the Steam library of the named app.
 | enshrouded | Enshrouded | Keen Games GmbH | Steam library capsule, store.steampowered.com/app/1203620 |
 | factorio | Factorio | Wube Software Ltd. | Steam library capsule, store.steampowered.com/app/427520 |
 | gmod | Garry's Mod | Facepunch Studios (published by Valve Corporation) | website of IPS Hosting (publisher artwork) |
-| hytale | Hytale | Hypixel Studios | website of IPS Hosting (publisher artwork) |
+| hytale | Hytale | Hypixel Studios | mobile wallpaper by Hypixel Studios, hytale.com/media (cropped to 4:5) |
 | icarus | Icarus | RocketWerkz | Steam library capsule, store.steampowered.com/app/1149460 |
 | l4d2 | Left 4 Dead 2 | Valve Corporation | Steam library capsule, store.steampowered.com/app/550 |
 | mcbedrock | Minecraft Bedrock Edition | IPS Hosting (own artwork, generated from plain cubes; no publisher material) | this repository |
@@ -52,7 +52,7 @@ artwork that the publisher uploaded for the Steam library of the named app.
 | rust | Rust | Facepunch Studios | website of IPS Hosting (publisher artwork) |
 | satisfactory | Satisfactory | Coffee Stain Studios / Coffee Stain Publishing | website of IPS Hosting (publisher artwork) |
 | sbox | s&box | Facepunch Studios | Steam library capsule, store.steampowered.com/app/590830 |
-| scpsl | SCP: Secret Laboratory | Northwood Studios | website of IPS Hosting (publisher artwork) |
+| scpsl | SCP: Secret Laboratory | Northwood Studios | Steam library capsule, store.steampowered.com/app/700330 |
 | sotf | Sons of the Forest | Endnight Games Ltd / Newnight | Steam library capsule, store.steampowered.com/app/1326470 |
 | soulmask | Soulmask | CampFire Studio / Qooland Games | Steam library capsule, store.steampowered.com/app/2646460 |
 | spaceengineers | Space Engineers | Keen Software House | Steam library capsule, store.steampowered.com/app/244850 |
@@ -60,6 +60,6 @@ artwork that the publisher uploaded for the Steam library of the named app.
 | tf2 | Team Fortress 2 | Valve Corporation | Steam library capsule, store.steampowered.com/app/440 |
 | tmodloader | tModLoader | TML Team / Re-Logic | Steam library capsule, store.steampowered.com/app/1281930 |
 | unturned | Unturned | Smartly Dressed Games | Steam library capsule, store.steampowered.com/app/304930 |
-| valheim | Valheim | Iron Gate AB / Coffee Stain Publishing | website of IPS Hosting (publisher artwork) |
+| valheim | Valheim | Iron Gate AB / Coffee Stain Publishing | Steam library capsule, store.steampowered.com/app/892970 |
 | vintagestory | Vintage Story | Anego Studios | game logo from the press kit, vintagestory.at/presskit.html, on a plain background |
 | vrising | V Rising | Stunlock Studios | Steam library capsule, store.steampowered.com/app/1604030 |
