@@ -44,6 +44,10 @@ run:
       value: '{{ .Setting "gameMode" }}'
     - arg: --token
       value: '{{ .Setting "token" }}'
+    # With a token the server downloads missing packages and assets of the config (map, game mode,
+    # packages) from the vault before it starts; installed ones are not replaced.
+    - arg: --vault_download
+      value: '{{ if .Setting "token" }}missing{{ end }}'
   console:
     via: stdin
   stop:
@@ -111,7 +115,15 @@ settings:
     validation: { maxLength: 128, pattern: '[A-Za-z0-9_./:-]*' }
   - key: token
     name: Vault Token
-    description: { de: Optional. Token von nanos world für Paket-Downloads aus dem Vault., en: Optional. nanos world token for package downloads from the vault. }
+    description:
+      de: >-
+        Optional. Der Server-Token deines nanos-world-Accounts. Mit Token lädt der Server fehlende Pakete und
+        Assets (Karte, Spielmodus, Pakete der Config.toml) beim Start aus dem Vault herunter, auch solche, die
+        du besitzt; installierte Pakete bleiben unverändert.
+      en: >-
+        Optional. The server token of your nanos world account. With a token the server downloads missing
+        packages and assets (map, game mode, packages of Config.toml) from the vault at start, also those you
+        own; installed packages stay as they are.
     type: HIDDENSTRING
     category: mods
     validation: { maxLength: 256 }
