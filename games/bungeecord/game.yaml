@@ -53,9 +53,9 @@ query:
   protocol: minecraft
   port: query
 
-# The proxy is not told which port to bind, so the listener in config.yml has to match the container port.
+# The proxy is not told which port to bind and listens on 25577 from config.yml, so the container port is static.
 ports:
-  - { identifier: query, protocol: TCP, default: 25577, group: 0 }
+  - { identifier: query, protocol: TCP, default: 25577, group: 0, static: true }
 
 settings:
   - key: javaVersion
