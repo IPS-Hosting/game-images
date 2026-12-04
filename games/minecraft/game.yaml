@@ -110,9 +110,9 @@ run:
   # entrypoint runs.
   shell: |
     export GUI=FALSE LOG_TIMESTAMP=true OVERRIDE_SERVER_PROPERTIES=true SERVER_IP=0.0.0.0 ENABLE_QUERY=true
-    export OVERRIDE_WHITELIST="$ENABLE_WHITELIST"
+    # SPONGEVERSION is a version number (empty: the newest build of the branch); the branch is STABLE.
     case "$TYPE" in
-      SPONGEVANILLA) export SPONGEVERSION=STABLE ;;
+      SPONGEVANILLA) export SPONGEBRANCH=STABLE ;;
       GTNH) export GTNH_PACK_VERSION=latest ;;
     esac
     # Every empty variable is unset: the image writes a set but empty variable as an empty
@@ -564,9 +564,12 @@ settings:
     name: Whitelist
     description:
       de: >-
-        Ob die Whitelist aktiviert sein soll. Weitere Informationen:
-        https://help.ips-hosting.com/de/article/minecraft-whitelist-einrichten-14ktvd/
-      en: Whether the whitelist is enabled.
+        Ob nur Spieler auf der Whitelist (whitelist.json) beitreten können. Spieler fügst du im Spiel oder in
+        der Konsole mit „whitelist add <Name>“ hinzu; die Liste bleibt über Neustarts erhalten. Weitere
+        Informationen: https://www.ips-hosting.com/help/minecraft/whitelist-einrichten
+      en: >-
+        Whether only players on the whitelist (whitelist.json) can join. Add players in game or in the console
+        with "whitelist add <name>"; the list is kept across restarts.
     type: BOOLEAN
     default: '0'
     category: admin

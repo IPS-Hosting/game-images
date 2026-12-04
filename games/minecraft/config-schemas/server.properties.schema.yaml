@@ -43,10 +43,12 @@ categories:
         type: BOOLEAN
         default: 'false'
       - key: enforce-whitelist
+        # The image sets it to true whenever the whitelist is enabled.
+        managedBy: whitelist
         name: { de: Whitelist erzwingen, en: Enforce whitelist }
         description:
-          de: Ob Spieler, die nicht auf der Whitelist stehen, beim Neuladen der Whitelist vom Server geworfen werden.
-          en: Whether players who are not on the whitelist are kicked from the server when the whitelist is reloaded.
+          de: Ob Spieler, die nicht auf der Whitelist stehen, beim Neuladen der Whitelist vom Server geworfen werden. Ist bei aktivierter Whitelist immer an.
+          en: Whether players who are not on the whitelist are kicked from the server when the whitelist is reloaded. Always on while the whitelist is enabled.
         type: BOOLEAN
         default: 'false'
       - key: player-idle-timeout
