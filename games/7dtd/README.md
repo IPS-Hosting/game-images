@@ -69,8 +69,8 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 |---|---|---|---|
 | 26900 | UDP | `CARTRIDGE_PORT_GAME` | game |
 | 26900 | TCP | `CARTRIDGE_PORT_GAME_TCP` | game_tcp |
-| 26901 | UDP | `CARTRIDGE_PORT_QUERY` | query |
-| 26902 | UDP | `CARTRIDGE_PORT_NET` | net |
+| 26901 | UDP | `CARTRIDGE_PORT_NET1` | net1 |
+| 26902 | UDP | `CARTRIDGE_PORT_NET2` | net2 |
 
 To use another port, set its variable and publish the same port (`-e CARTRIDGE_PORT_GAME=27000 -p 27000:27000/udp`).
 

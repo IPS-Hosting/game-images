@@ -61,8 +61,9 @@ query:
 ports:
   - { identifier: game,     protocol: UDP, default: 26900, group: 0 }
   - { identifier: game_tcp, protocol: TCP, default: 26900, group: 0 }
-  - { identifier: query,    protocol: UDP, default: 26901, group: 0 }
-  - { identifier: net,      protocol: UDP, default: 26902, group: 0 }
+  # The server uses the game port + 1 and + 2 for its network traffic; neither is a query or connect port.
+  - { identifier: net1,     protocol: UDP, default: 26901, group: 0 }
+  - { identifier: net2,     protocol: UDP, default: 26902, group: 0 }
 
 settings:
   - key: name
