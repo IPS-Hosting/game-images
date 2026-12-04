@@ -33,10 +33,10 @@ run:
     WATERFALL_BUILD_ID: '{{ .Setting "waterfallBuildId" }}'
     VELOCITY_VERSION: '{{ .Setting "velocityVersion" }}'
     VELOCITY_BUILD_ID: '{{ .Setting "velocityBuildId" }}'
-    # Memory: 1 GB (2 GB from 10 GB RAM) stays with the system and the JVM, the rest is heap;
-    # the initial heap is a third of it.
-    MAX_MEMORY: '{{ sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240)) }}M'
-    INIT_MEMORY: '{{ div (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) 3 }}M'
+    # Memory: 1 GB (2 GB from 10 GB RAM) stays with the system and the JVM, the rest is heap,
+    # at least 512 MB; the initial heap is a third of it.
+    MAX_MEMORY: '{{ max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}M'
+    INIT_MEMORY: '{{ div (max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240)))) 3 }}M'
   # No exec/shell: the image entrypoint starts the proxy.
   console:
     via: stdin
