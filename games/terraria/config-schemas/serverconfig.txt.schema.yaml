@@ -124,8 +124,8 @@ categories:
       - key: banlist
         name: { de: Bannliste, en: Ban list }
         description:
-          de: Der Pfad der Datei, in der gebannte Spieler gespeichert werden.
-          en: The path of the file in which banned players are stored.
+          de: Der Pfad der Datei, in der gebannte Spieler gespeichert werden (banlist.txt im Hauptverzeichnis des Servers).
+          en: The path of the file in which banned players are stored (banlist.txt in the main directory of the server).
         type: STRING
         default: banlist.txt
   - name: { de: Netzwerk und Performance, en: Network and performance }

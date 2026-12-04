@@ -103,16 +103,21 @@ settings:
     category: world
 
 config:
-  # The server writes the full file on first start; values are applied from the second start on.
+  # Also written before the first start: the server fills in the missing keys with their defaults
+  # and saves the full file, so play style and seed apply to the first world.
   - path: data/serverconfig.json
     format: json
-    onlyIfExists: true
     values:
       ServerName: '{{ .Setting "name" }}'
       Password: '{{ .Setting "password" }}'
       WelcomeMessage: '{{ .Setting "motd" }}'
       AdvertiseServer: '{{ .SettingBool "public" }}'
       WorldConfig.PlayStyle: '{{ .Setting "playStyle" }}'
+  # Without a seed the key stays unset, so the server picks a random one.
+  - path: data/serverconfig.json
+    format: json
+    when: { setting: seed, minLength: 1 }
+    values:
       WorldConfig.Seed: '{{ .Setting "seed" }}'
 
 protectedFiles:
