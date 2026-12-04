@@ -18,8 +18,17 @@ run:
   env:
     SAVE: '{{ .Setting "saveName" }}'
     GAME_PORT: '{{ (.Port "game").Container }}'
-  # Creates the save on first start, then hosts it.
+  # Adds the admins of the setting adminList to server-adminlist.json, the list that /promote and
+  # /demote maintain: names already in the file stay (case-insensitive, Factorio usernames
+  # contain no quotes). Then creates the save on first start and hosts it.
   shell: |
+    if grep -q '"' server-adminlist.setting.json 2>/dev/null; then
+      admins=$( { grep -o '"[^"\\]*"' server-adminlist.json 2>/dev/null; grep -o '"[^"\\]*"' server-adminlist.setting.json; } \
+        | awk '!seen[tolower($0)]++' | paste -sd, -)
+      if [ -n "$admins" ]; then
+        printf '[%s]\n' "$admins" > server-adminlist.json.tmp && mv server-adminlist.json.tmp server-adminlist.json
+      fi
+    fi
     if [ ! -f "saves/$SAVE.zip" ]; then
       ./bin/x64/factorio --create "saves/$SAVE.zip" \
         --map-gen-settings data/map-gen-settings.json --map-settings data/map-settings.json || exit 1
@@ -116,8 +125,13 @@ settings:
   - key: adminList
     name: { de: Admins, en: Admins }
     description:
-      de: Factorio-Benutzernamen mit Adminrechten. Leer = die bestehende server-adminlist.json (z. B. per /promote gepflegt) bleibt unverändert.
-      en: Factorio usernames with admin rights. Empty keeps the existing server-adminlist.json (e.g. maintained with /promote).
+      de: >-
+        Factorio-Benutzernamen, die bei jedem Start zu den Admins in server-adminlist.json hinzugefügt werden.
+        Admins, die du im Spiel mit /promote ernennst, bleiben erhalten. Wer hier entfernt wird, bleibt Admin,
+        bis du ihn im Spiel mit /demote entfernst.
+      en: >-
+        Factorio usernames that are added to the admins in server-adminlist.json at every start. Admins you
+        promote in game with /promote are kept. A name removed here stays admin until you /demote it in game.
     type: STRINGLIST
     default: '[]'
     category: admin
@@ -175,10 +189,9 @@ config:
       autosave_slots: '{{ .Setting "autosaveSlots" }}'
       afk_autokick_interval: '{{ .Setting "afkKick" }}'
       auto_pause: '{{ .SettingBool "pauseWhenEmpty" }}'
-  # Default admin list of the write directory; /promote in game updates the same file.
-  - path: server-adminlist.json
+  # The admins of the setting; the start command merges them into server-adminlist.json.
+  - path: server-adminlist.setting.json
     format: template
-    when: { not: { setting: adminList, in: ['', '[]'] } }
     template: '{{ .Setting "adminList" }}'
 
 preconditions:
