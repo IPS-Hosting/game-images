@@ -357,9 +357,9 @@ type Port struct {
 	Default    int    `yaml:"default" json:"default"`
 	Group      int    `yaml:"group,omitempty" json:"group,omitempty"`
 	Static     bool   `yaml:"static,omitempty" json:"static,omitempty"`
-	// AppProtocol is what speaks on the port, or empty. Any value is allowed; the platform acts on the known ones
-	// (PortAppHTTP, PortAppMinecraft) for TCP ports and ignores the others.
-	AppProtocol string `yaml:"appProtocol,omitempty" json:"appProtocol,omitempty"`
+	// AppProtocol is what speaks on the port, nil when not set. Any value is allowed; the platform acts on the known
+	// ones (PortAppHTTP, PortAppMinecraft) for TCP ports and ignores the others.
+	AppProtocol *string `yaml:"appProtocol,omitempty" json:"appProtocol,omitempty"`
 }
 
 // Application protocols of ports that the platform acts on (Port.AppProtocol).

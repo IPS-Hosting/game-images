@@ -159,6 +159,7 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		{"group: 1", "group: 9999", false},
 		{"default: 27015, group", "default: 70000, group", false},
 		{"default: 27015, group", "default: 22, group", false},
+		{"default: 27015, group", "default: 27015, appProtocol: '', group", false},
 		{"  machineId: true\n", "  machineId: true\n  dataPath: /etc\n", false},
 		{"  machineId: true\n", "  machineId: true\n  dataPath: /srv/game\n", true},
 		{"tmpfs: [/tmp]", "tmpfs: [/usr]", false},

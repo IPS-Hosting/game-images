@@ -358,7 +358,7 @@ func (v *validator) checkPorts() {
 			v.add(at+"/identifier", "must not start with %q: the prefix is reserved for extra ports of game servers", ReservedPortPrefix)
 		}
 		v.oneOf(at+"/protocol", port.Protocol, "TCP", "UDP")
-		if port.AppProtocol != "" && !appProtocolPattern.MatchString(port.AppProtocol) {
+		if port.AppProtocol != nil && !appProtocolPattern.MatchString(*port.AppProtocol) {
 			v.add(at+"/appProtocol", "must match %s", appProtocolPattern)
 		}
 		if port.Default < MinExposedPort || port.Default > 65535 {
