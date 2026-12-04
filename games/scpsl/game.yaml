@@ -66,11 +66,13 @@ ports:
 
 settings:
   - key: eula
-    name: { de: EULA akzeptieren, en: Accept the EULA }
+    name: { de: EULA akzeptieren, en: Accept EULA }
     description:
-      de: Ich akzeptiere die Endbenutzer-Lizenzvereinbarung des SCP:SL-Servers (https://store.steampowered.com/eula/700330_eula_0).
-      en: I accept the end user license agreement of the SCP:SL server (https://store.steampowered.com/eula/700330_eula_0).
+      de: 'Mit dem Aktivieren bestätigst du, dass du die EULA von SCP: Secret Laboratory (https://store.steampowered.com/eula/700330_eula_0) gelesen hast und akzeptierst. Ohne deine Zustimmung startet der Server nicht.'
+      en: 'By enabling this you confirm that you have read and accept the EULA of SCP: Secret Laboratory (https://store.steampowered.com/eula/700330_eula_0). The server does not start without your consent.'
     type: BOOLEAN
+    # Only the customer accepts the EULA: the default stays '0', and LocalAdmin gets
+    # --acceptEULA only when it is '1'.
     default: '0'
   - key: betaBranch
     name: { de: Beta-Branch, en: Beta branch }
@@ -92,8 +94,8 @@ preconditions:
   - check: { setting: eula, truthy: true }
     severity: error
     message:
-      de: Der Server startet erst, wenn die EULA in den Einstellungen akzeptiert wurde.
-      en: The server only starts once the EULA is accepted in the settings.
+      de: 'Der Server startet erst, wenn du die EULA von SCP: Secret Laboratory in den Einstellungen akzeptiert hast.'
+      en: 'The server only starts once you have accepted the EULA of SCP: Secret Laboratory in the settings.'
 
 protectedFiles:
   - { path: /LocalAdmin, readOnly: true }
