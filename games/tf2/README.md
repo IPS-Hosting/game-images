@@ -46,7 +46,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 |---|---|---|
 | `NAME` | `Mein Team Fortress 2 Server` | Server name |
 | `PASSWORD` |  | Server password |
-| `MAX_PLAYERS` | `24` | Max players (2–32) |
+| `MAX_PLAYERS` | `24` | Max players (2–100) |
 | `MAP` | `ctf_2fort` | Start map |
 | `GSLT` |  | Game Server Login Token |
 | `RCON_PASSWORD` |  | RCON password |
