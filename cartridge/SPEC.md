@@ -958,6 +958,10 @@ keys** are read-only in the panel, because the next start overwrites them:
 - fields with `managedBy: <setting key>`, for keys that the game or its image writes from a setting without a config
   entry, for example from the environment.
 
+`managedBy` also names the setting of a key that a config entry writes, so that the panel can point to it: a field
+whose key a `config[].values` template of the same file renders from settings must have `managedBy` with one of these
+settings (`cartridge catalog check`). Keys with literal values need none.
+
 ## 15. Validation
 
 A definition is valid when it passes three levels.

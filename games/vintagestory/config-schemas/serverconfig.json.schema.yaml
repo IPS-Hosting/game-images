@@ -11,6 +11,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: ServerName
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der öffentlichen Serverliste angezeigt wird.
@@ -24,6 +25,7 @@ categories:
           en: The description of your server in the public server list. You can use VTML, e.g. <br> for a line break.
         type: STRING
       - key: WelcomeMessage
+        managedBy: motd
         name: { de: Begrüßungsnachricht, en: Welcome message }
         description:
           de: 'Die Nachricht, die Spielern beim Beitritt angezeigt wird. Der Platzhalter {0} wird durch den Namen des Spielers ersetzt.'
@@ -31,12 +33,14 @@ categories:
         type: STRING
         default: 'Welcome {0}, may you survive well and prosper'
       - key: Password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten.
           en: The password needed to join the server.
         type: HIDDENSTRING
       - key: AdvertiseServer
+        managedBy: public
         name: { de: In Serverliste anzeigen, en: Show in server list }
         description:
           de: Ob der Server in der öffentlichen Vintage-Story-Serverliste angezeigt wird.
@@ -185,12 +189,14 @@ categories:
           en: The path of the world file (.vcdbs) that is loaded at start or newly created.
         type: STRING
       - key: WorldConfig.Seed
+        managedBy: seed
         name: Seed
         description:
           de: Der Seed einer neu erzeugten Welt.
           en: The seed of a newly created world.
         type: STRING
       - key: WorldConfig.PlayStyle
+        managedBy: playStyle
         name: { de: Spielstil, en: Play style }
         description:
           de: Die Voreinstellung der Spielregeln einer neu erzeugten Welt.

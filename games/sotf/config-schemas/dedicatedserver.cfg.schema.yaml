@@ -11,6 +11,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: ServerName
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
@@ -18,6 +19,7 @@ categories:
         type: STRING
         default: 'Sons Of The Forest Server (dedicated)'
       - key: Password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -26,6 +28,7 @@ categories:
         default: ''
         validation: { maxLength: 40 }
       - key: MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -51,6 +54,7 @@ categories:
   - name: { de: Spielstand, en: Save }
     fields:
       - key: GameMode
+        managedBy: gameMode
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus für neue Spielstände. Beim Laden eines vorhandenen Spielstands wird er ignoriert. Mit Custom gelten die Einstellungen unter CustomGameModeSettings.
@@ -71,6 +75,7 @@ categories:
           - value: 'Custom'
             label: { de: Benutzerdefiniert, en: Custom }
       - key: SaveMode
+        managedBy: saveMode
         name: { de: Speichermodus, en: Save mode }
         description:
           de: Ob der Server den Spielstand im Speicherplatz fortsetzt oder bei jedem Start einen neuen beginnt.
@@ -83,6 +88,7 @@ categories:
           - value: 'New'
             label: { de: Neu beginnen, en: Start over }
       - key: SaveSlot
+        managedBy: saveSlot
         name: { de: Speicherplatz, en: Save slot }
         description:
           de: Die Nummer des Spielstands, den der Server lädt.
@@ -91,6 +97,7 @@ categories:
         default: '1'
         validation: { integer: true, min: 1 }
       - key: SaveInterval
+        managedBy: saveInterval
         name: { de: Speicherintervall, en: Save interval }
         description:
           de: Alle wie viele Sekunden der Server den Spielstand automatisch speichert.
@@ -137,12 +144,14 @@ categories:
       en: These settings apply in every game mode.
     fields:
       - key: GameSettings.Gameplay\.TreeRegrowth
+        managedBy: treeRegrowth
         name: { de: Bäume wachsen nach, en: Tree regrowth }
         description:
           de: Ob gefällte Bäume nachwachsen, wenn Spieler schlafen.
           en: Whether felled trees grow back when players sleep.
         type: BOOLEAN
       - key: GameSettings.Structure\.Damage
+        managedBy: structureDamage
         name: { de: Gebäudeschaden, en: Structure damage }
         description:
           de: Ob Gebäude beschädigt werden können.

@@ -11,12 +11,14 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: NETWORK.cluster_name
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
           en: The name of your server as shown in the server browser.
         type: STRING
       - key: NETWORK.cluster_description
+        managedBy: description
         name: { de: Beschreibung, en: Description }
         description:
           de: Die Beschreibung deines Servers, die im Server Browser in den Details angezeigt wird.
@@ -24,6 +26,7 @@ categories:
         type: STRING
         default: ''
       - key: NETWORK.cluster_password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -31,6 +34,7 @@ categories:
         type: HIDDENSTRING
         default: ''
       - key: NETWORK.cluster_intention
+        managedBy: intention
         name: { de: Spielstil, en: Server playstyle }
         description:
           de: Der Spielstil deines Servers, wie er im Server Browser angezeigt wird.
@@ -48,6 +52,7 @@ categories:
   - name: { de: Spiel, en: Gameplay }
     fields:
       - key: GAMEPLAY.game_mode
+        managedBy: gameMode
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus deines Servers.
@@ -62,6 +67,7 @@ categories:
           - value: wilderness
             label: { de: Wildnis, en: Wilderness }
       - key: GAMEPLAY.max_players
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -70,6 +76,7 @@ categories:
         default: '16'
         validation: { integer: true }
       - key: GAMEPLAY.pvp
+        managedBy: pvp
         name: PvP
         description:
           de: Ob sich Spieler gegenseitig Schaden zufügen können.
@@ -77,6 +84,7 @@ categories:
         type: BOOLEAN
         default: 'false'
       - key: GAMEPLAY.pause_when_empty
+        managedBy: pauseWhenEmpty
         name: { de: Pause ohne Spieler, en: Pause when empty }
         description:
           de: Ob der Server pausiert, wenn kein Spieler verbunden ist.
@@ -174,6 +182,7 @@ categories:
       en: The connection between the surface world and the caves.
     fields:
       - key: SHARD.shard_enabled
+        managedBy: caves
         name: { de: Höhlen, en: Caves }
         description:
           de: Ob der Server aus mehreren Welten (Oberwelt und Höhlen) besteht.
@@ -202,6 +211,7 @@ categories:
         default: '10888'
         validation: { integer: true, min: 1, max: 65535 }
       - key: SHARD.cluster_key
+        managedBy: clusterKey
         name: { de: Shard-Schlüssel, en: Cluster key }
         description:
           de: Das Passwort, mit dem sich die Höhlen bei der Oberwelt anmelden.

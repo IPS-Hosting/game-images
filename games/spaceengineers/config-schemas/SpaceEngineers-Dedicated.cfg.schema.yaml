@@ -12,12 +12,14 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: MyConfigDedicated.ServerName
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
           en: The name of your server as shown in the server browser.
         type: STRING
       - key: MyConfigDedicated.ServerDescription
+        managedBy: description
         name: { de: Beschreibung, en: Description }
         description:
           de: Die Beschreibung deines Servers, die im Server Browser angezeigt wird.
@@ -100,6 +102,7 @@ categories:
       en: These settings apply to a new world. The settings of an existing world are in its Sandbox_config.sbc.
     fields:
       - key: MyConfigDedicated.SessionSettings.GameMode
+        managedBy: gameMode
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus der Welt.
@@ -111,6 +114,7 @@ categories:
           - value: Creative
             label: { de: Kreativ, en: Creative }
       - key: MyConfigDedicated.SessionSettings.OnlineMode
+        managedBy: onlineMode
         name: { de: Sichtbarkeit, en: Visibility }
         description:
           de: Wer dem Server beitreten kann.
@@ -126,6 +130,7 @@ categories:
           - value: OFFLINE
             label: Offline
       - key: MyConfigDedicated.SessionSettings.MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -133,6 +138,7 @@ categories:
         type: NUMBER
         validation: { integer: true }
       - key: MyConfigDedicated.SessionSettings.AutoSaveInMinutes
+        managedBy: autosaveInterval
         name: { de: Autosave-Intervall, en: Autosave interval }
         description:
           de: Alle wie viele Minuten die Welt automatisch gespeichert wird. 0 deaktiviert das automatische Speichern.
@@ -140,18 +146,21 @@ categories:
         type: NUMBER
         validation: { integer: true }
       - key: MyConfigDedicated.SessionSettings.EnableSaving
+        managedBy: enableSaving
         name: { de: Speichern, en: Saving }
         description:
           de: Ob die Welt gespeichert wird.
           en: Whether the world is saved.
         type: BOOLEAN
       - key: MyConfigDedicated.SessionSettings.ExperimentalMode
+        managedBy: experimentalMode
         name: { de: Experimenteller Modus, en: Experimental mode }
         description:
           de: Ob der experimentelle Modus aktiv ist. Mods und Ingame-Skripte benötigen ihn.
           en: Whether experimental mode is active. Mods and in-game scripts need it.
         type: BOOLEAN
       - key: MyConfigDedicated.SessionSettings.EnableIngameScripts
+        managedBy: ingameScripts
         name: { de: Ingame-Skripte, en: In-game scripts }
         description:
           de: Ob programmierbare Blöcke Skripte ausführen können.

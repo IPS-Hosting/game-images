@@ -186,6 +186,19 @@ func TestConfigSchemas(t *testing.T) {
 		t.Fatalf("managedBy: %v", err)
 	}
 	os.Remove(filepath.Join(files, "other.properties.schema.yaml"))
+	// A key that a config entry writes from a setting names it in managedBy; literal values need nothing.
+	written := &cartridge.Definition{Settings: definition.Settings, Config: []cartridge.ConfigFile{{
+		Path: "server.properties", Format: "properties",
+		Values: map[string]string{"MOTD": `{{ .Setting "motd" }}`, "pvp": "true"},
+	}}}
+	if _, err := ConfigSchemas(dir, written); err == nil || !strings.Contains(err.Error(), "managedBy must name one of them") {
+		t.Fatalf("written key without managedBy: %v", err)
+	}
+	write("server.properties.schema.yaml", strings.Replace(configSchema, "key: motd,", "key: motd, managedBy: motd,", 1))
+	if _, err := ConfigSchemas(dir, written); err != nil {
+		t.Fatalf("written key with managedBy: %v", err)
+	}
+	write("server.properties.schema.yaml", configSchema)
 	write("notes.txt", "x")
 	if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "only config schemas") {
 		t.Fatalf("foreign file: %v", err)

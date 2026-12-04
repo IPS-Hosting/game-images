@@ -12,6 +12,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: MyObjectBuilder_WorldConfiguration.Settings.GameMode
+        managedBy: gameMode
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus der Welt.
@@ -23,6 +24,7 @@ categories:
           - value: Creative
             label: { de: Kreativ, en: Creative }
       - key: MyObjectBuilder_WorldConfiguration.Settings.OnlineMode
+        managedBy: onlineMode
         name: { de: Sichtbarkeit, en: Visibility }
         description:
           de: Wer dem Server beitreten kann.
@@ -38,6 +40,7 @@ categories:
           - value: OFFLINE
             label: Offline
       - key: MyObjectBuilder_WorldConfiguration.Settings.MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -45,12 +48,14 @@ categories:
         type: NUMBER
         validation: { integer: true }
       - key: MyObjectBuilder_WorldConfiguration.Settings.EnableSaving
+        managedBy: enableSaving
         name: { de: Speichern, en: Saving }
         description:
           de: Ob die Welt gespeichert wird.
           en: Whether the world is saved.
         type: BOOLEAN
       - key: MyObjectBuilder_WorldConfiguration.Settings.AutoSaveInMinutes
+        managedBy: autosaveInterval
         name: { de: Autosave-Intervall, en: Autosave interval }
         description:
           de: Alle wie viele Minuten die Welt automatisch gespeichert wird. 0 deaktiviert das automatische Speichern.
@@ -65,12 +70,14 @@ categories:
         type: NUMBER
         validation: { integer: true }
       - key: MyObjectBuilder_WorldConfiguration.Settings.ExperimentalMode
+        managedBy: experimentalMode
         name: { de: Experimenteller Modus, en: Experimental mode }
         description:
           de: Ob der experimentelle Modus aktiv ist. Mods und Ingame-Skripte benötigen ihn.
           en: Whether experimental mode is active. Mods and in-game scripts need it.
         type: BOOLEAN
       - key: MyObjectBuilder_WorldConfiguration.Settings.EnableIngameScripts
+        managedBy: ingameScripts
         name: { de: Ingame-Skripte, en: In-game scripts }
         description:
           de: Ob programmierbare Blöcke Skripte ausführen können.

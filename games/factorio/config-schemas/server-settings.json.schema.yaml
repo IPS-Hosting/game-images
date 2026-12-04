@@ -11,18 +11,21 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: name
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
           en: The name of your server as shown in the server list.
         type: STRING
       - key: description
+        managedBy: description
         name: { de: Beschreibung, en: Description }
         description:
           de: Die Beschreibung deines Servers in der Serverliste.
           en: The description of your server in the server list.
         type: STRING
       - key: max_players
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können. Admins können auch einem vollen Server beitreten. 0 bedeutet unbegrenzt.
@@ -38,6 +41,7 @@ categories:
         type: BOOLEAN
         default: 'false'
       - key: game_password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -61,6 +65,7 @@ categories:
   - name: { de: Serverliste, en: Server list }
     fields:
       - key: visibility.public
+        managedBy: public
         name: { de: Öffentlich, en: Public }
         description:
           de: Ob der Server in der öffentlichen Factorio Serverliste angezeigt wird. Dafür werden factorio.com Benutzername und Token benötigt.
@@ -75,6 +80,7 @@ categories:
         type: BOOLEAN
         default: 'true'
       - key: username
+        managedBy: username
         name: { de: factorio.com Benutzername, en: factorio.com username }
         description:
           de: Der Benutzername deines factorio.com Accounts. Wird für öffentliche Server benötigt.
@@ -82,6 +88,7 @@ categories:
         type: STRING
         default: ''
       - key: token
+        managedBy: token
         name: { de: factorio.com Token, en: factorio.com token }
         description:
           de: Der Token deines factorio.com Accounts. Du findest ihn in deinem Profil auf factorio.com.
@@ -96,6 +103,7 @@ categories:
         type: HIDDENSTRING
         default: ''
       - key: require_user_verification
+        managedBy: verifyUsers
         name: { de: Spieler verifizieren, en: Verify users }
         description:
           de: Ob nur Spieler mit einem gültigen factorio.com Account dem Server beitreten können.
@@ -105,6 +113,7 @@ categories:
   - name: { de: Spielstand, en: Saving }
     fields:
       - key: autosave_interval
+        managedBy: autosaveInterval
         name: { de: Autosave-Intervall, en: Autosave interval }
         description:
           de: In welchem Abstand in Minuten der Server automatisch speichert.
@@ -113,6 +122,7 @@ categories:
         default: '10'
         validation: { integer: true, min: 1 }
       - key: autosave_slots
+        managedBy: autosaveSlots
         name: { de: Autosave-Slots, en: Autosave slots }
         description:
           de: Wie viele automatische Spielstände aufbewahrt werden. Der älteste wird jeweils überschrieben.
@@ -137,6 +147,7 @@ categories:
   - name: { de: Spielablauf, en: Gameplay }
     fields:
       - key: auto_pause
+        managedBy: pauseWhenEmpty
         name: { de: Pause ohne Spieler, en: Pause when empty }
         description:
           de: Ob das Spiel pausiert wird, solange kein Spieler auf dem Server ist.
@@ -158,6 +169,7 @@ categories:
         type: BOOLEAN
         default: 'true'
       - key: afk_autokick_interval
+        managedBy: afkKick
         name: { de: AFK-Kick, en: AFK kick }
         description:
           de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Kick.

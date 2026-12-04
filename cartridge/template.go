@@ -481,3 +481,9 @@ func templateSettings(text string) []string {
 	}
 	return sortedKeys(refs.settings)
 }
+
+// TemplateSettings returns the sorted keys of the settings a template references, nil when it references none or
+// does not parse.
+func TemplateSettings(text string) []string {
+	return templateSettings(text)
+}

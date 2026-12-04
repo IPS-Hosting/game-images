@@ -90,7 +90,7 @@ type ConfigSchemaField struct {
 	Values      []SettingValue `yaml:"values,omitempty" json:"values,omitempty"`
 	Validation  *Validation    `yaml:"validation,omitempty" json:"validation,omitempty"`
 	// ManagedBy is the key of the setting that decides the value of this key: the game or its image writes it at
-	// every start, without a config entry of the definition (keys of config entries are managed anyway). The panel
+	// every start, or a config entry of the definition renders it from this setting (then it is required). The panel
 	// shows the field read-only and points to the setting.
 	ManagedBy string `yaml:"managedBy,omitempty" json:"managedBy,omitempty"`
 }
