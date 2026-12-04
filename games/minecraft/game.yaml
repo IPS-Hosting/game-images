@@ -154,7 +154,7 @@ query:
 
 ports:
   - { identifier: game,  protocol: UDP, default: 25565, group: 0 }
-  - { identifier: query, protocol: TCP, default: 25565, group: 0 }
+  - { identifier: query, protocol: TCP, default: 25565, group: 0, appProtocol: minecraft }
   - { identifier: rcon,  protocol: TCP, default: 25575, group: 1 }
 
 settings:

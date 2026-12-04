@@ -55,7 +55,7 @@ query:
 
 # The proxy is not told which port to bind, so the listener in config.yml has to match the container port.
 ports:
-  - { identifier: query, protocol: TCP, default: 25577, group: 0 }
+  - { identifier: query, protocol: TCP, default: 25577, group: 0, appProtocol: minecraft }
 
 settings:
   - key: javaVersion
