@@ -65,6 +65,11 @@ type Options struct {
 	QueryTimeout time.Duration
 	// Keep keeps the container and the data volume (for debugging).
 	Keep bool
+	// MemoryMB is the hard memory limit of the container in MiB (--memory, swap included). Required: without a
+	// limit the runner reads the RAM of the whole host from the cgroup, and the definition sizes the server by it.
+	MemoryMB int
+	// CPUs is the CPU limit of the container (--cpus). Required.
+	CPUs float64
 	// Log receives progress and the console of the server.
 	Log io.Writer
 }
@@ -112,6 +117,9 @@ func Run(ctx context.Context, d *cartridge.Definition, opts Options) (*Report, e
 	}
 	if opts.QueryTimeout <= 0 {
 		opts.QueryTimeout = 3 * time.Minute
+	}
+	if err := checkLimits(d, opts); err != nil {
+		return nil, err
 	}
 	t := &test{d: d, opts: opts, report: Report{Short: d.Short, Image: opts.Image}}
 	settings, err := testSettings(d, opts)
@@ -223,9 +231,13 @@ func errSuffix(message string) string {
 
 // start creates the data volume and runs the container like the quick start of the README.
 func (t *test) start(ctx context.Context, p *Phase) error {
+	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
 	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--name", t.container,
 		"-v", t.volume + ":" + t.d.Run.DataPath,
-		"--stop-timeout", strconv.Itoa(t.stopTimeout())}
+		"--stop-timeout", strconv.Itoa(t.stopTimeout()),
+		// Hard limits: the memory includes swap, so the container cannot push the host into swapping.
+		"--memory", memory, "--memory-swap", memory,
+		"--cpus", strconv.FormatFloat(t.opts.CPUs, 'f', -1, 64)}
 	if filepath.Base(t.opts.Engine) == "podman" {
 		// Rootless podman logs to journald by default, which podman logs cannot read back on many hosts.
 		args = append(args, "--log-driver", "k8s-file")
@@ -538,4 +550,19 @@ func randomString(n int) string {
 	b := make([]byte, (n+1)/2)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)[:n]
+}
+
+// checkLimits requires the memory and CPU limits of the container and refuses limits below the requirements of the
+// definition: the test then does not fit the budget of the host and must be skipped.
+func checkLimits(d *cartridge.Definition, opts Options) error {
+	if opts.MemoryMB <= 0 || opts.CPUs <= 0 {
+		return errors.New("a boot test needs a memory limit (MiB) and a CPU limit: without them the server sizes itself by the whole host")
+	}
+	if min := d.Requirements.MinRAM; min > 0 && opts.MemoryMB < min {
+		return fmt.Errorf("memory limit %d MiB is below the minimum RAM of %s (%d MiB)", opts.MemoryMB, d.Short, min)
+	}
+	if min := d.Requirements.MinCPUThreads; min > 0 && opts.CPUs < min {
+		return fmt.Errorf("CPU limit %g is below the minimum CPU threads of %s (%g)", opts.CPUs, d.Short, min)
+	}
+	return nil
 }

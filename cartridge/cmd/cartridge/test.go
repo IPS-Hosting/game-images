@@ -31,8 +31,13 @@ func runTest(args []string) error {
 	queryTimeout := flags.Duration("query-timeout", 3*time.Minute, "time for the query after the server is ready")
 	keep := flags.Bool("keep", false, "keep the container and the data volume")
 	jsonReport := flags.Bool("json", false, "print the report as JSON on stdout")
+	memory := flags.Int("memory", 0, "required: hard memory limit of the container in MiB (swap included)")
+	cpus := flags.Float64("cpus", 0, "required: CPU limit of the container (e.g. 4)")
 	if err := flags.Parse(args); err != nil {
 		return err
+	}
+	if *memory <= 0 || *cpus <= 0 {
+		return errors.New("test needs -memory (MiB) and -cpus: without limits the server sizes itself by the whole host")
 	}
 	d, file, err := singleDefinition(flags.Args())
 	if err != nil {
@@ -57,6 +62,7 @@ func runTest(args []string) error {
 	report, err := boottest.Run(ctx, d, boottest.Options{
 		Engine: engine.Command, Image: *image, Variant: variantValue, Settings: settings,
 		ReadyTimeout: *timeout, QueryTimeout: *queryTimeout, Keep: *keep, Log: os.Stderr,
+		MemoryMB: *memory, CPUs: *cpus,
 	})
 	if err != nil {
 		return err

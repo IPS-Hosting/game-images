@@ -83,3 +83,25 @@ func TestReadLineTruncatesAndContinues(t *testing.T) {
 		t.Fatalf("got %q, %v", line, err)
 	}
 }
+
+func TestCheckLimits(t *testing.T) {
+	d := &cartridge.Definition{Short: "g", Requirements: cartridge.Requirements{MinRAM: 2048, MinCPUThreads: 2}}
+	for _, c := range []struct {
+		memory int
+		cpus   float64
+		ok     bool
+	}{
+		{0, 0, false},
+		{4096, 0, false},
+		{0, 4, false},
+		{1024, 4, false},
+		{4096, 1, false},
+		{2048, 2, true},
+		{8192, 4, true},
+	} {
+		err := checkLimits(d, Options{MemoryMB: c.memory, CPUs: c.cpus})
+		if (err == nil) != c.ok {
+			t.Errorf("memory %d, cpus %g: want ok=%v, got %v", c.memory, c.cpus, c.ok, err)
+		}
+	}
+}
