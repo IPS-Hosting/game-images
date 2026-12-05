@@ -12,12 +12,14 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: ServerSettings.property[name=ServerName]@value
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
           en: The name of your server as shown in the server browser.
         type: STRING
       - key: ServerSettings.property[name=ServerDescription]@value
+        managedBy: description
         name: { de: Beschreibung, en: Description }
         description:
           de: Die Beschreibung deines Servers, die im Server Browser angezeigt wird.
@@ -31,6 +33,7 @@ categories:
         type: STRING
         default: ''
       - key: ServerSettings.property[name=ServerPassword]@value
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -80,6 +83,7 @@ categories:
   - name: { de: Spielerplätze, en: Slots }
     fields:
       - key: ServerSettings.property[name=ServerMaxPlayerCount]@value
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -122,6 +126,7 @@ categories:
   - name: { de: Welt, en: World }
     fields:
       - key: ServerSettings.property[name=GameWorld]@value
+        managedBy: gameWorld
         name: { de: Welt, en: World }
         description:
           de: Die Welt, die geladen wird. RWG erzeugt eine zufällige Welt aus Seed und Größe, sonst der Name einer vorhandenen Welt wie Navezgane.
@@ -129,6 +134,7 @@ categories:
         type: STRING
         default: Navezgane
       - key: ServerSettings.property[name=WorldGenSeed]@value
+        managedBy: worldGenSeed
         name: { de: Seed der Zufallswelt, en: Random world seed }
         description:
           de: Der Seed, aus dem eine Zufallswelt (RWG) erzeugt wird. Existiert die Welt zu diesem Seed bereits, wird sie geladen.
@@ -136,6 +142,7 @@ categories:
         type: STRING
         default: asdf
       - key: ServerSettings.property[name=WorldGenSize]@value
+        managedBy: worldGenSize
         name: { de: Größe der Zufallswelt, en: Random world size }
         description:
           de: Die Breite und Höhe einer Zufallswelt (RWG). Offiziell unterstützt werden Größen von 6144 bis 10240, die ein Vielfaches von 2048 sind.
@@ -144,6 +151,7 @@ categories:
         default: '6144'
         validation: { integer: true }
       - key: ServerSettings.property[name=GameName]@value
+        managedBy: saveName
         name: { de: Spielstand, en: Save name }
         description:
           de: Der Name des Spielstands. Ein neuer Name beginnt einen neuen Spielstand.
@@ -151,6 +159,7 @@ categories:
         type: STRING
         default: My Game
       - key: ServerSettings.property[name=SandboxCode]@value
+        managedBy: sandboxCode
         name: { de: Sandbox-Code, en: Sandbox code }
         description:
           de: Der Code aller Spielregeln (Schwierigkeit, Blutmond, Loot, Zombies, Tageslänge und mehr). Stelle die Regeln im Spiel unter Sandbox Options ein und trage den erzeugten Code in den Servereinstellungen als Sandbox-Code ein. Der Standardwert entspricht der früheren Schwierigkeit Abenteurer.
@@ -183,6 +192,7 @@ categories:
   - name: { de: Spieler, en: Players }
     fields:
       - key: ServerSettings.property[name=PlayerKillingMode]@value
+        managedBy: playerKillingMode
         name: PvP
         description:
           de: Welche Spieler sich gegenseitig töten können.
@@ -400,6 +410,7 @@ categories:
         default: '26900'
         validation: { integer: true, min: 1, max: 65535 }
       - key: ServerSettings.property[name=ServerVisibility]@value
+        managedBy: visibility
         name: { de: Sichtbarkeit, en: Visibility }
         description:
           de: Ob der Server im Server Browser angezeigt wird.
@@ -437,6 +448,7 @@ categories:
   - name: { de: Administration, en: Administration }
     fields:
       - key: ServerSettings.property[name=EACEnabled]@value
+        managedBy: eac
         name: Easy Anti-Cheat
         description:
           de: Ob Easy Anti-Cheat aktiv ist. Für viele Mods muss es deaktiviert werden.

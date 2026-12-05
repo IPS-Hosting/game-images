@@ -55,10 +55,11 @@ query:
   protocol: a2s
   port: query
 
-# "query" is the main port (-port), "game" the Steam port (-steamport1).
+# "query" is the main port that players connect to (-port), "game" the Steam port (-steamport1). The identifiers
+# stay those of the existing servers.
 ports:
-  - { identifier: game,  protocol: UDP, default: 8766,  group: 0 }
-  - { identifier: query, protocol: UDP, default: 16261, group: 1 }
+  - { identifier: game,  protocol: UDP, default: 8766,  group: 0, connect: false }
+  - { identifier: query, protocol: UDP, default: 16261, group: 1, connect: true }
 
 settings:
   - key: serverName

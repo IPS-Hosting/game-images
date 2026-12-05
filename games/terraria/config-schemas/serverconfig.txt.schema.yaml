@@ -11,6 +11,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: maxplayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können (1 bis 255).
@@ -19,6 +20,7 @@ categories:
         default: '16'
         validation: { integer: true, min: 1, max: 255 }
       - key: password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -26,6 +28,7 @@ categories:
         type: HIDDENSTRING
         default: ''
       - key: motd
+        managedBy: motd
         name: { de: Begrüßungsnachricht, en: Message of the day }
         description:
           de: Die Nachricht, die Spielern beim Beitritt auf den Server angezeigt wird.
@@ -60,6 +63,7 @@ categories:
   - name: { de: Welt, en: World }
     fields:
       - key: world
+        managedBy: worldName
         name: { de: Weltdatei, en: World file }
         description:
           de: Der Pfad der Weltdatei, die beim Start geladen wird.
@@ -72,12 +76,14 @@ categories:
           en: The folder in which the world files are stored.
         type: STRING
       - key: worldname
+        managedBy: worldName
         name: { de: Weltname, en: World name }
         description:
           de: Der Name der Welt, wenn beim Start eine neue Welt erzeugt wird.
           en: The name of the world when a new world is created at start.
         type: STRING
       - key: autocreate
+        managedBy: worldSize
         name: { de: Weltgröße, en: World size }
         description:
           de: Erzeugt beim Start eine neue Welt in dieser Größe, wenn die Weltdatei nicht existiert.
@@ -91,6 +97,7 @@ categories:
           - value: '3'
             label: { de: Groß, en: Large }
       - key: difficulty
+        managedBy: difficulty
         name: { de: Schwierigkeit, en: Difficulty }
         description:
           de: Die Schwierigkeit einer neu erzeugten Welt. Hat keine Auswirkung auf eine bestehende Welt.
@@ -107,6 +114,7 @@ categories:
           - value: '3'
             label: { de: Reise, en: Journey }
       - key: seed
+        managedBy: seed
         name: Seed
         description:
           de: Der Seed einer neu erzeugten Welt. Leerlassen für einen zufälligen Seed.
@@ -116,6 +124,7 @@ categories:
   - name: { de: Sicherheit, en: Security }
     fields:
       - key: secure
+        managedBy: secure
         name: { de: Cheat-Schutz, en: Cheat protection }
         description:
           de: Ob der zusätzliche Cheat-Schutz des Servers aktiv ist.
@@ -124,8 +133,8 @@ categories:
       - key: banlist
         name: { de: Bannliste, en: Ban list }
         description:
-          de: Der Pfad der Datei, in der gebannte Spieler gespeichert werden.
-          en: The path of the file in which banned players are stored.
+          de: Der Pfad der Datei, in der gebannte Spieler gespeichert werden (banlist.txt im Hauptverzeichnis des Servers).
+          en: The path of the file in which banned players are stored (banlist.txt in the main directory of the server).
         type: STRING
         default: banlist.txt
   - name: { de: Netzwerk und Performance, en: Network and performance }
@@ -145,6 +154,7 @@ categories:
           en: Whether the server forwards its port on the router automatically with UPnP.
         type: BOOLEAN
       - key: npcstream
+        managedBy: npcStream
         name: { de: NPC-Stream, en: NPC stream }
         description:
           de: Verringert das Springen von Gegnern, erhöht aber den Datenverkehr. Je kleiner der Wert, desto weniger springen Gegner. 0 deaktiviert die Funktion.

@@ -71,7 +71,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 
 ## Good to know
 
-- Please accept the Minecraft EULA in the settings before starting the server.
+- The server only starts once you have accepted the Minecraft EULA in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 1024 MB RAM, 1 CPU thread(s), 3 GB disk space.
 

@@ -714,6 +714,22 @@ func TestPortEnvNameCollision(t *testing.T) {
 	expectError(t, withRun(doc, ""), "IPS_PORT_GAME_EXPOSED")
 }
 
+func TestConnectPort(t *testing.T) {
+	// Another port is the connect port only when the port game is not.
+	doc := strings.Replace(base, "ports:\n", "ports:\n  - { identifier: proxy, protocol: TCP, default: 25577, connect: true }\n", 1)
+	expectError(t, withRun(doc, "  exec: [./server]\n"), "only one port can be the connect port")
+	d := mustParse(t, withRun(strings.Replace(doc, "{ identifier: game, protocol: UDP, default: 2456 }",
+		"{ identifier: game, protocol: UDP, default: 2456, connect: false }", 1), "  exec: [./server]\n"))
+	for _, port := range d.Ports {
+		if port.IsConnect() != (port.Identifier == "proxy") {
+			t.Errorf("%s: IsConnect %v", port.Identifier, port.IsConnect())
+		}
+	}
+	if !mustParse(t, withRun(base, "  exec: [./server]\n")).Ports[0].IsConnect() {
+		t.Error("the port game is the connect port without connect")
+	}
+}
+
 // --- hardening ----------------------------------------------------------------------------
 
 func TestRenderRejectsUndeclaredAndInvalidSettings(t *testing.T) {

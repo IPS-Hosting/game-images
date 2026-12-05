@@ -40,6 +40,19 @@ install:
     url: https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.7.tar.gz
     checksum: sha256:a7d4a520604590a96de812ee6c6baf4404d43d86cf1ec4fbac1b3a580b52c847
     extract: { format: tar.gz }
+  # A new server gets the full default serverconfig.json before its first start, so the managed
+  # values (play style, seed, …) already apply to the first world. A partial file is not enough:
+  # the server stops without the default roles.
+  - kind: script
+    image: ghcr.io/pelican-eggs/yolks:dotnet_10@sha256:147007122e9fc26b7c4ab437e42789a1738b9fb15a269e0f797d92425e0eeea7
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    shell: |
+      set -eu
+      cd "$IPS_DATA_PATH"
+      if [ ! -f data/serverconfig.json ]; then
+        dotnet VintagestoryServer.dll --dataPath ./data --genconfig
+      fi
 
 hooks:
   postInstall:
@@ -103,7 +116,8 @@ settings:
     category: world
 
 config:
-  # The server writes the full file on first start; values are applied from the second start on.
+  # The install stage creates the file; without it, the values wait for the file the server
+  # writes on its first start.
   - path: data/serverconfig.json
     format: json
     onlyIfExists: true
@@ -113,6 +127,12 @@ config:
       WelcomeMessage: '{{ .Setting "motd" }}'
       AdvertiseServer: '{{ .SettingBool "public" }}'
       WorldConfig.PlayStyle: '{{ .Setting "playStyle" }}'
+  # Without a seed the key stays unset, so the server picks a random one.
+  - path: data/serverconfig.json
+    format: json
+    onlyIfExists: true
+    when: { setting: seed, minLength: 1 }
+    values:
       WorldConfig.Seed: '{{ .Setting "seed" }}'
 
 protectedFiles:

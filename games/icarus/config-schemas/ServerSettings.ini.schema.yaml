@@ -12,18 +12,21 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: /Script/Icarus.DedicatedServerSettings.SessionName
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name der Sitzung. Laut Dokumentation des Spiels hat diese Einstellung derzeit keine Wirkung, der Name in der Serverliste kommt aus den Servereinstellungen.
           en: The name of the session. According to the documentation of the game this setting currently has no effect, the name in the server list comes from the server settings.
         type: STRING
       - key: /Script/Icarus.DedicatedServerSettings.JoinPassword
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
           en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
         type: HIDDENSTRING
       - key: /Script/Icarus.DedicatedServerSettings.MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -31,6 +34,7 @@ categories:
         type: NUMBER
         validation: { integer: true, min: 1, max: 8 }
       - key: /Script/Icarus.DedicatedServerSettings.AdminPassword
+        managedBy: adminPassword
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: Das Passwort, mit dem Spieler über /AdminLogin Adminrechte erhalten. Ist es leer, erhält jeder Spieler mit /AdminLogin Adminrechte.
@@ -39,6 +43,7 @@ categories:
   - name: { de: Prospects, en: Prospects }
     fields:
       - key: /Script/Icarus.DedicatedServerSettings.ResumeProspect
+        managedBy: resumeProspect
         name: { de: Letzten Prospect fortsetzen, en: Resume last prospect }
         description:
           de: Ob der Server beim Start automatisch den zuletzt gespielten Prospect fortsetzt.
@@ -64,6 +69,7 @@ categories:
           en: 'Creates and launches a new prospect on startup. Format: prospect type, difficulty (1 to 4), hardcore (True or False) and save name, separated by spaces, e.g. Tier1_Forest_Recon_0 3 false MyProspect.'
         type: STRING
       - key: /Script/Icarus.DedicatedServerSettings.AllowNonAdminsToLaunchProspects
+        managedBy: allowNonAdminsToLaunchProspects
         name: { de: Alle dürfen Prospects starten, en: Anyone can launch prospects }
         description:
           de: Ob jeder Spieler in der Lobby einen Prospect erstellen oder laden kann. Wenn deaktiviert, müssen sich Spieler dafür als Admin anmelden.
@@ -71,6 +77,7 @@ categories:
         type: BOOLEAN
         default: 'True'
       - key: /Script/Icarus.DedicatedServerSettings.AllowNonAdminsToDeleteProspects
+        managedBy: allowNonAdminsToDeleteProspects
         name: { de: Alle dürfen Prospects löschen, en: Anyone can delete prospects }
         description:
           de: Ob jeder Spieler in der Lobby Prospects vom Server löschen kann. Wenn deaktiviert, müssen sich Spieler dafür als Admin anmelden.
@@ -80,6 +87,7 @@ categories:
   - name: { de: Leerlauf, en: Idle }
     fields:
       - key: /Script/Icarus.DedicatedServerSettings.ShutdownIfNotJoinedFor
+        managedBy: shutdownIfNotJoinedFor
         name: { de: Zur Lobby ohne Beitritt nach, en: Return to lobby if not joined for }
         description:
           de: Nach wie vielen Sekunden der Server den Prospect beendet und zur Lobby zurückkehrt, wenn nach dem Start kein Spieler beitritt. Bis dahin ist das Spiel pausiert. Ein Wert unter 0 lässt den Prospect dauerhaft laufen.
@@ -87,6 +95,7 @@ categories:
         type: NUMBER
         default: '300'
       - key: /Script/Icarus.DedicatedServerSettings.ShutdownIfEmptyFor
+        managedBy: shutdownIfEmptyFor
         name: { de: Zur Lobby bei leerem Server nach, en: Return to lobby if empty for }
         description:
           de: Nach wie vielen Sekunden der Server den Prospect beendet und zur Lobby zurückkehrt, wenn alle Spieler den Server verlassen haben. Bis dahin ist das Spiel pausiert. Ein Wert unter 0 lässt den Prospect dauerhaft laufen.

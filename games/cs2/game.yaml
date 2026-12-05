@@ -93,8 +93,8 @@ settings:
   - key: gslt
     name: Game Server Login Token
     description:
-      de: Ohne Token ist der Server nur über die lokale Verbindung erreichbar. Token erstellen unter https://steamcommunity.com/dev/managegameservers (App-ID 730).
-      en: 'Without a token, the server is only reachable over a local connection. Create a token at https://steamcommunity.com/dev/managegameservers (app ID 730).'
+      de: Ohne Token nimmt der Server nur Spieler aus demselben lokalen Netzwerk (LAN) an und erscheint nicht in der Serverliste; über das Internet kann niemand beitreten. Token erstellen unter https://steamcommunity.com/dev/managegameservers (App-ID 730).
+      en: 'Without a token, the server only accepts players from the same local network (LAN) and is not listed in the server list; nobody can join over the internet. Create a token at https://steamcommunity.com/dev/managegameservers (app ID 730).'
     type: HIDDENSTRING
     validation: { maxLength: 64 }
   - key: vac
@@ -151,8 +151,8 @@ preconditions:
   - check: { setting: gslt, notEquals: '' }
     severity: warning
     message:
-      de: Ohne Game Server Login Token erscheint der Server nicht in der Serverliste und Spieler können nur per IP beitreten.
-      en: 'Without a Game Server Login Token, the server does not appear in the server list and players can only join by IP.'
+      de: Ohne Game Server Login Token nimmt der Server nur Spieler aus demselben lokalen Netzwerk an; über das Internet, auch per IP, kann niemand beitreten.
+      en: 'Without a Game Server Login Token, the server only accepts players from the same local network; nobody can join over the internet, not even by IP.'
 
 protectedFiles:
   - { path: /game/bin/**, readOnly: true }

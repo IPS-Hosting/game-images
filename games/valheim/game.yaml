@@ -22,12 +22,19 @@ run:
     BACKUPSHORT: '{{ .Setting "backupshort" }}'
     BACKUPLONG: '{{ .Setting "backuplong" }}'
     CROSSPLAY: '{{ .SettingBool "crossplay" | boolInt }}'
-  # BepInEx/ValheimPlus need the doorstop variables, set only when the mod loader is installed.
+  # BepInEx/ValheimPlus need the doorstop variables, set only when the mod loader is installed. The current
+  # BepInExPack_Valheim (5.4.2360) ships Doorstop 4 (DOORSTOP_ENABLED, DOORSTOP_TARGET_ASSEMBLY); older packs and
+  # ValheimPlus ship Doorstop 3 (DOORSTOP_ENABLE, DOORSTOP_INVOKE_DLL_PATH, unstripped_corlib). Each library reads
+  # only its own variables, so both sets are exported.
   shell: |
     if [ -d BepInEx ]; then
+      export DOORSTOP_ENABLED=1
+      export DOORSTOP_TARGET_ASSEMBLY="$HOME/BepInEx/core/BepInEx.Preloader.dll"
       export DOORSTOP_ENABLE=TRUE
       export DOORSTOP_INVOKE_DLL_PATH="$HOME/BepInEx/core/BepInEx.Preloader.dll"
-      export DOORSTOP_CORLIB_OVERRIDE_PATH="$HOME/unstripped_corlib"
+      if [ -d unstripped_corlib ]; then
+        export DOORSTOP_CORLIB_OVERRIDE_PATH="$HOME/unstripped_corlib"
+      fi
       export LD_LIBRARY_PATH="$HOME/doorstop_libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       export LD_PRELOAD="libdoorstop_x64.so${LD_PRELOAD:+:$LD_PRELOAD}"
     fi

@@ -79,6 +79,8 @@ func TestSchemaAndParseAgree(t *testing.T) {
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: mumble }", 1):                           true,
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: HTTP }", 1):                             false,
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: extra_map, protocol: TCP, default: 8100 }", 1):                                          false,
+		strings.Replace(valid, "default: 27015 }", "default: 27015, connect: true }", 1):                                                                                        true,
+		strings.Replace(valid, "default: 27015 }", "default: 27015, connect: 'yes' }", 1):                                                                                       false,
 	}
 	for doc, ok := range cases {
 		schemaErr := ValidateSchema([]byte(doc))

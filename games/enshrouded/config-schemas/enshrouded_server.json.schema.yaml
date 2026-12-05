@@ -11,6 +11,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: name
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
@@ -18,6 +19,7 @@ categories:
         type: STRING
         default: 'Enshrouded Server'
       - key: slotCount
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können. Jeder Spieler erhöht die Last des Servers.
@@ -26,6 +28,7 @@ categories:
         default: '16'
         validation: { integer: true, min: 1, max: 16 }
       - key: gameSettingsPreset
+        managedBy: gameSettingsPreset
         name: { de: Schwierigkeit, en: Difficulty preset }
         description:
           de: Die Voreinstellung für die Schwierigkeit. Nur mit "Custom" gelten die einzelnen Spieleinstellungen.
@@ -103,6 +106,7 @@ categories:
   - name: { de: Benutzergruppe Admin, en: User group Admin }
     fields:
       - key: userGroups.0.password
+        managedBy: adminPassword
         name: { de: Passwort, en: Password }
         description:
           de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.
@@ -147,6 +151,7 @@ categories:
   - name: { de: Benutzergruppe Friend, en: User group Friend }
     fields:
       - key: userGroups.1.password
+        managedBy: friendPassword
         name: { de: Passwort, en: Password }
         description:
           de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.
@@ -191,6 +196,7 @@ categories:
   - name: { de: Benutzergruppe Gast, en: User group Guest }
     fields:
       - key: userGroups.2.password
+        managedBy: guestPassword
         name: { de: Passwort, en: Password }
         description:
           de: Spieler, die dem Server mit diesem Passwort beitreten, erhalten die Rechte dieser Gruppe.

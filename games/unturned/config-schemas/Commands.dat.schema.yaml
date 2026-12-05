@@ -13,6 +13,7 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: Name
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der Serverliste angezeigt wird.
@@ -20,12 +21,14 @@ categories:
         type: STRING
         default: Unturned
       - key: Password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Verwende kein Passwort, das du auch woanders nutzt.
           en: The password needed to join the server. Do not use a password that you also use elsewhere.
         type: HIDDENSTRING
       - key: MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -41,6 +44,7 @@ categories:
         type: NUMBER
         validation: { integer: true, min: 0, max: 64 }
       - key: Welcome
+        managedBy: motd
         name: { de: Begrüßungsnachricht, en: Welcome message }
         description:
           de: Die Nachricht, die Spielern nach dem Beitritt im Chat angezeigt wird.
@@ -56,6 +60,7 @@ categories:
   - name: { de: Spiel, en: Gameplay }
     fields:
       - key: Map
+        managedBy: map
         name: { de: Karte, en: Map }
         description:
           de: Die Karte, die beim Start geladen wird, z. B. PEI, Washington, Yukon, Russia oder Germany. Groß- und Kleinschreibung beachten.
@@ -63,6 +68,7 @@ categories:
         type: STRING
         default: PEI
       - key: Mode
+        managedBy: mode
         name: { de: Schwierigkeit, en: Difficulty }
         description:
           de: Die Schwierigkeit des Servers.
@@ -77,6 +83,7 @@ categories:
           - value: Hard
             label: { de: Schwer, en: Hard }
       - key: Perspective
+        managedBy: perspective
         name: { de: Perspektive, en: Perspective }
         description:
           de: Welche Kameraperspektiven die Spieler verwenden können.
@@ -148,6 +155,7 @@ categories:
         default: '750'
         validation: { integer: true, min: 50, max: 10000 }
       - key: GSLT
+        managedBy: gslt
         name: Game Server Login Token
         description:
           de: Der Game Server Login Token deines Steam Accounts. Internet-Server benötigen ihn.

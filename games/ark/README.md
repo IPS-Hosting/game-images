@@ -56,6 +56,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `ALLOW_FLYER_CARRY_PV_E` | `0` | Flyers can carry in PvE: `1` or `0` |
 | `MODS` |  | Mods (JSON list, e.g. ["a","b"]) |
 | `SERVER_ADMIN_PASSWORD` |  | Admin password |
+| `EXCLUSIVE_JOIN` | `0` | Enable whitelist: `1` or `0` |
 | `RCON_ENABLED` | `0` | Enable RCON: `1` or `0` |
 | `SERVERGAMELOG` | `0` | Server game log: `1` or `0` |
 | `SERVERGAMELOGINCLUDETRIBELOGS` | `0` | Tribe logs in the server game log: `1` or `0` |

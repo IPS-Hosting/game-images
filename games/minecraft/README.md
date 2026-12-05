@@ -137,7 +137,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 ## Good to know
 
 - The server sizes its memory from the memory limit of the container: set one (`--memory 4g`, compose `mem_limit`), else it plans with the memory of the whole host.
-- You have to accept the Minecraft EULA to start the server.
+- The server only starts once you have accepted the Minecraft EULA in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 2048 MB RAM, 1 CPU thread(s), 5 GB disk space.
 

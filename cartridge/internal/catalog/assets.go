@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -174,16 +175,52 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 			return nil, fmt.Errorf("%s: %s already has the schema %s", name, parsed.Path, other)
 		}
 		paths[parsed.Path] = name
+		managed := managedBySettings(d, parsed)
 		for _, category := range parsed.Categories {
 			for _, field := range category.Fields {
 				if field.ManagedBy != "" && d.Setting(field.ManagedBy) == nil {
 					return nil, fmt.Errorf("%s: %s: managedBy %s is not a setting of the definition", name, field.Key, field.ManagedBy)
+				}
+				// A key that a config entry writes from settings names one of them, so that the panel can say which
+				// setting decides the value.
+				if settings, ok := managed[schemaKey(parsed.Format, field.Key)]; ok && !slices.Contains(settings, field.ManagedBy) {
+					return nil, fmt.Errorf("%s: %s: the definition writes this key from the setting(s) %s, managedBy must name one of them",
+						name, field.Key, strings.Join(settings, ", "))
 				}
 			}
 		}
 		schemas = append(schemas, parsed)
 	}
 	return schemas, nil
+}
+
+// managedBySettings returns the keys of the file of a config schema that config entries of the definition write
+// from settings (SPEC §14), with those settings. Keys with literal values and template files are left out.
+func managedBySettings(d *cartridge.Definition, s *cartridge.ConfigSchema) map[string][]string {
+	keys := map[string][]string{}
+	for _, file := range d.Config {
+		if path.Clean(file.Path) != s.Path || file.Format == "template" {
+			continue
+		}
+		for key, value := range file.Values {
+			if settings := cartridge.TemplateSettings(value); len(settings) > 0 {
+				k := schemaKey(s.Format, key)
+				keys[k] = append(keys[k], settings...)
+			}
+		}
+	}
+	return keys
+}
+
+// schemaKey normalizes a key for comparison: line prefixes lose their separator, and the keys of properties, cfg,
+// kv and ini files are compared without letter case (SPEC §14).
+func schemaKey(format, key string) string {
+	key = strings.TrimSpace(key)
+	switch format {
+	case cartridge.SchemaFormatJSON, cartridge.SchemaFormatYAML, cartridge.SchemaFormatXML:
+		return key
+	}
+	return strings.ToLower(key)
 }
 
 func delimiter(value string) string {

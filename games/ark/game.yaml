@@ -30,6 +30,7 @@ run:
     FORCE_ALLOW_CAVE_FLYERS: '{{ .SettingBool "forceAllowCaveFlyers" | boolInt }}'
     ALLOW_FLYER_CARRY_PVE: '{{ .SettingBool "allowFlyerCarryPvE" | boolInt }}'
     NO_BATTLEYE: '{{ .SettingBool "noBattleye" | boolInt }}'
+    EXCLUSIVE_JOIN: '{{ .SettingBool "exclusiveJoin" | boolInt }}'
     PUBLIC_IP: '{{ .Server.IPv4 }}'
   # The travel URL must be a single argument: otherwise a session name with spaces reaches the
   # server as several arguments and ARK uses only the first word.
@@ -47,6 +48,7 @@ run:
     if [ "$SERVER_GAME_LOG_INCLUDE_TRIBE_LOGS" = 1 ]; then set -- "$@" -servergamelogincludetribelogs; fi
     if [ "$FORCE_ALLOW_CAVE_FLYERS" = 1 ]; then set -- "$@" -ForceAllowCaveFlyers; fi
     if [ "$NO_BATTLEYE" = 1 ]; then set -- "$@" -NoBattlEye; fi
+    if [ "$EXCLUSIVE_JOIN" = 1 ]; then set -- "$@" -exclusivejoin; fi
     exec ./ShooterGameServer "$url" "$@"
   # ARK ignores stdin, so console commands go over RCON. ARK authenticates RCON with
   # ServerAdminPassword.
@@ -94,6 +96,11 @@ hooks:
     - symlink: { target: ShooterGame/Content/Mods, link: Mods }
     - symlink: { target: ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini, link: GameUserSettings.ini }
     - symlink: { target: ShooterGame/Saved/Config/LinuxServer/Game.ini, link: Game.ini }
+
+  preStart:
+    # The whitelist of -exclusivejoin, with a shortcut for the file manager.
+    - writeFile: { path: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
+    - symlink: { target: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, link: PlayersExclusiveJoinList.txt }
 
 query:
   protocol: a2s
@@ -170,6 +177,21 @@ settings:
     type: HIDDENSTRING
     category: admin
     validation: { maxLength: 255 }
+  # The list stays writable: protectedFiles leaves the .txt files of ShooterGame/Binaries out.
+  - key: exclusiveJoin
+    name: { de: Whitelist aktivieren, en: Enable whitelist }
+    description:
+      de: >-
+        Nur Spieler auf der Whitelist können dem Server beitreten (-exclusivejoin). Die Whitelist ist die
+        Datei ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt mit einer SteamID64 pro Zeile;
+        Admins können Spieler auch im Spiel mit „AllowPlayerToJoinNoCheck <SteamID64>“ hinzufügen.
+      en: >-
+        Only players on the whitelist can join the server (-exclusivejoin). The whitelist is the file
+        ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt with one SteamID64 per line; admins can also
+        add players in game with "AllowPlayerToJoinNoCheck <SteamID64>".
+    type: BOOLEAN
+    default: '0'
+    category: admin
   - key: rconEnabled
     name: { de: RCON aktivieren, en: Enable RCON }
     description:

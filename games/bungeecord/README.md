@@ -44,8 +44,10 @@ One image per JAVA_VERSION:
 
 | Tag | JAVA_VERSION |
 |---|---|
-| `java17`, `latest` | 17 |
+| `java25`, `latest` | 25 |
 | `java11` | 11 |
+| `java17` | 17 |
+| `java21` | 21 |
 | `java8` | 8 |
 
 Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never changes; pin it to update on your own schedule.

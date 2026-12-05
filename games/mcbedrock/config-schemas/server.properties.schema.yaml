@@ -43,7 +43,7 @@ categories:
           de: Ob nur Spieler beitreten können, die in der Datei allowlist.json eingetragen sind.
           en: Whether only players listed in the allowlist.json file can join.
         type: BOOLEAN
-        default: 'true'
+        default: 'false'
       - key: default-player-permission-level
         managedBy: defaultPermission
         name: { de: Standard-Berechtigung, en: Default permission level }

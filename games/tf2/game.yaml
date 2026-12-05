@@ -20,6 +20,8 @@ run:
     - -console
     - -norestart
     - -strictportbind
+    # More than 32 players need -unrestricted_maxplayers (up to 100, not officially supported by Valve).
+    - arg: '{{ if gt (.SettingInt "maxPlayers") 32 }}-unrestricted_maxplayers{{ end }}'
     - -port
     - '{{ (.Port "game").Container }}'
     - +ip
@@ -85,9 +87,12 @@ settings:
     validation: { maxLength: 64 }
   - key: maxPlayers
     name: { de: Maximale Spieler, en: Max players }
+    description:
+      de: Bis zu 100 Spieler. Über 32 Spieler startet der Server mit -unrestricted_maxplayers; Valve unterstützt das offiziell nicht, und viele Karten und Plugins sind nicht dafür gemacht.
+      en: Up to 100 players. Above 32 players the server starts with -unrestricted_maxplayers; Valve does not officially support this, and many maps and plugins are not made for it.
     type: NUMBER
     default: '24'
-    validation: { integer: true, min: 2, max: 32 }
+    validation: { integer: true, min: 2, max: 100 }
   - key: map
     name: { de: Startkarte, en: Start map }
     description: { de: 'z. B. ctf_2fort, cp_dustbowl, pl_badwater, koth_harvest_final, cp_process_final.', en: 'e.g. ctf_2fort, cp_dustbowl, pl_badwater, koth_harvest_final, cp_process_final.' }

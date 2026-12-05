@@ -360,6 +360,21 @@ type Port struct {
 	// AppProtocol is what speaks on the port, nil when not set. Any value is allowed; the platform acts on the known
 	// ones (PortAppHTTP, PortAppMinecraft) for TCP ports and ignores the others.
 	AppProtocol *string `yaml:"appProtocol,omitempty" json:"appProtocol,omitempty"`
+	// Connect says whether players connect to the game server on this port, nil when not set: then the port with
+	// the identifier game is the connect port (Port.IsConnect).
+	Connect *bool `yaml:"connect,omitempty" json:"connect,omitempty"`
+}
+
+// DefaultConnectPort is the identifier of the port that players connect to when no port sets connect.
+const DefaultConnectPort = "game"
+
+// IsConnect reports whether players connect to the game server on this port: connect when set, otherwise whether
+// the identifier is DefaultConnectPort.
+func (p Port) IsConnect() bool {
+	if p.Connect != nil {
+		return *p.Connect
+	}
+	return p.Identifier == DefaultConnectPort
 }
 
 // Application protocols of ports that the platform acts on (Port.AppProtocol).

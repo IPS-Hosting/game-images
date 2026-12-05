@@ -10,30 +10,35 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: game.name
+        managedBy: name
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
           en: The name of your server as shown in the server browser.
         type: STRING
       - key: game.password
+        managedBy: password
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
           en: The password needed to join the server. Leave empty so that anyone can join the server without a password.
         type: HIDDENSTRING
       - key: game.passwordAdmin
+        managedBy: adminPassword
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: 'Das Passwort, mit dem sich Admins im Chat mit #login anmelden können. Leerzeichen sind nicht erlaubt.'
           en: 'The password admins use to log in with #login in the chat. Spaces are not allowed.'
         type: HIDDENSTRING
       - key: game.scenarioId
+        managedBy: scenarioId
         name: { de: Szenario, en: Scenario }
         description:
           de: Der Pfad zur .conf Datei des Szenarios, z. B. {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Die verfügbaren Szenarien stehen beim Start im Log.
           en: The path of the scenario .conf file, e.g. {ECC61978EDCC2B5A}Missions/23_Campaign.conf. The available scenarios are listed in the log at start.
         type: STRING
       - key: game.maxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -42,6 +47,7 @@ categories:
         default: '64'
         validation: { integer: true, min: 1, max: 128 }
       - key: game.visible
+        managedBy: public
         name: { de: Im Server Browser anzeigen, en: Show in server browser }
         description:
           de: Ob der Server im Server Browser angezeigt wird.
@@ -49,6 +55,7 @@ categories:
         type: BOOLEAN
         default: 'true'
       - key: game.crossPlatform
+        managedBy: crossPlatform
         name: Crossplay
         description:
           de: Ob Spieler von Konsolen dem Server beitreten können. PlayStation wird auf Servern mit Mods nicht hinzugefügt.
@@ -89,6 +96,7 @@ categories:
         default: '1500'
         validation: { integer: true, min: 500, max: 5000 }
       - key: game.gameProperties.disableThirdPerson
+        managedBy: disableThirdPerson
         name: { de: Third-Person deaktivieren, en: Disable third person }
         description:
           de: Ob Spieler nur in der First-Person-Ansicht spielen können.
@@ -96,6 +104,7 @@ categories:
         type: BOOLEAN
         default: 'false'
       - key: game.gameProperties.battlEye
+        managedBy: battlEye
         name: BattlEye
         description:
           de: Ob der BattlEye Anti-Cheat aktiv ist.

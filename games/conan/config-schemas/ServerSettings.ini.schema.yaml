@@ -13,12 +13,14 @@ categories:
   - name: { de: Allgemein, en: General }
     fields:
       - key: ServerSettings.AdminPassword
+        managedBy: adminPassword
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: Das Passwort, mit dem Spieler im Spiel Adminrechte erhalten.
           en: The password that gives players admin rights in the game.
         type: HIDDENSTRING
       - key: ServerSettings.MaxPlayers
+        managedBy: maxPlayers
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -85,6 +87,7 @@ categories:
   - name: PvP
     fields:
       - key: ServerSettings.PVPEnabled
+        managedBy: pvp
         name: { de: PvP aktivieren, en: PvP enabled }
         description:
           de: Ob Spieler gegeneinander kämpfen können.
