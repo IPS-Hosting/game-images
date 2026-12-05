@@ -81,7 +81,7 @@ cd ..
 cartridge check games/valheim     # one game (or games/... for all)
 cartridge render games/valheim    # start plan as JSON (-set key=value, -install)
 cartridge build games/valheim     # build ipshosting/valheim:dev with docker or podman, print how to run it
-cartridge test -memory 8192 -cpus 4 games/valheim  # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
+cartridge test games/valheim      # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
 cartridge import egg egg.json    # draft games/<short>/game.yaml from a Pelican egg, with TODO(import) comments
 cartridge catalog generate        # regenerate the READMEs after a change of a definition
 cartridge catalog check           # definitions, build contexts, covers, config schemas, generated READMEs
@@ -94,10 +94,11 @@ Definitions imported from other catalogs (e.g. Pelican eggs, MIT) record their o
 egg` writes such a draft; the TODO(import) comments list what it cannot know (ports, pinned digests, checksums, shell
 logic, German texts).
 
-`cartridge test` needs `-memory` (MiB, swap included) and `-cpus`: the container gets these as hard limits, and the
-runner and the definition size the server by them. Without limits the runner would read the RAM of the whole host from
-the cgroup, and a server could take all of it; a limit below `requirements` of the definition is refused. On a host that
-also runs game servers, give the test only what they leave free.
+`cartridge test` always runs the container with hard limits: `-memory` (MiB, swap included) and `-cpus`, by default
+`minRam` and `minCpuThreads` of `requirements`. The runner and the definition size the server by them. Without limits
+the runner would read the RAM of the whole host from the cgroup, and a server could take all of it. A limit below the
+requirements is refused; a definition without requirements needs both flags. On a host that also runs game servers,
+give the test only what they leave free.
 
 `cartridge test` needs the game ports free on the machine and passes `STEAM_USERNAME`, `STEAM_PASSWORD` and
 `CURSEFORGE_API_KEY` from the environment when they are set. On Apple silicon the amd64 images run emulated: install and

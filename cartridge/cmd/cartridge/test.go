@@ -31,17 +31,24 @@ func runTest(args []string) error {
 	queryTimeout := flags.Duration("query-timeout", 3*time.Minute, "time for the query after the server is ready")
 	keep := flags.Bool("keep", false, "keep the container and the data volume")
 	jsonReport := flags.Bool("json", false, "print the report as JSON on stdout")
-	memory := flags.Int("memory", 0, "required: hard memory limit of the container in MiB (swap included)")
-	cpus := flags.Float64("cpus", 0, "required: CPU limit of the container (e.g. 4)")
+	memory := flags.Int("memory", 0, "hard memory limit of the container in MiB, swap included (default: requirements.minRam)")
+	cpus := flags.Float64("cpus", 0, "CPU limit of the container (default: requirements.minCpuThreads)")
 	if err := flags.Parse(args); err != nil {
 		return err
-	}
-	if *memory <= 0 || *cpus <= 0 {
-		return errors.New("test needs -memory (MiB) and -cpus: without limits the server sizes itself by the whole host")
 	}
 	d, file, err := singleDefinition(flags.Args())
 	if err != nil {
 		return err
+	}
+	// The container always runs with limits: without them the server would size itself by the whole host.
+	if *memory <= 0 {
+		*memory = d.Requirements.MinRAM
+	}
+	if *cpus <= 0 {
+		*cpus = d.Requirements.MinCPUThreads
+	}
+	if *memory <= 0 || *cpus <= 0 {
+		return fmt.Errorf("%s has no minRam/minCpuThreads in requirements: pass -memory (MiB) and -cpus", d.Short)
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
