@@ -36,6 +36,9 @@ fi
 attempts=5
 delay=${IPS_STEAMCMD_RETRY_DELAY:-5}
 case $delay in '' | *[!0-9]*) delay=5 ;; esac
+# Leading zeros would make shell arithmetic read the value as octal (08 fails, 010 is 8).
+delay=${delay#"${delay%%[!0]*}"}
+delay=${delay:-0}
 runscript=""
 previous=""
 for arg in "$@"; do
@@ -69,7 +72,7 @@ stale_manifest() {
 # failed or hanging warm-up only costs that time, the real run follows anyway.
 if [ -z "${IPS_STEAMCMD_NO_RETRY:-}" ] && [ ! -f "$rt/.ips-warm" ]; then
 	echo "ips-installer: warming up steamcmd (anonymous login)" >&2
-	if timeout 120 "$rt/steamcmd.sh" +login anonymous +quit >/dev/null 2>&1; then
+	if timeout -k 10 120 "$rt/steamcmd.sh" +login anonymous +quit >/dev/null 2>&1; then
 		: >"$rt/.ips-warm"
 	else
 		echo "ips-installer: warm-up failed, continuing" >&2

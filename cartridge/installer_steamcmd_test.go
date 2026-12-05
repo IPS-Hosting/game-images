@@ -42,7 +42,8 @@ exit "${code:-0}"
 		"STEAMCMD_DIR="+src,
 		"IPS_STEAMCMD_RUNTIME="+filepath.Join(dir, "rt"),
 		"HOME="+filepath.Join(dir, "home"),
-		"IPS_STEAMCMD_RETRY_DELAY=0",
+		// Leading zeros must not be read as octal; "000" is a delay of 0.
+		"IPS_STEAMCMD_RETRY_DELAY=000",
 	)
 	return env, calls
 }
