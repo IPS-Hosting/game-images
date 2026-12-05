@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -118,7 +119,7 @@ func Run(ctx context.Context, d *cartridge.Definition, opts Options) (*Report, e
 	if opts.QueryTimeout <= 0 {
 		opts.QueryTimeout = 3 * time.Minute
 	}
-	if err := checkLimits(d, opts); err != nil {
+	if err := CheckLimits(d, opts.MemoryMB, opts.CPUs); err != nil {
 		return nil, err
 	}
 	t := &test{d: d, opts: opts, report: Report{Short: d.Short, Image: opts.Image}}
@@ -231,6 +232,9 @@ func errSuffix(message string) string {
 
 // start creates the data volume and runs the container like the quick start of the README.
 func (t *test) start(ctx context.Context, p *Phase) error {
+	if err := t.verifyLimits(ctx); err != nil {
+		return err
+	}
 	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
 	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--name", t.container,
 		"-v", t.volume + ":" + t.d.Run.DataPath,
@@ -552,17 +556,55 @@ func randomString(n int) string {
 	return hex.EncodeToString(b)[:n]
 }
 
-// checkLimits requires the memory and CPU limits of the container and refuses limits below the requirements of the
-// definition: the test then does not fit the budget of the host and must be skipped.
-func checkLimits(d *cartridge.Definition, opts Options) error {
-	if opts.MemoryMB <= 0 || opts.CPUs <= 0 {
-		return errors.New("a boot test needs a memory limit (MiB) and a CPU limit: without them the server sizes itself by the whole host")
+// CheckLimits requires the memory and CPU limits of the container and refuses limits below the requirements of the
+// definition: the test then does not fit the budget of the host and must be skipped. The CLI calls it before it builds
+// the image, Run again for direct callers.
+func CheckLimits(d *cartridge.Definition, memoryMB int, cpus float64) error {
+	if memoryMB <= 0 || cpus <= 0 || math.IsNaN(cpus) || math.IsInf(cpus, 0) {
+		return errors.New("a boot test needs a positive memory limit (MiB) and a finite, positive CPU limit: without them the server sizes itself by the whole host")
 	}
-	if min := d.Requirements.MinRAM; min > 0 && opts.MemoryMB < min {
-		return fmt.Errorf("memory limit %d MiB is below the minimum RAM of %s (%d MiB)", opts.MemoryMB, d.Short, min)
+	if min := d.Requirements.MinRAM; min > 0 && memoryMB < min {
+		return fmt.Errorf("memory limit %d MiB is below the minimum RAM of %s (%d MiB)", memoryMB, d.Short, min)
 	}
-	if min := d.Requirements.MinCPUThreads; min > 0 && opts.CPUs < min {
-		return fmt.Errorf("CPU limit %g is below the minimum CPU threads of %s (%g)", opts.CPUs, d.Short, min)
+	if min := d.Requirements.MinCPUThreads; min > 0 && cpus < min {
+		return fmt.Errorf("CPU limit %g is below the minimum CPU threads of %s (%g)", cpus, d.Short, min)
+	}
+	return nil
+}
+
+// verifyLimits starts a short container of the image with the limits of the test and reads the cgroup v2 files that
+// the runner sizes the server by (memory.max, cpu.max). It fails when the engine does not enforce the limits (e.g.
+// rootless without a cgroup driver) or the host has cgroup v1, where the runner would read the RAM of the host: the
+// game is never started without a working limit.
+func (t *test) verifyLimits(ctx context.Context) error {
+	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
+	out, err := t.engine(ctx, "run", "--rm", "--platform", "linux/amd64",
+		"--memory", memory, "--memory-swap", memory, "--cpus", strconv.FormatFloat(t.opts.CPUs, 'f', -1, 64),
+		"--entrypoint", "cat", t.opts.Image, "/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/cpu.max")
+	if err != nil {
+		return fmt.Errorf("cannot verify the container limits (cgroup v2 is required): %w", err)
+	}
+	return checkCgroupLimits(out, t.opts.MemoryMB, t.opts.CPUs)
+}
+
+// checkCgroupLimits compares the content of memory.max and cpu.max with the requested limits.
+func checkCgroupLimits(out string, memoryMB int, cpus float64) error {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) < 2 {
+		return fmt.Errorf("unexpected cgroup limits %q (cgroup v2 is required)", out)
+	}
+	limit, err := strconv.ParseInt(strings.TrimSpace(lines[0]), 10, 64)
+	if err != nil || limit != int64(memoryMB)<<20 {
+		return fmt.Errorf("the engine does not enforce the memory limit: memory.max is %q, want %d", strings.TrimSpace(lines[0]), int64(memoryMB)<<20)
+	}
+	fields := strings.Fields(lines[1])
+	if len(fields) != 2 || fields[0] == "max" {
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q", strings.TrimSpace(lines[1]))
+	}
+	quota, err1 := strconv.ParseFloat(fields[0], 64)
+	period, err2 := strconv.ParseFloat(fields[1], 64)
+	if err1 != nil || err2 != nil || period <= 0 || math.Abs(quota/period-cpus) > 0.01 {
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q, want %g CPUs", strings.TrimSpace(lines[1]), cpus)
 	}
 	return nil
 }

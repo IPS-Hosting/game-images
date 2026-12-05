@@ -40,15 +40,22 @@ func runTest(args []string) error {
 	if err != nil {
 		return err
 	}
-	// The container always runs with limits: without them the server would size itself by the whole host.
-	if *memory <= 0 {
+	// The container always runs with limits: without them the server would size itself by the whole host. Omitted
+	// flags default to the requirements of the definition; explicit values are taken as they are and checked.
+	set := map[string]bool{}
+	flags.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	if !set["memory"] {
 		*memory = d.Requirements.MinRAM
 	}
-	if *cpus <= 0 {
+	if !set["cpus"] {
 		*cpus = d.Requirements.MinCPUThreads
 	}
-	if *memory <= 0 || *cpus <= 0 {
+	if (!set["memory"] && *memory <= 0) || (!set["cpus"] && *cpus <= 0) {
 		return fmt.Errorf("%s has no minRam/minCpuThreads in requirements: pass -memory (MiB) and -cpus", d.Short)
+	}
+	// Before the engine and the build: a test that does not fit the budget does no work.
+	if err := boottest.CheckLimits(d, *memory, *cpus); err != nil {
+		return err
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()

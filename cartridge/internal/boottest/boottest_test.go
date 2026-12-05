@@ -2,6 +2,7 @@ package boottest
 
 import (
 	"bufio"
+	"math"
 	"strings"
 	"testing"
 
@@ -94,14 +95,38 @@ func TestCheckLimits(t *testing.T) {
 		{0, 0, false},
 		{4096, 0, false},
 		{0, 4, false},
+		{-1, 4, false},
+		{4096, -2, false},
+		{4096, math.NaN(), false},
+		{4096, math.Inf(1), false},
 		{1024, 4, false},
 		{4096, 1, false},
 		{2048, 2, true},
 		{8192, 4, true},
 	} {
-		err := checkLimits(d, Options{MemoryMB: c.memory, CPUs: c.cpus})
+		err := CheckLimits(d, c.memory, c.cpus)
 		if (err == nil) != c.ok {
 			t.Errorf("memory %d, cpus %g: want ok=%v, got %v", c.memory, c.cpus, c.ok, err)
+		}
+	}
+}
+
+func TestCheckCgroupLimits(t *testing.T) {
+	for name, c := range map[string]struct {
+		out string
+		ok  bool
+	}{
+		"enforced":        {"8589934592\n400000 100000\n", true},
+		"no memory cap":   {"max\n400000 100000\n", false},
+		"other memory":    {"4294967296\n400000 100000\n", false},
+		"no cpu cap":      {"8589934592\nmax 100000\n", false},
+		"other cpu":       {"8589934592\n200000 100000\n", false},
+		"cgroup v1":       {"", false},
+		"only memory.max": {"8589934592\n", false},
+	} {
+		err := checkCgroupLimits(c.out, 8192, 4)
+		if (err == nil) != c.ok {
+			t.Errorf("%s: want ok=%v, got %v", name, c.ok, err)
 		}
 	}
 }

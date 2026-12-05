@@ -97,7 +97,9 @@ logic, German texts).
 `cartridge test` always runs the container with hard limits: `-memory` (MiB, swap included) and `-cpus`, by default
 `minRam` and `minCpuThreads` of `requirements`. The runner and the definition size the server by them. Without limits
 the runner would read the RAM of the whole host from the cgroup, and a server could take all of it. A limit below the
-requirements is refused; a definition without requirements needs both flags. On a host that also runs game servers,
+requirements is refused; a definition without requirements needs both flags. Before the game starts, a short container
+with the same limits reads `memory.max` and `cpu.max`: the test needs cgroup v2 and an engine that enforces the limits
+(rootless engines without a cgroup driver and cgroup v1 hosts are refused). On a host that also runs game servers,
 give the test only what they leave free.
 
 `cartridge test` needs the game ports free on the machine and passes `STEAM_USERNAME`, `STEAM_PASSWORD` and
