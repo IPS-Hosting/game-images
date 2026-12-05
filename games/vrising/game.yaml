@@ -35,10 +35,12 @@ run:
     defaults=VRisingServer_Data/StreamingAssets/Settings/ServerHostSettings.json
     # A symlink (also a dangling one) is the customer's, too. A failure aborts the start, like a failing hook.
     if [ ! -e "$settings" ] && [ ! -L "$settings" ] && [ -f "$defaults" ]; then
+      tmp=
       mkdir -p data/Settings &&
-        sed 's/"ListOnSteam":[[:space:]]*false/"ListOnSteam": true/' "$defaults" > "$settings.tmp" &&
-        mv "$settings.tmp" "$settings" || {
-        rm -f "$settings.tmp"
+        tmp=$(mktemp data/Settings/.ServerHostSettings.XXXXXX) &&
+        sed 's/"ListOnSteam":[[:space:]]*false/"ListOnSteam": true/' "$defaults" > "$tmp" &&
+        mv "$tmp" "$settings" || {
+        [ -n "$tmp" ] && rm -f "$tmp"
         echo "cannot create $settings" >&2
         exit 1
       }
