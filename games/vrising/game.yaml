@@ -28,6 +28,15 @@ run:
   # saves the world (SaveOnExit) and quits; a stop before that process exists waits for it. Sending the signal to
   # xvfb-run would stop Xvfb while the server still saves.
   shell: |
+    # The server answers the A2S query only while it is listed on Steam (ListOnSteam), which the defaults of the game
+    # turn off. A missing ServerHostSettings.json is therefore created from the defaults of the installed game with
+    # ListOnSteam true, fresh at every start; an existing file belongs to the customer and is never changed.
+    settings=data/Settings/ServerHostSettings.json
+    defaults=VRisingServer_Data/StreamingAssets/Settings/ServerHostSettings.json
+    if [ ! -e "$settings" ] && [ -f "$defaults" ]; then
+      mkdir -p data/Settings
+      sed 's/"ListOnSteam":[[:space:]]*false/"ListOnSteam": true/' "$defaults" > "$settings.tmp" && mv "$settings.tmp" "$settings"
+    fi
     set -- -persistentDataPath ./data -address 0.0.0.0 -gamePort "$GAME_PORT" -queryPort "$QUERY_PORT"
     [ -n "$SAVE_NAME" ] && set -- "$@" -saveName "$SAVE_NAME"
     [ -n "$SERVER_NAME" ] && set -- "$@" -serverName "$SERVER_NAME"
@@ -78,24 +87,6 @@ install:
     appId: 1829350
     platform: windows
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
-
-# The server answers the A2S query only while it is listed on Steam (ListOnSteam). New servers therefore start with
-# their own ServerHostSettings.json, a copy of the defaults of the game with ListOnSteam true. It is created only when
-# the file is missing, so a value that the customer sets later stays. The copy with the changed default lives next to
-# it and is only read while ServerHostSettings.json is missing.
-hooks:
-  preStart:
-    - ensureDir: { path: data/Settings }
-    - copyIfMissing:
-        from: VRisingServer_Data/StreamingAssets/Settings/ServerHostSettings.json
-        to: data/Settings/.ServerHostSettings.default.json
-    - replace:
-        path: data/Settings/.ServerHostSettings.default.json
-        pattern: '"ListOnSteam":\s*false'
-        replacement: '"ListOnSteam": true'
-    - copyIfMissing:
-        from: data/Settings/.ServerHostSettings.default.json
-        to: data/Settings/ServerHostSettings.json
 
 query:
   protocol: a2s
