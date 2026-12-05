@@ -1,5 +1,6 @@
 # Convars of the Garry's Mod server.cfg. Defaults are those of the game (or of the sandbox gamemode for the
-# sbox_* convars), not the values that are written to a new server.cfg.
+# sbox_* convars and of Trouble in Terrorist Town for the ttt_* convars), not the values that are written to a new
+# server.cfg.
 apiVersion: 1
 path: garrysmod/cfg/server.cfg
 format: cfg
@@ -213,3 +214,727 @@ categories:
           en: The maximum number of balloons a player can spawn.
         type: NUMBER
         validation: { integer: true, min: 0 }
+      - key: sbox_maxcameras
+        name: { de: Max. Kameras, en: Max cameras }
+        description:
+          de: Wie viele Kameras ein Spieler maximal erstellen kann.
+          en: The maximum number of cameras a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxdynamite
+        name: { de: Max. Dynamit, en: Max dynamite }
+        description:
+          de: Wie viel Dynamit ein Spieler maximal erstellen kann.
+          en: The maximum number of dynamite a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxlamps
+        name: { de: Max. Lampen, en: Max lamps }
+        description:
+          de: Wie viele Lampen ein Spieler maximal erstellen kann.
+          en: The maximum number of lamps a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxlights
+        name: { de: Max. Lichter, en: Max lights }
+        description:
+          de: Wie viele Lichter ein Spieler maximal erstellen kann.
+          en: The maximum number of lights a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxwheels
+        name: { de: Max. Räder, en: Max wheels }
+        description:
+          de: Wie viele Räder ein Spieler maximal erstellen kann.
+          en: The maximum number of wheels a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxthrusters
+        name: { de: Max. Thruster, en: Max thrusters }
+        description:
+          de: Wie viele Thruster ein Spieler maximal erstellen kann.
+          en: The maximum number of thrusters a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxhoverballs
+        name: { de: Max. Hoverballs, en: Max hoverballs }
+        description:
+          de: Wie viele Hoverballs ein Spieler maximal erstellen kann.
+          en: The maximum number of hoverballs a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxbuttons
+        name: { de: Max. Buttons, en: Max buttons }
+        description:
+          de: Wie viele Buttons ein Spieler maximal erstellen kann.
+          en: The maximum number of buttons a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: sbox_maxemitters
+        name: { de: Max. Emitter, en: Max emitters }
+        description:
+          de: Wie viele Emitter ein Spieler maximal erstellen kann.
+          en: The maximum number of emitters a player can spawn.
+        type: NUMBER
+        validation: { integer: true, min: 0 }
+      - key: physgun_limited
+        name: { de: Physgun eingeschränkt, en: Limited physgun }
+        description:
+          de: Ob die Physgun bestimmte Entities der Karte nicht aufheben kann.
+          en: Whether the physics gun can not pick up certain entities of the map.
+        type: BOOLEAN
+        default: '0'
+      - key: gmod_maxammo
+        name: { de: Max. Munitionsvorrat, en: Max ammo reserve }
+        description:
+          de: Wie viel Munition jeder Spieler höchstens als Vorrat für eine Waffe haben kann. 0 oder weniger verwendet den Wert des Munitionstyps der Waffe.
+          en: The maximum ammo reserve of every player for a weapon. 0 or less uses the value of the ammo type of the weapon.
+        type: NUMBER
+        default: '9999'
+        validation: { integer: true }
+      - key: gmod_suit
+        name: { de: HEV-Anzug, en: HEV suit }
+        description:
+          de: Ob die Anzugenergie aus Half-Life 2 (Sprinten, Tauchen, Taschenlampe) aktiv ist.
+          en: Whether the suit power of Half-Life 2 (sprinting, diving, flashlight) is enabled.
+        type: BOOLEAN
+        default: '0'
+      - key: sbox_bonemanip_npc
+        name: { de: Knochen von NPCs bearbeiten, en: Manipulate NPC bones }
+        description:
+          de: Ob Spieler die Knochen von NPCs bearbeiten können.
+          en: Whether players can manipulate the bones of NPCs.
+        type: BOOLEAN
+        default: '1'
+      - key: sbox_bonemanip_player
+        name: { de: Knochen von Spielern bearbeiten, en: Manipulate player bones }
+        description:
+          de: Ob Spieler die Knochen von Spielern bearbeiten können.
+          en: Whether players can manipulate the bones of players.
+        type: BOOLEAN
+        default: '0'
+      - key: sbox_bonemanip_misc
+        name: { de: Knochen anderer Entities bearbeiten, en: Manipulate other bones }
+        description:
+          de: Ob Spieler die Knochen anderer Entities bearbeiten können.
+          en: Whether players can manipulate the bones of other entities.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: Runden", en: "TTT: Rounds" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_preptime_seconds
+        name: { de: Vorbereitungszeit, en: Preparation time }
+        description:
+          de: Wie viele Sekunden die Vorbereitungsphase nach dem Spawnen dauert, bevor die Verräter ausgewählt werden und die Runde beginnt.
+          en: How many seconds the preparation phase after spawning lasts before the traitors are selected and the round begins.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 0 }
+      - key: ttt_firstpreptime
+        name: { de: Vorbereitungszeit der ersten Runde, en: Preparation time of the first round }
+        description:
+          de: Die Vorbereitungszeit in Sekunden nur für die erste Runde nach einem Kartenwechsel, damit Spieler nicht auf Nachzügler warten müssen.
+          en: The preparation time in seconds only for the first round after a map change, so that players do not have to wait for late joiners.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 0 }
+      - key: ttt_posttime_seconds
+        name: { de: Zeit nach der Runde, en: Time after the round }
+        description:
+          de: Wie viele Sekunden nach dem Ende einer Runde vergehen, bis die nächste Vorbereitungsphase beginnt. In dieser Zeit wird die Rundenübersicht angezeigt.
+          en: How many seconds pass after the end of a round before the next preparation phase begins. The round report is shown during this time.
+        type: NUMBER
+        default: '30'
+        validation: { integer: true, min: 0 }
+      - key: ttt_haste
+        name: { de: Haste-Modus, en: Haste mode }
+        description:
+          de: "Ob der Haste-Modus aktiv ist: Die Runde beginnt mit wenig Zeit und jeder Tod verlängert sie. Das setzt die Verräter unter Druck."
+          en: "Whether haste mode is enabled: the round starts with little time and every death extends it. This puts pressure on the traitors."
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_haste_starting_minutes
+        name: { de: Startzeit im Haste-Modus, en: Starting time in haste mode }
+        description:
+          de: Die Rundenzeit in Minuten zu Beginn einer Runde im Haste-Modus.
+          en: The round time in minutes at the start of a round in haste mode.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0 }
+      - key: ttt_haste_minutes_per_death
+        name: { de: Zusatzzeit pro Tod, en: Extra time per death }
+        description:
+          de: Wie viele Minuten im Haste-Modus pro Tod zur Rundenzeit hinzukommen, z. B. 0.5 für 30 Sekunden.
+          en: How many minutes are added to the round time per death in haste mode, e.g. 0.5 for 30 seconds.
+        type: NUMBER
+        default: '0.5'
+        validation: { min: 0 }
+      - key: ttt_roundtime_minutes
+        name: { de: Rundenzeit, en: Round time }
+        description:
+          de: Die Rundenzeit in Minuten, wenn der Haste-Modus aus ist.
+          en: The round time in minutes when haste mode is off.
+        type: NUMBER
+        default: '10'
+        validation: { min: 0 }
+      - key: ttt_round_limit
+        name: { de: Runden pro Karte, en: Rounds per map }
+        description:
+          de: Nach wie vielen Runden die Karte gewechselt wird.
+          en: After how many rounds the map is changed.
+        type: NUMBER
+        default: '6'
+        validation: { integer: true, min: 0 }
+      - key: ttt_time_limit_minutes
+        name: { de: Zeit pro Karte, en: Time per map }
+        description:
+          de: Nach wie vielen Minuten die Karte gewechselt oder eine Abstimmung gestartet wird.
+          en: After how many minutes the map is changed or a vote is started.
+        type: NUMBER
+        default: '75'
+        validation: { integer: true, min: 0 }
+      - key: ttt_minimum_players
+        name: { de: Mindestanzahl Spieler, en: Minimum players }
+        description:
+          de: Wie viele Spieler mindestens auf dem Server sein müssen, damit eine Runde beginnt.
+          en: How many players must be on the server for a round to begin.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: ttt_postround_dm
+        name: { de: Schaden nach der Runde, en: Damage after the round }
+        description:
+          de: Ob Spieler sich nach dem Ende einer Runde Schaden zufügen können. Kills zählen dann nicht für die Wertung.
+          en: Whether players can damage each other after the end of a round. Kills do not count for the score.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_no_nade_throw_during_prep
+        name: { de: Keine Granaten in der Vorbereitung, en: No grenades during preparation }
+        description:
+          de: Ob das Werfen von Granaten in der Vorbereitungsphase verhindert wird.
+          en: Whether throwing grenades during the preparation phase is prevented.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: Verräter und Detektive", en: "TTT: Traitors and detectives" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_traitor_pct
+        name: { de: Anteil Verräter, en: Share of traitors }
+        description:
+          de: Welcher Anteil der Spieler Verräter wird, abgerundet. Es gibt immer mindestens einen Verräter.
+          en: Which share of the players become traitors, rounded down. There is always at least one traitor.
+        type: NUMBER
+        default: '0.25'
+        validation: { min: 0, max: 1 }
+      - key: ttt_traitor_max
+        name: { de: Max. Verräter, en: Max traitors }
+        description:
+          de: Wie viele Verräter es höchstens gibt.
+          en: The maximum number of traitors.
+        type: NUMBER
+        default: '32'
+        validation: { integer: true, min: 0 }
+      - key: ttt_detective_pct
+        name: { de: Anteil Detektive, en: Share of detectives }
+        description:
+          de: Welcher Anteil der Spieler Detektiv wird, abgerundet.
+          en: Which share of the players become detectives, rounded down.
+        type: NUMBER
+        default: '0.13'
+        validation: { min: 0, max: 1 }
+      - key: ttt_detective_max
+        name: { de: Max. Detektive, en: Max detectives }
+        description:
+          de: Wie viele Detektive es höchstens gibt. 0 schaltet Detektive ab.
+          en: The maximum number of detectives. 0 disables detectives.
+        type: NUMBER
+        default: '32'
+        validation: { integer: true, min: 0 }
+      - key: ttt_detective_min_players
+        name: { de: Mindestspieler für Detektive, en: Minimum players for detectives }
+        description:
+          de: Ab wie vielen Spielern es Detektive gibt.
+          en: From how many players there are detectives.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 0 }
+      - key: ttt_detective_karma_min
+        name: { de: Mindestkarma für Detektive, en: Minimum karma for detectives }
+        description:
+          de: Spieler mit weniger Karma werden seltener Detektiv.
+          en: Players with less karma become detectives less often.
+        type: NUMBER
+        default: '600'
+        validation: { integer: true, min: 0 }
+      - key: ttt_detective_hats
+        name: { de: Detektiv-Hüte, en: Detective hats }
+        description:
+          de: Ob Detektive einen besonderen Hut tragen.
+          en: Whether detectives wear a special hat.
+        type: BOOLEAN
+        default: '0'
+  - name: "TTT: Karma"
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_karma
+        name: Karma
+        description:
+          de: "Ob das Karma-System aktiv ist: Wer seinem eigenen Team schadet, verliert Karma und richtet weniger Schaden an."
+          en: "Whether the karma system is enabled: players who damage their own team lose karma and deal less damage."
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_karma_strict
+        name: { de: Strenges Karma, en: Strict karma }
+        description:
+          de: Ob die Schadensstrafe bei sinkendem Karma schneller steigt. Ohne strenges Karma ist die Strafe über 800 Karma sehr gering.
+          en: Whether the damage penalty increases faster when karma goes down. Without strict karma the penalty is very low above 800 karma.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_karma_starting
+        name: { de: Startkarma, en: Starting karma }
+        description:
+          de: Mit wie viel Karma Spieler beginnen.
+          en: How much karma players start with.
+        type: NUMBER
+        default: '1000'
+        validation: { integer: true, min: 0 }
+      - key: ttt_karma_max
+        name: { de: Max. Karma, en: Max karma }
+        description:
+          de: Wie viel Karma ein Spieler höchstens haben kann. Mehr als 1000 gibt keinen Schadensbonus, nur einen Puffer.
+          en: The maximum karma of a player. More than 1000 gives no damage bonus, only a buffer.
+        type: NUMBER
+        default: '1000'
+        validation: { integer: true, min: 0 }
+      - key: ttt_karma_ratio
+        name: { de: Karma-Verhältnis, en: Karma ratio }
+        description:
+          de: Faktor, mit dem der verursachte Schaden in Karmaverlust umgerechnet wird. Nur in kleinen Schritten erhöhen.
+          en: The factor that converts the damage dealt into lost karma. Only increase it in small steps.
+        type: NUMBER
+        default: '0.001'
+        validation: { min: 0 }
+      - key: ttt_karma_kill_penalty
+        name: { de: Strafe für Kills, en: Kill penalty }
+        description:
+          de: Zusätzlicher Karmaverlust für das Töten eines Teammitglieds.
+          en: Additional karma loss for killing a team member.
+        type: NUMBER
+        default: '15'
+        validation: { min: 0 }
+      - key: ttt_karma_round_increment
+        name: { de: Karma pro Runde, en: Karma per round }
+        description:
+          de: Wie viel Karma jeder Spieler am Ende einer Runde zurückerhält.
+          en: How much karma every player regains at the end of a round.
+        type: NUMBER
+        default: '5'
+        validation: { min: 0 }
+      - key: ttt_karma_clean_bonus
+        name: { de: Bonus für saubere Runden, en: Clean round bonus }
+        description:
+          de: Zusätzliches Karma am Rundenende für Spieler, die keinem Teammitglied geschadet haben.
+          en: Additional karma at the end of a round for players who did not damage a team member.
+        type: NUMBER
+        default: '30'
+        validation: { min: 0 }
+      - key: ttt_karma_clean_half
+        name: { de: Halbierung über dem Startkarma, en: Reduction above starting karma }
+        description:
+          de: Wie stark Karmagewinne über dem Startkarma verringert werden.
+          en: How much karma gains above the starting karma are reduced.
+        type: NUMBER
+        default: '0.25'
+        validation: { min: 0, max: 1 }
+      - key: ttt_karma_traitordmg_ratio
+        name: { de: Karma für Schaden an Verrätern, en: Karma for damage to traitors }
+        description:
+          de: Faktor, mit dem Schaden an Verrätern in gewonnenes Karma umgerechnet wird.
+          en: The factor that converts damage to traitors into gained karma.
+        type: NUMBER
+        default: '0.0003'
+        validation: { min: 0 }
+      - key: ttt_karma_traitorkill_bonus
+        name: { de: Bonus für getötete Verräter, en: Traitor kill bonus }
+        description:
+          de: Zusätzliches Karma für das Töten eines Verräters.
+          en: Additional karma for killing a traitor.
+        type: NUMBER
+        default: '40'
+        validation: { min: 0 }
+      - key: ttt_karma_low_autokick
+        name: { de: Bei wenig Karma kicken, en: Kick on low karma }
+        description:
+          de: Ob Spieler mit zu wenig Karma am Rundenende gekickt werden.
+          en: Whether players with too little karma are kicked at the end of a round.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_karma_low_amount
+        name: { de: Karma-Grenze zum Kicken, en: Karma limit for kicks }
+        description:
+          de: Unter welchem Karma Spieler gekickt werden.
+          en: Below which karma players are kicked.
+        type: NUMBER
+        default: '450'
+        validation: { integer: true, min: 0 }
+      - key: ttt_karma_low_ban
+        name: { de: Bei wenig Karma bannen, en: Ban on low karma }
+        description:
+          de: Ob Spieler mit zu wenig Karma zusätzlich gebannt werden. Wirkt nur, wenn das Kicken aktiv ist.
+          en: Whether players with too little karma are banned as well. Only applies when kicking is enabled.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_karma_low_ban_minutes
+        name: { de: Bann-Dauer bei wenig Karma, en: Ban duration on low karma }
+        description:
+          de: Wie viele Minuten Spieler mit zu wenig Karma gebannt werden. 0 bannt dauerhaft.
+          en: How many minutes players with too little karma are banned. 0 bans permanently.
+        type: NUMBER
+        default: '60'
+        validation: { integer: true, min: 0 }
+      - key: ttt_karma_persist
+        name: { de: Karma speichern, en: Persist karma }
+        description:
+          de: Ob das Karma eines Spielers gespeichert wird und nach einem erneuten Beitritt erhalten bleibt.
+          en: Whether the karma of a player is stored and kept after rejoining.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_karma_debugspam
+        name: { de: Karma-Debugausgabe, en: Karma debug output }
+        description:
+          de: Ob Änderungen am Karma in der Konsole ausgegeben werden.
+          en: Whether karma changes are printed to the console.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: Ausrüstung", en: "TTT: Equipment" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_credits_starting
+        name: { de: Startcredits der Verräter, en: Starting credits of traitors }
+        description:
+          de: Mit wie vielen Credits Verräter für Ausrüstung beginnen.
+          en: How many credits traitors start with for equipment.
+        type: NUMBER
+        default: '2'
+        validation: { integer: true, min: 0 }
+      - key: ttt_credits_award_pct
+        name: { de: Credits ab Anteil getöteter Unschuldiger, en: Credits from share of dead innocents }
+        description:
+          de: Ab welchem Anteil getöteter Unschuldiger Verräter weitere Credits erhalten.
+          en: From which share of dead innocents traitors receive more credits.
+        type: NUMBER
+        default: '0.35'
+        validation: { min: 0, max: 1 }
+      - key: ttt_credits_award_size
+        name: { de: Zusätzliche Credits, en: Awarded credits }
+        description:
+          de: Wie viele Credits Verräter dann erhalten.
+          en: How many credits traitors receive then.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0 }
+      - key: ttt_credits_award_repeat
+        name: { de: Credits wiederholt vergeben, en: Repeat credit award }
+        description:
+          de: Ob die Credits bei jedem weiteren Erreichen des Anteils erneut vergeben werden.
+          en: Whether the credits are awarded again every time the share is reached again.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_credits_detectivekill
+        name: { de: Credits für getötete Detektive, en: Credits for killed detectives }
+        description:
+          de: Wie viele Credits ein Verräter für das Töten eines Detektivs erhält.
+          en: How many credits a traitor receives for killing a detective.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0 }
+      - key: ttt_det_credits_starting
+        name: { de: Startcredits der Detektive, en: Starting credits of detectives }
+        description:
+          de: Mit wie vielen Credits Detektive beginnen.
+          en: How many credits detectives start with.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0 }
+      - key: ttt_det_credits_traitorkill
+        name: { de: Credits für getötete Verräter, en: Credits for killed traitors }
+        description:
+          de: Wie viele Credits ein Detektiv für das Töten eines Verräters erhält.
+          en: How many credits a detective receives for killing a traitor.
+        type: NUMBER
+        default: '0'
+        validation: { integer: true, min: 0 }
+      - key: ttt_det_credits_traitordead
+        name: { de: Credits bei totem Verräter, en: Credits for dead traitors }
+        description:
+          de: Wie viele Credits Detektive erhalten, wenn ein Verräter stirbt, egal wodurch.
+          en: How many credits detectives receive when a traitor dies, no matter how.
+        type: NUMBER
+        default: '1'
+        validation: { integer: true, min: 0 }
+      - key: ttt_weapon_carrying
+        name: { de: Waffen tragen, en: Carry weapons }
+        description:
+          de: Ob Waffen mit dem Magneto-Stick getragen werden können. Bei Abstürzen deaktivieren.
+          en: Whether weapons can be carried with the magneto stick. Disable it if the server crashes.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_weapon_carrying_range
+        name: { de: Reichweite zum Tragen, en: Carrying range }
+        description:
+          de: Aus welcher Entfernung Waffen mit dem Magneto-Stick aufgehoben werden können.
+          en: From which distance weapons can be picked up with the magneto stick.
+        type: NUMBER
+        default: '50'
+        validation: { min: 0 }
+      - key: ttt_teleport_telefrags
+        name: Telefrags
+        description:
+          de: Ob der Teleporter Spieler am Zielort tötet. Sonst kann nicht teleportiert werden, solange jemand im Weg steht.
+          en: Whether the teleporter kills players at the destination. Otherwise teleporting is not possible while someone is in the way.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_ragdoll_pinning
+        name: { de: Leichen anheften, en: Pin ragdolls }
+        description:
+          de: Ob Verräter Leichen mit dem Magneto-Stick an Wände heften können.
+          en: Whether traitors can pin corpses to walls with the magneto stick.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_ragdoll_pinning_innocents
+        name: { de: Leichen anheften für Unschuldige, en: Pin ragdolls for innocents }
+        description:
+          de: Ob auch Unschuldige Leichen anheften können. Nicht empfohlen.
+          en: Whether innocents can pin corpses as well. Not recommended.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_allow_discomb_jump
+        name: { de: Discombobulator-Sprünge, en: Discombobulator jumps }
+        description:
+          de: Ob der Discombobulator den Werfer zuverlässig wegstößt. Ermöglicht Sprünge, die auf manchen Karten ausgenutzt werden können.
+          en: Whether the discombobulator reliably pushes the thrower. Allows jumps that can be exploited on some maps.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_dyingshot
+        name: { de: Schuss beim Sterben, en: Dying shot }
+        description:
+          de: "Experimentell: Ob ein Spieler, der beim Zielen getötet wird, einen ungenauen letzten Schuss abgibt."
+          en: "Experimental: whether a player who is killed while aiming fires an inaccurate last shot."
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: DNA und Voice-Chat", en: "TTT: DNA and voice chat" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_killer_dna_range
+        name: { de: DNA-Reichweite, en: DNA range }
+        description:
+          de: Bis zu welcher Entfernung eine DNA-Spur des Mörders an der Leiche hinterlassen wird.
+          en: Up to which distance a DNA sample of the killer is left on the corpse.
+        type: NUMBER
+        default: '550'
+        validation: { min: 0 }
+      - key: ttt_killer_dna_basetime
+        name: { de: DNA-Haltbarkeit, en: DNA lifetime }
+        description:
+          de: Wie viele Sekunden eine DNA-Spur höchstens gesammelt werden kann. Je weiter der Mörder entfernt war, desto kürzer.
+          en: For how many seconds a DNA sample can be collected at most. The farther away the killer was, the shorter.
+        type: NUMBER
+        default: '100'
+        validation: { min: 0 }
+      - key: ttt_voice_drain
+        name: { de: Voice-Chat-Batterie, en: Voice chat battery }
+        description:
+          de: Ob der Voice-Chat eine Batterie verbraucht. Ist sie leer, müssen Spieler warten, bis sie sich auflädt.
+          en: Whether voice chat drains a battery. When it is empty, players have to wait for it to recharge.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_voice_drain_normal
+        name: { de: Verbrauch normaler Spieler, en: Drain of normal players }
+        description:
+          de: Wie viel Batterie normale Spieler pro Tick Voice-Chat verbrauchen (voll sind 100).
+          en: How much battery normal players use per tick of voice chat (full is 100).
+        type: NUMBER
+        default: '0.2'
+        validation: { min: 0 }
+      - key: ttt_voice_drain_admin
+        name: { de: Verbrauch von Admins und Detektiven, en: Drain of admins and detectives }
+        description:
+          de: Wie viel Batterie Admins und Detektive pro Tick verbrauchen. 0 erlaubt unbegrenzten Voice-Chat.
+          en: How much battery admins and detectives use per tick. 0 allows unlimited voice chat.
+        type: NUMBER
+        default: '0.05'
+        validation: { min: 0 }
+      - key: ttt_voice_drain_recharge
+        name: { de: Aufladung, en: Recharge }
+        description:
+          de: Wie viel Batterie sich pro Tick ohne Voice-Chat auflädt.
+          en: How much battery recharges per tick without voice chat.
+        type: NUMBER
+        default: '0.05'
+        validation: { min: 0 }
+      - key: ttt_locational_voice
+        name: { de: 3D-Voice-Chat, en: 3D voice chat }
+        description:
+          de: Ob lebende Spieler sich positionsabhängig in 3D hören.
+          en: Whether living players hear each other positionally in 3D.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: Zuschauer und Verwaltung", en: "TTT: Spectators and administration" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_spec_prop_control
+        name: { de: Props übernehmen, en: Possess props }
+        description:
+          de: Ob Zuschauer Props übernehmen und bewegen können.
+          en: Whether spectators can possess and move props.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_spec_prop_base
+        name: { de: Stöße pro Ladung, en: Punches per charge }
+        description:
+          de: Wie viele Stöße ein voller Punch-o-Meter ohne Punktebonus erlaubt.
+          en: How many punches a full punch-o-meter allows without a score bonus.
+        type: NUMBER
+        default: '8'
+        validation: { integer: true, min: 0 }
+      - key: ttt_spec_prop_maxpenalty
+        name: { de: Max. Abzug, en: Max penalty }
+        description:
+          de: Um wie viele Stöße der Punch-o-Meter bei negativer Punktzahl höchstens sinkt.
+          en: By how many punches the punch-o-meter decreases at most for a negative score.
+        type: NUMBER
+        default: '-6'
+        validation: { integer: true }
+      - key: ttt_spec_prop_maxbonus
+        name: { de: Max. Bonus, en: Max bonus }
+        description:
+          de: Um wie viele Stöße der Punch-o-Meter bei positiver Punktzahl höchstens steigt.
+          en: By how many punches the punch-o-meter increases at most for a positive score.
+        type: NUMBER
+        default: '16'
+        validation: { integer: true, min: 0 }
+      - key: ttt_spec_prop_force
+        name: { de: Stoßkraft, en: Punch force }
+        description:
+          de: Wie stark ein Stoß einen Prop bewegt.
+          en: How strongly a punch moves a prop.
+        type: NUMBER
+        default: '110'
+        validation: { min: 0 }
+      - key: ttt_spec_prop_rechargetime
+        name: { de: Aufladezeit, en: Recharge time }
+        description:
+          de: Nach wie vielen Sekunden sich ein Punkt des Punch-o-Meters auflädt.
+          en: After how many seconds one point of the punch-o-meter recharges.
+        type: NUMBER
+        default: '1'
+        validation: { min: 0 }
+      - key: ttt_idle_limit
+        name: { de: Max. Inaktivität, en: Idle limit }
+        description:
+          de: Nach wie vielen Sekunden Inaktivität in einer Runde ein Spieler zum Zuschauer wird.
+          en: After how many seconds of inactivity in a round a player becomes a spectator.
+        type: NUMBER
+        default: '180'
+        validation: { integer: true, min: 0 }
+      - key: ttt_namechange_kick
+        name: { de: Bei Namenswechsel kicken, en: Kick on name change }
+        description:
+          de: Ob Spieler gekickt werden, die ihren Namen während einer Runde ändern.
+          en: Whether players who change their name during a round are kicked.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_namechange_bantime
+        name: { de: Bann-Dauer bei Namenswechsel, en: Ban duration on name change }
+        description:
+          de: Wie viele Minuten Spieler nach einem Namenswechsel gebannt werden. 0 bannt nicht.
+          en: How many minutes players are banned after a name change. 0 does not ban.
+        type: NUMBER
+        default: '10'
+        validation: { integer: true, min: 0 }
+      - key: ttt_ban_type
+        name: { de: Bann-System, en: Ban system }
+        description:
+          de: Womit TTT automatische Banns (wenig Karma, Namenswechsel) ausführt.
+          en: What TTT uses for automatic bans (low karma, name change).
+        type: STRINGENUM
+        default: 'autodetect'
+        values:
+          - value: 'autodetect'
+            label: { de: Automatisch erkennen, en: Detect automatically }
+          - value: 'ulx'
+            label: ULX
+          - value: 'evolve'
+            label: Evolve
+          - value: 'gmod'
+            label: Garry's Mod
+      - key: ttt_bots_are_spectators
+        name: { de: Bots als Zuschauer, en: Bots as spectators }
+        description:
+          de: Ob Bots als Zuschauer spawnen und nie Verräter werden, z. B. für SourceTV.
+          en: Whether bots spawn as spectators and never become traitors, e.g. for SourceTV.
+        type: BOOLEAN
+        default: '0'
+      - key: ttt_debug_preventwin
+        name: { de: Rundenende verhindern, en: Prevent round end }
+        description:
+          de: Ob Runden nie enden. Nur zum Testen.
+          en: Whether rounds never end. Only for testing.
+        type: BOOLEAN
+        default: '0'
+  - name: { de: "TTT: Karten und Darstellung", en: "TTT: Maps and display" }
+    description:
+      de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
+      en: These settings only apply to the Trouble in Terrorist Town (TTT) gamemode.
+    fields:
+      - key: ttt_use_weapon_spawn_scripts
+        name: { de: Spawn-Skripte für Waffen, en: Weapon spawn scripts }
+        description:
+          de: Ob die Skripte im Ordner maps die Spawnpunkte von Waffen, Munition und Spielern einer Karte ändern dürfen.
+          en: Whether the scripts in the maps folder may change the spawn points of weapons, ammo and players of a map.
+        type: BOOLEAN
+        default: '1'
+      - key: ttt_spawn_wave_interval
+        name: { de: Abstand der Spawn-Wellen, en: Spawn wave interval }
+        description:
+          de: Bei 0 spawnen alle Spieler gleichzeitig. Bei mehr als 0 spawnen sie in Wellen im Abstand dieser Sekunden.
+          en: At 0 all players spawn at once. Above 0 they spawn in waves at this interval in seconds.
+        type: NUMBER
+        default: '0'
+        validation: { min: 0 }
+      - key: ttt_playercolor_mode
+        name: { de: Spielerfarben, en: Player colors }
+        description:
+          de: Wie die Spielermodelle eingefärbt werden.
+          en: How the player models are colored.
+        type: STRINGENUM
+        default: '1'
+        values:
+          - value: '0'
+            label: { de: Aus, en: "Off" }
+          - value: '1'
+            label: { de: Gedeckte Farben, en: Muted colors }
+          - value: '2'
+            label: { de: Größere Auswahl, en: Larger selection }
+          - value: '3'
+            label: { de: Zufällige Farben, en: Random colors }
+      - key: ttt_ragdoll_collide
+        name: { de: Leichen kollidieren, en: Ragdolls collide }
+        description:
+          de: Ob Leichen miteinander und mit kleinen Objekten kollidieren. Kann bei vielen Leichen Lag verursachen.
+          en: Whether corpses collide with each other and small objects. Can cause lag with many corpses.
+        type: BOOLEAN
+        default: '0'
