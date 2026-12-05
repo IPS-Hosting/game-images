@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,6 +66,11 @@ type Options struct {
 	QueryTimeout time.Duration
 	// Keep keeps the container and the data volume (for debugging).
 	Keep bool
+	// MemoryMB is the hard memory limit of the container in MiB (--memory, swap included). Required: without a
+	// limit the runner reads the RAM of the whole host from the cgroup, and the definition sizes the server by it.
+	MemoryMB int
+	// CPUs is the CPU limit of the container (--cpus). Required.
+	CPUs float64
 	// Log receives progress and the console of the server.
 	Log io.Writer
 }
@@ -99,6 +105,8 @@ type test struct {
 	volume    string
 	report    Report
 	console   *console
+	// started is set once the game container was created; before that there is nothing to keep or remove.
+	started bool
 }
 
 // Run boot-tests the image of d. It returns the report; an error only for problems before the first phase (settings
@@ -112,6 +120,9 @@ func Run(ctx context.Context, d *cartridge.Definition, opts Options) (*Report, e
 	}
 	if opts.QueryTimeout <= 0 {
 		opts.QueryTimeout = 3 * time.Minute
+	}
+	if err := CheckLimits(d, opts.MemoryMB, opts.CPUs); err != nil {
+		return nil, err
 	}
 	t := &test{d: d, opts: opts, report: Report{Short: d.Short, Image: opts.Image}}
 	settings, err := testSettings(d, opts)
@@ -146,12 +157,11 @@ func Run(ctx context.Context, d *cartridge.Definition, opts Options) (*Report, e
 	suffix := randomString(6)
 	t.container = "cartridge-test-" + d.Short + "-" + suffix
 	t.volume = t.container + "-data"
-	if opts.Keep {
-		t.report.Container, t.report.Volume = t.container, t.volume
-	}
-
 	defer t.cleanup()
 	t.run(ctx)
+	if opts.Keep && t.started {
+		t.report.Container, t.report.Volume = t.container, t.volume
+	}
 	t.report.OK = true
 	for _, phase := range t.report.Phases {
 		if phase.Status == StatusFail {
@@ -223,9 +233,17 @@ func errSuffix(message string) string {
 
 // start creates the data volume and runs the container like the quick start of the README.
 func (t *test) start(ctx context.Context, p *Phase) error {
-	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--name", t.container,
+	if err := t.verifyLimits(ctx); err != nil {
+		return err
+	}
+	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
+	// A private cgroup namespace, so that the runner reads the limits of the container at /sys/fs/cgroup.
+	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--cgroupns", "private", "--name", t.container,
 		"-v", t.volume + ":" + t.d.Run.DataPath,
-		"--stop-timeout", strconv.Itoa(t.stopTimeout())}
+		"--stop-timeout", strconv.Itoa(t.stopTimeout()),
+		// Hard limits: the memory includes swap, so the container cannot push the host into swapping.
+		"--memory", memory, "--memory-swap", memory,
+		"--cpus", strconv.FormatFloat(t.opts.CPUs, 'f', -1, 64)}
 	if filepath.Base(t.opts.Engine) == "podman" {
 		// Rootless podman logs to journald by default, which podman logs cannot read back on many hosts.
 		args = append(args, "--log-driver", "k8s-file")
@@ -243,6 +261,8 @@ func (t *test) start(ctx context.Context, p *Phase) error {
 		}
 	}
 	args = append(args, t.opts.Image)
+	// Also a failed run can leave a created container behind, which the cleanup removes.
+	t.started = true
 	if _, err := t.engine(ctx, args...); err != nil {
 		return err
 	}
@@ -364,6 +384,9 @@ func (t *test) cleanup() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
+	if !t.started {
+		return
+	}
 	if t.opts.Keep {
 		fmt.Fprintf(t.opts.Log, "kept container %s and volume %s\n", t.container, t.volume)
 		return
@@ -538,4 +561,62 @@ func randomString(n int) string {
 	b := make([]byte, (n+1)/2)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)[:n]
+}
+
+// CheckLimits requires the memory and CPU limits of the container and refuses limits below the requirements of the
+// definition: the test then does not fit the budget of the host and must be skipped. The CLI calls it before it builds
+// the image, Run again for direct callers.
+func CheckLimits(d *cartridge.Definition, memoryMB int, cpus float64) error {
+	if memoryMB <= 0 || cpus <= 0 || math.IsNaN(cpus) || math.IsInf(cpus, 0) {
+		return errors.New("a boot test needs a positive memory limit (MiB) and a finite, positive CPU limit: without them the server sizes itself by the whole host")
+	}
+	if min := d.Requirements.MinRAM; min > 0 && memoryMB < min {
+		return fmt.Errorf("memory limit %d MiB is below the minimum RAM of %s (%d MiB)", memoryMB, d.Short, min)
+	}
+	if min := d.Requirements.MinCPUThreads; min > 0 && cpus < min {
+		return fmt.Errorf("CPU limit %g is below the minimum CPU threads of %s (%g)", cpus, d.Short, min)
+	}
+	return nil
+}
+
+// verifyLimits starts a short container of the image with the limits of the test and reads the cgroup v2 files that
+// the runner sizes the server by (memory.max, cpu.max). It fails when the engine does not enforce the limits (e.g.
+// rootless without a cgroup driver) or the host has cgroup v1, where the runner would read the RAM of the host: the
+// game is never started without a working limit.
+func (t *test) verifyLimits(ctx context.Context) error {
+	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
+	out, err := t.engine(ctx, "run", "--rm", "--platform", "linux/amd64", "--cgroupns", "private",
+		"--memory", memory, "--memory-swap", memory, "--cpus", strconv.FormatFloat(t.opts.CPUs, 'f', -1, 64),
+		"--entrypoint", "cat", t.opts.Image,
+		"/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.swap.max", "/sys/fs/cgroup/cpu.max")
+	if err != nil {
+		return fmt.Errorf("cannot verify the container limits (cgroup v2 is required): %w", err)
+	}
+	return checkCgroupLimits(out, t.opts.MemoryMB, t.opts.CPUs)
+}
+
+// checkCgroupLimits compares the content of memory.max, memory.swap.max and cpu.max with the requested limits: the
+// memory exactly, no swap at all, and the CPU quota up to the rounding to whole microseconds.
+func checkCgroupLimits(out string, memoryMB int, cpus float64) error {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) < 3 {
+		return fmt.Errorf("unexpected cgroup limits %q (cgroup v2 with swap accounting is required)", out)
+	}
+	limit, err := strconv.ParseInt(strings.TrimSpace(lines[0]), 10, 64)
+	if err != nil || limit != int64(memoryMB)<<20 {
+		return fmt.Errorf("the engine does not enforce the memory limit: memory.max is %q, want %d", strings.TrimSpace(lines[0]), int64(memoryMB)<<20)
+	}
+	if swap := strings.TrimSpace(lines[1]); swap != "0" {
+		return fmt.Errorf("the engine does not disable swap: memory.swap.max is %q, want 0", swap)
+	}
+	fields := strings.Fields(lines[2])
+	if len(fields) != 2 || fields[0] == "max" {
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q", strings.TrimSpace(lines[2]))
+	}
+	quota, err1 := strconv.ParseFloat(fields[0], 64)
+	period, err2 := strconv.ParseFloat(fields[1], 64)
+	if err1 != nil || err2 != nil || period <= 0 || math.Abs(quota-cpus*period) > 1 {
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q, want %g CPUs", strings.TrimSpace(lines[2]), cpus)
+	}
+	return nil
 }

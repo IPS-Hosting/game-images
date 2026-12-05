@@ -31,11 +31,30 @@ func runTest(args []string) error {
 	queryTimeout := flags.Duration("query-timeout", 3*time.Minute, "time for the query after the server is ready")
 	keep := flags.Bool("keep", false, "keep the container and the data volume")
 	jsonReport := flags.Bool("json", false, "print the report as JSON on stdout")
+	memory := flags.Int("memory", 0, "hard memory limit of the container in MiB, swap included (default: requirements.minRam)")
+	cpus := flags.Float64("cpus", 0, "CPU limit of the container (default: requirements.minCpuThreads)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	d, file, err := singleDefinition(flags.Args())
 	if err != nil {
+		return err
+	}
+	// The container always runs with limits: without them the server would size itself by the whole host. Omitted
+	// flags default to the requirements of the definition; explicit values are taken as they are and checked.
+	set := map[string]bool{}
+	flags.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	if !set["memory"] {
+		*memory = d.Requirements.MinRAM
+	}
+	if !set["cpus"] {
+		*cpus = d.Requirements.MinCPUThreads
+	}
+	if (!set["memory"] && *memory <= 0) || (!set["cpus"] && *cpus <= 0) {
+		return fmt.Errorf("%s has no minRam/minCpuThreads in requirements: pass -memory (MiB) and -cpus", d.Short)
+	}
+	// Before the engine and the build: a test that does not fit the budget does no work.
+	if err := boottest.CheckLimits(d, *memory, *cpus); err != nil {
 		return err
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -57,6 +76,7 @@ func runTest(args []string) error {
 	report, err := boottest.Run(ctx, d, boottest.Options{
 		Engine: engine.Command, Image: *image, Variant: variantValue, Settings: settings,
 		ReadyTimeout: *timeout, QueryTimeout: *queryTimeout, Keep: *keep, Log: os.Stderr,
+		MemoryMB: *memory, CPUs: *cpus,
 	})
 	if err != nil {
 		return err
