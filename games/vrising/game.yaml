@@ -58,6 +58,24 @@ install:
     platform: windows
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
 
+# The server answers the A2S query only while it is listed on Steam (ListOnSteam). New servers therefore start with
+# their own ServerHostSettings.json, a copy of the defaults of the game with ListOnSteam true. It is created only when
+# the file is missing, so a value that the customer sets later stays. The copy with the changed default lives next to
+# it and is only read while ServerHostSettings.json is missing.
+hooks:
+  preStart:
+    - ensureDir: { path: data/Settings }
+    - copyIfMissing:
+        from: VRisingServer_Data/StreamingAssets/Settings/ServerHostSettings.json
+        to: data/Settings/.ServerHostSettings.default.json
+    - replace:
+        path: data/Settings/.ServerHostSettings.default.json
+        pattern: '"ListOnSteam":\s*false'
+        replacement: '"ListOnSteam": true'
+    - copyIfMissing:
+        from: data/Settings/.ServerHostSettings.default.json
+        to: data/Settings/ServerHostSettings.json
+
 query:
   protocol: a2s
   port: query
