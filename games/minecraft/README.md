@@ -66,7 +66,7 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 
 | Variable | Default | Setting |
 |---|---|---|
-| `TYPE` | `Vanilla` | Type |
+| `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Purpur`, `Leaf`, `Folia`, `Fabric`, `Forge`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
 | `MINECRAFT_VERSION` | `LATEST` | Minecraft version |
 | `CUSTOM_SERVER` |  | Custom server |
 | `FABRIC_LAUNCHER_VERSION` |  | Fabric launcher version |
