@@ -36,18 +36,20 @@ run:
     xvfb-run -a wine VRisingServer.exe "$@" &
     server=$!
     stop=0
-    sent=0
-    trap 'stop=1' INT TERM
+    # The first stop starts a forwarder in the background: it sends SIGINT to the server process as soon as it exists
+    # (Wine may still be starting it) and gives up when the launcher has exited. So no stop is lost between checks.
+    forward() {
+      [ "$stop" = 1 ] && return
+      stop=1
+      (
+        until pkill -INT -f '^Z:.*VRisingServer\.exe'; do
+          kill -0 "$server" 2>/dev/null || exit 0
+          sleep 1
+        done
+      ) &
+    }
+    trap forward INT TERM
     while :; do
-      # A stop is kept until the server process exists: before that, Wine is still starting it.
-      if [ "$stop" = 1 ] && [ "$sent" = 0 ] && pkill -INT -f '^Z:.*VRisingServer\.exe'; then
-        sent=1
-      fi
-      if [ "$stop" = 1 ] && [ "$sent" = 0 ]; then
-        kill -0 "$server" 2>/dev/null || { wait "$server"; exit $?; }
-        sleep 1
-        continue
-      fi
       wait "$server"
       status=$?
       if ! kill -0 "$server" 2>/dev/null; then

@@ -67,10 +67,12 @@ categories:
       - key: ListOnSteam
         name: { de: In Steam-Serverliste anzeigen, en: List on Steam }
         description:
-          de: Ob der Server in der Steam Serverliste eingetragen wird. Ohne Eintrag kann das Webinterface Status und Spieler nicht abfragen.
-          en: Whether the server is registered in the Steam server list. Without it, the web interface cannot query the status and the players.
+          de: >-
+            Ob der Server in der Steam Serverliste eingetragen wird. Ohne Eintrag kann das Webinterface Status und
+            Spieler nicht abfragen. Neue Server legen diese Datei mit eingeschaltetem Eintrag an.
+          en: Whether the server is registered in the Steam server list. Without it, the web interface cannot query the status and the players. New servers create this file with the listing turned on.
         type: BOOLEAN
-        default: 'true'
+        default: 'false'
       - key: ListOnEOS
         name: { de: In EOS-Serverliste anzeigen, en: List on EOS }
         description:
