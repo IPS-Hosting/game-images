@@ -12,7 +12,8 @@ The image contains:
 - steamcmd, bootstrapped at build time, in `$STEAMCMD_DIR` (`/opt/steamcmd`), including
   `linux32/steamclient.so` and `linux64/steamclient.so`
 - `steamcmd` on the `PATH`: a wrapper that runs a writable copy of `$STEAMCMD_DIR` (the root
-  filesystem is read-only), retries steamcmd's random exit code 8 ("Missing configuration") and, when
+  filesystem is read-only), warms a fresh copy up with one anonymous login, retries steamcmd's random
+  exit code 8 ("Missing configuration", state 0x202) up to four times with a growing pause and, when
   Steam no longer serves the depot manifest of the installed build (state 0x6, "Access Denied" in the
   content log, read from `$HOME/Steam/logs` and `logs/` of steamcmd), runs once more without the app
   manifest; steamcmd then installs the current build again (Palworld: the full 4.9 GB)

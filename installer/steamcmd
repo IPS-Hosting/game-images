@@ -18,8 +18,12 @@ if [ ! -x "$rt/steamcmd.sh" ]; then
 	cp -R --preserve=mode,timestamps "$STEAMCMD_DIR/." "$rt/"
 fi
 # Fresh-HOME steamcmd runs fail at random with "ERROR! Failed to install app 'N' (Missing
-# configuration)" (exit code 8; seen for most anonymous apps, about every second run).
-# A second run in the same HOME succeeds, so the wrapper retries exit code 8 up to two times.
+# configuration)" or "state is 0x202 after update job" (exit code 8; seen for most anonymous apps,
+# about every second run; nanos world needed all three attempts in the boot test of 2026-12-05).
+# Steam has not sent the app configuration to a client that just logged in for the first time. So
+# before the first run of a fresh runtime copy, the wrapper logs in anonymously once and quits (the
+# warm-up; its result does not count), and it retries exit code 8 up to four times, waiting
+# $IPS_STEAMCMD_RETRY_DELAY seconds (default 5) times the attempt in between.
 #
 # An update of old server files can fail for good with "state is 0x6 after update job": the
 # delta update needs the depot manifest of the installed build, and Steam no longer serves old
@@ -28,7 +32,13 @@ fi
 # build again (Palworld: the full 4.9 GB), so the wrapper then moves it aside and runs once more.
 # The app manifest is put back when that run fails too.
 #
-# IPS_STEAMCMD_NO_RETRY=1 disables both.
+# IPS_STEAMCMD_NO_RETRY=1 disables the retries and the warm-up.
+attempts=5
+delay=${IPS_STEAMCMD_RETRY_DELAY:-5}
+case $delay in '' | *[!0-9]*) delay=5 ;; esac
+# Leading zeros would make shell arithmetic read the value as octal (08 fails, 010 is 8).
+delay=${delay#"${delay%%[!0]*}"}
+delay=${delay:-0}
 runscript=""
 previous=""
 for arg in "$@"; do
@@ -57,6 +67,18 @@ stale_manifest() {
 	printf '%s' "$dir/steamapps/appmanifest_$app.acf"
 }
 
+# The warm-up runs until it succeeds once per runtime copy: the marker stays in it (kept in the data
+# directory by the cartridge runner, deleted with the stage HOME by ipsd). It may take 2 minutes; a
+# failed or hanging warm-up only costs that time, the real run follows anyway.
+if [ -z "${IPS_STEAMCMD_NO_RETRY:-}" ] && [ ! -f "$rt/.ips-warm" ]; then
+	echo "ips-installer: warming up steamcmd (anonymous login)" >&2
+	if timeout -k 10 120 "$rt/steamcmd.sh" +login anonymous +quit >/dev/null 2>&1; then
+		: >"$rt/.ips-warm"
+	else
+		echo "ips-installer: warm-up failed, continuing" >&2
+	fi
+fi
+
 attempt=1
 moved=""
 while :; do
@@ -82,9 +104,10 @@ while :; do
 		moved=$manifest
 		continue
 	fi
-	if [ "$code" -ne 8 ] || [ "$attempt" -ge 3 ]; then
+	if [ "$code" -ne 8 ] || [ "$attempt" -ge "$attempts" ]; then
 		exit "$code"
 	fi
+	sleep $((delay * attempt))
 	attempt=$((attempt + 1))
-	echo "ips-installer: steamcmd exited with code 8, retry $attempt/3" >&2
+	echo "ips-installer: steamcmd exited with code 8, retry $attempt/$attempts" >&2
 done
