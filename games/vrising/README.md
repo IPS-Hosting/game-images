@@ -11,7 +11,7 @@ docker run -d -it --name vrising \
   -p 27016:27016/udp \
   -v vrising-data:/home/ips-hosting \
   -e SERVER_NAME="..." \
-  --stop-timeout 35 \
+  --stop-timeout 65 \
   ipshosting/vrising
 ```
 
@@ -24,7 +24,7 @@ services:
   vrising:
     image: ipshosting/vrising
     restart: unless-stopped
-    stop_grace_period: 35s
+    stop_grace_period: 65s
     stdin_open: true
     tty: true
     ports:
