@@ -236,7 +236,8 @@ func (t *test) start(ctx context.Context, p *Phase) error {
 		return err
 	}
 	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
-	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--name", t.container,
+	// A private cgroup namespace, so that the runner reads the limits of the container at /sys/fs/cgroup.
+	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--cgroupns", "private", "--name", t.container,
 		"-v", t.volume + ":" + t.d.Run.DataPath,
 		"--stop-timeout", strconv.Itoa(t.stopTimeout()),
 		// Hard limits: the memory includes swap, so the container cannot push the host into swapping.
@@ -578,33 +579,38 @@ func CheckLimits(d *cartridge.Definition, memoryMB int, cpus float64) error {
 // game is never started without a working limit.
 func (t *test) verifyLimits(ctx context.Context) error {
 	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
-	out, err := t.engine(ctx, "run", "--rm", "--platform", "linux/amd64",
+	out, err := t.engine(ctx, "run", "--rm", "--platform", "linux/amd64", "--cgroupns", "private",
 		"--memory", memory, "--memory-swap", memory, "--cpus", strconv.FormatFloat(t.opts.CPUs, 'f', -1, 64),
-		"--entrypoint", "cat", t.opts.Image, "/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/cpu.max")
+		"--entrypoint", "cat", t.opts.Image,
+		"/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.swap.max", "/sys/fs/cgroup/cpu.max")
 	if err != nil {
 		return fmt.Errorf("cannot verify the container limits (cgroup v2 is required): %w", err)
 	}
 	return checkCgroupLimits(out, t.opts.MemoryMB, t.opts.CPUs)
 }
 
-// checkCgroupLimits compares the content of memory.max and cpu.max with the requested limits.
+// checkCgroupLimits compares the content of memory.max, memory.swap.max and cpu.max with the requested limits: the
+// memory exactly, no swap at all, and the CPU quota up to the rounding to whole microseconds.
 func checkCgroupLimits(out string, memoryMB int, cpus float64) error {
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if len(lines) < 2 {
-		return fmt.Errorf("unexpected cgroup limits %q (cgroup v2 is required)", out)
+	if len(lines) < 3 {
+		return fmt.Errorf("unexpected cgroup limits %q (cgroup v2 with swap accounting is required)", out)
 	}
 	limit, err := strconv.ParseInt(strings.TrimSpace(lines[0]), 10, 64)
 	if err != nil || limit != int64(memoryMB)<<20 {
 		return fmt.Errorf("the engine does not enforce the memory limit: memory.max is %q, want %d", strings.TrimSpace(lines[0]), int64(memoryMB)<<20)
 	}
-	fields := strings.Fields(lines[1])
+	if swap := strings.TrimSpace(lines[1]); swap != "0" {
+		return fmt.Errorf("the engine does not disable swap: memory.swap.max is %q, want 0", swap)
+	}
+	fields := strings.Fields(lines[2])
 	if len(fields) != 2 || fields[0] == "max" {
-		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q", strings.TrimSpace(lines[1]))
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q", strings.TrimSpace(lines[2]))
 	}
 	quota, err1 := strconv.ParseFloat(fields[0], 64)
 	period, err2 := strconv.ParseFloat(fields[1], 64)
-	if err1 != nil || err2 != nil || period <= 0 || math.Abs(quota/period-cpus) > 0.01 {
-		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q, want %g CPUs", strings.TrimSpace(lines[1]), cpus)
+	if err1 != nil || err2 != nil || period <= 0 || math.Abs(quota-cpus*period) > 1 {
+		return fmt.Errorf("the engine does not enforce the CPU limit: cpu.max is %q, want %g CPUs", strings.TrimSpace(lines[2]), cpus)
 	}
 	return nil
 }

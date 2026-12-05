@@ -113,18 +113,25 @@ func TestCheckLimits(t *testing.T) {
 
 func TestCheckCgroupLimits(t *testing.T) {
 	for name, c := range map[string]struct {
-		out string
-		ok  bool
+		out    string
+		memory int
+		cpus   float64
+		ok     bool
 	}{
-		"enforced":        {"8589934592\n400000 100000\n", true},
-		"no memory cap":   {"max\n400000 100000\n", false},
-		"other memory":    {"4294967296\n400000 100000\n", false},
-		"no cpu cap":      {"8589934592\nmax 100000\n", false},
-		"other cpu":       {"8589934592\n200000 100000\n", false},
-		"cgroup v1":       {"", false},
-		"only memory.max": {"8589934592\n", false},
+		"enforced":           {"8589934592\n0\n400000 100000\n", 8192, 4, true},
+		"fractional cpus":    {"8589934592\n0\n150000 100000\n", 8192, 1.5, true},
+		"no memory cap":      {"max\n0\n400000 100000\n", 8192, 4, false},
+		"other memory":       {"4294967296\n0\n400000 100000\n", 8192, 4, false},
+		"unlimited swap":     {"8589934592\nmax\n400000 100000\n", 8192, 4, false},
+		"some swap":          {"8589934592\n1073741824\n400000 100000\n", 8192, 4, false},
+		"missing swap limit": {"8589934592\n400000 100000\n", 8192, 4, false},
+		"no cpu cap":         {"8589934592\n0\nmax 100000\n", 8192, 4, false},
+		"other cpu":          {"8589934592\n0\n200000 100000\n", 8192, 4, false},
+		"small cpu doubled":  {"8589934592\n0\n1900 100000\n", 8192, 0.01, false},
+		"small cpu exact":    {"8589934592\n0\n1000 100000\n", 8192, 0.01, true},
+		"cgroup v1":          {"", 8192, 4, false},
 	} {
-		err := checkCgroupLimits(c.out, 8192, 4)
+		err := checkCgroupLimits(c.out, c.memory, c.cpus)
 		if (err == nil) != c.ok {
 			t.Errorf("%s: want ok=%v, got %v", name, c.ok, err)
 		}
