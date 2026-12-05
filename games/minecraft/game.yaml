@@ -32,13 +32,17 @@ run:
   env:
     VERSION: '{{ .Setting "minecraftVersion" }}'
 
-    # Memory: 1 GB (2 GB from 10 GB RAM) stays with the system and the JVM, the rest is heap (at least 512 MB).
-    # The initial heap is initHeapMemoryPercentage (default 33.33 %) of the maximum heap.
-    MAX_MEMORY: '{{ max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}M'
+    # Memory: 12.5 % of the RAM (at least 1 GB, at most 4 GB) stays with the system and the JVM, the
+    # rest is heap (at least 512 MB). The initial heap is initHeapMemoryPercentage of the maximum heap;
+    # without a value 100 % with the Aikar or MeowIce flags (both expect -Xms = -Xmx), else 33.33 %.
+    MAX_MEMORY: '{{ max 512 (sub .Server.RamMB (min 4096 (max 1024 (div .Server.RamMB 8)))) }}M'
     INIT_MEMORY: >-
-      {{ $max := max 512 (sub .Server.RamMB (ternary 2048 1024 (ge .Server.RamMB 10240))) }}{{ $pct := .Setting "initHeapMemoryPercentage" }}{{ if eq $pct "" }}{{ $pct = "33.33" }}{{ end }}{{ min $max (max 0 (int (mul (intf $max) (div (intf $pct) 100.0)))) }}M
+      {{ $max := max 512 (sub .Server.RamMB (min 4096 (max 1024 (div .Server.RamMB 8)))) }}{{ $pct := .Setting "initHeapMemoryPercentage" }}{{ if eq $pct "" }}{{ if or (.SettingBool "useAikarFlag") (.SettingBool "useMeowiceFlags") (.SettingBool "useMeowiceGraalvmFlags") }}{{ $pct = "100" }}{{ else }}{{ $pct = "33.33" }}{{ end }}{{ end }}{{ min $max (max 0 (int (mul (intf $max) (div (intf $pct) 100.0)))) }}M
     USE_AIKAR_FLAGS: '{{ if .Setting "useAikarFlag" }}{{ .SettingBool "useAikarFlag" }}{{ end }}'
     USE_MEOWICE_FLAGS: '{{ if .Setting "useMeowiceFlags" }}{{ .SettingBool "useMeowiceFlags" }}{{ end }}'
+    USE_MEOWICE_GRAALVM_FLAGS: '{{ if .Setting "useMeowiceGraalvmFlags" }}{{ .SettingBool "useMeowiceGraalvmFlags" }}{{ end }}'
+    USE_SIMD_FLAGS: '{{ if .Setting "useSimdFlags" }}{{ .SettingBool "useSimdFlags" }}{{ end }}'
+    JVM_OPTS: '{{ .Setting "jvmOpts" }}'
 
     EULA: '{{ if .Setting "eula" }}{{ .SettingBool "eula" }}{{ end }}'
 
@@ -58,8 +62,6 @@ run:
     FORCE_GAMEMODE: '{{ if .Setting "forceGamemode" }}{{ .SettingBool "forceGamemode" }}{{ end }}'
     GENERATE_STRUCTURES: '{{ if .Setting "generateStructures" }}{{ .SettingBool "generateStructures" }}{{ end }}'
     HARDCORE: '{{ if .Setting "hardcore" }}{{ .SettingBool "hardcore" }}{{ end }}'
-    SNOOPER_ENABLED: '{{ if .Setting "snooper" }}{{ .SettingBool "snooper" }}{{ end }}'
-    MAX_BUILD_HEIGHT: '{{ .Setting "maxBuildHeight" }}'
     MAX_TICK_TIME: '{{ .Setting "maxTickTime" }}'
     SPAWN_ANIMALS: '{{ if .Setting "spawnAnimals" }}{{ .SettingBool "spawnAnimals" }}{{ end }}'
     SPAWN_MONSTERS: '{{ if .Setting "spawnMonsters" }}{{ .SettingBool "spawnMonsters" }}{{ end }}'
@@ -91,7 +93,7 @@ run:
     # Server type. The type specific variables render empty for other types, which the image
     # treats as unset. An unknown type leaves TYPE empty (image default VANILLA).
     TYPE: >-
-      {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
+      {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Purpur" }}PURPUR{{ else if eq $t "Leaf" }}LEAF{{ else if eq $t "Folia" }}FOLIA{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
     FABRIC_LAUNCHER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLauncherVersion" }}{{ end }}'
     FABRIC_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
     FORGE_VERSION: '{{ if eq (.Setting "type") "Forge" }}{{ .Setting "forgeVersion" }}{{ end }}'
@@ -105,7 +107,7 @@ run:
     FTB_MODPACK_VERSION_ID: '{{ if eq (.Setting "type") "Feed the Beast" }}{{ .Setting "ftbModpackVersionId" }}{{ end }}'
     MODRINTH_MODPACK: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpack" }}{{ end }}'
     CUSTOM_SERVER: '{{ if eq (.Setting "type") "Custom" }}{{ .Setting "customServer" }}{{ end }}'
-  # Constant variables and the type specific ones are exported here (run.env is limited to 64
+  # Constant variables and the type specific ones are exported here (run.env is limited to 128
   # entries). Empty variables are unset so that the image keeps its own defaults. Then the image
   # entrypoint runs.
   shell: |
@@ -124,11 +126,13 @@ run:
     exec /image/scripts/start
   console:
     via: stdin
-  # The image forwards SIGTERM to the server, which saves the worlds and stops.
+  # The image forwards SIGTERM to the server, which saves the worlds and stops. The runner of the
+  # image (mc-server-runner --stop-duration, STOP_DURATION default 60 s) waits up to 60 s for the
+  # save before it kills the server itself, so the timeout leaves it these 60 s plus a margin.
   stop:
     via: signal
     signal: SIGTERM
-    timeoutSeconds: 30
+    timeoutSeconds: 75
   ready:
     pattern: 'Done \([0-9.,]+m?s\)! For help, type'
 
@@ -162,13 +166,18 @@ settings:
   - key: type
     name: { de: Typ, en: Type }
     description:
-      de: Legt den Typ des Minecraft Servers fest.
-      en: The type of the Minecraft server.
+      de: >-
+        Legt den Typ des Minecraft Servers fest. Purpur und Leaf sind Weiterentwicklungen von Paper und laufen
+        mit Paper-Plugins. Folia ist experimentell: Viele Plugins funktionieren damit nicht.
+      en: 'The type of the Minecraft server. Purpur and Leaf are forks of Paper and run Paper plugins. Folia is experimental: many plugins do not work with it.'
     type: STRINGENUM
     default: Vanilla
     values:
       - { value: Vanilla, label: Vanilla }
       - { value: Paper, label: Paper }
+      - { value: Purpur, label: Purpur }
+      - { value: Leaf, label: Leaf }
+      - { value: Folia, label: { de: Folia (experimentell), en: Folia (experimental) } }
       - { value: Fabric, label: Fabric }
       - { value: Forge, label: Forge }
       - { value: Sponge, label: Sponge }
@@ -311,9 +320,10 @@ settings:
     name: { de: Initialer Heap (%), en: Initial heap (%) }
     description:
       de: >-
-        Anteil des maximalen Java Heaps, der beim Start reserviert wird (-Xms). Standard 33,33 %.
-        Ein höherer Wert kann bei großen Modpacks die Leistung verbessern.
-      en: Share of the maximum Java heap reserved at start (-Xms). Default 33.33 %. A higher value can improve performance with large modpacks.
+        Anteil des maximalen Java Heaps, der beim Start reserviert wird (-Xms). Ohne Wert 100 % mit
+        Aikar- oder MeowIce-Flags, sonst 33,33 %. Ein höherer Wert kann bei großen Modpacks die Leistung
+        verbessern.
+      en: Share of the maximum Java heap reserved at start (-Xms). Without a value 100 % with the Aikar or MeowIce flags, else 33.33 %. A higher value can improve performance with large modpacks.
     type: NUMBER
     category: performance
     validation: { min: 0, max: 100 }
@@ -331,6 +341,31 @@ settings:
       en: Uses the MeowIce JVM flags (Java 17 and newer).
     type: BOOLEAN
     category: performance
+  - key: useMeowiceGraalvmFlags
+    name: { de: MeowIce-GraalVM-Flags nutzen, en: Use MeowIce GraalVM flags }
+    description:
+      de: Nutzt die MeowIce JVM Flags für GraalVM. Nur mit einer GraalVM Java-Version.
+      en: Uses the MeowIce JVM flags for GraalVM. Only with a GraalVM Java version.
+    type: BOOLEAN
+    category: performance
+  - key: useSimdFlags
+    name: { de: SIMD-Flags nutzen, en: Use SIMD flags }
+    description:
+      de: Aktiviert die Vector API der JVM (SIMD), die z.B. Pufferfish und Purpur nutzen können.
+      en: Enables the Vector API of the JVM (SIMD), which Pufferfish and Purpur, for example, can use.
+    type: BOOLEAN
+    category: performance
+  - key: jvmOpts
+    name: { de: Zusätzliche JVM-Optionen, en: Additional JVM options }
+    description:
+      de: >-
+        Weitere Optionen für die Java VM, durch Leerzeichen getrennt, z.B. -Dfile.encoding=UTF-8. Achtung:
+        Speicheroptionen wie -Xmx überschreiben die Werte des Servers. Ist der Heap größer als der Arbeitsspeicher
+        des Servers erlaubt, wird der Server ohne Speichern beendet (Out of Memory).
+      en: 'More options for the Java VM, separated by spaces, e.g. -Dfile.encoding=UTF-8. Note: memory options such as -Xmx override the values of the server. If the heap is larger than the memory of the server allows, the server is killed without saving (out of memory).'
+    type: STRING
+    category: performance
+    validation: { maxLength: 1024 }
 
   # Server properties
   - key: maxPlayers
@@ -430,15 +465,6 @@ settings:
     default: '29999984'
     category: world
     validation: { integer: true, min: 1, max: 29999984 }
-  - key: maxBuildHeight
-    name: { de: Maximale Bauhöhe, en: Max build height }
-    description:
-      de: Die maximale Höhe, in der es erlaubt ist zu Bauen (nur ältere Minecraft Versionen).
-      en: The maximum height for building (older Minecraft versions only).
-    type: NUMBER
-    default: '256'
-    category: world
-    validation: { integer: true, min: 1 }
   - key: generateStructures
     name: { de: Strukturen generieren, en: Generate structures }
     description:
@@ -669,14 +695,6 @@ settings:
     type: BOOLEAN
     default: '1'
     category: gameplay
-  - key: snooper
-    name: Snooper
-    description:
-      de: Ob Nutzungsdaten an Mojang gesendet werden sollen (nur ältere Minecraft Versionen).
-      en: Whether usage data is sent to Mojang (older Minecraft versions only).
-    type: BOOLEAN
-    default: '1'
-    category: advanced
 
   # RCON
   - key: rconEnabled

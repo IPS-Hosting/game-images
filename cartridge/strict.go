@@ -128,7 +128,7 @@ var limits = func() []limit {
 		atMost("/backupIgnore", 64), atMost("/preconditions", 16), atMost("/run/exec", 256),
 		atMost("/run/tmpfs", 8), atMost("/hooks/postInstall", 32), atMost("/hooks/preStart", 32),
 		atMost("/install/*/extraArgs", 8), between("/settings/*/values", 1, 512),
-		atMost("/run/env", 64), atMost("/install/*/env", 64),
+		atMost("/run/env", 128), atMost("/install/*/env", 128),
 		between("/config/*/values", 1, 256), between("/run/imageVariants/images", 1, 32),
 		between("/settings/*/validation", 1, inf),
 

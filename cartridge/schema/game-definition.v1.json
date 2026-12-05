@@ -137,7 +137,7 @@
     "absolutePath": { "type": "string", "pattern": "^/[^\\x00]*$", "maxLength": 512 },
     "envMap": {
       "type": "object",
-      "maxProperties": 64,
+      "maxProperties": 128,
       "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$" },
       "patternProperties": { "^(LD|DYLD)_": { "$ref": "#/$defs/template", "not": { "pattern": "\\{\\{" }, "description": "Loader variables must be literal." } },
       "additionalProperties": { "$ref": "#/$defs/template" }
