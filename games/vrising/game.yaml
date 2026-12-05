@@ -16,34 +16,37 @@ run:
   env:
     WINEPREFIX: /home/ips-hosting/.wine
     WINEDEBUG: -all
+    GAME_PORT: '{{ (.Port "game").Container }}'
+    QUERY_PORT: '{{ (.Port "query").Container }}'
+    SAVE_NAME: '{{ .Setting "saveName" }}'
+    SERVER_NAME: '{{ .Setting "serverName" }}'
+    MAX_CONNECTED_USERS: '{{ .Setting "maxConnectedUsers" }}'
+    MAX_CONNECTED_ADMINS: '{{ .Setting "maxConnectedAdmins" }}'
   # Empty settings are left out, so ServerHostSettings.json keeps the value.
-  exec:
-    - xvfb-run
-    - -a
-    - wine
-    - VRisingServer.exe
-    - -persistentDataPath
-    - ./data
-    - -address
-    - 0.0.0.0
-    - -gamePort
-    - '{{ (.Port "game").Container }}'
-    - -queryPort
-    - '{{ (.Port "query").Container }}'
-    - arg: -saveName
-      value: '{{ .Setting "saveName" }}'
-    - arg: -serverName
-      value: '{{ .Setting "serverName" }}'
-    - arg: -maxConnectedUsers
-      value: '{{ .Setting "maxConnectedUsers" }}'
-    - arg: -maxConnectedAdmins
-      value: '{{ .Setting "maxConnectedAdmins" }}'
+  # The stop signal reaches this shell, not the server: xvfb-run and wine (start.exe) do not forward it. The trap
+  # sends SIGINT to the Windows process of the server itself (its command line starts with the Z: path), which then
+  # saves the world (SaveOnExit) and quits. Sending it to xvfb-run would stop Xvfb while the server still saves.
+  shell: |
+    set -- -persistentDataPath ./data -address 0.0.0.0 -gamePort "$GAME_PORT" -queryPort "$QUERY_PORT"
+    [ -n "$SAVE_NAME" ] && set -- "$@" -saveName "$SAVE_NAME"
+    [ -n "$SERVER_NAME" ] && set -- "$@" -serverName "$SERVER_NAME"
+    [ -n "$MAX_CONNECTED_USERS" ] && set -- "$@" -maxConnectedUsers "$MAX_CONNECTED_USERS"
+    [ -n "$MAX_CONNECTED_ADMINS" ] && set -- "$@" -maxConnectedAdmins "$MAX_CONNECTED_ADMINS"
+    xvfb-run -a wine VRisingServer.exe "$@" &
+    server=$!
+    trap 'pkill -INT -f "^Z:.*VRisingServer\.exe" || kill -INT "$server"' INT TERM
+    # wait returns early when the trap runs; keep waiting until the server has saved and exited.
+    while kill -0 "$server" 2>/dev/null; do
+      wait "$server"
+      status=$?
+    done
+    exit "${status:-0}"
   console:
     via: none
   stop:
     via: signal
     signal: SIGINT
-    timeoutSeconds: 30
+    timeoutSeconds: 60
   ready:
     pattern: 'Startup Completed'
   # xvfb-run and Wine need a writable /tmp (root filesystem is read-only).
