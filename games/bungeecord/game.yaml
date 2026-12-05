@@ -57,7 +57,8 @@ query:
 
 # The proxy is not told which port to bind and listens on 25577 from config.yml, so the container port is static.
 ports:
-  - { identifier: query, protocol: TCP, default: 25577, group: 0, static: true, appProtocol: minecraft }
+  # The listen port of the proxy, the port players connect to.
+  - { identifier: query, protocol: TCP, default: 25577, group: 0, static: true, appProtocol: minecraft, connect: true }
 
 settings:
   - key: javaVersion
