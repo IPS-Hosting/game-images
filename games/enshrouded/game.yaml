@@ -85,10 +85,11 @@ query:
   protocol: a2s
   port: query
 
-# The game port is always the query port minus one, so both share a group.
+# The game port is always the query port minus one, so both share a group. Players connect by IP on the query
+# port.
 ports:
-  - { identifier: game,  protocol: UDP, default: 15636, group: 0 }
-  - { identifier: query, protocol: UDP, default: 15637, group: 0 }
+  - { identifier: game,  protocol: UDP, default: 15636, group: 0, connect: false }
+  - { identifier: query, protocol: UDP, default: 15637, group: 0, connect: true }
 
 settings:
   - key: name
