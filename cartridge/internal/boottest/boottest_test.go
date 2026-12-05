@@ -148,7 +148,7 @@ func fakeEngine(t *testing.T, probe string) (engine, calls string) {
 	dir := t.TempDir()
 	calls = filepath.Join(dir, "calls")
 	engine = filepath.Join(dir, "engine")
-	script := "#!/bin/sh\necho \"$*\" >> '" + calls + "'\ncase \"$1 $2\" in\n  'run --rm') printf '" + probe + "' ;;\nesac\n"
+	script := "#!/bin/sh\necho \"$*\" >> '" + strings.ReplaceAll(calls, "'", `'\''`) + "'\ncase \"$1 $2\" in\n  'run --rm') printf '" + probe + "' ;;\nesac\n"
 	if err := os.WriteFile(engine, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -105,6 +105,8 @@ type test struct {
 	volume    string
 	report    Report
 	console   *console
+	// started is set once the game container was created; before that there is nothing to keep or remove.
+	started bool
 }
 
 // Run boot-tests the image of d. It returns the report; an error only for problems before the first phase (settings
@@ -155,12 +157,11 @@ func Run(ctx context.Context, d *cartridge.Definition, opts Options) (*Report, e
 	suffix := randomString(6)
 	t.container = "cartridge-test-" + d.Short + "-" + suffix
 	t.volume = t.container + "-data"
-	if opts.Keep {
-		t.report.Container, t.report.Volume = t.container, t.volume
-	}
-
 	defer t.cleanup()
 	t.run(ctx)
+	if opts.Keep && t.started {
+		t.report.Container, t.report.Volume = t.container, t.volume
+	}
 	t.report.OK = true
 	for _, phase := range t.report.Phases {
 		if phase.Status == StatusFail {
@@ -260,6 +261,8 @@ func (t *test) start(ctx context.Context, p *Phase) error {
 		}
 	}
 	args = append(args, t.opts.Image)
+	// Also a failed run can leave a created container behind, which the cleanup removes.
+	t.started = true
 	if _, err := t.engine(ctx, args...); err != nil {
 		return err
 	}
@@ -381,6 +384,9 @@ func (t *test) cleanup() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
+	if !t.started {
+		return
+	}
 	if t.opts.Keep {
 		fmt.Fprintf(t.opts.Log, "kept container %s and volume %s\n", t.container, t.volume)
 		return
