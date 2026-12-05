@@ -363,7 +363,7 @@ categories:
           en: The round time in minutes at the start of a round in haste mode.
         type: NUMBER
         default: '5'
-        validation: { min: 0 }
+        validation: { integer: true, min: 0 }
       - key: ttt_haste_minutes_per_death
         name: { de: Zusatzzeit pro Tod, en: Extra time per death }
         description:
@@ -379,7 +379,7 @@ categories:
           en: The round time in minutes when haste mode is off.
         type: NUMBER
         default: '10'
-        validation: { min: 0 }
+        validation: { integer: true, min: 0 }
       - key: ttt_round_limit
         name: { de: Runden pro Karte, en: Rounds per map }
         description:
@@ -417,7 +417,7 @@ categories:
           de: Ob das Werfen von Granaten in der Vorbereitungsphase verhindert wird.
           en: Whether throwing grenades during the preparation phase is prevented.
         type: BOOLEAN
-        default: '0'
+        default: '1'
   - name: { de: "TTT: Verräter und Detektive", en: "TTT: Traitors and detectives" }
     description:
       de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
@@ -461,7 +461,7 @@ categories:
           de: Ab wie vielen Spielern es Detektive gibt.
           en: From how many players there are detectives.
         type: NUMBER
-        default: '10'
+        default: '8'
         validation: { integer: true, min: 0 }
       - key: ttt_detective_karma_min
         name: { de: Mindestkarma für Detektive, en: Minimum karma for detectives }
@@ -477,7 +477,7 @@ categories:
           de: Ob Detektive einen besonderen Hut tragen.
           en: Whether detectives wear a special hat.
         type: BOOLEAN
-        default: '0'
+        default: '1'
   - name: "TTT: Karma"
     description:
       de: Diese Einstellungen gelten nur für den Gamemode Trouble in Terrorist Town (TTT).
@@ -684,10 +684,10 @@ categories:
       - key: ttt_weapon_carrying
         name: { de: Waffen tragen, en: Carry weapons }
         description:
-          de: Ob Waffen mit dem Magneto-Stick getragen werden können. Bei Abstürzen deaktivieren.
-          en: Whether weapons can be carried with the magneto stick. Disable it if the server crashes.
+          de: Ob Waffen mit dem Magneto-Stick getragen werden können. Kann Abstürze der Physik verursachen.
+          en: Whether weapons can be carried with the magneto stick. Can crash the physics.
         type: BOOLEAN
-        default: '1'
+        default: '0'
       - key: ttt_weapon_carrying_range
         name: { de: Reichweite zum Tragen, en: Carrying range }
         description:
@@ -702,7 +702,7 @@ categories:
           de: Ob der Teleporter Spieler am Zielort tötet. Sonst kann nicht teleportiert werden, solange jemand im Weg steht.
           en: Whether the teleporter kills players at the destination. Otherwise teleporting is not possible while someone is in the way.
         type: BOOLEAN
-        default: '0'
+        default: '1'
       - key: ttt_ragdoll_pinning
         name: { de: Leichen anheften, en: Pin ragdolls }
         description:
@@ -770,10 +770,10 @@ categories:
       - key: ttt_voice_drain_admin
         name: { de: Verbrauch von Admins und Detektiven, en: Drain of admins and detectives }
         description:
-          de: Wie viel Batterie Admins und Detektive pro Tick verbrauchen. 0 erlaubt unbegrenzten Voice-Chat.
-          en: How much battery admins and detectives use per tick. 0 allows unlimited voice chat.
+          de: Wie viel Batterie Admins und Detektive pro Tick verbrauchen. 0 erlaubt ihnen unbegrenzten Voice-Chat.
+          en: How much battery admins and detectives use per tick. 0 gives them unlimited voice chat.
         type: NUMBER
-        default: '0.05'
+        default: '0'
         validation: { min: 0 }
       - key: ttt_voice_drain_recharge
         name: { de: Aufladung, en: Recharge }
@@ -873,13 +873,19 @@ categories:
         type: STRINGENUM
         default: 'autodetect'
         values:
-          - value: 'autodetect'
+          - value: autodetect
             label: { de: Automatisch erkennen, en: Detect automatically }
-          - value: 'ulx'
+          - value: ulx
             label: ULX
-          - value: 'evolve'
+          - value: evolve
             label: Evolve
-          - value: 'gmod'
+          - value: sm
+            label: SourceMod
+          - value: exsto
+            label: Exsto
+          - value: sam
+            label: SAM
+          - value: gmod
             label: Garry's Mod
       - key: ttt_bots_are_spectators
         name: { de: Bots als Zuschauer, en: Bots as spectators }
