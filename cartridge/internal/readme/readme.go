@@ -253,7 +253,7 @@ func settingInfo(setting cartridge.Setting) string {
 		values = append(values, "`"+cell(value.Value)+"`")
 	}
 	switch {
-	case len(values) > 0 && len(values) <= 12:
+	case len(values) > 0 && len(values) <= 16:
 		info += ": " + strings.Join(values, ", ")
 	case setting.Type == cartridge.SettingBoolean:
 		info += ": `1` or `0`"

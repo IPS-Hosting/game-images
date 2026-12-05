@@ -2,6 +2,7 @@ package schema
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -144,6 +145,14 @@ protectedFiles:
 // document; the schema and Parse must both reject it (or both accept it).
 func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 	many := "[" + strings.Repeat("'1', ", 64) + "'1']"
+	// envVars returns n more flow-map entries (V0: x, V1: x, …) after the existing ones.
+	envVars := func(n int) string {
+		var b strings.Builder
+		for i := range n {
+			fmt.Fprintf(&b, ", V%d: x", i)
+		}
+		return b.String()
+	}
 	cases := []struct {
 		old, new string
 		ok       bool
@@ -191,6 +200,13 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		{"{ kind: steamcmd, appId: 5 }", "{ kind: download, url: 'https://x/y' }", false},
 		{"{ kind: steamcmd, appId: 5 }", "{ kind: download, url: 'https://x/y', checksum: '' }", false},
 		{"MODE:", "LD_PRELOAD: x, MODE:", true},
+		// run.env and the env of script stages hold at most 128 variables (2 are in run.env already).
+		{"MODE: '{{ .Setting \"a\" }}'", "MODE: '{{ .Setting \"a\" }}'" + envVars(63), true},
+		{"MODE: '{{ .Setting \"a\" }}'", "MODE: '{{ .Setting \"a\" }}'" + envVars(126), true},
+		{"MODE: '{{ .Setting \"a\" }}'", "MODE: '{{ .Setting \"a\" }}'" + envVars(127), false},
+		{"env: { A: b }", "env: { A: b" + envVars(64) + " }", true},
+		{"env: { A: b }", "env: { A: b" + envVars(127) + " }", true},
+		{"env: { A: b }", "env: { A: b" + envVars(128) + " }", false},
 	}
 	for _, c := range cases {
 		doc := strings.Replace(mutationBase, c.old, c.new, 1)

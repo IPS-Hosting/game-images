@@ -13,7 +13,7 @@ docker run -d -it --name minecraft \
   -v minecraft-data:/data \
   -e MINECRAFT_VERSION="LATEST" \
   -e EULA="1" \
-  --stop-timeout 35 \
+  --stop-timeout 80 \
   ipshosting/minecraft
 ```
 
@@ -26,7 +26,7 @@ services:
   minecraft:
     image: ipshosting/minecraft
     restart: unless-stopped
-    stop_grace_period: 35s
+    stop_grace_period: 80s
     stdin_open: true
     tty: true
     ports:
@@ -66,7 +66,7 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 
 | Variable | Default | Setting |
 |---|---|---|
-| `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Fabric`, `Forge`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
+| `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Purpur`, `Leaf`, `Folia`, `Fabric`, `Forge`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
 | `MINECRAFT_VERSION` | `LATEST` | Minecraft version |
 | `CUSTOM_SERVER` |  | Custom server |
 | `FABRIC_LAUNCHER_VERSION` |  | Fabric launcher version |
@@ -81,6 +81,9 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | `INIT_HEAP_MEMORY_PERCENTAGE` |  | Initial heap (%) (0–100) |
 | `USE_AIKAR_FLAG` |  | Use Aikar flags: `1` or `0` |
 | `USE_MEOWICE_FLAGS` |  | Use MeowIce flags: `1` or `0` |
+| `USE_MEOWICE_GRAALVM_FLAGS` |  | Use MeowIce GraalVM flags: `1` or `0` |
+| `USE_SIMD_FLAGS` |  | Use SIMD flags: `1` or `0` |
+| `JVM_OPTS` |  | Additional JVM options |
 | `MAX_PLAYERS` | `20` | Max players (slots) (1–10000) |
 | `GAME_MODE` | `survival` | Game Mode: `survival`, `creative`, `adventure`, `spectator` |
 | `FORCE_GAMEMODE` | `0` | Force game mode: `1` or `0` |
@@ -91,7 +94,6 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | `LEVEL_SEED` |  | Level seed |
 | `LEVEL_GENERATOR_SETTINGS` |  | World generator settings |
 | `MAX_WORLD_SIZE` | `29999984` | Max world size (1–29999984) |
-| `MAX_BUILD_HEIGHT` | `256` | Max build height (1–) |
 | `GENERATE_STRUCTURES` | `1` | Generate structures: `1` or `0` |
 | `ALLOW_NETHER` | `1` | Allow Nether: `1` or `0` |
 | `SPAWN_PROTECTION` | `16` | Spawn protection (0–) |
@@ -120,7 +122,6 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | `SPAWN_ANIMALS` | `1` | Spawn animals: `1` or `0` |
 | `SPAWN_MONSTERS` | `1` | Spawn monsters: `1` or `0` |
 | `SPAWN_NP_CS` | `1` | Spawn NPCs: `1` or `0` |
-| `SNOOPER` | `1` | Snooper: `1` or `0` |
 | `RCON_ENABLED` | `0` | RCON: `1` or `0` |
 | `RCON_PASSWORD` |  | RCON password |
 
