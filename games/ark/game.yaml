@@ -98,9 +98,11 @@ hooks:
     - symlink: { target: ShooterGame/Saved/Config/LinuxServer/Game.ini, link: Game.ini }
 
   preStart:
-    # The whitelist of -exclusivejoin, with a shortcut for the file manager.
-    - writeFile: { path: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
-    - symlink: { target: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, link: PlayersExclusiveJoinList.txt }
+    # The whitelist of -exclusivejoin lives in the data directory, so that backups keep it (they leave
+    # ShooterGame/Binaries out); the server reads it through a link. An existing list is moved over once.
+    - copyIfMissing: { from: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, to: PlayersExclusiveJoinList.txt }
+    - writeFile: { path: PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
+    - symlink: { target: PlayersExclusiveJoinList.txt, link: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt }
 
 query:
   protocol: a2s
@@ -177,17 +179,16 @@ settings:
     type: HIDDENSTRING
     category: admin
     validation: { maxLength: 255 }
-  # The list stays writable: protectedFiles leaves the .txt files of ShooterGame/Binaries out.
   - key: exclusiveJoin
     name: { de: Whitelist aktivieren, en: Enable whitelist }
     description:
       de: >-
         Nur Spieler auf der Whitelist können dem Server beitreten (-exclusivejoin). Die Whitelist ist die
-        Datei ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt mit einer SteamID64 pro Zeile;
+        Datei PlayersExclusiveJoinList.txt im Hauptverzeichnis mit einer SteamID64 pro Zeile;
         Admins können Spieler auch im Spiel mit „AllowPlayerToJoinNoCheck <SteamID64>“ hinzufügen.
       en: >-
         Only players on the whitelist can join the server (-exclusivejoin). The whitelist is the file
-        ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt with one SteamID64 per line; admins can also
+        PlayersExclusiveJoinList.txt in the main directory with one SteamID64 per line; admins can also
         add players in game with "AllowPlayerToJoinNoCheck <SteamID64>".
     type: BOOLEAN
     default: '0'

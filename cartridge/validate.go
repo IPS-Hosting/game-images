@@ -387,7 +387,7 @@ func (v *validator) checkPorts() {
 		}
 	}
 	if len(connect) > 1 {
-		v.add("/ports", "only one port can be the connect port, not %s (connect: false on the port game)", strings.Join(connect, ", "))
+		v.add("/ports", "only one port can be the connect port, not %s (a port game is the connect port unless it sets connect: false)", strings.Join(connect, ", "))
 	}
 }
 
