@@ -294,9 +294,12 @@ A definition has at most 16 ports.
 | `group` | 0 to 255, default 0. Ports of one group keep their spacing when they are allocated. |
 | `static` | The container port stays `default`; only the exposed port is allocated. Without it, the container port is the exposed port. |
 | `appProtocol` | Optional. What speaks on the port: lowercase letters, digits and `-`, up to 32 characters, starting with a letter. |
+| `connect` | Optional. Whether players connect to the game server on this port; the panel shows it as the address of the game server. Without a value, the port with the identifier `game` is the connect port. |
 
 - `default` and `protocol` together must be unique.
 - The generated environment names must be unique. So `game` and `game_exposed` cannot both exist.
+- At most one port is the connect port (`Port.IsConnect`). A definition whose players connect on another port than
+  `game` sets `connect: true` there and, when it has a port `game`, `connect: false` on it.
 - Identifiers must not start with `extra_`. The prefix belongs to extra ports that the platform adds to single game
   servers.
 

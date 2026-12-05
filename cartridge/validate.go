@@ -380,6 +380,15 @@ func (v *validator) checkPorts() {
 		}
 		defaults[key] = port.Identifier
 	}
+	var connect []string
+	for _, port := range v.definition.Ports {
+		if port.IsConnect() {
+			connect = append(connect, port.Identifier)
+		}
+	}
+	if len(connect) > 1 {
+		v.add("/ports", "only one port can be the connect port, not %s (connect: false on the port game)", strings.Join(connect, ", "))
+	}
 }
 
 func (v *validator) checkEnv(at string, env map[string]string) {
