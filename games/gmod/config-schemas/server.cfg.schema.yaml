@@ -833,7 +833,7 @@ categories:
           en: How strongly a punch moves a prop.
         type: NUMBER
         default: '110'
-        validation: { min: 0 }
+        validation: { integer: true, min: 0 }
       - key: ttt_spec_prop_rechargetime
         name: { de: Aufladezeit, en: Recharge time }
         description:
