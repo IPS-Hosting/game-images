@@ -148,7 +148,7 @@ func fakeEngine(t *testing.T, probe string) (engine, calls string) {
 	dir := t.TempDir()
 	calls = filepath.Join(dir, "calls")
 	engine = filepath.Join(dir, "engine")
-	script := "#!/bin/sh\necho \"$*\" >> " + calls + "\ncase \"$1 $2\" in\n  'run --rm') printf '" + probe + "' ;;\nesac\n"
+	script := "#!/bin/sh\necho \"$*\" >> '" + calls + "'\ncase \"$1 $2\" in\n  'run --rm') printf '" + probe + "' ;;\nesac\n"
 	if err := os.WriteFile(engine, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -172,11 +172,19 @@ func flagValues(call string, names ...string) []string {
 func TestStartNeverLaunchesTheGameWithoutEnforcedLimits(t *testing.T) {
 	engine, calls := fakeEngine(t, `max\n0\nmax 100000\n`)
 	tt := &test{d: &cartridge.Definition{Short: "demo"}, opts: Options{Engine: engine, Image: "img", MemoryMB: 4096, CPUs: 2, Log: io.Discard}, container: "c", volume: "v"}
-	if err := tt.start(context.Background(), &Phase{}); err == nil {
-		t.Fatal("start accepted a container without limits")
+	err := tt.start(context.Background(), &Phase{})
+	if err == nil || !strings.Contains(err.Error(), "does not enforce the memory limit") {
+		t.Fatalf("want the rejection of the missing memory limit, got %v", err)
 	}
-	data, _ := os.ReadFile(calls)
-	for _, call := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+	data, err := os.ReadFile(calls)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callList := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if !strings.HasPrefix(callList[0], "run --rm") {
+		t.Fatalf("the probe did not run first: %q", callList)
+	}
+	for _, call := range callList {
 		if strings.HasPrefix(call, "run -d") {
 			t.Fatalf("the game was launched: %s", call)
 		}
