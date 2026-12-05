@@ -2,7 +2,11 @@ package boottest
 
 import (
 	"bufio"
+	"context"
+	"io"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -135,5 +139,72 @@ func TestCheckCgroupLimits(t *testing.T) {
 		if (err == nil) != c.ok {
 			t.Errorf("%s: want ok=%v, got %v", name, c.ok, err)
 		}
+	}
+}
+
+// fakeEngine writes an engine script that logs every call to a file and answers the limit probe with probe.
+func fakeEngine(t *testing.T, probe string) (engine, calls string) {
+	t.Helper()
+	dir := t.TempDir()
+	calls = filepath.Join(dir, "calls")
+	engine = filepath.Join(dir, "engine")
+	script := "#!/bin/sh\necho \"$*\" >> " + calls + "\ncase \"$1 $2\" in\n  'run --rm') printf '" + probe + "' ;;\nesac\n"
+	if err := os.WriteFile(engine, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return engine, calls
+}
+
+// flagValues returns the values of the given flags in an engine call.
+func flagValues(call string, names ...string) []string {
+	fields := strings.Fields(call)
+	var values []string
+	for _, name := range names {
+		for i, field := range fields {
+			if field == name && i+1 < len(fields) {
+				values = append(values, name+"="+fields[i+1])
+			}
+		}
+	}
+	return values
+}
+
+func TestStartNeverLaunchesTheGameWithoutEnforcedLimits(t *testing.T) {
+	engine, calls := fakeEngine(t, `max\n0\nmax 100000\n`)
+	tt := &test{d: &cartridge.Definition{Short: "demo"}, opts: Options{Engine: engine, Image: "img", MemoryMB: 4096, CPUs: 2, Log: io.Discard}, container: "c", volume: "v"}
+	if err := tt.start(context.Background(), &Phase{}); err == nil {
+		t.Fatal("start accepted a container without limits")
+	}
+	data, _ := os.ReadFile(calls)
+	for _, call := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		if strings.HasPrefix(call, "run -d") {
+			t.Fatalf("the game was launched: %s", call)
+		}
+	}
+}
+
+func TestStartUsesTheProbedLimits(t *testing.T) {
+	engine, calls := fakeEngine(t, `4294967296\n0\n200000 100000\n`)
+	tt := &test{d: &cartridge.Definition{Short: "demo"}, opts: Options{Engine: engine, Image: "img", MemoryMB: 4096, CPUs: 2, Log: io.Discard}, container: "c", volume: "v"}
+	if err := tt.start(context.Background(), &Phase{}); err != nil {
+		t.Fatal(err)
+	}
+	tt.console.close()
+	data, _ := os.ReadFile(calls)
+	var probe, launch string
+	for _, call := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		switch {
+		case strings.HasPrefix(call, "run --rm"):
+			probe = call
+		case strings.HasPrefix(call, "run -d"):
+			launch = call
+		}
+	}
+	names := []string{"--cgroupns", "--memory", "--memory-swap", "--cpus"}
+	if probe == "" || launch == "" || strings.Join(flagValues(probe, names...), " ") != strings.Join(flagValues(launch, names...), " ") {
+		t.Fatalf("probe and launch differ:\n%s\n%s", probe, launch)
+	}
+	if got := strings.Join(flagValues(launch, names...), " "); got != "--cgroupns=private --memory=4096m --memory-swap=4096m --cpus=2" {
+		t.Fatalf("launch limits: %s", got)
 	}
 }
