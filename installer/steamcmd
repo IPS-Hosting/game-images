@@ -35,6 +35,7 @@ fi
 # IPS_STEAMCMD_NO_RETRY=1 disables the retries and the warm-up.
 attempts=5
 delay=${IPS_STEAMCMD_RETRY_DELAY:-5}
+case $delay in '' | *[!0-9]*) delay=5 ;; esac
 runscript=""
 previous=""
 for arg in "$@"; do
@@ -63,12 +64,16 @@ stale_manifest() {
 	printf '%s' "$dir/steamapps/appmanifest_$app.acf"
 }
 
-# The warm-up runs once per runtime copy: the marker stays in it (kept in the data directory by the
-# cartridge runner, deleted with the stage HOME by ipsd).
+# The warm-up runs until it succeeds once per runtime copy: the marker stays in it (kept in the data
+# directory by the cartridge runner, deleted with the stage HOME by ipsd). It may take 2 minutes; a
+# failed or hanging warm-up only costs that time, the real run follows anyway.
 if [ -z "${IPS_STEAMCMD_NO_RETRY:-}" ] && [ ! -f "$rt/.ips-warm" ]; then
 	echo "ips-installer: warming up steamcmd (anonymous login)" >&2
-	"$rt/steamcmd.sh" +login anonymous +quit >/dev/null 2>&1 || true
-	: >"$rt/.ips-warm"
+	if timeout 120 "$rt/steamcmd.sh" +login anonymous +quit >/dev/null 2>&1; then
+		: >"$rt/.ips-warm"
+	else
+		echo "ips-installer: warm-up failed, continuing" >&2
+	fi
 fi
 
 attempt=1
