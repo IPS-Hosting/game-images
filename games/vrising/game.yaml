@@ -33,9 +33,15 @@ run:
     # ListOnSteam true, fresh at every start; an existing file belongs to the customer and is never changed.
     settings=data/Settings/ServerHostSettings.json
     defaults=VRisingServer_Data/StreamingAssets/Settings/ServerHostSettings.json
-    if [ ! -e "$settings" ] && [ -f "$defaults" ]; then
-      mkdir -p data/Settings
-      sed 's/"ListOnSteam":[[:space:]]*false/"ListOnSteam": true/' "$defaults" > "$settings.tmp" && mv "$settings.tmp" "$settings"
+    # A symlink (also a dangling one) is the customer's, too. A failure aborts the start, like a failing hook.
+    if [ ! -e "$settings" ] && [ ! -L "$settings" ] && [ -f "$defaults" ]; then
+      mkdir -p data/Settings &&
+        sed 's/"ListOnSteam":[[:space:]]*false/"ListOnSteam": true/' "$defaults" > "$settings.tmp" &&
+        mv "$settings.tmp" "$settings" || {
+        rm -f "$settings.tmp"
+        echo "cannot create $settings" >&2
+        exit 1
+      }
     fi
     set -- -persistentDataPath ./data -address 0.0.0.0 -gamePort "$GAME_PORT" -queryPort "$QUERY_PORT"
     [ -n "$SAVE_NAME" ] && set -- "$@" -saveName "$SAVE_NAME"
