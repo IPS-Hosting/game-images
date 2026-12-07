@@ -144,10 +144,10 @@ preconditions:
   - check:
       any:
         - { not: { setting: type, equals: VELOCITY } }
-        - { setting: javaVersion, in: ['21', '25'] }
+        - { setting: javaVersion, equals: '25' }
     message:
-      de: Velocity braucht mindestens Java 21, aktuelle Versionen Java 25. Wähle Java 25.
-      en: Velocity needs at least Java 21, current versions Java 25. Choose Java 25.
+      de: Aktuelle Velocity-Versionen brauchen Java 25. Wähle Java 25, außer du hast eine ältere Velocity-Version festgelegt (ab Java 21).
+      en: Current Velocity versions need Java 25. Choose Java 25 unless you pinned an older Velocity version (Java 21 or newer).
     severity: warning
 
 requirements:
