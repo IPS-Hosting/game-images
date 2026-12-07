@@ -1127,8 +1127,8 @@ exits with 143. It works in four steps:
 - In GitHub Actions (`boot-tests`, one job per game on a standard runner, with docker and the seccomp profile of the
   game hosts). The default variant is tested, or the first
   changed variant when the default variant did not change. A failed test runs once more. `.github/boot-tests/config.json`
-  lists the games that are skipped (they cannot run there, e.g. a login is needed) and the known failures, which run
-  and are reported but do not fail the check.
+  lists the games that are skipped (they cannot run there, e.g. a login is needed) and the known failures with the
+  phase they fail in: they run and are reported, and fail the check only when they fail in another phase.
 - On the game hosts of the platform only by hand, for games that do not run in GitHub Actions.
 
 The container always runs with hard limits: `--memory` and `--memory-swap` (no swap) and `--cpus`, by default

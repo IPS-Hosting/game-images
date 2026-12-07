@@ -4,10 +4,25 @@
     "arma3hc": "The headless client needs a running Arma 3 server."
   },
   "knownFailures": {
-    "palworld": "RCON is not ready in time (game-images#109).",
-    "rust": "The graceful stop times out (game-images#109).",
-    "gmod": "The ready line does not match (game-images#109).",
-    "vrising": "The A2S query does not answer (game-images#109).",
-    "valheim": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
+    "palworld": {
+      "phase": "query",
+      "reason": "RCON, which the query uses, is not ready in time (game-images#109)."
+    },
+    "rust": {
+      "phase": "stop",
+      "reason": "The graceful stop times out (game-images#109)."
+    },
+    "gmod": {
+      "phase": "ready",
+      "reason": "The ready line does not match (game-images#109)."
+    },
+    "vrising": {
+      "phase": "query",
+      "reason": "The A2S query does not answer (game-images#109)."
+    },
+    "valheim": {
+      "phase": "ready",
+      "reason": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
+    }
   }
 }

@@ -33,7 +33,7 @@ concurrency:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -75,7 +75,8 @@ jobs:
     name: ${{ matrix.short }}
     needs: plan
     if: needs.plan.outputs.matrix != '[]'
-    runs-on: ubuntu-latest
+    # Pinned: the docker setup of the step "Boot test" (seccomp profile) is made for the docker of this image.
+    runs-on: ubuntu-26.04
     # The first start includes the installation (cartridge: 30 minutes at most), in pull requests also the build.
     timeout-minutes: 120
     strategy:
@@ -111,6 +112,7 @@ jobs:
           SHORT: ${{ matrix.short }}
           VARIANT: ${{ matrix.variant }}
           KNOWN_FAILURE: ${{ matrix.knownFailure }}
+          KNOWN_PHASE: ${{ matrix.knownPhase }}
           MODE: ${{ needs.plan.outputs.mode }}
           CARTRIDGE_ENGINE: docker
         run: |
@@ -127,6 +129,9 @@ jobs:
           args=(-json)
           if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
           if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
+          # A known failure gets less time to start than the 30 minutes of the others, so that one that hangs does not
+          # run into the timeout of the job (and turn the check red).
+          if [[ -n $KNOWN_PHASE ]]; then args+=(-timeout 15m); fi
           mkdir -p "$RUNNER_TEMP/reports"
           report="$RUNNER_TEMP/reports/$SHORT.json"
           for attempt in 1 2; do
@@ -141,9 +146,14 @@ jobs:
           if ! jq -e .short "$report" >/dev/null 2>&1; then
             jq -n --arg short "$SHORT" '{short: $short, ok: false, phases: [{name: "build", status: "fail", durationMs: 0, error: "no report, see the log of the job"}]}' > "$report"
           fi
-          if [[ -n $KNOWN_FAILURE ]]; then
-            echo "::warning::$SHORT failed, a known failure: $KNOWN_FAILURE"
+          # Only the known failure is tolerated: the first phase that failed must be its phase.
+          failed=$(jq -r '[.phases[] | select(.status == "fail")][0].name // ""' "$report")
+          if [[ -n $KNOWN_PHASE && $failed == "$KNOWN_PHASE" ]]; then
+            echo "::warning::$SHORT failed in $failed, a known failure: $KNOWN_FAILURE"
             exit 0
+          fi
+          if [[ -n $KNOWN_PHASE ]]; then
+            echo "::error::$SHORT is a known failure in $KNOWN_PHASE, but failed in ${failed:-another step}"
           fi
           exit 1
 
@@ -161,7 +171,7 @@ jobs:
     name: Boot tests
     needs: [plan, test]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -196,8 +206,11 @@ jobs:
           echo "failed=$([[ $status == 0 ]] && echo false || echo true)" >> "$GITHUB_OUTPUT"
           exit 0
 
+      # Only a run of every game on main speaks for all games: not one of some games (input only) or of another branch.
       - name: Update the tracking issue
-        if: github.event_name != 'pull_request'
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.only == ''))
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
