@@ -220,7 +220,8 @@ func testMirrorsSetting(t *testing.T, dir string, write func(name, content strin
 		"key: motd,", "key: motd, managedBy: motd, mirrorsSetting: true,",
 		"key: pvp,", "key: pvp, managedBy: pvp, mirrorsSetting: true,",
 	).Replace(configSchema)
-	settings := []cartridge.Setting{{Key: "motd", Type: "STRING"}, {Key: "pvp", Type: "BOOLEAN"}}
+	motdDefault := "A Minecraft Server"
+	settings := []cartridge.Setting{{Key: "motd", Type: "STRING", Default: &motdDefault}, {Key: "pvp", Type: "BOOLEAN"}}
 	definition := func(env map[string]string, config ...cartridge.ConfigFile) *cartridge.Definition {
 		return &cartridge.Definition{Settings: settings, Run: cartridge.Run{Env: env}, Config: config}
 	}
@@ -297,6 +298,52 @@ func testMirrorsSetting(t *testing.T, dir string, write func(name, content strin
 		}
 	}
 
+	// A text setting of an environment variable must never be empty: the image would write its own value.
+	write("server.properties.schema.yaml", viaEnv)
+	for _, c := range []struct {
+		name    string
+		setting cartridge.Setting
+		ok      bool
+	}{
+		{"without a default", cartridge.Setting{Key: "motd", Type: "STRING"}, false},
+		{"with an empty default", cartridge.Setting{Key: "motd", Type: "STRING", Default: new(string)}, false},
+		{"required", cartridge.Setting{Key: "motd", Type: "STRING", Validation: &cartridge.Validation{Required: true}}, true},
+		{"generated", cartridge.Setting{Key: "motd", Type: "STRING", Generate: &cartridge.Generate{Length: 8}}, true},
+	} {
+		d := definition(identityEnv)
+		d.Settings = []cartridge.Setting{c.setting, settings[1]}
+		_, err := ConfigSchemas(dir, d)
+		if c.ok && err != nil || !c.ok && (err == nil || !strings.Contains(err.Error(), "can be empty")) {
+			t.Errorf("empty value %s: %v", c.name, err)
+		}
+	}
+
+	// Two fields cannot name the same variable.
+	write("server.properties.schema.yaml", strings.Replace(viaEnv, "envVar: PVP,", "envVar: MOTD,", 1))
+	if _, err := ConfigSchemas(dir, definition(identityEnv)); err == nil || !strings.Contains(err.Error(), "already the variable of") {
+		t.Errorf("duplicate envVar: %v", err)
+	}
+
+	// The constraints of field and setting together allow a value.
+	write("server.properties.schema.yaml", strings.Replace(viaEnv, "key: motd,", "key: motd, validation: { maxLength: 30, pattern: 'A.*' },", 1))
+	for _, c := range []struct {
+		name       string
+		validation cartridge.Validation
+		err        string
+	}{
+		{"lengths that exclude each other", cartridge.Validation{MinLength: ptr(40)}, "need a length"},
+		{"two patterns", cartridge.Validation{Pattern: "B.*"}, "two patterns"},
+		{"the same pattern", cartridge.Validation{Pattern: "A.*"}, ""},
+	} {
+		d := definition(identityEnv)
+		v := c.validation
+		d.Settings = []cartridge.Setting{{Key: "motd", Type: "STRING", Default: &motdDefault, Validation: &v}, settings[1]}
+		_, err := ConfigSchemas(dir, d)
+		if c.err == "" && err != nil || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+
 	// cfg files write booleans as 1/0: only with boolInt.
 	cfg := strings.NewReplacer("format: properties", "format: cfg", "default: 'true'", "default: '1'").Replace(viaConfig)
 	write("server.properties.schema.yaml", cfg)
@@ -323,3 +370,5 @@ func testMirrorsSetting(t *testing.T, dir string, write func(name, content strin
 		t.Errorf("envVar without mirrorsSetting: %v", err)
 	}
 }
+
+func ptr[T any](v T) *T { return &v }

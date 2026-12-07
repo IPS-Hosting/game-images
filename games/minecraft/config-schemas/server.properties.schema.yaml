@@ -84,8 +84,6 @@ categories:
         default: 'world'
       - key: level-seed
         managedBy: levelSeed
-        mirrorsSetting: true
-        envVar: SEED
         name: Seed
         description:
           de: Der Seed für die Generierung einer neuen Welt. Leerlassen für einen zufälligen Seed.
@@ -250,8 +248,6 @@ categories:
         default: 'false'
       - key: rcon.password
         managedBy: rconPassword
-        mirrorsSetting: true
-        envVar: RCON_PASSWORD
         name: { de: RCON-Passwort, en: RCON password }
         description:
           de: Das Passwort für den Zugriff über RCON.

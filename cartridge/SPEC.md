@@ -974,8 +974,9 @@ settings (`cartridge catalog check`). Keys with literal values need none.
 
 **Mirrored keys.** `mirrorsSetting: true` marks a managed key whose value is exactly the value of its setting
 `managedBy`. The panel lets such a key be edited in the form: it saves the setting first, which stays the only source,
-and then the file, so that the file is right at once. The constraints of the setting apply in the form as well (the
-api adds them to those of the field). In the text editor the key stays as it is and the next start overwrites a
+and then the file, so that the file is right at once. The constraints of the setting apply in the form as well: the api
+adds them to those of the field (the stricter one, the pattern of the setting), and the check makes sure that both
+together allow a value (two different patterns are not allowed). In the text editor the key stays as it is and the next start overwrites a
 change. `cartridge catalog check` proves the mirror:
 
 - the setting can be edited by the customer (`userEditable`) and has no `valuesSource`;
@@ -986,8 +987,12 @@ change. `cartridge catalog check` proves the mirror:
     `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}` in a file with true/false, the same with `| boolInt` in
     a file with 1/0; a file with other boolean words has no boolean mirrors. No template entry renders the file;
   - or no config entry writes the key, and `envVar` names the environment variable of the container from which the
-    image writes it; that variable passes the setting with an identity template (true/false for a BOOLEAN). `envVar`
-    is the declaration that the image writes exactly this variable into exactly this key.
+    image writes it; that variable passes the setting with an identity template (true/false for a BOOLEAN), and no
+    other field names the same variable. **`envVar` is a declaration, not a proof:** the check cannot see what the
+    image does with the variable; whoever sets it states that the image writes exactly this variable into exactly
+    this key. Images treat an empty variable like a missing one and write their own value (a random RCON password,
+    their default motd), so a text setting behind `envVar` must never be empty: it has a non-empty default,
+    `generate`, or a validation that rules out an empty value (`required`, `minLength`).
 
 Keys whose value is derived from a setting (e.g. `enforce-whitelist` from the whitelist), ports and paths are no
 mirrors and stay read-only. A key that the image writes with a constant value is left out of the schema (Minecraft:

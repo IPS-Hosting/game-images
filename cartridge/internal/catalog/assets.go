@@ -178,8 +178,15 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 		}
 		paths[parsed.Path] = name
 		managed := managedBySettings(d, parsed)
+		envVars := map[string]string{}
 		for _, category := range parsed.Categories {
 			for _, field := range category.Fields {
+				if field.EnvVar != "" {
+					if other, taken := envVars[field.EnvVar]; taken {
+						return nil, fmt.Errorf("%s: %s: envVar %s is already the variable of %s", name, field.Key, field.EnvVar, other)
+					}
+					envVars[field.EnvVar] = field.Key
+				}
 				if field.ManagedBy != "" && d.Setting(field.ManagedBy) == nil {
 					return nil, fmt.Errorf("%s: %s: managedBy %s is not a setting of the definition", name, field.Key, field.ManagedBy)
 				}
@@ -259,6 +266,9 @@ func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartr
 	if field.Type == cartridge.SettingStringEnum && !sameValues(field.Values, setting.Values) {
 		return fmt.Errorf("the values of the field differ from those of the setting %s", setting.Key)
 	}
+	if err := satisfiable(field.Validation, setting.Validation); err != nil {
+		return fmt.Errorf("the constraints of the field and of the setting %s together %w", setting.Key, err)
+	}
 	yes, no := cartridge.SchemaFormatBooleans(s.Format)
 	if s.Booleans != nil {
 		yes, no = s.Booleans.True, s.Booleans.False
@@ -310,12 +320,72 @@ func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartr
 	if !ok {
 		return fmt.Errorf("envVar %s is not an environment variable of the container", field.EnvVar)
 	}
+	// Images treat an empty variable like a missing one and write their own value (a random password, their default
+	// motd): the setting must never be empty.
+	if (field.Type == cartridge.SettingString || field.Type == cartridge.SettingHiddenString) && mayBeEmpty(setting) {
+		return fmt.Errorf("the setting %s can be empty, and the image writes its own value for an empty %s: give it a default, generate or validation that rules out an empty value", setting.Key, field.EnvVar)
+	}
 	// The image writes what the variable has: booleans as the words of SettingBool.
 	if booleans == "numbers" {
 		return fmt.Errorf("the image writes the boolean of %s as true/false, the file as 1/0", field.EnvVar)
 	}
 	if !isIdentityTemplate(value, setting.Key, booleans) {
 		return fmt.Errorf("the environment variable %s is %q, not the value of %s unchanged", field.EnvVar, value, setting.Key)
+	}
+	return nil
+}
+
+// mayBeEmpty reports whether a text setting can have an empty value: no default (or an empty one), nothing generated,
+// and no validation that rules it out.
+func mayBeEmpty(s *cartridge.Setting) bool {
+	if s.Generate != nil {
+		return false
+	}
+	if v := s.Validation; v != nil && (v.Required || (v.MinLength != nil && *v.MinLength > 0)) {
+		return false
+	}
+	return s.Default == nil || *s.Default == ""
+}
+
+// satisfiable checks that the constraints of the field and of the setting, as the panel checks them together (the
+// stricter one; the pattern of the setting), allow a value at all.
+func satisfiable(field, setting *cartridge.Validation) error {
+	f, st := cartridge.Validation{}, cartridge.Validation{}
+	if field != nil {
+		f = *field
+	}
+	if setting != nil {
+		st = *setting
+	}
+	maxOf := func(a, b *float64) *float64 {
+		if a == nil || (b != nil && *b > *a) {
+			return b
+		}
+		return a
+	}
+	minOf := func(a, b *float64) *float64 {
+		if a == nil || (b != nil && *b < *a) {
+			return b
+		}
+		return a
+	}
+	lo, hi := maxOf(f.Min, st.Min), minOf(f.Max, st.Max)
+	if lo != nil && hi != nil && *lo > *hi {
+		return fmt.Errorf("need a number from %g to %g", *lo, *hi)
+	}
+	intOf := func(p *int) *float64 {
+		if p == nil {
+			return nil
+		}
+		v := float64(*p)
+		return &v
+	}
+	minLen, maxLen := maxOf(intOf(f.MinLength), intOf(st.MinLength)), minOf(intOf(f.MaxLength), intOf(st.MaxLength))
+	if minLen != nil && maxLen != nil && *minLen > *maxLen {
+		return fmt.Errorf("need a length from %g to %g", *minLen, *maxLen)
+	}
+	if f.Pattern != "" && st.Pattern != "" && f.Pattern != st.Pattern {
+		return fmt.Errorf("have two patterns; the panel checks the one of the setting, so the field must have none or the same")
 	}
 	return nil
 }
