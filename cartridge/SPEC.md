@@ -1149,9 +1149,17 @@ locale `en_US.UTF-8`; no steamcmd, no user, no entrypoint):
   and installs them.
 
 Every own base is a directory `bases/<name>/` with `Dockerfile`, `README.md` (Docker Hub description), `DESCRIPTION`
-(one line) and `check.sh` (its contract); the `bases` workflow builds it as `ipshosting/<name>` (§17). A derived base
+(one line) and `check.sh` (its contract, run inside the image), or `check-image.sh` for an image without a shell (run on
+the host with the image as argument); the `bases` workflow builds it as `ipshosting/<name>` (§17). The Go module
+`tools/` is the named build context `tools` of every base build (`COPY --from=tools`). A derived base
 (e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
 a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican yolks), Source and DayZ (parkervcp).
+
+The platform pod of a game server has images of its own in `bases/`, which are not bases of games. ipsd pins them by
+CalVer tag and digest:
+
+- `ipshosting/pause` (`FROM scratch`, the static `pause` of `tools/`): PID 1 of the pod. It owns the network and PID
+  namespaces and collects orphans.
 
 **Image contents** (`cartridge/image/Dockerfile`)
 
@@ -1254,7 +1262,7 @@ exits with 143. It works in four steps:
 | `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `catalogs/`, `cartridge/`, `tools/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`; `go mod tidy -diff` and `go test` of `tools/`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
-| `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
+| `bases` | After a change of `bases/<name>/` or `tools/` on `main` (pushes), on pull requests that change them (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base (for `tools/`: every base that copies from it) and runs its `check.sh` or `check-image.sh`. |
 | `boot-tests` ("Boot tests", a required check) | Every pull request, Sundays 02:00 UTC, and on manual dispatch. | Boot tests (below). Pull requests test the games whose image fingerprint has no published image yet (`cartridge catalog plan`), with an image built from the pull request; with no such game the check passes at once. The scheduled run tests every game with its published image and reports failures in one tracking issue (label `boot-tests`). |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.

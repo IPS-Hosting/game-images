@@ -4,7 +4,11 @@ name: "Base images"
 #   Dockerfile    the image ipshosting/<name>
 #   DESCRIPTION   one line, the short Docker Hub description
 #   README.md     the Docker Hub description
-#   check.sh      the contract, run inside the built image (read-only root, arbitrary user)
+#   check.sh      the contract, run inside the built image (read-only root, arbitrary user), or
+#   check-image.sh  for an image without a shell: the contract, run on the runner with the image as argument
+#
+# Bases are built with the Go module tools/ as the named build context "tools" (COPY --from=tools), for the static
+# helpers of the platform pod (ipshosting/pause, ipshosting/workspace). A change of tools/ rebuilds the bases that use it.
 #
 # Every build gets a new CalVer tag and moves latest. Renovate pins the CalVer tags in the definitions and Dockerfiles
 # of the games, so a new build reaches game images and game hosts only through those pull requests.
@@ -15,12 +19,14 @@ on:
       - main
     paths:
       - "bases/**"
+      - "tools/**"
       - ".github/workflows/bases.yml"
 
   # Pull requests build the changed bases and check their contract; only main pushes (see the push job).
   pull_request:
     paths:
       - "bases/**"
+      - "tools/**"
       - ".github/workflows/bases.yml"
 
   # Manual builds, e.g. the first CalVer build of a base.
@@ -54,7 +60,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # The bases whose directory changed; all of them when the workflow itself changed or on a dispatch without names.
+      # The bases whose directory changed, and those that copy from tools/ when it changed; all of them when the
+      # workflow itself changed or on a dispatch without names.
       - name: Changed bases
         id: plan
         env:
@@ -78,7 +85,12 @@ jobs:
               if printf '%s\n' "$changed" | grep -qx '.github/workflows/bases.yml'; then
                 names=$all
               else
-                names=$(printf '%s\n' "$changed" | sed -n 's#^bases/\([^/]*\)/.*#\1#p' | sort -u)
+                names=$({
+                  printf '%s\n' "$changed" | sed -n 's#^bases/\([^/]*\)/.*#\1#p'
+                  if printf '%s\n' "$changed" | grep -q '^tools/'; then
+                    grep -l -- '--from=tools' bases/*/Dockerfile | cut -d/ -f2 || true
+                  fi
+                } | sort -u)
               fi ;;
           esac
           bases=$(for name in $names; do
@@ -112,14 +124,21 @@ jobs:
       - name: Build
         env:
           BASE: ${{ matrix.base }}
-        run: podman build -t "docker.io/ipshosting/$BASE:$TAG" "bases/$BASE/"
+        run: podman build --build-context tools=tools -t "docker.io/ipshosting/$BASE:$TAG" "bases/$BASE/"
 
       - name: Check the image contract
         env:
           BASE: ${{ matrix.base }}
         run: |
-          podman run --rm --read-only --user 4711:4711 -v "$PWD/bases/$BASE/check.sh:/check.sh:ro" \
-            "docker.io/ipshosting/$BASE:$TAG" sh /check.sh
+          if [ -f "bases/$BASE/check.sh" ]; then
+            podman run --rm --read-only --user 4711:4711 -v "$PWD/bases/$BASE/check.sh:/check.sh:ro" \
+              "docker.io/ipshosting/$BASE:$TAG" sh /check.sh
+          elif [ -f "bases/$BASE/check-image.sh" ]; then
+            ENGINE=podman sh "bases/$BASE/check-image.sh" "docker.io/ipshosting/$BASE:$TAG"
+          else
+            echo "::error::bases/$BASE has no check.sh or check-image.sh"
+            exit 1
+          fi
           podman image inspect "docker.io/ipshosting/$BASE:$TAG" --format 'size: {{ .Size }} bytes'
 
       - name: Save the image

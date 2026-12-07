@@ -144,8 +144,9 @@ packages. Games with other runtimes use a public base: Wine and Proton (Pelican)
 Source and DayZ (parkervcp).
 
 Own base images live in `bases/<name>/` (`Dockerfile`, `README.md`, a one-line `DESCRIPTION` and the contract
-`check.sh`). The [bases workflow](.github/workflows/bases.yml) builds every base whose directory changed as
-`ipshosting/<name>`, with CalVer tags like the game images.
+`check.sh`, or `check-image.sh` for an image without a shell). The [bases workflow](.github/workflows/bases.yml) builds
+every base whose directory changed as `ipshosting/<name>`, with CalVer tags like the game images. `bases/` also holds
+the images of the platform pod, [ipshosting/pause](bases/pause/README.md), built from the helpers in `tools/`.
 
 ### Pod and workspace helpers
 
