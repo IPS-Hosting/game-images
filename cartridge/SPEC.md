@@ -1160,6 +1160,9 @@ CalVer tag and digest:
 
 - `ipshosting/pause` (`FROM scratch`, the static `pause` of `tools/`): PID 1 of the pod. It owns the network and PID
   namespaces and collects orphans.
+- `ipshosting/workspace` (Debian with shell tools, git, Node.js and Python, plus `ips-workspace` and `ips-forward` of
+  `tools/`): the on-demand workspace container of the pod (shell, VS Code Remote-SSH, port forwarding). It works on a
+  read-only root filesystem as any user, with `HOME` in the data directory.
 
 **Image contents** (`cartridge/image/Dockerfile`)
 
