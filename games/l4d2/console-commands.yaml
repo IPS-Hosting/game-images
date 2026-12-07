@@ -1,0 +1,22 @@
+include: [source-engine, source1-engine]
+commands:
+  - name: mp_gamemode
+    args: <coop|realism|versus|survival|scavenge>
+    description: Zeigt oder setzt den Spielmodus. Wirkt ab dem nächsten Kartenwechsel.
+    category: Spielregeln
+  - name: z_difficulty
+    args: <Easy|Normal|Hard|Impossible>
+    description: Zeigt oder setzt die Schwierigkeit im Koop-Modus.
+    category: Spielregeln
+  - name: sv_allow_lobby_connect_only
+    args: <0|1>
+    description: Lässt Spieler nur über eine Lobby beitreten (1) oder auch direkt per connect (0).
+    category: Server
+  - name: sb_all_bot_game
+    args: <0|1>
+    description: Lässt das Spiel auch ohne menschliche Spieler mit Bots weiterlaufen (1).
+    category: Bots
+  - name: sv_alltalk
+    args: <0|1>
+    description: Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.
+    category: Chat

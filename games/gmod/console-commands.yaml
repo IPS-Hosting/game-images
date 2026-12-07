@@ -1,0 +1,34 @@
+include: [source-engine, source1-engine]
+commands:
+  - name: gamemode
+    args: <Spielmodus>
+    description: Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.
+    category: Spielregeln
+  - name: lua_run
+    args: <Lua-Code>
+    description: Führt Lua-Code auf dem Server aus.
+    category: Server
+  - name: sv_allowcslua
+    args: <0|1>
+    description: Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.
+    category: Spielregeln
+  - name: sbox_noclip
+    args: <0|1>
+    description: Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).
+    category: Spielregeln
+  - name: sbox_godmode
+    args: <0|1>
+    description: Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).
+    category: Spielregeln
+  - name: sbox_playershurtplayers
+    args: <0|1>
+    description: Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).
+    category: Spielregeln
+  - name: sbox_weapons
+    args: <0|1>
+    description: Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).
+    category: Spielregeln
+  - name: sbox_maxprops
+    args: <Anzahl>
+    description: Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.
+    category: Spielregeln

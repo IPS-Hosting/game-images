@@ -65,8 +65,10 @@ provider. Feel free to use them for your own servers. PRs are welcome!
 Every game is one file, `games/<short>/game.yaml`, in the **Cartridge** format: image, install stages, start command,
 config files, ports, settings, query and requirements. Adding a game means adding one definition, without changes to
 the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
-platform) and `config-schemas/<file>.schema.yaml` (the known keys of a config file, for the form editor of the panel); neither is part
-of the image. The format is specified in [cartridge/SPEC.md](cartridge/SPEC.md); the Go module in
+platform), `config-schemas/<file>.schema.yaml` (the known keys of a config file, for the form editor of the panel) and
+`console-commands.yaml` (suggestions for the console of the panel, which can include shared catalogs from
+`games/console-commands/`; `cartridge catalog generate` writes the resolved `console-commands.json`); none of them is
+part of the image. The format is specified in [cartridge/SPEC.md](cartridge/SPEC.md); the Go module in
 [cartridge/](cartridge/) validates and renders definitions and contains `cartridge`, the command line tool and init process of the images:
 
 The covers are artwork of the games and the property of their respective owners. They only identify the game, are not
@@ -83,8 +85,8 @@ cartridge render games/valheim    # start plan as JSON (-set key=value, -install
 cartridge build games/valheim     # build ipshosting/valheim:dev with docker or podman, print how to run it
 cartridge test games/valheim      # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
 cartridge import egg egg.json    # draft games/<short>/game.yaml from a Pelican egg, with TODO(import) comments
-cartridge catalog generate        # regenerate the READMEs after a change of a definition
-cartridge catalog check           # definitions, build contexts, covers, config schemas, generated READMEs
+cartridge catalog generate        # regenerate the READMEs and console-commands.json after a change
+cartridge catalog check           # definitions, build contexts, covers, config schemas, console commands, generated files
 cartridge catalog images check    # every pinned image exists in its registry (without pulling)
 ```
 
