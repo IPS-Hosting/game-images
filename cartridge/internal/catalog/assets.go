@@ -8,8 +8,10 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/ips-hosting/game-images/cartridge"
@@ -176,8 +178,15 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 		}
 		paths[parsed.Path] = name
 		managed := managedBySettings(d, parsed)
+		envVars := map[string]string{}
 		for _, category := range parsed.Categories {
 			for _, field := range category.Fields {
+				if field.EnvVar != "" {
+					if other, taken := envVars[field.EnvVar]; taken {
+						return nil, fmt.Errorf("%s: %s: envVar %s is already the variable of %s", name, field.Key, field.EnvVar, other)
+					}
+					envVars[field.EnvVar] = field.Key
+				}
 				if field.ManagedBy != "" && d.Setting(field.ManagedBy) == nil {
 					return nil, fmt.Errorf("%s: %s: managedBy %s is not a setting of the definition", name, field.Key, field.ManagedBy)
 				}
@@ -186,6 +195,11 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 				if settings, ok := managed[schemaKey(parsed.Format, field.Key)]; ok && !slices.Contains(settings, field.ManagedBy) {
 					return nil, fmt.Errorf("%s: %s: the definition writes this key from the setting(s) %s, managedBy must name one of them",
 						name, field.Key, strings.Join(settings, ", "))
+				}
+				if field.MirrorsSetting {
+					if err := checkMirror(d, parsed, field); err != nil {
+						return nil, fmt.Errorf("%s: %s: mirrorsSetting: %w", name, field.Key, err)
+					}
 				}
 			}
 		}
@@ -228,4 +242,200 @@ func delimiter(value string) string {
 		return "="
 	}
 	return value
+}
+
+// checkMirror proves that a field with mirrorsSetting has exactly the value of its setting (SPEC §14.1): the setting
+// can be edited by the customer, has the type and the values of the field, and its value reaches the file unchanged.
+// (The constraints of the setting apply in the panel as well: the api adds them to those of the field.) A config entry of the file that writes the key does so with an identity template and
+// without a condition; without one, the field names the environment variable (envVar) from which the image writes
+// the key, and that variable passes the setting with an identity template.
+func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartridge.ConfigSchemaField) error {
+	setting := d.Setting(field.ManagedBy)
+	if setting == nil {
+		return fmt.Errorf("managedBy %s is not a setting of the definition", field.ManagedBy)
+	}
+	if setting.UserEditable != nil && !*setting.UserEditable {
+		return fmt.Errorf("the setting %s cannot be edited by the customer", setting.Key)
+	}
+	if setting.ValuesSource != "" {
+		return fmt.Errorf("the values of the setting %s come from %s", setting.Key, setting.ValuesSource)
+	}
+	if !mirrorTypes(field.Type, setting.Type) {
+		return fmt.Errorf("the field is %s, the setting %s is %s", field.Type, setting.Key, setting.Type)
+	}
+	if field.Type == cartridge.SettingStringEnum && !sameValues(field.Values, setting.Values) {
+		return fmt.Errorf("the values of the field differ from those of the setting %s", setting.Key)
+	}
+	if err := satisfiable(field.Validation, setting.Validation); err != nil {
+		return fmt.Errorf("the constraints of the field and of the setting %s together %w", setting.Key, err)
+	}
+	yes, no := cartridge.SchemaFormatBooleans(s.Format)
+	if s.Booleans != nil {
+		yes, no = s.Booleans.True, s.Booleans.False
+	}
+	booleans := ""
+	if field.Type == cartridge.SettingBoolean {
+		switch {
+		case yes == "true" && no == "false":
+			booleans = "words"
+		case yes == "1" && no == "0":
+			booleans = "numbers"
+		default:
+			return fmt.Errorf("the file writes booleans as %s/%s, which no template of a setting writes unchanged", yes, no)
+		}
+	}
+
+	key := schemaKey(s.Format, field.Key)
+	written := false
+	for _, file := range d.Config {
+		if path.Clean(file.Path) != s.Path {
+			continue
+		}
+		if file.Format == "template" {
+			return fmt.Errorf("a template renders the whole file %s", s.Path)
+		}
+		for k, value := range file.Values {
+			if schemaKey(s.Format, k) != key {
+				continue
+			}
+			written = true
+			if file.When != nil || file.OnlyIfExists {
+				return fmt.Errorf("the config entry that writes the key has a condition (when or onlyIfExists)")
+			}
+			if !isIdentityTemplate(value, setting.Key, booleans) {
+				return fmt.Errorf("the config entry writes %q, not the value of %s unchanged", value, setting.Key)
+			}
+		}
+	}
+	if written {
+		if field.EnvVar != "" {
+			return fmt.Errorf("a config entry writes the key, envVar is not needed")
+		}
+		return nil
+	}
+	if field.EnvVar == "" {
+		return fmt.Errorf("no config entry writes the key: name the environment variable from which the image writes it (envVar)")
+	}
+	value, ok := d.Run.Env[field.EnvVar]
+	if !ok {
+		return fmt.Errorf("envVar %s is not an environment variable of the container", field.EnvVar)
+	}
+	// Images treat an empty variable like a missing one and write their own value (a random password, their default
+	// motd): the setting must never be empty.
+	if (field.Type == cartridge.SettingString || field.Type == cartridge.SettingHiddenString) && mayBeEmpty(setting) {
+		return fmt.Errorf("the setting %s can be empty, and the image writes its own value for an empty %s: give it a default, generate or validation that rules out an empty value", setting.Key, field.EnvVar)
+	}
+	// The image writes what the variable has: booleans as the words of SettingBool.
+	if booleans == "numbers" {
+		return fmt.Errorf("the image writes the boolean of %s as true/false, the file as 1/0", field.EnvVar)
+	}
+	if !isIdentityTemplate(value, setting.Key, booleans) {
+		return fmt.Errorf("the environment variable %s is %q, not the value of %s unchanged", field.EnvVar, value, setting.Key)
+	}
+	return nil
+}
+
+// mayBeEmpty reports whether a text setting can have an empty value: no default (or an empty one), nothing generated,
+// and no validation that rules it out.
+func mayBeEmpty(s *cartridge.Setting) bool {
+	if s.Generate != nil {
+		return false
+	}
+	if v := s.Validation; v != nil && (v.Required || (v.MinLength != nil && *v.MinLength > 0)) {
+		return false
+	}
+	return s.Default == nil || *s.Default == ""
+}
+
+// satisfiable checks that the constraints of the field and of the setting, as the panel checks them together (the
+// stricter one; the pattern of the setting), allow a value at all.
+func satisfiable(field, setting *cartridge.Validation) error {
+	f, st := cartridge.Validation{}, cartridge.Validation{}
+	if field != nil {
+		f = *field
+	}
+	if setting != nil {
+		st = *setting
+	}
+	maxOf := func(a, b *float64) *float64 {
+		if a == nil || (b != nil && *b > *a) {
+			return b
+		}
+		return a
+	}
+	minOf := func(a, b *float64) *float64 {
+		if a == nil || (b != nil && *b < *a) {
+			return b
+		}
+		return a
+	}
+	lo, hi := maxOf(f.Min, st.Min), minOf(f.Max, st.Max)
+	if lo != nil && hi != nil && *lo > *hi {
+		return fmt.Errorf("need a number from %g to %g", *lo, *hi)
+	}
+	intOf := func(p *int) *float64 {
+		if p == nil {
+			return nil
+		}
+		v := float64(*p)
+		return &v
+	}
+	minLen, maxLen := maxOf(intOf(f.MinLength), intOf(st.MinLength)), minOf(intOf(f.MaxLength), intOf(st.MaxLength))
+	if minLen != nil && maxLen != nil && *minLen > *maxLen {
+		return fmt.Errorf("need a length from %g to %g", *minLen, *maxLen)
+	}
+	if f.Pattern != "" && st.Pattern != "" && f.Pattern != st.Pattern {
+		return fmt.Errorf("have two patterns; the panel checks the one of the setting, so the field must have none or the same")
+	}
+	return nil
+}
+
+// mirrorTypes reports whether a field of the type can show the value of a setting of the other type unchanged.
+func mirrorTypes(field, setting string) bool {
+	text := func(t string) bool { return t == cartridge.SettingString || t == cartridge.SettingHiddenString }
+	return field == setting || (text(field) && text(setting))
+}
+
+func sameValues(a, b []cartridge.SettingValue) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	values := map[string]bool{}
+	for _, v := range a {
+		values[v.Value] = true
+	}
+	for _, v := range b {
+		if !values[v.Value] {
+			return false
+		}
+	}
+	return true
+}
+
+// isIdentityTemplate reports whether a template renders exactly the value of a setting, character for character:
+// `{{ .Setting "k" }}` for every type but BOOLEAN; for BOOLEAN (booleans "words", true/false)
+// `{{ .SettingBool "k" }}` and `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}` (passes an empty value
+// through), and for files with 1/0 (booleans "numbers") the same with `| boolInt`.
+func isIdentityTemplate(text, key, booleans string) bool {
+	k := regexp.QuoteMeta(strconv.Quote(key))
+	var patterns []string
+	switch booleans {
+	case "":
+		patterns = []string{`^\{\{ ?\.Setting ` + k + ` ?\}\}$`}
+	default:
+		boolean := `\.SettingBool ` + k
+		if booleans == "numbers" {
+			boolean += ` \| boolInt`
+		}
+		patterns = []string{
+			`^\{\{ ?` + boolean + ` ?\}\}$`,
+			`^\{\{ ?if \.Setting ` + k + ` ?\}\}\{\{ ?` + boolean + ` ?\}\}\{\{ ?end ?\}\}$`,
+		}
+	}
+	for _, pattern := range patterns {
+		if regexp.MustCompile(pattern).MatchString(text) {
+			return true
+		}
+	}
+	return false
 }

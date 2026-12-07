@@ -952,7 +952,7 @@ of that config entry. Exceptions: a `template` entry does not count, and a `cfg`
 - Keys of `properties`, `cfg`, `kv` and `ini` are unique without regard to letter case.
 - In `json` and `yaml`, a NUMBER is written as a number, a BOOLEAN as a boolean and every other type as a string.
 
-**Fields.** A field is `{key, name, description, type, default, values, validation, managedBy}`. The fields mean the
+**Fields.** A field is `{key, name, description, type, default, values, validation, managedBy, mirrorsSetting}`. The fields mean the
 same as for a setting (§5), with these differences:
 
 - `type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`).
@@ -971,6 +971,37 @@ keys** are read-only in the panel, because the next start overwrites them:
 `managedBy` also names the setting of a key that a config entry writes, so that the panel can point to it: a field
 whose key a `config[].values` template of the same file renders from settings must have `managedBy` with one of these
 settings (`cartridge catalog check`). Keys with literal values need none.
+
+**Mirrored keys.** `mirrorsSetting: true` marks a managed key whose value is exactly the value of its setting
+`managedBy`. The panel lets such a key be edited in the form: it saves the setting first, which stays the only source,
+and then the file, so that the file is right at once. The constraints of the setting apply in the form as well: the api
+adds them to those of the field (the stricter one, the pattern of the setting), and the check makes sure that both
+together allow a value (two different patterns are not allowed). In the text editor the key stays as it is and the next start overwrites a
+change. `cartridge catalog check` proves the mirror:
+
+- the setting can be edited by the customer (`userEditable`) and has no `valuesSource`;
+- the field has the type of the setting (STRING and HIDDENSTRING count as the same), a STRINGENUM the same values;
+- the value reaches the file unchanged, character for character:
+  - a config entry of the file writes the key with an identity template and without a condition (`when`,
+    `onlyIfExists`): `{{ .Setting "k" }}`; for a BOOLEAN `{{ .SettingBool "k" }}` or
+    `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}` in a file with true/false, the same with `| boolInt` in
+    a file with 1/0; a file with other boolean words has no boolean mirrors. No template entry renders the file;
+  - or no config entry writes the key, and `envVar` names the environment variable of the container from which the
+    image writes it; that variable passes the setting with an identity template (true/false for a BOOLEAN), and no
+    other field names the same variable. **`envVar` is a declaration, not a proof:** the check cannot see what the
+    image does with the variable; whoever sets it states that the image writes exactly this variable into exactly
+    this key. Images treat an empty variable like a missing one and write their own value (a random RCON password,
+    their default motd), so a text setting behind `envVar` must never be empty: it has a non-empty default,
+    `generate`, or a validation that rules out an empty value (`required`, `minLength`).
+
+Keys whose value is derived from a setting (e.g. `enforce-whitelist` from the whitelist), ports and paths are no
+mirrors and stay read-only. A key that the image writes with a constant value is left out of the schema (Minecraft:
+`enable-query`).
+
+Known limits of the images that write a file from the environment (itzg, Minecraft and Minecraft Bedrock): strings
+with `%NAME%` or `%date:…%` are replaced, `\uXXXX` is decoded and in the motd `\n` becomes a line break; the value
+the server uses is still the value of the setting. Minecraft before 1.13 writes gamemode and difficulty as numbers,
+so those two keys are no mirrors.
 
 ### 14.2 Console commands
 

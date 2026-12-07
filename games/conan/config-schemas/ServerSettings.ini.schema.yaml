@@ -14,6 +14,7 @@ categories:
     fields:
       - key: ServerSettings.AdminPassword
         managedBy: adminPassword
+        mirrorsSetting: true
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: Das Passwort, mit dem Spieler im Spiel Adminrechte erhalten.
@@ -21,6 +22,7 @@ categories:
         type: HIDDENSTRING
       - key: ServerSettings.MaxPlayers
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.

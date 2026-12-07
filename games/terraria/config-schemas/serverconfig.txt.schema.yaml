@@ -12,6 +12,7 @@ categories:
     fields:
       - key: maxplayers
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können (1 bis 255).
@@ -21,6 +22,7 @@ categories:
         validation: { integer: true, min: 1, max: 255 }
       - key: password
         managedBy: password
+        mirrorsSetting: true
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -29,6 +31,7 @@ categories:
         default: ''
       - key: motd
         managedBy: motd
+        mirrorsSetting: true
         name: { de: Begrüßungsnachricht, en: Message of the day }
         description:
           de: Die Nachricht, die Spielern beim Beitritt auf den Server angezeigt wird.
@@ -77,6 +80,7 @@ categories:
         type: STRING
       - key: worldname
         managedBy: worldName
+        mirrorsSetting: true
         name: { de: Weltname, en: World name }
         description:
           de: Der Name der Welt, wenn beim Start eine neue Welt erzeugt wird.
@@ -115,6 +119,7 @@ categories:
             label: { de: Reise, en: Journey }
       - key: seed
         managedBy: seed
+        mirrorsSetting: true
         name: Seed
         description:
           de: Der Seed einer neu erzeugten Welt. Leerlassen für einen zufälligen Seed.
@@ -155,6 +160,7 @@ categories:
         type: BOOLEAN
       - key: npcstream
         managedBy: npcStream
+        mirrorsSetting: true
         name: { de: NPC-Stream, en: NPC stream }
         description:
           de: Verringert das Springen von Gegnern, erhöht aber den Datenverkehr. Je kleiner der Wert, desto weniger springen Gegner. 0 deaktiviert die Funktion.

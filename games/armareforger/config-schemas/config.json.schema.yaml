@@ -11,6 +11,7 @@ categories:
     fields:
       - key: game.name
         managedBy: name
+        mirrorsSetting: true
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
@@ -18,6 +19,7 @@ categories:
         type: STRING
       - key: game.password
         managedBy: password
+        mirrorsSetting: true
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -25,6 +27,7 @@ categories:
         type: HIDDENSTRING
       - key: game.passwordAdmin
         managedBy: adminPassword
+        mirrorsSetting: true
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: 'Das Passwort, mit dem sich Admins im Chat mit #login anmelden können. Leerzeichen sind nicht erlaubt.'
@@ -32,6 +35,7 @@ categories:
         type: HIDDENSTRING
       - key: game.scenarioId
         managedBy: scenarioId
+        mirrorsSetting: true
         name: { de: Szenario, en: Scenario }
         description:
           de: Der Pfad zur .conf Datei des Szenarios, z. B. {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Die verfügbaren Szenarien stehen beim Start im Log.
@@ -39,6 +43,7 @@ categories:
         type: STRING
       - key: game.maxPlayers
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -48,6 +53,7 @@ categories:
         validation: { integer: true, min: 1, max: 128 }
       - key: game.visible
         managedBy: public
+        mirrorsSetting: true
         name: { de: Im Server Browser anzeigen, en: Show in server browser }
         description:
           de: Ob der Server im Server Browser angezeigt wird.
@@ -56,6 +62,7 @@ categories:
         default: 'true'
       - key: game.crossPlatform
         managedBy: crossPlatform
+        mirrorsSetting: true
         name: Crossplay
         description:
           de: Ob Spieler von Konsolen dem Server beitreten können. PlayStation wird auf Servern mit Mods nicht hinzugefügt.
@@ -97,6 +104,7 @@ categories:
         validation: { integer: true, min: 500, max: 5000 }
       - key: game.gameProperties.disableThirdPerson
         managedBy: disableThirdPerson
+        mirrorsSetting: true
         name: { de: Third-Person deaktivieren, en: Disable third person }
         description:
           de: Ob Spieler nur in der First-Person-Ansicht spielen können.
@@ -105,6 +113,7 @@ categories:
         default: 'false'
       - key: game.gameProperties.battlEye
         managedBy: battlEye
+        mirrorsSetting: true
         name: BattlEye
         description:
           de: Ob der BattlEye Anti-Cheat aktiv ist.
