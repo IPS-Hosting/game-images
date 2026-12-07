@@ -43,6 +43,28 @@
       "matchFileNames": ["cartridge/image/Dockerfile"],
       "matchDepNames": ["docker.io/ipshosting/installer"],
       "enabled": false
+    },
+    {
+      "description": "Pins of the own game images in the definitions (ipshosting/<game>, not the steam base some definitions pin): they only roll out what main already built, and merging them rebuilds nothing (the fingerprint leaves out references to the image itself). A pull request of their own, apart from the updates that trigger rebuilds (base images, build stages, the installer, Go).",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["games/*/game.yaml"],
+      "matchPackageNames": ["ipshosting/**", "!ipshosting/steam", "!docker.io/ipshosting/steam"],
+      "groupName": "game images",
+      "groupSlug": "game-images"
+    },
+    {
+      "description": "The Go toolchain in a pull request of its own: the build stage of the cartridge binary (cartridge/image/Dockerfile) and the go directive of cartridge/go.mod, from which CI (setup-go) takes the Go version. Without the bump strategy Renovate leaves the go directive alone, and the images and CI build with different Go versions.",
+      "matchDatasources": ["docker", "golang-version"],
+      "matchPackageNames": ["go", "docker.io/library/golang"],
+      "rangeStrategy": "bump",
+      "groupName": "go toolchain",
+      "groupSlug": "go-toolchain"
+    },
+    {
+      "description": "Hytale runs on a Java LTS (25). Non-LTS releases (26, 27, 28, ...) are supported for six months only; Renovate proposes the next LTS once it is out.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/eclipse-temurin"],
+      "allowedVersions": "/^(25|29|33)$/"
     }
   ]
 }
