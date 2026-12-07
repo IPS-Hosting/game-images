@@ -13,6 +13,7 @@ categories:
     fields:
       - key: /Script/Icarus.DedicatedServerSettings.SessionName
         managedBy: name
+        mirrorsSetting: true
         name: { de: Servername, en: Server name }
         description:
           de: Der Name der Sitzung. Laut Dokumentation des Spiels hat diese Einstellung derzeit keine Wirkung, der Name in der Serverliste kommt aus den Servereinstellungen.
@@ -20,6 +21,7 @@ categories:
         type: STRING
       - key: /Script/Icarus.DedicatedServerSettings.JoinPassword
         managedBy: password
+        mirrorsSetting: true
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -27,6 +29,7 @@ categories:
         type: HIDDENSTRING
       - key: /Script/Icarus.DedicatedServerSettings.MaxPlayers
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -35,6 +38,7 @@ categories:
         validation: { integer: true, min: 1, max: 8 }
       - key: /Script/Icarus.DedicatedServerSettings.AdminPassword
         managedBy: adminPassword
+        mirrorsSetting: true
         name: { de: Admin-Passwort, en: Admin password }
         description:
           de: Das Passwort, mit dem Spieler über /AdminLogin Adminrechte erhalten. Ist es leer, erhält jeder Spieler mit /AdminLogin Adminrechte.
@@ -88,6 +92,7 @@ categories:
     fields:
       - key: /Script/Icarus.DedicatedServerSettings.ShutdownIfNotJoinedFor
         managedBy: shutdownIfNotJoinedFor
+        mirrorsSetting: true
         name: { de: Zur Lobby ohne Beitritt nach, en: Return to lobby if not joined for }
         description:
           de: Nach wie vielen Sekunden der Server den Prospect beendet und zur Lobby zurückkehrt, wenn nach dem Start kein Spieler beitritt. Bis dahin ist das Spiel pausiert. Ein Wert unter 0 lässt den Prospect dauerhaft laufen.
@@ -96,6 +101,7 @@ categories:
         default: '300'
       - key: /Script/Icarus.DedicatedServerSettings.ShutdownIfEmptyFor
         managedBy: shutdownIfEmptyFor
+        mirrorsSetting: true
         name: { de: Zur Lobby bei leerem Server nach, en: Return to lobby if empty for }
         description:
           de: Nach wie vielen Sekunden der Server den Prospect beendet und zur Lobby zurückkehrt, wenn alle Spieler den Server verlassen haben. Bis dahin ist das Spiel pausiert. Ein Wert unter 0 lässt den Prospect dauerhaft laufen.

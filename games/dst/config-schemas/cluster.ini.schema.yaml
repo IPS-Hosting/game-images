@@ -12,6 +12,7 @@ categories:
     fields:
       - key: NETWORK.cluster_name
         managedBy: name
+        mirrorsSetting: true
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er im Server Browser angezeigt wird.
@@ -19,6 +20,7 @@ categories:
         type: STRING
       - key: NETWORK.cluster_description
         managedBy: description
+        mirrorsSetting: true
         name: { de: Beschreibung, en: Description }
         description:
           de: Die Beschreibung deines Servers, die im Server Browser in den Details angezeigt wird.
@@ -27,6 +29,7 @@ categories:
         default: ''
       - key: NETWORK.cluster_password
         managedBy: password
+        mirrorsSetting: true
         name: { de: Server-Passwort, en: Server password }
         description:
           de: Das Passwort, welches benötigt wird, um dem Server beizutreten. Leerlassen, damit jeder dem Server ohne Passwort beitreten kann.
@@ -35,6 +38,7 @@ categories:
         default: ''
       - key: NETWORK.cluster_intention
         managedBy: intention
+        mirrorsSetting: true
         name: { de: Spielstil, en: Server playstyle }
         description:
           de: Der Spielstil deines Servers, wie er im Server Browser angezeigt wird.
@@ -53,6 +57,7 @@ categories:
     fields:
       - key: GAMEPLAY.game_mode
         managedBy: gameMode
+        mirrorsSetting: true
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus deines Servers.
@@ -68,6 +73,7 @@ categories:
             label: { de: Wildnis, en: Wilderness }
       - key: GAMEPLAY.max_players
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
