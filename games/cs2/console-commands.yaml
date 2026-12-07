@@ -36,7 +36,15 @@ commands:
     category: Spielregeln
   - name: mp_roundtime
     args: <Minuten>
-    description: Zeigt oder setzt die Dauer einer Runde.
+    description: Rundenzeit in Minuten für Modi ohne Bombe oder Geiseln; auf de_-Maps gilt mp_roundtime_defuse, auf cs_-Maps mp_roundtime_hostage.
+    category: Spielregeln
+  - name: mp_roundtime_defuse
+    args: <Minuten>
+    description: Rundenzeit in Minuten auf Bomben-Maps (de_).
+    category: Spielregeln
+  - name: mp_roundtime_hostage
+    args: <Minuten>
+    description: Rundenzeit in Minuten auf Geisel-Maps (cs_).
     category: Spielregeln
   - name: mp_freezetime
     args: <Sekunden>

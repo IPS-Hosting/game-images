@@ -16,7 +16,7 @@
     {
       "name": "sv_allowcslua",
       "args": "<0|1>",
-      "description": "Erlaubt Spielern (1), eigenen Lua-Code auf ihrem Client auszuführen.",
+      "description": "Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.",
       "category": "Spielregeln"
     },
     {
@@ -99,7 +99,7 @@
     {
       "name": "kick",
       "args": "<Spielername>",
-      "description": "Wirft einen Spieler über seinen Namen vom Server.",
+      "description": "Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.",
       "category": "Moderation"
     },
     {

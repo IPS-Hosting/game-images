@@ -266,12 +266,12 @@
     },
     {
       "name": "reload",
-      "description": "Lädt Datenpakete neu. Auf Paper und Spigot lädt der Befehl auch die Plugins neu, was Fehler verursachen kann.",
+      "description": "Lädt Datenpakete neu. Auf Paper und Spigot lädt der Befehl auch die Plugins neu, was Fehler verursachen kann; Paper verlangt dafür reload confirm.",
       "category": "Server"
     },
     {
       "name": "stop",
-      "description": "Speichert die Welt und stoppt den Server.",
+      "description": "Speichert die Welt und stoppt den Server. Besser über die Stopp-Schaltfläche im Panel, damit der Status dort stimmt.",
       "category": "Server"
     }
   ]

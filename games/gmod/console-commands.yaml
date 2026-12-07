@@ -10,7 +10,7 @@ commands:
     category: Server
   - name: sv_allowcslua
     args: <0|1>
-    description: Erlaubt Spielern (1), eigenen Lua-Code auf ihrem Client auszuführen.
+    description: Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.
     category: Spielregeln
   - name: sbox_noclip
     args: <0|1>

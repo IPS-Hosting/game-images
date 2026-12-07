@@ -35,7 +35,7 @@ commands:
     category: Chat
   - name: kick
     args: <Spielername>
-    description: Wirft einen Spieler über seinen Namen vom Server.
+    description: Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.
     category: Moderation
   - name: kickid
     args: <UserID> [Grund]

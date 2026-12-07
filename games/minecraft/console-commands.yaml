@@ -1,5 +1,7 @@
 # Commands of the vanilla server, which Paper, Spigot, Forge and Fabric servers understand too. In the console they
 # are typed without the leading slash; commands that act on a player need the player, because the console is no player.
+# The syntax is that of Minecraft 1.13 and later (e.g. effect, experience, time query); older versions, such as
+# 1.12 modpacks, differ. The format has no field for a note to the whole game, so the panel does not show this.
 commands:
   - name: list
     args: '[uuids]'
@@ -170,8 +172,8 @@ commands:
     description: Wirft Spieler, die so lange inaktiv sind, vom Server; 0 schaltet es aus.
     category: Server
   - name: reload
-    description: Lädt Datenpakete neu. Auf Paper und Spigot lädt der Befehl auch die Plugins neu, was Fehler verursachen kann.
+    description: Lädt Datenpakete neu. Auf Paper und Spigot lädt der Befehl auch die Plugins neu, was Fehler verursachen kann; Paper verlangt dafür reload confirm.
     category: Server
   - name: stop
-    description: Speichert die Welt und stoppt den Server.
+    description: Speichert die Welt und stoppt den Server. Besser über die Stopp-Schaltfläche im Panel, damit der Status dort stimmt.
     category: Server
