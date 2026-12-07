@@ -11,6 +11,7 @@ categories:
     fields:
       - key: motd
         managedBy: motd
+        mirrorsSetting: true
         name: MOTD
         description:
           de: Die Nachricht, die unter dem Servernamen in der Serverliste angezeigt wird.
@@ -19,6 +20,7 @@ categories:
         default: 'A Minecraft Server'
       - key: max-players
         managedBy: maxPlayers
+        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -28,6 +30,7 @@ categories:
         validation: { integer: true, min: 0 }
       - key: online-mode
         managedBy: onlineMode
+        mirrorsSetting: true
         name: { de: Online-Modus, en: Online mode }
         description:
           de: Ob Spieler mit einem gültigen Minecraft Account angemeldet sein müssen. Deaktiviere diese Option nur, wenn ein Proxy wie BungeeCord oder Velocity die Anmeldung übernimmt.
@@ -36,6 +39,7 @@ categories:
         default: 'true'
       - key: white-list
         managedBy: whitelist
+        mirrorsSetting: true
         name: Whitelist
         description:
           de: Ob nur Spieler auf der Whitelist dem Server beitreten können.
@@ -53,6 +57,7 @@ categories:
         default: 'false'
       - key: player-idle-timeout
         managedBy: playerIdleTimeout
+        mirrorsSetting: true
         name: { de: AFK-Timeout, en: AFK timeout }
         description:
           de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Timeout.
@@ -64,6 +69,7 @@ categories:
     fields:
       - key: level-name
         managedBy: level
+        mirrorsSetting: true
         name: { de: Weltname, en: World name }
         description:
           de: Der Name des Ordners, in dem die Welt gespeichert ist.
@@ -72,6 +78,7 @@ categories:
         default: 'world'
       - key: level-seed
         managedBy: levelSeed
+        mirrorsSetting: true
         name: Seed
         description:
           de: Der Seed für die Generierung einer neuen Welt. Leerlassen für einen zufälligen Seed.
@@ -80,6 +87,7 @@ categories:
         default: ''
       - key: gamemode
         managedBy: gameMode
+        mirrorsSetting: true
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus für neue Spieler.
@@ -97,6 +105,7 @@ categories:
             label: { de: Zuschauer, en: Spectator }
       - key: force-gamemode
         managedBy: forceGamemode
+        mirrorsSetting: true
         name: { de: Spielmodus erzwingen, en: Force game mode }
         description:
           de: Ob Spieler beim Beitreten immer in den Standard-Spielmodus versetzt werden.
@@ -105,6 +114,7 @@ categories:
         default: 'false'
       - key: difficulty
         managedBy: difficulty
+        mirrorsSetting: true
         name: { de: Schwierigkeit, en: Difficulty }
         type: STRINGENUM
         default: 'easy'
@@ -119,6 +129,7 @@ categories:
             label: { de: Schwer, en: Hard }
       - key: hardcore
         managedBy: hardcore
+        mirrorsSetting: true
         name: Hardcore
         description:
           de: Ob Spieler nach dem Tod in den Zuschauermodus versetzt werden. Die Schwierigkeit ist dabei immer Schwer.
@@ -127,6 +138,7 @@ categories:
         default: 'false'
       - key: pvp
         managedBy: pvpEnabled
+        mirrorsSetting: true
         name: PvP
         description:
           de: Ob Spieler sich gegenseitig Schaden zufügen können. Neuere Minecraft Versionen verwenden stattdessen die Spielregel pvp.
@@ -135,6 +147,7 @@ categories:
         default: 'true'
       - key: allow-flight
         managedBy: allowFlight
+        mirrorsSetting: true
         name: { de: Fliegen erlauben, en: Allow flight }
         description:
           de: Ob Spieler im Überlebensmodus fliegen dürfen (z. B. mit Mods), ohne vom Server geworfen zu werden.
@@ -143,6 +156,7 @@ categories:
         default: 'false'
       - key: spawn-protection
         managedBy: spawnProtection
+        mirrorsSetting: true
         name: { de: Spawn-Schutz, en: Spawn protection }
         description:
           de: Radius in Blöcken um den Spawn, in dem nur Operatoren Blöcke abbauen oder platzieren können. 0 deaktiviert den Schutz.
@@ -152,6 +166,7 @@ categories:
         validation: { integer: true, min: 0 }
       - key: enable-command-block
         managedBy: enableCommandBlock
+        mirrorsSetting: true
         name: { de: Befehlsblöcke, en: Command blocks }
         description:
           de: Ob Befehlsblöcke aktiviert sind.
@@ -162,6 +177,7 @@ categories:
     fields:
       - key: view-distance
         managedBy: viewDistance
+        mirrorsSetting: true
         name: { de: Sichtweite, en: View distance }
         description:
           de: Wie viele Chunks der Server in jede Richtung an die Spieler sendet.
@@ -171,6 +187,7 @@ categories:
         validation: { integer: true, min: 3, max: 32 }
       - key: simulation-distance
         managedBy: simulationDistance
+        mirrorsSetting: true
         name: { de: Simulationsdistanz, en: Simulation distance }
         description:
           de: In wie vielen Chunks um die Spieler herum Entities und Blöcke aktualisiert werden.
@@ -180,6 +197,7 @@ categories:
         validation: { integer: true, min: 3, max: 32 }
       - key: max-tick-time
         managedBy: maxTickTime
+        mirrorsSetting: true
         name: { de: Max. Tick-Dauer, en: Max tick time }
         description:
           de: Nach wie vielen Millisekunden ein einzelner Tick den Server stoppt. -1 deaktiviert die Überwachung.
@@ -191,6 +209,7 @@ categories:
     fields:
       - key: enable-status
         managedBy: enableStatus
+        mirrorsSetting: true
         name: { de: In Serverliste anzeigen, en: Show in server list }
         description:
           de: Ob der Server in der Serverliste als online angezeigt wird.
@@ -204,15 +223,9 @@ categories:
           en: Whether the list of players is hidden in the server list.
         type: BOOLEAN
         default: 'false'
-      - key: enable-query
-        name: Query
-        description:
-          de: Ob der Server Abfragen über das GameSpy4 Protokoll beantwortet.
-          en: Whether the server answers queries over the GameSpy4 protocol.
-        type: BOOLEAN
-        default: 'false'
       - key: enable-rcon
         managedBy: rconEnabled
+        mirrorsSetting: true
         name: RCON
         description:
           de: Ob der Fernzugriff über RCON aktiviert ist.
@@ -221,6 +234,7 @@ categories:
         default: 'false'
       - key: rcon.password
         managedBy: rconPassword
+        mirrorsSetting: true
         name: { de: RCON-Passwort, en: RCON password }
         description:
           de: Das Passwort für den Zugriff über RCON.

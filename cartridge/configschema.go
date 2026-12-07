@@ -93,6 +93,10 @@ type ConfigSchemaField struct {
 	// every start, or a config entry of the definition renders it from this setting (then it is required). The panel
 	// shows the field read-only and points to the setting.
 	ManagedBy string `yaml:"managedBy,omitempty" json:"managedBy,omitempty"`
+	// MirrorsSetting says that the key has exactly the value of the setting ManagedBy, written unchanged into the file
+	// (cartridge catalog check proves it): the panel then lets the key be edited in the form and saves it to the
+	// setting. Without it, a managed key is read-only.
+	MirrorsSetting bool `yaml:"mirrorsSetting,omitempty" json:"mirrorsSetting,omitempty"`
 }
 
 var (
@@ -233,6 +237,9 @@ func (s *ConfigSchema) validate() []Error {
 			}
 			if field.ManagedBy != "" && !settingKeyPattern.MatchString(field.ManagedBy) {
 				add(at+"/managedBy", "must be a setting key")
+			}
+			if field.MirrorsSetting && field.ManagedBy == "" {
+				add(at+"/mirrorsSetting", "needs managedBy")
 			}
 			text(at+"/name", &field.Name, true)
 			text(at+"/description", field.Description, false)

@@ -200,8 +200,89 @@ func TestConfigSchemas(t *testing.T) {
 		t.Fatalf("written key with managedBy: %v", err)
 	}
 	write("server.properties.schema.yaml", configSchema)
+	testMirrorsSetting(t, dir, write)
+	write("server.properties.schema.yaml", configSchema)
 	write("notes.txt", "x")
 	if _, err := ConfigSchemas(dir, definition); err == nil || !strings.Contains(err.Error(), "only config schemas") {
 		t.Fatalf("foreign file: %v", err)
+	}
+}
+
+// testMirrorsSetting checks mirrorsSetting (SPEC §14.1): only a key that has exactly the value of its setting.
+func testMirrorsSetting(t *testing.T, dir string, write func(name, content string)) {
+	t.Helper()
+	mirrored := strings.NewReplacer(
+		"key: motd,", "key: motd, managedBy: motd, mirrorsSetting: true,",
+		"key: pvp,", "key: pvp, managedBy: pvp, mirrorsSetting: true,",
+	).Replace(configSchema)
+	write("server.properties.schema.yaml", mirrored)
+	settings := []cartridge.Setting{{Key: "motd", Type: "STRING"}, {Key: "pvp", Type: "BOOLEAN"}}
+	definition := func(env map[string]string, config ...cartridge.ConfigFile) *cartridge.Definition {
+		return &cartridge.Definition{Settings: settings, Run: cartridge.Run{Env: env}, Config: config}
+	}
+	identityEnv := map[string]string{
+		"MOTD": `{{ .Setting "motd" }}`,
+		"PVP":  `{{ if .Setting "pvp" }}{{ .SettingBool "pvp" }}{{ end }}`,
+	}
+	cases := []struct {
+		name string
+		d    *cartridge.Definition
+		err  string
+	}{
+		{"identity in the environment", definition(identityEnv), ""},
+		{"transformed in the environment", definition(map[string]string{
+			"MOTD": `{{ .Setting "motd" | upper }}`, "PVP": identityEnv["PVP"],
+		}), "passes the setting motd unchanged"},
+		{"identity in a config entry", definition(nil, cartridge.ConfigFile{
+			Path: "server.properties", Format: "properties",
+			Values: map[string]string{"motd": `{{ .Setting "motd" }}`, "pvp": `{{ .SettingBool "pvp" }}`},
+		}), ""},
+		{"a config entry that transforms", definition(identityEnv, cartridge.ConfigFile{
+			Path: "server.properties", Format: "properties",
+			Values: map[string]string{"motd": `Server: {{ .Setting "motd" }}`},
+		}), "not the value of motd unchanged"},
+		{"boolInt in a file with true/false", definition(identityEnv, cartridge.ConfigFile{
+			Path: "server.properties", Format: "properties",
+			Values: map[string]string{"pvp": `{{ .SettingBool "pvp" | boolInt }}`},
+		}), "not the value of pvp unchanged"},
+	}
+	for _, c := range cases {
+		_, err := ConfigSchemas(dir, c.d)
+		if c.err == "" && err != nil || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+
+	// The setting must fit the field: type, values, editable by the customer.
+	locked := false
+	for _, s := range []struct {
+		name    string
+		setting cartridge.Setting
+		err     string
+	}{
+		{"other type", cartridge.Setting{Key: "pvp", Type: "STRING"}, "the field is BOOLEAN"},
+		{"not editable", cartridge.Setting{Key: "pvp", Type: "BOOLEAN", UserEditable: &locked}, "cannot be edited"},
+	} {
+		d := definition(identityEnv)
+		d.Settings = []cartridge.Setting{settings[0], s.setting}
+		if _, err := ConfigSchemas(dir, d); err == nil || !strings.Contains(err.Error(), s.err) {
+			t.Errorf("%s: %v", s.name, err)
+		}
+	}
+
+	// cfg files write booleans as 1/0: boolInt is the identity there.
+	cfg := strings.NewReplacer("format: properties", "format: cfg", "default: 'true'", "default: '1'").Replace(mirrored)
+	write("server.properties.schema.yaml", cfg)
+	if _, err := ConfigSchemas(dir, definition(identityEnv, cartridge.ConfigFile{
+		Path: "server.properties", Format: "lines",
+		Values: map[string]string{"pvp": `{{ .SettingBool "pvp" | boolInt }}`},
+	})); err != nil {
+		t.Errorf("boolInt in a cfg file: %v", err)
+	}
+
+	// mirrorsSetting needs managedBy.
+	write("server.properties.schema.yaml", strings.Replace(configSchema, "key: motd,", "key: motd, mirrorsSetting: true,", 1))
+	if _, err := ConfigSchemas(dir, definition(identityEnv)); err == nil || !strings.Contains(err.Error(), "needs managedBy") {
+		t.Errorf("mirrorsSetting without managedBy: %v", err)
 	}
 }

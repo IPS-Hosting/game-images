@@ -8,8 +8,10 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/ips-hosting/game-images/cartridge"
@@ -187,6 +189,11 @@ func ConfigSchemas(gameDir string, d *cartridge.Definition) ([]*cartridge.Config
 					return nil, fmt.Errorf("%s: %s: the definition writes this key from the setting(s) %s, managedBy must name one of them",
 						name, field.Key, strings.Join(settings, ", "))
 				}
+				if field.MirrorsSetting {
+					if err := checkMirror(d, parsed, field); err != nil {
+						return nil, fmt.Errorf("%s: %s: mirrorsSetting: %w", name, field.Key, err)
+					}
+				}
 			}
 		}
 		schemas = append(schemas, parsed)
@@ -228,4 +235,103 @@ func delimiter(value string) string {
 		return "="
 	}
 	return value
+}
+
+// checkMirror proves that a field with mirrorsSetting has exactly the value of its setting (SPEC §14.1): the setting
+// can be edited by the customer, has the type (and the values) of the field, and the value reaches the file
+// unchanged. A config entry of the file that writes the key must do so with an identity template; without one, an
+// environment variable of the container must pass the setting with an identity template (the image writes the file
+// from it, e.g. server.properties of Minecraft).
+func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartridge.ConfigSchemaField) error {
+	setting := d.Setting(field.ManagedBy)
+	if setting == nil {
+		return fmt.Errorf("managedBy %s is not a setting of the definition", field.ManagedBy)
+	}
+	if setting.UserEditable != nil && !*setting.UserEditable {
+		return fmt.Errorf("the setting %s cannot be edited by the customer", setting.Key)
+	}
+	if setting.ValuesSource != "" {
+		return fmt.Errorf("the values of the setting %s come from %s", setting.Key, setting.ValuesSource)
+	}
+	if !mirrorTypes(field.Type, setting.Type) {
+		return fmt.Errorf("the field is %s, the setting %s is %s", field.Type, setting.Key, setting.Type)
+	}
+	if field.Type == cartridge.SettingStringEnum && !sameValues(field.Values, setting.Values) {
+		return fmt.Errorf("the values of the field differ from those of the setting %s", setting.Key)
+	}
+	yes, no := cartridge.SchemaFormatBooleans(s.Format)
+	if s.Booleans != nil {
+		yes, no = s.Booleans.True, s.Booleans.False
+	}
+	numeric := yes == "1" && no == "0"
+
+	key := schemaKey(s.Format, field.Key)
+	written := false
+	for _, file := range d.Config {
+		if path.Clean(file.Path) != s.Path || file.Format == "template" {
+			continue
+		}
+		for k, value := range file.Values {
+			if schemaKey(s.Format, k) != key {
+				continue
+			}
+			written = true
+			if !isIdentityTemplate(value, setting.Key, numeric) {
+				return fmt.Errorf("the config entry writes %q, not the value of %s unchanged", value, setting.Key)
+			}
+		}
+	}
+	if written {
+		return nil
+	}
+	for _, value := range d.Run.Env {
+		if isIdentityTemplate(value, setting.Key, false) {
+			return nil
+		}
+	}
+	return fmt.Errorf("neither a config entry of %s nor an environment variable passes the setting %s unchanged", s.Path, setting.Key)
+}
+
+// mirrorTypes reports whether a field of the type can show the value of a setting of the other type unchanged.
+func mirrorTypes(field, setting string) bool {
+	text := func(t string) bool { return t == cartridge.SettingString || t == cartridge.SettingHiddenString }
+	return field == setting || (text(field) && text(setting))
+}
+
+func sameValues(a, b []cartridge.SettingValue) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	values := map[string]bool{}
+	for _, v := range a {
+		values[v.Value] = true
+	}
+	for _, v := range b {
+		if !values[v.Value] {
+			return false
+		}
+	}
+	return true
+}
+
+// isIdentityTemplate reports whether a template renders exactly the value of a setting: `{{ .Setting "k" }}`,
+// `{{ .SettingBool "k" }}`, the boolean that passes an empty value through
+// (`{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}`), and with numeric booleans (1/0) the same with `| boolInt`.
+func isIdentityTemplate(text, key string, numericBooleans bool) bool {
+	k := regexp.QuoteMeta(strconv.Quote(key))
+	boolean := `\.SettingBool\s+` + k
+	if numericBooleans {
+		boolean += `(?:\s*\|\s*boolInt)?`
+	}
+	patterns := []string{
+		`^\{\{\s*\.Setting\s+` + k + `\s*\}\}$`,
+		`^\{\{\s*` + boolean + `\s*\}\}$`,
+		`^\{\{\s*if\s+\.Setting\s+` + k + `\s*\}\}\{\{\s*` + boolean + `\s*\}\}\{\{\s*end\s*\}\}$`,
+	}
+	for _, pattern := range patterns {
+		if regexp.MustCompile(pattern).MatchString(strings.TrimSpace(text)) {
+			return true
+		}
+	}
+	return false
 }

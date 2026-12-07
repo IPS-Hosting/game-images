@@ -952,7 +952,7 @@ of that config entry. Exceptions: a `template` entry does not count, and a `cfg`
 - Keys of `properties`, `cfg`, `kv` and `ini` are unique without regard to letter case.
 - In `json` and `yaml`, a NUMBER is written as a number, a BOOLEAN as a boolean and every other type as a string.
 
-**Fields.** A field is `{key, name, description, type, default, values, validation, managedBy}`. The fields mean the
+**Fields.** A field is `{key, name, description, type, default, values, validation, managedBy, mirrorsSetting}`. The fields mean the
 same as for a setting (§5), with these differences:
 
 - `type` is `STRING`, `HIDDENSTRING`, `NUMBER`, `BOOLEAN` or `STRINGENUM` (with `values`).
@@ -971,6 +971,23 @@ keys** are read-only in the panel, because the next start overwrites them:
 `managedBy` also names the setting of a key that a config entry writes, so that the panel can point to it: a field
 whose key a `config[].values` template of the same file renders from settings must have `managedBy` with one of these
 settings (`cartridge catalog check`). Keys with literal values need none.
+
+**Mirrored keys.** `mirrorsSetting: true` marks a managed key whose value is exactly the value of its setting
+`managedBy`. The panel lets such a key be edited in the form: it saves the setting first, which stays the only source,
+and then the file, so that the file is right at once. In the text editor the key stays as it is and the next start
+overwrites a change. `cartridge catalog check` proves the mirror:
+
+- the setting can be edited by the customer (`userEditable`) and has no `valuesSource`;
+- the field has the type of the setting (STRING and HIDDENSTRING count as the same), a STRINGENUM the same values;
+- the value reaches the file unchanged: a config entry of the file that writes the key does so with an identity
+  template (`{{ .Setting "k" }}`, `{{ .SettingBool "k" }}`,
+  `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}`, and with `| boolInt` when the file writes booleans as 1/0);
+  without such an entry, an environment variable of the container passes the setting with an identity template (the
+  image writes the file from it, e.g. server.properties of Minecraft).
+
+Keys whose value is derived from a setting (e.g. `enforce-whitelist` from the whitelist), ports and paths are no
+mirrors and stay read-only. A key that the image writes with a constant value is left out of the schema (Minecraft:
+`enable-query`).
 
 ### 14.2 Console commands
 

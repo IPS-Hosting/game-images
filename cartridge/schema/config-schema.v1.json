@@ -265,6 +265,10 @@
           "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$",
           "description": "Key of the setting that decides the value: the game or its image writes the key at every start. The panel shows the field read-only."
         },
+        "mirrorsSetting": {
+          "type": "boolean",
+          "description": "The key has exactly the value of the setting managedBy, written unchanged (checked by cartridge catalog check). The panel lets the field be edited and saves it to the setting."
+        },
         "validation": {
           "type": "object",
           "additionalProperties": false,
