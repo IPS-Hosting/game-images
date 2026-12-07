@@ -105,7 +105,7 @@ the repository and its CI are organized.
 |---|---|
 | **Library** | The Go packages of this module. `cartridge.Parse` parses and validates (§15). `cartridge.Render` and `cartridge.RenderInstall` render the plans. `configfile`, `fetch`, `mods` and `query` execute parts of a plan. `lifecycle` runs the steps that every driver runs the same way. |
 | **Plan** | The rendered result for one server and its setting values (§9.2). It has no templates and no conditions left. The *start plan* starts the game, the *install plan* installs it. |
-| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. It also does the graceful stop (§12). |
+| **Runner** | The `cartridge` binary inside a game container. It is PID 1 or a subreaper: in the pod of the platform, PID 1 is the infra container (`ipshosting/pause`, §16), and the runner sets `PR_SET_CHILD_SUBREAPER`, so orphans of the game are still reparented to it. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. It also does the graceful stop (§12). |
 | **Driver** | The program that runs a game server with the library, from installation to stop. |
 
 **What a driver does.** A driver renders the plans, runs the install, installs the mods and starts the game container
@@ -1187,7 +1187,7 @@ exits with 143. It works in four steps:
      default is 1000; both must be greater than 0. It changes the owner of the data directory only when it differs,
      and leaves world-writable tmpfs paths as they are. Then it drops the privileges.
    - Started as another user, it runs as that user.
-   - PID 1 is not dumpable, so the game cannot read the environment of the runner.
+   - The runner is not dumpable, so the game cannot read the environment of the runner.
 2. **Settings.**
    - The definition is `/cartridge/game.yaml`. `CARTRIDGE_DEFINITION` overrides the path.
    - A setting comes from the environment variable of its key in UPPER_SNAKE_CASE: `serverName` → `SERVER_NAME`
@@ -1215,7 +1215,7 @@ exits with 143. It works in four steps:
    - It renders the start plan and fails on preconditions with severity `error`.
    - It installs the mods (§11, with `CURSEFORGE_API_KEY`).
    - It applies the `preStart` hooks and the config files (§10.1, §10.2).
-   - It supervises the game as its child (§9.2): signals are forwarded, zombies reaped.
+   - It supervises the game as its child (§9.2), as PID 1 or a subreaper: signals are forwarded, zombies reaped.
    - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition, exactly as with
      `cartridge init` (§12).
    - `run.machineId` is not supported.

@@ -8,8 +8,9 @@
 //   - it applies the managed config files and the file hooks inside the data directory,
 //     confined by os.Root, so that symlinks created by the game server can never redirect a
 //     write to the host;
-//   - it starts the game process and acts as PID 1: it forwards signals, reaps zombies and
-//     exits with the exit code of the game process.
+//   - it starts the game process and acts as PID 1 or, in a pod whose PID 1 is the infra
+//     container, as a subreaper: it forwards signals, reaps zombies and exits with the exit code
+//     of the game process.
 //
 // In a game image (Run), the runner is the driver itself: it reads the settings from the
 // environment, installs the game and its mods, renders the plan and runs it (SPEC §16).

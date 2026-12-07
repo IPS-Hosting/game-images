@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/ips-hosting/game-images/cartridge/query"
@@ -147,6 +148,38 @@ func TestSuperviseTranslatesTheStop(t *testing.T) {
 	})
 	if err != nil || code != 6 {
 		t.Fatalf("stop signal: code %d, %v", code, err)
+	}
+}
+
+// In the pod of the platform the runner is not PID 1, so it is a subreaper: a process that the game daemonizes is
+// reparented to the runner instead of the infra container, and supervise collects it. The exit code stays the game's.
+func TestSuperviseReapsOrphansAsSubreaper(t *testing.T) {
+	if os.Getpid() == 1 {
+		t.Skip("the test runs as PID 1")
+	}
+	t.Cleanup(func() { _, _, _ = syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_CHILD_SUBREAPER, 0, 0) })
+	dir := t.TempDir()
+	// The orphan writes its parent (field 4 of /proc/self/stat) after the middle process exited.
+	orphan := `sleep 0.3; cut -d' ' -f4 /proc/$$/stat > ppid`
+	code, err := supervise(process{
+		Command: []string{"/bin/sh", "-c", `sh -c 'sh -c "$1" & echo $! > orphan' middle "$1"; sleep 1.5; exit 7`, "game", orphan},
+		Dir:     dir, Env: os.Environ(),
+	})
+	if err != nil || code != 7 {
+		t.Fatalf("exit code %d, %v", code, err)
+	}
+	var subreaper int32
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_GET_CHILD_SUBREAPER, uintptr(unsafe.Pointer(&subreaper)), 0); errno != 0 || subreaper != 1 {
+		t.Fatalf("PR_GET_CHILD_SUBREAPER = %d, %v", subreaper, errno)
+	}
+	pid := strings.TrimSpace(readFile(t, filepath.Join(dir, "orphan")))
+	if ppid := strings.TrimSpace(readFile(t, filepath.Join(dir, "ppid"))); ppid != strconv.Itoa(os.Getpid()) {
+		t.Fatalf("the orphan %s had the parent %s, not the runner %d", pid, ppid, os.Getpid())
+	}
+	// Collected while the game ran: a zombie would keep /proc/<pid>.
+	if _, err := os.Stat("/proc/" + pid); !os.IsNotExist(err) {
+		state, _ := os.ReadFile("/proc/" + pid + "/stat")
+		t.Fatalf("the orphan %s was not collected: %s", pid, state)
 	}
 }
 
