@@ -12,7 +12,7 @@ import (
 
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
