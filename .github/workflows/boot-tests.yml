@@ -88,7 +88,6 @@ jobs:
       - name: Free disk space
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          docker system prune -af >/dev/null
           df -h /
 
       - name: Checkout
@@ -113,8 +112,11 @@ jobs:
           VARIANT: ${{ matrix.variant }}
           KNOWN_FAILURE: ${{ matrix.knownFailure }}
           MODE: ${{ needs.plan.outputs.mode }}
-          CARTRIDGE_ENGINE: docker
+          # Not docker: the seccomp profile of Docker 29.4.2 (ubuntu-26.04 runners) blocks the 32-bit socket calls of
+          # SteamCMD ("CreateBoundSocket: failed to create socket, error [no name available] (38)").
+          CARTRIDGE_ENGINE: podman
         run: |
+          podman version --format 'podman {{.Client.Version}}'
           args=(-json)
           if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
           if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
