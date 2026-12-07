@@ -1,0 +1,219 @@
+name: "Boot tests"
+
+# Boot tests (cartridge SPEC §17) of the game images with `cartridge test`: install, start, ready, query, stop,
+# restart. The container always runs with the hard memory and CPU limits of the game (requirements.minRam and
+# minCpuThreads, no swap), as on a game host.
+#
+# - Pull requests test the games whose image would change (`cartridge catalog plan`), with an image built from the
+#   pull request. The job "Boot tests" is the required check; with no changed game it passes at once.
+# - Every week (and on manual dispatch) every game is tested with its published image. Failures are reported in one
+#   tracking issue (label boot-tests), which is closed again by the next green run.
+#
+# .github/boot-tests/config.json lists the games that are skipped (they cannot run here) and the known failures (they
+# run and are reported, but do not fail the check).
+on:
+  pull_request:
+  schedule:
+    # Sundays 02:00 UTC.
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated game shorts (default: every game)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boot-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cartridge/go.mod
+          cache-dependency-path: cartridge/go.sum
+
+      # Pull requests: the games whose fingerprint has no published image yet, i.e. the games the pull request
+      # changes. Otherwise: every game (or the ones of the input), tested with the published images.
+      - name: Plan the boot tests
+        id: plan
+        working-directory: cartridge
+        env:
+          EVENT: ${{ github.event_name }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [[ $EVENT == pull_request ]]; then
+            mode=changed
+            plan=$(go run ./cmd/cartridge catalog plan)
+          else
+            mode=published
+            plan=$(go run ./cmd/cartridge catalog plan -all ${ONLY:+-only "$ONLY"})
+          fi
+          matrix=$(printf '%s' "$plan" | ../.github/boot-tests/matrix.sh)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq -r '.[] | "\(.short) \(.variant)"'
+
+  test:
+    name: ${{ matrix.short }}
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    # The first start includes the installation (cartridge: 30 minutes at most), in pull requests also the build.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # Large games download tens of GB. The runner image ships toolchains the test does not need.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          docker system prune -af >/dev/null
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cartridge/go.mod
+          cache-dependency-path: cartridge/go.sum
+
+      - name: Build cartridge
+        working-directory: cartridge
+        run: go build -o "$RUNNER_TEMP/cartridge" ./cmd/cartridge
+
+      # A failed test is run once more: downloads of game servers fail now and then.
+      - name: Boot test
+        env:
+          SHORT: ${{ matrix.short }}
+          VARIANT: ${{ matrix.variant }}
+          KNOWN_FAILURE: ${{ matrix.knownFailure }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          CARTRIDGE_ENGINE: docker
+        run: |
+          args=(-json)
+          if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
+          if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
+          mkdir -p "$RUNNER_TEMP/reports"
+          report="$RUNNER_TEMP/reports/$SHORT.json"
+          for attempt in 1 2; do
+            echo "::group::Attempt $attempt"
+            if "$RUNNER_TEMP/cartridge" test "${args[@]}" "games/$SHORT" > "$report"; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+          done
+          # Without a report (e.g. the build failed) the summary still lists the game.
+          if ! jq -e .short "$report" >/dev/null 2>&1; then
+            jq -n --arg short "$SHORT" '{short: $short, ok: false, phases: [{name: "build", status: "fail", durationMs: 0, error: "no report, see the log of the job"}]}' > "$report"
+          fi
+          if [[ -n $KNOWN_FAILURE ]]; then
+            echo "::warning::$SHORT failed, a known failure: $KNOWN_FAILURE"
+            exit 0
+          fi
+          exit 1
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: boot-test-${{ matrix.short }}
+          path: ${{ runner.temp }}/reports/${{ matrix.short }}.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # The required check: it also runs (and passes) when no game changed.
+  result:
+    name: Boot tests
+    needs: [plan, test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/boot-tests
+
+      - name: Download the reports
+        if: needs.test.result != 'skipped'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: boot-test-*
+          path: reports
+          merge-multiple: true
+
+      - name: Summary
+        id: summary
+        env:
+          PLAN: ${{ needs.plan.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          mkdir -p reports
+          status=0
+          .github/boot-tests/summary.sh reports > summary.md || status=1
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          # A test job without a report (cancelled, timed out) fails the check as well.
+          if [[ $PLAN != success || ( $TEST != success && $TEST != skipped ) ]]; then status=1; fi
+          echo "failed=$([[ $status == 0 ]] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Update the tracking issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ steps.summary.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --label boot-tests --state open --json number --jq '.[0].number // empty')
+          if [[ $FAILED == true ]]; then
+            gh label create boot-tests --color d73a4a --description "Failed boot tests of the game images" --force
+            {
+              echo "The boot tests of [this run]($RUN_URL) failed. This issue is updated by every scheduled run and closed by the next green one."
+              echo
+              cat summary.md
+            } > body.md
+            if [[ -n $issue ]]; then
+              gh issue edit "$issue" --body-file body.md
+              gh issue comment "$issue" --body "Still failing: $RUN_URL"
+            else
+              gh issue create --title "Boot tests fail" --label boot-tests --body-file body.md
+            fi
+          elif [[ -n $issue ]]; then
+            gh issue close "$issue" --comment "Green again: $RUN_URL"
+          fi
+
+      - name: Result
+        env:
+          FAILED: ${{ steps.summary.outputs.failed }}
+        run: '[[ $FAILED == false ]]'

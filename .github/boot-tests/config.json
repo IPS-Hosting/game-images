@@ -1,0 +1,12 @@
+{
+  "skip": {
+    "hytale": "The server needs a device login of a Hytale account.",
+    "arma3hc": "The headless client needs a running Arma 3 server."
+  },
+  "knownFailures": {
+    "palworld": "RCON is not ready in time (game-images#109).",
+    "rust": "The graceful stop times out (game-images#109).",
+    "gmod": "The ready line does not match (game-images#109).",
+    "vrising": "The A2S query does not answer (game-images#109)."
+  }
+}
