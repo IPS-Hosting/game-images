@@ -1228,10 +1228,19 @@ exits with 143. It works in four steps:
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
 | `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
+| `boot-tests` ("Boot tests", a required check) | Every pull request, Sundays 02:00 UTC, and on manual dispatch. | Boot tests (below). Pull requests test the games whose image fingerprint has no published image yet (`cartridge catalog plan`), with an image built from the pull request; with no such game the check passes at once. The scheduled run tests every game with its published image and reports failures in one tracking issue (label `boot-tests`). |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.
 
 - Locally with `cartridge test` and docker or podman. Without a ready pattern, a successful query counts as ready,
   else 30 seconds of running.
-- On the game hosts of the platform.
-- Not in GitHub Actions.
+- In GitHub Actions (`boot-tests`, one job per game on a standard runner, with docker and the seccomp profile of the
+  game hosts). The default variant is tested, or the first
+  changed variant when the default variant did not change. A failed test runs once more. `.github/boot-tests/config.json`
+  lists the games that are skipped (they cannot run there, e.g. a login is needed) and the known failures with the
+  phase they fail in: they run and are reported, and fail the check only when they fail in another phase.
+- On the game hosts of the platform only by hand, for games that do not run in GitHub Actions.
+
+The container always runs with hard limits: `--memory` and `--memory-swap` (no swap) and `--cpus`, by default
+`requirements.minRam` and `minCpuThreads`; lower limits are refused, and a probe container checks the cgroup v2 limits
+before the game starts.
