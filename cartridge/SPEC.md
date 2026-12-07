@@ -978,6 +978,10 @@ Console commands are suggestions for the console of the panel: the commands that
 (`run.console`), with their arguments and a short German description. They are no execution logic and have no
 values of a server.
 
+They live next to the definition, like the config schemas, and not in `game.yaml`: they are metadata of the panel
+(suggestions of its user interface) that neither ipsd nor the container needs, so they belong with the config schemas
+and not with the runtime definition, and changing a text must not rebuild an image or start a canary.
+
 | File | Meaning |
 |---|---|
 | `games/<short>/console-commands.yaml` | The console commands of the game and the shared catalogs it includes. |
