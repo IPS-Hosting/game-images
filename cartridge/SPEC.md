@@ -974,20 +974,29 @@ settings (`cartridge catalog check`). Keys with literal values need none.
 
 **Mirrored keys.** `mirrorsSetting: true` marks a managed key whose value is exactly the value of its setting
 `managedBy`. The panel lets such a key be edited in the form: it saves the setting first, which stays the only source,
-and then the file, so that the file is right at once. In the text editor the key stays as it is and the next start
-overwrites a change. `cartridge catalog check` proves the mirror:
+and then the file, so that the file is right at once. The constraints of the setting apply in the form as well (the
+api adds them to those of the field). In the text editor the key stays as it is and the next start overwrites a
+change. `cartridge catalog check` proves the mirror:
 
 - the setting can be edited by the customer (`userEditable`) and has no `valuesSource`;
 - the field has the type of the setting (STRING and HIDDENSTRING count as the same), a STRINGENUM the same values;
-- the value reaches the file unchanged: a config entry of the file that writes the key does so with an identity
-  template (`{{ .Setting "k" }}`, `{{ .SettingBool "k" }}`,
-  `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}`, and with `| boolInt` when the file writes booleans as 1/0);
-  without such an entry, an environment variable of the container passes the setting with an identity template (the
-  image writes the file from it, e.g. server.properties of Minecraft).
+- the value reaches the file unchanged, character for character:
+  - a config entry of the file writes the key with an identity template and without a condition (`when`,
+    `onlyIfExists`): `{{ .Setting "k" }}`; for a BOOLEAN `{{ .SettingBool "k" }}` or
+    `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}` in a file with true/false, the same with `| boolInt` in
+    a file with 1/0; a file with other boolean words has no boolean mirrors. No template entry renders the file;
+  - or no config entry writes the key, and `envVar` names the environment variable of the container from which the
+    image writes it; that variable passes the setting with an identity template (true/false for a BOOLEAN). `envVar`
+    is the declaration that the image writes exactly this variable into exactly this key.
 
 Keys whose value is derived from a setting (e.g. `enforce-whitelist` from the whitelist), ports and paths are no
 mirrors and stay read-only. A key that the image writes with a constant value is left out of the schema (Minecraft:
 `enable-query`).
+
+Known limits of the images that write a file from the environment (itzg, Minecraft and Minecraft Bedrock): strings
+with `%NAME%` or `%date:…%` are replaced, `\uXXXX` is decoded and in the motd `\n` becomes a line break; the value
+the server uses is still the value of the setting. Minecraft before 1.13 writes gamemode and difficulty as numbers,
+so those two keys are no mirrors.
 
 ### 14.2 Console commands
 

@@ -12,6 +12,7 @@ categories:
       - key: motd
         managedBy: motd
         mirrorsSetting: true
+        envVar: MOTD
         name: MOTD
         description:
           de: Die Nachricht, die unter dem Servernamen in der Serverliste angezeigt wird.
@@ -21,6 +22,7 @@ categories:
       - key: max-players
         managedBy: maxPlayers
         mirrorsSetting: true
+        envVar: MAX_PLAYERS
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -31,6 +33,7 @@ categories:
       - key: online-mode
         managedBy: onlineMode
         mirrorsSetting: true
+        envVar: ONLINE_MODE
         name: { de: Online-Modus, en: Online mode }
         description:
           de: Ob Spieler mit einem gültigen Minecraft Account angemeldet sein müssen. Deaktiviere diese Option nur, wenn ein Proxy wie BungeeCord oder Velocity die Anmeldung übernimmt.
@@ -40,6 +43,7 @@ categories:
       - key: white-list
         managedBy: whitelist
         mirrorsSetting: true
+        envVar: ENABLE_WHITELIST
         name: Whitelist
         description:
           de: Ob nur Spieler auf der Whitelist dem Server beitreten können.
@@ -58,6 +62,7 @@ categories:
       - key: player-idle-timeout
         managedBy: playerIdleTimeout
         mirrorsSetting: true
+        envVar: PLAYER_IDLE_TIMEOUT
         name: { de: AFK-Timeout, en: AFK timeout }
         description:
           de: Nach wie vielen Minuten Inaktivität ein Spieler vom Server geworfen wird. 0 deaktiviert den Timeout.
@@ -70,6 +75,7 @@ categories:
       - key: level-name
         managedBy: level
         mirrorsSetting: true
+        envVar: LEVEL
         name: { de: Weltname, en: World name }
         description:
           de: Der Name des Ordners, in dem die Welt gespeichert ist.
@@ -79,6 +85,7 @@ categories:
       - key: level-seed
         managedBy: levelSeed
         mirrorsSetting: true
+        envVar: SEED
         name: Seed
         description:
           de: Der Seed für die Generierung einer neuen Welt. Leerlassen für einen zufälligen Seed.
@@ -87,7 +94,6 @@ categories:
         default: ''
       - key: gamemode
         managedBy: gameMode
-        mirrorsSetting: true
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus für neue Spieler.
@@ -106,6 +112,7 @@ categories:
       - key: force-gamemode
         managedBy: forceGamemode
         mirrorsSetting: true
+        envVar: FORCE_GAMEMODE
         name: { de: Spielmodus erzwingen, en: Force game mode }
         description:
           de: Ob Spieler beim Beitreten immer in den Standard-Spielmodus versetzt werden.
@@ -114,7 +121,6 @@ categories:
         default: 'false'
       - key: difficulty
         managedBy: difficulty
-        mirrorsSetting: true
         name: { de: Schwierigkeit, en: Difficulty }
         type: STRINGENUM
         default: 'easy'
@@ -130,6 +136,7 @@ categories:
       - key: hardcore
         managedBy: hardcore
         mirrorsSetting: true
+        envVar: HARDCORE
         name: Hardcore
         description:
           de: Ob Spieler nach dem Tod in den Zuschauermodus versetzt werden. Die Schwierigkeit ist dabei immer Schwer.
@@ -139,6 +146,7 @@ categories:
       - key: pvp
         managedBy: pvpEnabled
         mirrorsSetting: true
+        envVar: PVP
         name: PvP
         description:
           de: Ob Spieler sich gegenseitig Schaden zufügen können. Neuere Minecraft Versionen verwenden stattdessen die Spielregel pvp.
@@ -148,6 +156,7 @@ categories:
       - key: allow-flight
         managedBy: allowFlight
         mirrorsSetting: true
+        envVar: ALLOW_FLIGHT
         name: { de: Fliegen erlauben, en: Allow flight }
         description:
           de: Ob Spieler im Überlebensmodus fliegen dürfen (z. B. mit Mods), ohne vom Server geworfen zu werden.
@@ -157,6 +166,7 @@ categories:
       - key: spawn-protection
         managedBy: spawnProtection
         mirrorsSetting: true
+        envVar: SPAWN_PROTECTION
         name: { de: Spawn-Schutz, en: Spawn protection }
         description:
           de: Radius in Blöcken um den Spawn, in dem nur Operatoren Blöcke abbauen oder platzieren können. 0 deaktiviert den Schutz.
@@ -167,6 +177,7 @@ categories:
       - key: enable-command-block
         managedBy: enableCommandBlock
         mirrorsSetting: true
+        envVar: ENABLE_COMMAND_BLOCK
         name: { de: Befehlsblöcke, en: Command blocks }
         description:
           de: Ob Befehlsblöcke aktiviert sind.
@@ -178,6 +189,7 @@ categories:
       - key: view-distance
         managedBy: viewDistance
         mirrorsSetting: true
+        envVar: VIEW_DISTANCE
         name: { de: Sichtweite, en: View distance }
         description:
           de: Wie viele Chunks der Server in jede Richtung an die Spieler sendet.
@@ -188,6 +200,7 @@ categories:
       - key: simulation-distance
         managedBy: simulationDistance
         mirrorsSetting: true
+        envVar: SIMULATION_DISTANCE
         name: { de: Simulationsdistanz, en: Simulation distance }
         description:
           de: In wie vielen Chunks um die Spieler herum Entities und Blöcke aktualisiert werden.
@@ -198,6 +211,7 @@ categories:
       - key: max-tick-time
         managedBy: maxTickTime
         mirrorsSetting: true
+        envVar: MAX_TICK_TIME
         name: { de: Max. Tick-Dauer, en: Max tick time }
         description:
           de: Nach wie vielen Millisekunden ein einzelner Tick den Server stoppt. -1 deaktiviert die Überwachung.
@@ -210,6 +224,7 @@ categories:
       - key: enable-status
         managedBy: enableStatus
         mirrorsSetting: true
+        envVar: ENABLE_STATUS
         name: { de: In Serverliste anzeigen, en: Show in server list }
         description:
           de: Ob der Server in der Serverliste als online angezeigt wird.
@@ -226,6 +241,7 @@ categories:
       - key: enable-rcon
         managedBy: rconEnabled
         mirrorsSetting: true
+        envVar: ENABLE_RCON
         name: RCON
         description:
           de: Ob der Fernzugriff über RCON aktiviert ist.
@@ -235,6 +251,7 @@ categories:
       - key: rcon.password
         managedBy: rconPassword
         mirrorsSetting: true
+        envVar: RCON_PASSWORD
         name: { de: RCON-Passwort, en: RCON password }
         description:
           de: Das Passwort für den Zugriff über RCON.

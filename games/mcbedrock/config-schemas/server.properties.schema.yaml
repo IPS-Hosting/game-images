@@ -14,6 +14,7 @@ categories:
       - key: server-name
         managedBy: name
         mirrorsSetting: true
+        envVar: SERVER_NAME
         name: { de: Servername, en: Server name }
         description:
           de: Der Name deines Servers, wie er in der Serverliste angezeigt wird. Darf kein Semikolon enthalten.
@@ -23,6 +24,7 @@ categories:
       - key: max-players
         managedBy: maxPlayers
         mirrorsSetting: true
+        envVar: MAX_PLAYERS
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -33,6 +35,7 @@ categories:
       - key: online-mode
         managedBy: onlineMode
         mirrorsSetting: true
+        envVar: ONLINE_MODE
         name: { de: Online-Modus, en: Online mode }
         description:
           de: Ob alle Spieler bei Xbox Live angemeldet sein müssen. Für Server, die über das Internet erreichbar sind, sollte diese Option aktiviert bleiben.
@@ -42,6 +45,7 @@ categories:
       - key: allow-list
         managedBy: allowList
         mirrorsSetting: true
+        envVar: ALLOW_LIST
         name: Allowlist
         description:
           de: Ob nur Spieler beitreten können, die in der Datei allowlist.json eingetragen sind.
@@ -51,6 +55,7 @@ categories:
       - key: default-player-permission-level
         managedBy: defaultPermission
         mirrorsSetting: true
+        envVar: DEFAULT_PLAYER_PERMISSION_LEVEL
         name: { de: Standard-Berechtigung, en: Default permission level }
         description:
           de: Die Berechtigungsstufe von Spielern, die dem Server zum ersten Mal beitreten.
@@ -91,6 +96,7 @@ categories:
       - key: level-name
         managedBy: worldName
         mirrorsSetting: true
+        envVar: LEVEL_NAME
         name: { de: Name der Welt, en: World name }
         description:
           de: Der Name der Welt und ihres Ordners in worlds. Ein neuer Name erzeugt eine neue Welt.
@@ -107,6 +113,7 @@ categories:
       - key: gamemode
         managedBy: gameMode
         mirrorsSetting: true
+        envVar: GAMEMODE
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus für neue Spieler.
@@ -130,6 +137,7 @@ categories:
       - key: difficulty
         managedBy: difficulty
         mirrorsSetting: true
+        envVar: DIFFICULTY
         name: { de: Schwierigkeit, en: Difficulty }
         description:
           de: Die Schwierigkeit der Welt.
@@ -148,6 +156,7 @@ categories:
       - key: allow-cheats
         managedBy: allowCheats
         mirrorsSetting: true
+        envVar: ALLOW_CHEATS
         name: { de: Cheats erlauben, en: Allow cheats }
         description:
           de: Ob Cheats wie Befehle verwendet werden können.
@@ -166,6 +175,7 @@ categories:
       - key: view-distance
         managedBy: viewDistance
         mirrorsSetting: true
+        envVar: VIEW_DISTANCE
         name: { de: Sichtweite, en: View distance }
         description:
           de: Die maximal erlaubte Sichtweite in Chunks.
@@ -176,6 +186,7 @@ categories:
       - key: tick-distance
         managedBy: tickDistance
         mirrorsSetting: true
+        envVar: TICK_DISTANCE
         name: { de: Simulationsdistanz, en: Tick distance }
         description:
           de: Bis zu wie vielen Chunks Entfernung von einem Spieler die Welt simuliert wird.

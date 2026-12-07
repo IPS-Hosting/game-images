@@ -13,7 +13,6 @@ categories:
     fields:
       - key: MyObjectBuilder_WorldConfiguration.Settings.GameMode
         managedBy: gameMode
-        mirrorsSetting: true
         name: { de: Spielmodus, en: Game mode }
         description:
           de: Der Spielmodus der Welt.
@@ -42,7 +41,6 @@ categories:
             label: Offline
       - key: MyObjectBuilder_WorldConfiguration.Settings.MaxPlayers
         managedBy: maxPlayers
-        mirrorsSetting: true
         name: { de: Max. Spieler, en: Max players }
         description:
           de: Wie viele Spieler gleichzeitig auf dem Server spielen können.
@@ -58,7 +56,6 @@ categories:
         type: BOOLEAN
       - key: MyObjectBuilder_WorldConfiguration.Settings.AutoSaveInMinutes
         managedBy: autosaveInterval
-        mirrorsSetting: true
         name: { de: Autosave-Intervall, en: Autosave interval }
         description:
           de: Alle wie viele Minuten die Welt automatisch gespeichert wird. 0 deaktiviert das automatische Speichern.

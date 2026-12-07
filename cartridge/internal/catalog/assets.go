@@ -238,10 +238,10 @@ func delimiter(value string) string {
 }
 
 // checkMirror proves that a field with mirrorsSetting has exactly the value of its setting (SPEC §14.1): the setting
-// can be edited by the customer, has the type (and the values) of the field, and the value reaches the file
-// unchanged. A config entry of the file that writes the key must do so with an identity template; without one, an
-// environment variable of the container must pass the setting with an identity template (the image writes the file
-// from it, e.g. server.properties of Minecraft).
+// can be edited by the customer, has the type and the values of the field, and its value reaches the file unchanged.
+// (The constraints of the setting apply in the panel as well: the api adds them to those of the field.) A config entry of the file that writes the key does so with an identity template and
+// without a condition; without one, the field names the environment variable (envVar) from which the image writes
+// the key, and that variable passes the setting with an identity template.
 func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartridge.ConfigSchemaField) error {
 	setting := d.Setting(field.ManagedBy)
 	if setting == nil {
@@ -263,33 +263,61 @@ func checkMirror(d *cartridge.Definition, s *cartridge.ConfigSchema, field cartr
 	if s.Booleans != nil {
 		yes, no = s.Booleans.True, s.Booleans.False
 	}
-	numeric := yes == "1" && no == "0"
+	booleans := ""
+	if field.Type == cartridge.SettingBoolean {
+		switch {
+		case yes == "true" && no == "false":
+			booleans = "words"
+		case yes == "1" && no == "0":
+			booleans = "numbers"
+		default:
+			return fmt.Errorf("the file writes booleans as %s/%s, which no template of a setting writes unchanged", yes, no)
+		}
+	}
 
 	key := schemaKey(s.Format, field.Key)
 	written := false
 	for _, file := range d.Config {
-		if path.Clean(file.Path) != s.Path || file.Format == "template" {
+		if path.Clean(file.Path) != s.Path {
 			continue
+		}
+		if file.Format == "template" {
+			return fmt.Errorf("a template renders the whole file %s", s.Path)
 		}
 		for k, value := range file.Values {
 			if schemaKey(s.Format, k) != key {
 				continue
 			}
 			written = true
-			if !isIdentityTemplate(value, setting.Key, numeric) {
+			if file.When != nil || file.OnlyIfExists {
+				return fmt.Errorf("the config entry that writes the key has a condition (when or onlyIfExists)")
+			}
+			if !isIdentityTemplate(value, setting.Key, booleans) {
 				return fmt.Errorf("the config entry writes %q, not the value of %s unchanged", value, setting.Key)
 			}
 		}
 	}
 	if written {
+		if field.EnvVar != "" {
+			return fmt.Errorf("a config entry writes the key, envVar is not needed")
+		}
 		return nil
 	}
-	for _, value := range d.Run.Env {
-		if isIdentityTemplate(value, setting.Key, false) {
-			return nil
-		}
+	if field.EnvVar == "" {
+		return fmt.Errorf("no config entry writes the key: name the environment variable from which the image writes it (envVar)")
 	}
-	return fmt.Errorf("neither a config entry of %s nor an environment variable passes the setting %s unchanged", s.Path, setting.Key)
+	value, ok := d.Run.Env[field.EnvVar]
+	if !ok {
+		return fmt.Errorf("envVar %s is not an environment variable of the container", field.EnvVar)
+	}
+	// The image writes what the variable has: booleans as the words of SettingBool.
+	if booleans == "numbers" {
+		return fmt.Errorf("the image writes the boolean of %s as true/false, the file as 1/0", field.EnvVar)
+	}
+	if !isIdentityTemplate(value, setting.Key, booleans) {
+		return fmt.Errorf("the environment variable %s is %q, not the value of %s unchanged", field.EnvVar, value, setting.Key)
+	}
+	return nil
 }
 
 // mirrorTypes reports whether a field of the type can show the value of a setting of the other type unchanged.
@@ -314,22 +342,28 @@ func sameValues(a, b []cartridge.SettingValue) bool {
 	return true
 }
 
-// isIdentityTemplate reports whether a template renders exactly the value of a setting: `{{ .Setting "k" }}`,
-// `{{ .SettingBool "k" }}`, the boolean that passes an empty value through
-// (`{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}`), and with numeric booleans (1/0) the same with `| boolInt`.
-func isIdentityTemplate(text, key string, numericBooleans bool) bool {
+// isIdentityTemplate reports whether a template renders exactly the value of a setting, character for character:
+// `{{ .Setting "k" }}` for every type but BOOLEAN; for BOOLEAN (booleans "words", true/false)
+// `{{ .SettingBool "k" }}` and `{{ if .Setting "k" }}{{ .SettingBool "k" }}{{ end }}` (passes an empty value
+// through), and for files with 1/0 (booleans "numbers") the same with `| boolInt`.
+func isIdentityTemplate(text, key, booleans string) bool {
 	k := regexp.QuoteMeta(strconv.Quote(key))
-	boolean := `\.SettingBool\s+` + k
-	if numericBooleans {
-		boolean += `(?:\s*\|\s*boolInt)?`
-	}
-	patterns := []string{
-		`^\{\{\s*\.Setting\s+` + k + `\s*\}\}$`,
-		`^\{\{\s*` + boolean + `\s*\}\}$`,
-		`^\{\{\s*if\s+\.Setting\s+` + k + `\s*\}\}\{\{\s*` + boolean + `\s*\}\}\{\{\s*end\s*\}\}$`,
+	var patterns []string
+	switch booleans {
+	case "":
+		patterns = []string{`^\{\{ ?\.Setting ` + k + ` ?\}\}$`}
+	default:
+		boolean := `\.SettingBool ` + k
+		if booleans == "numbers" {
+			boolean += ` \| boolInt`
+		}
+		patterns = []string{
+			`^\{\{ ?` + boolean + ` ?\}\}$`,
+			`^\{\{ ?if \.Setting ` + k + ` ?\}\}\{\{ ?` + boolean + ` ?\}\}\{\{ ?end ?\}\}$`,
+		}
 	}
 	for _, pattern := range patterns {
-		if regexp.MustCompile(pattern).MatchString(strings.TrimSpace(text)) {
+		if regexp.MustCompile(pattern).MatchString(text) {
 			return true
 		}
 	}
