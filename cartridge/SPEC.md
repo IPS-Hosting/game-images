@@ -1124,7 +1124,8 @@ exits with 143. It works in four steps:
 
 - Locally with `cartridge test` and docker or podman. Without a ready pattern, a successful query counts as ready,
   else 30 seconds of running.
-- In GitHub Actions (`boot-tests`, one job per game on a standard runner). The default variant is tested, or the first
+- In GitHub Actions (`boot-tests`, one job per game on a standard runner, with docker and the seccomp profile of the
+  game hosts). The default variant is tested, or the first
   changed variant when the default variant did not change. A failed test runs once more. `.github/boot-tests/config.json`
   lists the games that are skipped (they cannot run there, e.g. a login is needed) and the known failures, which run
   and are reported but do not fail the check.
