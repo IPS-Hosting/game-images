@@ -201,11 +201,6 @@ config:
       'ServerSettings.property[name=WebDashboardEnabled]@value': 'false'
       'ServerSettings.property[name=TerminalWindowEnabled]@value': 'false'
 
-protectedFiles:
-  - { path: /7DaysToDieServer.x86_64, readOnly: true }
-  - { path: /7DaysToDieServer_Data/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - 7DaysToDieServer_Data/**
   - Data/**

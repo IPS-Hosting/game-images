@@ -805,16 +805,6 @@ func (v *validator) checkHooks() {
 
 func (v *validator) checkMisc() {
 	d := v.definition
-	for i, file := range d.ProtectedFiles {
-		at := fmt.Sprintf("/protectedFiles/%d", i)
-		if file.Path == "" || strings.Contains(file.Path, "..") || strings.ContainsRune(file.Path, 0) {
-			v.add(at+"/path", "must be a glob inside the data directory")
-		}
-		v.literal(at+"/path", file.Path)
-		if !file.ReadOnly && !file.Hidden {
-			v.add(at, "readOnly or hidden must be true")
-		}
-	}
 	for i, glob := range d.BackupIgnore {
 		if glob == "" || strings.Contains(glob, "..") {
 			v.add(fmt.Sprintf("/backupIgnore/%d", i), "must be a glob inside the data directory")

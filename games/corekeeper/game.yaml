@@ -118,11 +118,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /CoreKeeperServer, readOnly: true }
-  - { path: /CoreKeeperServer_Data/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - CoreKeeperServer_Data/**
   - steamapps/**

@@ -238,12 +238,6 @@ preconditions:
       de: Ohne Game Server Login Token wird der Server in der Serverliste weit unten angezeigt und verschwindet nach einem IP-Wechsel aus den Favoriten der Spieler.
       en: 'Without a Game Server Login Token, the server is listed far down in the server list and disappears from the players'' favorites after an IP change.'
 
-protectedFiles:
-  - { path: /srcds_run, readOnly: true }
-  - { path: /srcds_linux, readOnly: true }
-  - { path: /srcds_run_x64, readOnly: true }
-  - { path: /srcds_linux64, readOnly: true }
-
 # Binaries and downloadable content.
 backupIgnore:
   - /.ips-hosting/content

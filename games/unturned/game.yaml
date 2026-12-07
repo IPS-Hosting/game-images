@@ -147,12 +147,6 @@ preconditions:
       de: Unturned-Internet-Server brauchen einen Game Server Login Token. Bitte den Token in den Einstellungen hinterlegen.
       en: Unturned internet servers need a Game Server Login Token. Please enter the token in the settings.
 
-protectedFiles:
-  - { path: /Unturned_Headless.x86_64, readOnly: true }
-  - { path: /Unturned_Headless_Data/**, readOnly: true }
-  - { path: /Bundles/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - Bundles/**
   - Unturned_Headless_Data/**

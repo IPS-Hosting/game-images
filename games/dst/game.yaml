@@ -215,13 +215,6 @@ preconditions:
       de: Ohne Cluster-Token von Klei startet der Server nicht. Bitte den Token in den Einstellungen hinterlegen.
       en: The server does not start without a cluster token from Klei. Please enter the token in the settings.
 
-protectedFiles:
-  - { path: /DoNotStarveTogether/config/server/cluster_token.txt, hidden: true }
-  - { path: /.ips/**, readOnly: true }
-  - { path: /bin64/**, readOnly: true }
-  - { path: /data/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - bin/**
   - bin64/**

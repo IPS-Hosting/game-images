@@ -124,7 +124,7 @@ var limits = func() []limit {
 	inf := math.Inf(1)
 	l := []limit{
 		atMost("/tags", 6), atMost("/sources", 8), atMost("/install", 16), atMost("/ports", 16),
-		atMost("/settings", 256), atMost("/config", 32), atMost("/protectedFiles", 64),
+		atMost("/settings", 256), atMost("/config", 32),
 		atMost("/backupIgnore", 64), atMost("/preconditions", 16), atMost("/run/exec", 256),
 		atMost("/run/tmpfs", 8), atMost("/hooks/postInstall", 32), atMost("/hooks/preStart", 32),
 		atMost("/install/*/extraArgs", 8), between("/settings/*/values", 1, 512),
@@ -158,7 +158,7 @@ var limits = func() []limit {
 	}
 	for _, p := range []string{"/run/image", "/run/dataPath", "/run/workingDir", "/run/tmpfs/*", "/run/imageVariants/images/*",
 		"/install/*/image", "/install/*/dir", "/install/*/dest", "/config/*/path", "/config/*/createFrom",
-		"/protectedFiles/*/path", "/backupIgnore/*", "/hooks/*/*/*/path", "/hooks/*/*/*/from",
+		"/backupIgnore/*", "/hooks/*/*/*/path", "/hooks/*/*/*/from",
 		"/hooks/*/*/*/to", "/hooks/*/*/*/target", "/hooks/*/*/*/link"} {
 		l = append(l, atMost(p, 512))
 	}

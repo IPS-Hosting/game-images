@@ -256,10 +256,6 @@ config:
       MyObjectBuilder_WorldConfiguration.Settings.ExperimentalMode: '{{ ternary "true" "false" (.SettingBool "experimentalMode") }}'
       MyObjectBuilder_WorldConfiguration.Settings.EnableIngameScripts: '{{ ternary "true" "false" (.SettingBool "ingameScripts") }}'
 
-protectedFiles:
-  - { path: /DedicatedServer64/**, readOnly: true }
-  - { path: /.ips-defaults/**, readOnly: true }
-
 # Game files are recreated by install; the Wine prefix needs a reinstall after a restore.
 backupIgnore:
   - DedicatedServer64/**

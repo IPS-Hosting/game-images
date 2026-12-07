@@ -170,10 +170,6 @@ preconditions:
       en: The server only starts once you have accepted the Minecraft EULA in the settings.
     severity: error
 
-protectedFiles:
-  - { path: /bedrock_server*, readOnly: true }
-  - { path: '/*.so', readOnly: true }
-
 # Server binaries and the download cache are fetched again at start.
 backupIgnore:
   - bedrock_server*

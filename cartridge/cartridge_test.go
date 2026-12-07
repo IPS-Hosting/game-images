@@ -696,10 +696,9 @@ func TestGeneratedFiles(t *testing.T) {
 
 // --- misc -----------------------------------------------------------------------------------
 
-func TestProtectedFiles(t *testing.T) {
-	mustParse(t, withRun(base, "")+"protectedFiles: [{ path: /server.bin, readOnly: true }, { path: 'secrets/**', hidden: true }]\n")
-	expectError(t, withRun(base, "")+"protectedFiles: [{ path: /server.bin }]\n", "readOnly or hidden")
-	expectError(t, withRun(base, "")+"protectedFiles: [{ path: ../x, readOnly: true }]\n", "inside the data directory")
+// TestRemovedFields checks that removed fields fail like any other unknown field.
+func TestRemovedFields(t *testing.T) {
+	expectError(t, withRun(base, "")+"protectedFiles: [{ path: /server.bin, readOnly: true }]\n", "invalid definition")
 	expectError(t, withRun(base, "")+"filePermissions: [{ match: /x, allowWrite: false }]\n", "invalid definition")
 }
 

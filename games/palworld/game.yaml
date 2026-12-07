@@ -181,10 +181,6 @@ backupIgnore:
   - /steamapps/**
   - /Pal/Saved/Logs/**
 
-protectedFiles:
-  - { path: /Pal/Binaries/**, readOnly: true }
-  - { path: /PalServer.sh, readOnly: true }
-
 flags:
   showMap: false
   steamConnect: false

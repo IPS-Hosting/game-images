@@ -121,12 +121,6 @@ hooks:
   postInstall:
     - ensureDir: { path: ConanSandbox/Saved/Config/LinuxServer }
 
-protectedFiles:
-  - { path: /ConanSandbox/Binaries/**, readOnly: true }
-  - { path: /ConanSandbox/Content/**, readOnly: true }
-  - { path: /Engine/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - ConanSandbox/Binaries/**
   - ConanSandbox/Content/**

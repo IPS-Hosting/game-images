@@ -123,11 +123,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /start-server.sh, readOnly: true }
-  - { path: /ProjectZomboid64, readOnly: true }
-  - { path: /jre64/**, readOnly: true }
-
 backupIgnore:
   - /jre64/**
 

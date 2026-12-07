@@ -133,12 +133,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /WS/Binaries/**, readOnly: true }
-  - { path: /WS/Content/**, readOnly: true }
-  - { path: /Engine/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - WS/Binaries/**
   - WS/Content/**

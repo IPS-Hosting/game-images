@@ -159,9 +159,6 @@ backupIgnore:
   - /steamapps/**
   - /UnityPlayer.so
 
-protectedFiles:
-  - { path: /valheim_server.x86_64, readOnly: true }
-
 flags:
   showMap: false
   steamConnect: false

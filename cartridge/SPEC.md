@@ -93,7 +93,7 @@ query:
 | `config`, `hooks` | §10 Config files and hooks |
 | `mods` | §11 Mods |
 | `run.console`, `run.stop`, `run.ready`, `players`, `query` | §12 Console, stop, ready, players, query |
-| `protectedFiles`, `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Files, preconditions, flags, requirements |
+| `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Backups, preconditions, flags, requirements |
 | `build` | §16 Game images |
 
 Next to `game.yaml`, a game directory can hold config schemas and console commands (§14). §15 says how a definition is validated, §17 how
@@ -864,18 +864,11 @@ limits the result:
 - strings are trimmed, invalid UTF-8 is removed, and they are cut to 128 bytes;
 - `players` and `maxPlayers` are 0 to 65535.
 
-## 13. Files, preconditions, flags, requirements
+## 13. Backups, preconditions, flags, requirements
 
 These fields steer the panel and the platform around the game server.
 
-### 13.1 Files and preconditions
-
-**`protectedFiles`** are guard rails for the file manager of the panel. They are not a security boundary.
-
-- Each entry is `{path, readOnly?, hidden?}`. `path` is a glob relative to the data directory; a leading `/` is
-  allowed. At least one flag is true.
-- `hidden` means no read and no write. `readOnly` means no write.
-- Earlier entries win.
+### 13.1 Backups and preconditions
 
 **`backupIgnore`** lists globs that backups leave out, with the syntax of `.gitignore` (Kopia ignore rules): a
 leading `!` includes a path again, which only works when its parent directory is not left out.
@@ -886,7 +879,7 @@ leading `!` includes a path again, which only works when its parent directory is
 - `severity: error` (the default) blocks the start. `warning` is shown in the panel.
 - `StartPlan.Blocking()` returns the failed errors.
 
-Limits: 64 `protectedFiles`, 64 `backupIgnore` globs, 16 `preconditions`.
+Limits: 64 `backupIgnore` globs, 16 `preconditions`.
 
 ### 13.2 Flags and requirements
 

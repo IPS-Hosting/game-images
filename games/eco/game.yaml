@@ -112,9 +112,6 @@ backupIgnore:
   - /steamapps/**
   - /steamworks/**
 
-protectedFiles:
-  - { path: /EcoServer, readOnly: true }
-
 requirements:
   minCpuThreads: 2
   minRam: 4096

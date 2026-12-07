@@ -235,10 +235,6 @@ hooks:
         path: serverconfig/ownerswhitelist.txt
         content: '{{ range .SettingList "owners" }}{{ trim . }}{{ "\n" }}{{ end }}'
 
-protectedFiles:
-  - { path: /SonsOfTheForestDS.exe, readOnly: true }
-  - { path: /SonsOfTheForestDS_Data/**, readOnly: true }
-
 # Game files are recreated by install; the Wine prefix needs a reinstall after a restore.
 backupIgnore:
   - SonsOfTheForestDS_Data/**

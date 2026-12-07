@@ -25,29 +25,28 @@ const DefaultDataPath = "/home/ips-hosting"
 
 // Definition is one game definition (game.yaml).
 type Definition struct {
-	APIVersion     int             `yaml:"apiVersion" json:"apiVersion"`
-	Short          string          `yaml:"short" json:"short"`
-	Name           I18n            `yaml:"name" json:"name"`
-	Description    *I18n           `yaml:"description,omitempty" json:"description,omitempty"`
-	SteamAppID     int             `yaml:"steamAppId,omitempty" json:"steamAppId,omitempty"`
-	Image          *string         `yaml:"image,omitempty" json:"image,omitempty"`
-	Tags           []string        `yaml:"tags,omitempty" json:"tags,omitempty"`
-	Sources        []Source        `yaml:"sources,omitempty" json:"sources,omitempty"`
-	Run            Run             `yaml:"run" json:"run"`
-	Install        []InstallStage  `yaml:"install,omitempty" json:"install,omitempty"`
-	Players        *Players        `yaml:"players,omitempty" json:"players,omitempty"`
-	Query          Query           `yaml:"query,omitempty" json:"query"`
-	Ports          []Port          `yaml:"ports,omitempty" json:"ports,omitempty"`
-	Settings       []Setting       `yaml:"settings,omitempty" json:"settings,omitempty"`
-	Config         []ConfigFile    `yaml:"config,omitempty" json:"config,omitempty"`
-	Hooks          Hooks           `yaml:"hooks,omitempty" json:"hooks"`
-	ProtectedFiles []ProtectedFile `yaml:"protectedFiles,omitempty" json:"protectedFiles,omitempty"`
-	BackupIgnore   []string        `yaml:"backupIgnore,omitempty" json:"backupIgnore,omitempty"`
-	Preconditions  []Precondition  `yaml:"preconditions,omitempty" json:"preconditions,omitempty"`
-	Flags          Flags           `yaml:"flags,omitempty" json:"flags"`
-	Requirements   Requirements    `yaml:"requirements,omitempty" json:"requirements"`
-	Build          *Build          `yaml:"build,omitempty" json:"build,omitempty"`
-	Mods           []Mods          `yaml:"mods,omitempty" json:"mods,omitempty"`
+	APIVersion    int            `yaml:"apiVersion" json:"apiVersion"`
+	Short         string         `yaml:"short" json:"short"`
+	Name          I18n           `yaml:"name" json:"name"`
+	Description   *I18n          `yaml:"description,omitempty" json:"description,omitempty"`
+	SteamAppID    int            `yaml:"steamAppId,omitempty" json:"steamAppId,omitempty"`
+	Image         *string        `yaml:"image,omitempty" json:"image,omitempty"`
+	Tags          []string       `yaml:"tags,omitempty" json:"tags,omitempty"`
+	Sources       []Source       `yaml:"sources,omitempty" json:"sources,omitempty"`
+	Run           Run            `yaml:"run" json:"run"`
+	Install       []InstallStage `yaml:"install,omitempty" json:"install,omitempty"`
+	Players       *Players       `yaml:"players,omitempty" json:"players,omitempty"`
+	Query         Query          `yaml:"query,omitempty" json:"query"`
+	Ports         []Port         `yaml:"ports,omitempty" json:"ports,omitempty"`
+	Settings      []Setting      `yaml:"settings,omitempty" json:"settings,omitempty"`
+	Config        []ConfigFile   `yaml:"config,omitempty" json:"config,omitempty"`
+	Hooks         Hooks          `yaml:"hooks,omitempty" json:"hooks"`
+	BackupIgnore  []string       `yaml:"backupIgnore,omitempty" json:"backupIgnore,omitempty"`
+	Preconditions []Precondition `yaml:"preconditions,omitempty" json:"preconditions,omitempty"`
+	Flags         Flags          `yaml:"flags,omitempty" json:"flags"`
+	Requirements  Requirements   `yaml:"requirements,omitempty" json:"requirements"`
+	Build         *Build         `yaml:"build,omitempty" json:"build,omitempty"`
+	Mods          []Mods         `yaml:"mods,omitempty" json:"mods,omitempty"`
 
 	// raw is the decoded source document, used by the check of versioned fields (SPEC §3).
 	raw any
@@ -533,14 +532,6 @@ type WriteFile struct {
 	Mode    string `yaml:"mode,omitempty" json:"mode,omitempty"`
 	// IfMissing writes the file only when it does not exist yet.
 	IfMissing bool `yaml:"ifMissing,omitempty" json:"ifMissing,omitempty"`
-}
-
-// ProtectedFile marks files in the data directory as read-only or hidden in the panel file
-// manager. Earlier entries take precedence.
-type ProtectedFile struct {
-	Path     string `yaml:"path" json:"path"`
-	ReadOnly bool   `yaml:"readOnly,omitempty" json:"readOnly,omitempty"`
-	Hidden   bool   `yaml:"hidden,omitempty" json:"hidden,omitempty"`
 }
 
 // Precondition severities.

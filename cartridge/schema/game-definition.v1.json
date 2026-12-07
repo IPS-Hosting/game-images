@@ -28,7 +28,6 @@
     "settings": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/setting" } },
     "config": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/configFile" } },
     "hooks": { "$ref": "#/$defs/hooks" },
-    "protectedFiles": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/protectedFile" } },
     "backupIgnore": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/glob" } },
     "preconditions": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/precondition" } },
     "flags": { "$ref": "#/$defs/flags" },
@@ -534,17 +533,6 @@
         "postInstall": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/hookOp" } },
         "preStart": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/hookOp" } }
       }
-    },
-    "protectedFile": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["path"],
-      "properties": {
-        "path": { "$ref": "#/$defs/glob", "description": "Glob relative to the data directory (leading / allowed). Earlier entries take precedence." },
-        "readOnly": { "type": "boolean" },
-        "hidden": { "type": "boolean" }
-      },
-      "anyOf": [{ "required": ["readOnly"], "properties": { "readOnly": { "const": true } } }, { "required": ["hidden"], "properties": { "hidden": { "const": true } } }]
     },
     "precondition": {
       "type": "object",

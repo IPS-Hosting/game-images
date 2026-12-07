@@ -154,9 +154,6 @@ preconditions:
       de: Ohne Game Server Login Token nimmt der Server nur Spieler aus demselben lokalen Netzwerk an; über das Internet, auch per IP, kann niemand beitreten.
       en: 'Without a Game Server Login Token, the server only accepts players from the same local network; nobody can join over the internet, not even by IP.'
 
-protectedFiles:
-  - { path: /game/bin/**, readOnly: true }
-
 backupIgnore:
   - game/bin/**
   - game/core/*.vpk

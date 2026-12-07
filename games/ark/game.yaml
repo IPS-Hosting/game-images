@@ -255,10 +255,6 @@ preconditions:
       de: Konsolenbefehle im Webinterface funktionieren nur mit aktiviertem RCON und gesetztem Admin-Passwort.
       en: Console commands in the web interface only work with RCON enabled and an admin password set.
 
-protectedFiles:
-  - { path: '/ShooterGame/Binaries/**[!txt]', readOnly: true }
-  - { path: /Engine/**, readOnly: true }
-
 # Binaries and downloadable content.
 backupIgnore:
   - /.steam

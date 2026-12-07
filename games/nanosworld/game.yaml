@@ -138,9 +138,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /NanosWorldServer*, readOnly: true }
-
 backupIgnore:
   - steamapps/**
   - NanosWorldServer*

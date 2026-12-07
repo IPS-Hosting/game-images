@@ -163,9 +163,6 @@ settings:
     validation: { maxLength: 30 }
     category: admin
 
-protectedFiles:
-  - { path: /AbioticFactor/Binaries/**, readOnly: true }
-
 # Game files and the Proton prefix are recreated by install and the first start.
 backupIgnore:
   - AbioticFactor/Binaries/**
