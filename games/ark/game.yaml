@@ -98,11 +98,9 @@ hooks:
     - symlink: { target: ShooterGame/Saved/Config/LinuxServer/Game.ini, link: Game.ini }
 
   preStart:
-    # The whitelist of -exclusivejoin lives in the data directory, so that backups keep it (they leave
-    # ShooterGame/Binaries out); the server reads it through a link. An existing list is moved over once.
-    - copyIfMissing: { from: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, to: PlayersExclusiveJoinList.txt }
-    - writeFile: { path: PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
-    - symlink: { target: PlayersExclusiveJoinList.txt, link: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt }
+    # The whitelist of -exclusivejoin, with a shortcut for the file manager. Backups keep it (backupIgnore).
+    - writeFile: { path: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
+    - symlink: { target: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, link: PlayersExclusiveJoinList.txt }
 
 query:
   protocol: a2s
@@ -184,11 +182,11 @@ settings:
     description:
       de: >-
         Nur Spieler auf der Whitelist können dem Server beitreten (-exclusivejoin). Die Whitelist ist die
-        Datei PlayersExclusiveJoinList.txt im Hauptverzeichnis mit einer SteamID64 pro Zeile;
+        Datei PlayersExclusiveJoinList.txt (im Hauptverzeichnis verlinkt) mit einer SteamID64 pro Zeile;
         Admins können Spieler auch im Spiel mit „AllowPlayerToJoinNoCheck <SteamID64>“ hinzufügen.
       en: >-
         Only players on the whitelist can join the server (-exclusivejoin). The whitelist is the file
-        PlayersExclusiveJoinList.txt in the main directory with one SteamID64 per line; admins can also
+        PlayersExclusiveJoinList.txt (linked in the main directory) with one SteamID64 per line; admins can also
         add players in game with "AllowPlayerToJoinNoCheck <SteamID64>".
     type: BOOLEAN
     default: '0'
@@ -267,7 +265,11 @@ backupIgnore:
   - /steamapps
   - /steamclient.so
   - /ShooterGame/AssetRegistry.bin
-  - /ShooterGame/Binaries
+  # The binaries, except the whitelist of -exclusivejoin (a parent directory must be included again before a
+  # file in it, as in .gitignore).
+  - /ShooterGame/Binaries/**
+  - '!/ShooterGame/Binaries/Linux/'
+  - '!/ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt'
   - /ShooterGame/Content
   - /ShooterGame/ShooterGame.uproject
   - /*.dll
