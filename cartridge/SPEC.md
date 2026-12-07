@@ -1015,9 +1015,11 @@ Texts are one line without control characters and without blanks at the ends. Ev
 **Resolving** (`consolecommands.Resolve`):
 
 - The commands of the game come first, then those of each catalog in the order of `include`.
-- A command of the game replaces the included command with the same name.
-- Names and aliases are unique without regard to letter case, also across catalogs. A conflict between two catalogs,
-  or between a catalog and an alias of the game, is an error; the game resolves it with a command of its own.
+- A command of the game replaces every included command that shares a name or an alias with it: its name or one of
+  its aliases equals the name or one of the aliases of the included command, without regard to letter case.
+- Names and aliases are unique without regard to letter case, also across catalogs. A conflict between included
+  commands, in one catalog or between two, is an error; the game resolves it with a command of its own that has the
+  conflicting name or alias, which replaces both.
 - At most 500 commands per game after resolving; a catalog has at most 500, too.
 
 **Rules of the catalog** (`cartridge catalog check`):

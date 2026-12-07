@@ -235,23 +235,24 @@ func key(name string) string {
 }
 
 // Resolve merges the commands of a game with the shared catalogs it includes. The commands of the game come first,
-// then those of every catalog in the order of include. A command of the game replaces the included command with the
-// same name. Every name and alias is unique in the result (without regard to letter case), which has at most
-// MaxCommands commands. catalogs maps the name of every shared catalog to its parsed list; a catalog includes nothing.
+// then those of every catalog in the order of include. A command of the game replaces every included command that
+// shares a name or an alias with it: the name or any alias of the one equals the name or any alias of the other.
+// Every name and alias is unique in the result (without regard to letter case), which has at most MaxCommands
+// commands. catalogs maps the name of every shared catalog to its parsed list; a catalog includes nothing.
 func Resolve(game *List, catalogs map[string]*List) ([]Command, error) {
 	var errs []cartridge.Error
 	add := func(at string, format string, args ...any) {
 		errs = append(errs, cartridge.Error{Path: at, Message: fmt.Sprintf(format, args...)})
 	}
+	// The names and aliases of the game. An included command with one of them is replaced.
 	own := map[string]bool{}
-	// Where every name and alias of the result comes from, for the error of a duplicate.
-	origin := map[string]string{}
 	for _, command := range game.Commands {
-		own[key(command.Name)] = true
 		for _, name := range command.names() {
-			origin[key(name)] = "the game"
+			own[key(name)] = true
 		}
 	}
+	// Which included command every name and alias of the result belongs to, for the error of a duplicate.
+	origin := map[string]string{}
 	resolved := slices.Clone(game.Commands)
 	for i, name := range game.Include {
 		at := fmt.Sprintf("/include/%d", i)
@@ -265,16 +266,19 @@ func Resolve(game *List, catalogs map[string]*List) ([]Command, error) {
 			continue
 		}
 		for _, command := range catalog.Commands {
-			if own[key(command.Name)] {
+			if slices.ContainsFunc(command.names(), func(alias string) bool { return own[key(alias)] }) {
 				continue
 			}
 			for _, alias := range command.names() {
 				if other, taken := origin[key(alias)]; taken {
-					add(at, "%s of catalog %s is already a name or an alias of %s; override the command in the game", alias, name, other)
+					add(at, "%s of %s in catalog %s is already a name or an alias of %s; a command of the game named %s replaces both",
+						alias, command.Name, name, other, alias)
 				}
 			}
 			for _, alias := range command.names() {
-				origin[key(alias)] = "catalog " + name
+				if _, taken := origin[key(alias)]; !taken {
+					origin[key(alias)] = command.Name + " in catalog " + name
+				}
 			}
 			resolved = append(resolved, command)
 		}

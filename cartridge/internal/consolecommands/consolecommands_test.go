@@ -118,14 +118,59 @@ commands:
 		"two catalogs": {"include: [a, b]", map[string]*List{
 			"a": catalog("commands: [{ name: status, description: x }]"),
 			"b": catalog("commands: [{ name: Status, description: y }]"),
-		}, "/include/1: Status of catalog b is already a name or an alias of catalog a"},
-		"alias of the game": {"include: [a]\ncommands: [{ name: tell, aliases: [msg], description: x }]", map[string]*List{
-			"a": catalog("commands: [{ name: msg, description: y }]"),
-		}, "msg of catalog a is already a name or an alias of the game"},
+		}, "/include/1: Status of Status in catalog b is already a name or an alias of status in catalog a; a command of the game named Status replaces both"},
+		"alias of another catalog": {"include: [a, b]", map[string]*List{
+			"a": catalog("commands: [{ name: tell, aliases: [msg], description: x }]"),
+			"b": catalog("commands: [{ name: whisper, aliases: [MSG], description: y }]"),
+		}, "/include/1: MSG of whisper in catalog b is already a name or an alias of tell in catalog a"},
+		"within a catalog": {"include: [a]", map[string]*List{
+			"a": {Commands: []Command{{Name: "status", Description: "x"}, {Name: "info", Aliases: []string{"STATUS"}, Description: "y"}}},
+		}, "/include/0: STATUS of info in catalog a is already a name or an alias of status in catalog a"},
+		"other command of the game": {"include: [a, b]\ncommands: [{ name: kick, description: x }]", map[string]*List{
+			"a": catalog("commands: [{ name: kick, description: x }, { name: status, description: x }]"),
+			"b": catalog("commands: [{ name: status, description: y }]"),
+		}, "/include/1: status of status in catalog b is already a name or an alias of status in catalog a"},
 	} {
 		_, err := Resolve(catalog(c.game), c.catalogs)
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: want %q, got %v", name, c.want, err)
+		}
+	}
+
+	// A game command replaces every included command that shares a name or an alias with it.
+	for name, c := range map[string]struct {
+		game     string
+		catalogs map[string]*List
+		want     string
+	}{
+		"name is an included alias": {"include: [a]\ncommands: [{ name: MSG, description: eigen }]", map[string]*List{
+			"a": catalog("commands: [{ name: tell, aliases: [msg, w], description: x }, { name: say, description: y }]"),
+		}, "MSG,say"},
+		"alias is an included name": {"include: [a]\ncommands: [{ name: tell, aliases: [msg], description: eigen }]", map[string]*List{
+			"a": catalog("commands: [{ name: msg, description: x }, { name: say, description: y }]"),
+		}, "tell,say"},
+		"alias is an included alias": {"include: [a]\ncommands: [{ name: whisper, aliases: [w], description: eigen }]", map[string]*List{
+			"a": catalog("commands: [{ name: tell, aliases: [msg, W], description: x }]"),
+		}, "whisper"},
+		"resolves a conflict of two catalogs": {"include: [a, b]\ncommands: [{ name: status, description: eigen }]", map[string]*List{
+			"a": catalog("commands: [{ name: status, description: x }, { name: say, description: x }]"),
+			"b": catalog("commands: [{ name: info, aliases: [Status], description: y }]"),
+		}, "status,say"},
+		"replaces two commands": {"include: [a]\ncommands: [{ name: tell, aliases: [w], description: eigen }]", map[string]*List{
+			"a": catalog("commands: [{ name: tell, description: x }, { name: whisper, aliases: [w], description: y }]"),
+		}, "tell"},
+	} {
+		commands, err := Resolve(catalog(c.game), c.catalogs)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		var names []string
+		for _, command := range commands {
+			names = append(names, command.Name)
+		}
+		if got := strings.Join(names, ","); got != c.want || commands[0].Description != "eigen" {
+			t.Errorf("%s: want %s, got %s: %+v", name, c.want, got, commands)
 		}
 	}
 
