@@ -113,10 +113,13 @@ jobs:
           KNOWN_FAILURE: ${{ matrix.knownFailure }}
           MODE: ${{ needs.plan.outputs.mode }}
           # Not docker: the seccomp profile of Docker 29.4.2 (ubuntu-26.04 runners) blocks the 32-bit socket calls of
-          # SteamCMD ("CreateBoundSocket: failed to create socket, error [no name available] (38)").
-          CARTRIDGE_ENGINE: podman
+          # SteamCMD ("CreateBoundSocket: failed to create socket, error [no name available] (38)"). Rootful podman,
+          # like the daemons on the game hosts.
+          CARTRIDGE_ENGINE: podman-rootful
         run: |
-          podman version --format 'podman {{.Client.Version}}'
+          printf '#!/bin/sh\nexec sudo podman "$@"\n' | sudo tee /usr/local/bin/podman-rootful >/dev/null
+          sudo chmod +x /usr/local/bin/podman-rootful
+          podman-rootful version --format 'podman {{.Client.Version}} (rootful)'
           args=(-json)
           if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
           if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
