@@ -112,14 +112,18 @@ jobs:
           VARIANT: ${{ matrix.variant }}
           KNOWN_FAILURE: ${{ matrix.knownFailure }}
           MODE: ${{ needs.plan.outputs.mode }}
-          # Not docker: the seccomp profile of Docker 29.4.2 (ubuntu-26.04 runners) blocks the 32-bit socket calls of
-          # SteamCMD ("CreateBoundSocket: failed to create socket, error [no name available] (38)"). Rootful podman,
-          # like the daemons on the game hosts.
-          CARTRIDGE_ENGINE: podman-rootful
+          CARTRIDGE_ENGINE: docker
         run: |
-          printf '#!/bin/sh\nexec sudo podman "$@"\n' | sudo tee /usr/local/bin/podman-rootful >/dev/null
-          sudo chmod +x /usr/local/bin/podman-rootful
-          podman-rootful version --format 'podman {{.Client.Version}} (rootful)'
+          # Docker like on the game hosts (infrastructure: site_game.yaml): the default seccomp profile of Docker 29.4.2
+          # blocks the 32-bit socket calls of SteamCMD ("CreateBoundSocket: failed to create socket, error [no name
+          # available] (38)"), so the daemon uses the profile v0.2.1 of moby/profiles.
+          profile=/etc/docker/seccomp-profile-v0.2.1.json
+          sudo curl -fsSL -o "$profile" https://raw.githubusercontent.com/moby/profiles/refs/tags/seccomp/v0.2.1/seccomp/default.json
+          echo "536529b665dd0972c37bfb569f5d4ac8a53592e7b00752bc39ff063ca9864c74  $profile" | sudo sha256sum -c -
+          config=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq --arg p "$profile" '. + {"seccomp-profile": $p}')
+          echo "$config" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker version --format 'docker {{.Server.Version}}'
           args=(-json)
           if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
           if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
