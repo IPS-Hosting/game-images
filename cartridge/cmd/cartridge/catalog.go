@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -106,6 +108,22 @@ func catalogCheck(root string) error {
 	if len(problems) > 0 {
 		return fmt.Errorf("%d Dockerfile base(s) not pinned or not allowed", len(problems))
 	}
+	// A shared catalog of console commands that no game includes is a mistake (a typo in include is an error of
+	// the game).
+	catalogs, err := catalog.ConsoleCommandCatalogs(root)
+	if err != nil {
+		return err
+	}
+	unused, err := catalog.UnusedConsoleCommandCatalogs(root, catalogs)
+	if err != nil {
+		return err
+	}
+	for _, name := range unused {
+		fmt.Printf("::error file=games/%s/%s.yaml::no game includes this catalog of console commands\n", catalog.ConsoleCommandCatalogDir, name)
+	}
+	if len(unused) > 0 {
+		return fmt.Errorf("%d unused catalog(s) of console commands", len(unused))
+	}
 	existing, err := os.ReadFile(filepath.Join(root, "README.md"))
 	if err != nil {
 		return err
@@ -123,9 +141,14 @@ func catalogCheck(root string) error {
 }
 
 // catalogGenerate writes games/<short>/README.md of every definition (also the Docker Hub description of
-// ipshosting/<short>) and the game list of the repository README.
+// ipshosting/<short>), games/<short>/console-commands.json of every game with console commands and the game list of
+// the repository README.
 func catalogGenerate(root string) error {
 	files, err := catalog.Files(root)
+	if err != nil {
+		return err
+	}
+	catalogs, err := catalog.ConsoleCommandCatalogs(root)
 	if err != nil {
 		return err
 	}
@@ -148,6 +171,20 @@ func catalogGenerate(root string) error {
 		}
 		definitions = append(definitions, d)
 		if err := write(filepath.Join(filepath.Dir(file), "README.md"), readme.Game(d)); err != nil {
+			return err
+		}
+		commands, err := catalog.ConsoleCommands(filepath.Dir(file), d, catalogs)
+		if err != nil {
+			return fmt.Errorf("%s: %w", displayPath(root, filepath.Dir(file)), err)
+		}
+		target := filepath.Join(filepath.Dir(file), catalog.ConsoleCommandsJSONFile)
+		if commands != nil {
+			if err := write(target, commands); err != nil {
+				return err
+			}
+		} else if err := os.Remove(target); err == nil {
+			fmt.Printf("removed %s\n", displayPath(root, target))
+		} else if !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}

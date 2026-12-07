@@ -21,7 +21,7 @@ import (
 )
 
 // runCheck checks definitions: schema, semantics and the default render; for definitions of the catalog also the
-// directory name, the build context and the generated README.
+// directory name, the build context, the cover, the config schemas, the console commands and the generated files.
 func runCheck(args []string) error {
 	flags := flag.NewFlagSet("check", flag.ContinueOnError)
 	if err := flags.Parse(args); err != nil {
@@ -82,6 +82,13 @@ func checkFile(root string, file string) error {
 		return err
 	}
 	if _, err := catalog.ConfigSchemas(filepath.Dir(abs), d); err != nil {
+		return err
+	}
+	catalogs, err := catalog.ConsoleCommandCatalogs(root)
+	if err != nil {
+		return err
+	}
+	if err := catalog.CheckConsoleCommands(filepath.Dir(abs), d, catalogs); err != nil {
 		return err
 	}
 	existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))

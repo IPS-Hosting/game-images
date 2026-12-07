@@ -172,12 +172,12 @@ func fingerprint(root string, d *cartridge.Definition, definition []byte, target
 
 // sourcesHash hashes the cartridge sources that end up in the images (the runner, the cartridge binary and the image
 // Dockerfile). The development commands are left out (internal/readme, internal/registry, internal/images,
-// internal/catalog, internal/gen, internal/boottest, internal/importer and the command files other than
+// internal/catalog, internal/consolecommands, internal/gen, internal/boottest, internal/importer and the command files other than
 // cmd/cartridge/main.go): they are part of the binary but not used inside an image, and a change of them must not
 // rebuild every image. Tests, test data and documentation are left out too.
 func sourcesHash(dir string) (string, error) {
 	return treeHash(dir, func(rel string) bool {
-		for _, dev := range []string{"internal/readme/", "internal/registry/", "internal/images/", "internal/catalog/", "internal/gen/", "internal/boottest/", "internal/importer/"} {
+		for _, dev := range []string{"internal/readme/", "internal/registry/", "internal/images/", "internal/catalog/", "internal/consolecommands/", "internal/gen/", "internal/boottest/", "internal/importer/"} {
 			if strings.HasPrefix(rel, dev) {
 				return false
 			}

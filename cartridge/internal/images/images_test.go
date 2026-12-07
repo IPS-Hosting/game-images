@@ -99,6 +99,7 @@ func TestSourcesHashCoversOnlyTheRuntime(t *testing.T) {
 		"types.go": true, "runner/run.go": true, "cmd/cartridge/main.go": true, "image/Dockerfile": true,
 		"internal/configkey/configkey.go": true, "internal/build/build.go": true, "cmd/cartridge/catalog.go": false,
 		"internal/boottest/boottest.go": false, "query/client.go": true,
+		"internal/consolecommands/consolecommands.go": false, "internal/consolecommands/console-commands.v1.json": false,
 	} {
 		write(rel, "b")
 		got, err := sourcesHash(dir)

@@ -36,11 +36,11 @@ const (
 )
 
 // InImage reports whether a file of a game directory (rel: its slash path inside the directory) can end up in the
-// game image when the directory is the build context. The definition is hashed on its own; the README, the cover and
-// the config schemas are for the platform and must not rebuild the image.
+// game image when the directory is the build context. The definition is hashed on its own; the README, the cover,
+// the config schemas and the console commands are for the platform and must not rebuild the image.
 func InImage(rel string) bool {
 	switch rel {
-	case DefinitionFile, ReadmeFile, CoverFile:
+	case DefinitionFile, ReadmeFile, CoverFile, ConsoleCommandsFile, ConsoleCommandsJSONFile:
 		return false
 	}
 	return filepath.ToSlash(filepath.Dir(rel)) != ConfigSchemaDir
