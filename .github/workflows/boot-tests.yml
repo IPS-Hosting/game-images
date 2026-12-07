@@ -61,7 +61,7 @@ jobs:
         run: |
           if [[ $EVENT == pull_request ]]; then
             mode=changed
-            plan=$(go run ./cmd/cartridge catalog plan)
+            plan=$(go run ./cmd/cartridge catalog plan -all -only terraria,valheim) # TEMP: validation, reverted before merge
           else
             mode=published
             plan=$(go run ./cmd/cartridge catalog plan -all ${ONLY:+-only "$ONLY"})
