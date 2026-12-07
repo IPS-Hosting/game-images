@@ -1,0 +1,179 @@
+{
+  "apiVersion": 1,
+  "consoleCommands": [
+    {
+      "name": "gamemode",
+      "args": "<Spielmodus>",
+      "description": "Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "lua_run",
+      "args": "<Lua-Code>",
+      "description": "Führt Lua-Code auf dem Server aus.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_allowcslua",
+      "args": "<0|1>",
+      "description": "Erlaubt Spielern (1), eigenen Lua-Code auf ihrem Client auszuführen.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sbox_noclip",
+      "args": "<0|1>",
+      "description": "Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sbox_godmode",
+      "args": "<0|1>",
+      "description": "Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sbox_playershurtplayers",
+      "args": "<0|1>",
+      "description": "Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sbox_weapons",
+      "args": "<0|1>",
+      "description": "Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sbox_maxprops",
+      "args": "<Anzahl>",
+      "description": "Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "status",
+      "description": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
+      "category": "Server"
+    },
+    {
+      "name": "changelevel",
+      "args": "<Karte>",
+      "description": "Wechselt die Karte, ohne die Spieler zu trennen.",
+      "category": "Welt"
+    },
+    {
+      "name": "map",
+      "args": "<Karte>",
+      "description": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
+      "category": "Welt"
+    },
+    {
+      "name": "hostname",
+      "args": "[Name]",
+      "description": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_password",
+      "args": "[Passwort]",
+      "description": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_cheats",
+      "args": "<0|1>",
+      "description": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "exec",
+      "args": "<Datei>",
+      "description": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
+      "category": "Server"
+    },
+    {
+      "name": "say",
+      "args": "<Nachricht>",
+      "description": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
+      "category": "Chat"
+    },
+    {
+      "name": "kick",
+      "args": "<Spielername>",
+      "description": "Wirft einen Spieler über seinen Namen vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "kickid",
+      "args": "<UserID> [Grund]",
+      "description": "Wirft einen Spieler über seine UserID aus status vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "find",
+      "args": "<Text>",
+      "description": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
+      "category": "Server"
+    },
+    {
+      "name": "banid",
+      "args": "<Minuten> <UserID|SteamID> [kick]",
+      "description": "Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeid",
+      "args": "<SteamID>",
+      "description": "Hebt die Sperre einer SteamID auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listid",
+      "description": "Listet die gesperrten SteamIDs.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeid",
+      "description": "Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "addip",
+      "args": "<Minuten> <IP-Adresse>",
+      "description": "Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeip",
+      "args": "<IP-Adresse>",
+      "description": "Hebt die Sperre einer IP-Adresse auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listip",
+      "description": "Listet die gesperrten IP-Adressen.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeip",
+      "description": "Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "maxplayers",
+      "description": "Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.",
+      "category": "Server"
+    },
+    {
+      "name": "maps",
+      "args": "<Filter>",
+      "description": "Listet die installierten Karten, deren Name den Filter enthält; * listet alle.",
+      "category": "Welt"
+    },
+    {
+      "name": "cvarlist",
+      "args": "[Präfix]",
+      "description": "Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.",
+      "category": "Server"
+    }
+  ]
+}

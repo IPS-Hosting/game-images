@@ -1,0 +1,52 @@
+include: [source-engine, source1-engine]
+commands:
+  - name: mp_restartgame
+    args: <Sekunden>
+    description: Startet die Runde nach den angegebenen Sekunden neu und setzt die Punkte zurück.
+    category: Spielregeln
+  - name: mp_timelimit
+    args: <Minuten>
+    description: Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.
+    category: Spielregeln
+  - name: mp_maxrounds
+    args: <Anzahl>
+    description: Zeigt oder setzt die Rundenzahl bis zum Kartenwechsel, 0 ohne Limit.
+    category: Spielregeln
+  - name: mp_winlimit
+    args: <Anzahl>
+    description: Zeigt oder setzt die Siege, nach denen ein Team die Karte gewinnt, 0 ohne Limit.
+    category: Spielregeln
+  - name: mp_friendlyfire
+    args: <0|1>
+    description: Schaltet Schaden an Teamkameraden ein (1) oder aus (0).
+    category: Spielregeln
+  - name: mp_autoteambalance
+    args: <0|1>
+    description: Gleicht die Teams automatisch aus (1) oder nicht (0).
+    category: Spielregeln
+  - name: mp_scrambleteams
+    description: Mischt die Teams neu und startet die Runde neu.
+    category: Spielregeln
+  - name: mp_tournament
+    args: <0|1>
+    description: Schaltet den Turniermodus ein (1) oder aus (0); die Teams müssen sich dann bereit melden.
+    category: Spielregeln
+  - name: mp_tournament_restart
+    description: Setzt das Turnier zurück, die Teams müssen sich erneut bereit melden.
+    category: Spielregeln
+  - name: tf_bot_add
+    args: '[Anzahl] [Klasse] [Team] [Schwierigkeit]'
+    description: Fügt Bots hinzu, z. B. tf_bot_add 2 soldier red hard.
+    category: Bots
+  - name: tf_bot_kick
+    args: <Name|all>
+    description: Entfernt einen Bot oder mit all alle Bots.
+    category: Bots
+  - name: tf_bot_quota
+    args: <Anzahl>
+    description: Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.
+    category: Bots
+  - name: sv_alltalk
+    args: <0|1>
+    description: Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.
+    category: Chat

@@ -1,0 +1,161 @@
+{
+  "apiVersion": 1,
+  "consoleCommands": [
+    {
+      "name": "mp_gamemode",
+      "args": "<coop|realism|versus|survival|scavenge>",
+      "description": "Zeigt oder setzt den Spielmodus. Wirkt ab dem nächsten Kartenwechsel.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "z_difficulty",
+      "args": "<Easy|Normal|Hard|Impossible>",
+      "description": "Zeigt oder setzt die Schwierigkeit im Koop-Modus.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "sv_allow_lobby_connect_only",
+      "args": "<0|1>",
+      "description": "Lässt Spieler nur über eine Lobby beitreten (1) oder auch direkt per connect (0).",
+      "category": "Server"
+    },
+    {
+      "name": "sb_all_bot_game",
+      "args": "<0|1>",
+      "description": "Lässt das Spiel auch ohne menschliche Spieler mit Bots weiterlaufen (1).",
+      "category": "Bots"
+    },
+    {
+      "name": "sv_alltalk",
+      "args": "<0|1>",
+      "description": "Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.",
+      "category": "Chat"
+    },
+    {
+      "name": "status",
+      "description": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
+      "category": "Server"
+    },
+    {
+      "name": "changelevel",
+      "args": "<Karte>",
+      "description": "Wechselt die Karte, ohne die Spieler zu trennen.",
+      "category": "Welt"
+    },
+    {
+      "name": "map",
+      "args": "<Karte>",
+      "description": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
+      "category": "Welt"
+    },
+    {
+      "name": "hostname",
+      "args": "[Name]",
+      "description": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_password",
+      "args": "[Passwort]",
+      "description": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_cheats",
+      "args": "<0|1>",
+      "description": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "exec",
+      "args": "<Datei>",
+      "description": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
+      "category": "Server"
+    },
+    {
+      "name": "say",
+      "args": "<Nachricht>",
+      "description": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
+      "category": "Chat"
+    },
+    {
+      "name": "kick",
+      "args": "<Spielername>",
+      "description": "Wirft einen Spieler über seinen Namen vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "kickid",
+      "args": "<UserID> [Grund]",
+      "description": "Wirft einen Spieler über seine UserID aus status vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "find",
+      "args": "<Text>",
+      "description": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
+      "category": "Server"
+    },
+    {
+      "name": "banid",
+      "args": "<Minuten> <UserID|SteamID> [kick]",
+      "description": "Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeid",
+      "args": "<SteamID>",
+      "description": "Hebt die Sperre einer SteamID auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listid",
+      "description": "Listet die gesperrten SteamIDs.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeid",
+      "description": "Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "addip",
+      "args": "<Minuten> <IP-Adresse>",
+      "description": "Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeip",
+      "args": "<IP-Adresse>",
+      "description": "Hebt die Sperre einer IP-Adresse auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listip",
+      "description": "Listet die gesperrten IP-Adressen.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeip",
+      "description": "Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "maxplayers",
+      "description": "Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.",
+      "category": "Server"
+    },
+    {
+      "name": "maps",
+      "args": "<Filter>",
+      "description": "Listet die installierten Karten, deren Name den Filter enthält; * listet alle.",
+      "category": "Welt"
+    },
+    {
+      "name": "cvarlist",
+      "args": "[Präfix]",
+      "description": "Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.",
+      "category": "Server"
+    }
+  ]
+}

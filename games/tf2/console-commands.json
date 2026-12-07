@@ -1,0 +1,207 @@
+{
+  "apiVersion": 1,
+  "consoleCommands": [
+    {
+      "name": "mp_restartgame",
+      "args": "<Sekunden>",
+      "description": "Startet die Runde nach den angegebenen Sekunden neu und setzt die Punkte zurück.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_timelimit",
+      "args": "<Minuten>",
+      "description": "Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_maxrounds",
+      "args": "<Anzahl>",
+      "description": "Zeigt oder setzt die Rundenzahl bis zum Kartenwechsel, 0 ohne Limit.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_winlimit",
+      "args": "<Anzahl>",
+      "description": "Zeigt oder setzt die Siege, nach denen ein Team die Karte gewinnt, 0 ohne Limit.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_friendlyfire",
+      "args": "<0|1>",
+      "description": "Schaltet Schaden an Teamkameraden ein (1) oder aus (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_autoteambalance",
+      "args": "<0|1>",
+      "description": "Gleicht die Teams automatisch aus (1) oder nicht (0).",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_scrambleteams",
+      "description": "Mischt die Teams neu und startet die Runde neu.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_tournament",
+      "args": "<0|1>",
+      "description": "Schaltet den Turniermodus ein (1) oder aus (0); die Teams müssen sich dann bereit melden.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "mp_tournament_restart",
+      "description": "Setzt das Turnier zurück, die Teams müssen sich erneut bereit melden.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "tf_bot_add",
+      "args": "[Anzahl] [Klasse] [Team] [Schwierigkeit]",
+      "description": "Fügt Bots hinzu, z. B. tf_bot_add 2 soldier red hard.",
+      "category": "Bots"
+    },
+    {
+      "name": "tf_bot_kick",
+      "args": "<Name|all>",
+      "description": "Entfernt einen Bot oder mit all alle Bots.",
+      "category": "Bots"
+    },
+    {
+      "name": "tf_bot_quota",
+      "args": "<Anzahl>",
+      "description": "Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.",
+      "category": "Bots"
+    },
+    {
+      "name": "sv_alltalk",
+      "args": "<0|1>",
+      "description": "Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.",
+      "category": "Chat"
+    },
+    {
+      "name": "status",
+      "description": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
+      "category": "Server"
+    },
+    {
+      "name": "changelevel",
+      "args": "<Karte>",
+      "description": "Wechselt die Karte, ohne die Spieler zu trennen.",
+      "category": "Welt"
+    },
+    {
+      "name": "map",
+      "args": "<Karte>",
+      "description": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
+      "category": "Welt"
+    },
+    {
+      "name": "hostname",
+      "args": "[Name]",
+      "description": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_password",
+      "args": "[Passwort]",
+      "description": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
+      "category": "Server"
+    },
+    {
+      "name": "sv_cheats",
+      "args": "<0|1>",
+      "description": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
+      "category": "Spielregeln"
+    },
+    {
+      "name": "exec",
+      "args": "<Datei>",
+      "description": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
+      "category": "Server"
+    },
+    {
+      "name": "say",
+      "args": "<Nachricht>",
+      "description": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
+      "category": "Chat"
+    },
+    {
+      "name": "kick",
+      "args": "<Spielername>",
+      "description": "Wirft einen Spieler über seinen Namen vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "kickid",
+      "args": "<UserID> [Grund]",
+      "description": "Wirft einen Spieler über seine UserID aus status vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "find",
+      "args": "<Text>",
+      "description": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
+      "category": "Server"
+    },
+    {
+      "name": "banid",
+      "args": "<Minuten> <UserID|SteamID> [kick]",
+      "description": "Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeid",
+      "args": "<SteamID>",
+      "description": "Hebt die Sperre einer SteamID auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listid",
+      "description": "Listet die gesperrten SteamIDs.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeid",
+      "description": "Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "addip",
+      "args": "<Minuten> <IP-Adresse>",
+      "description": "Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.",
+      "category": "Moderation"
+    },
+    {
+      "name": "removeip",
+      "args": "<IP-Adresse>",
+      "description": "Hebt die Sperre einer IP-Adresse auf.",
+      "category": "Moderation"
+    },
+    {
+      "name": "listip",
+      "description": "Listet die gesperrten IP-Adressen.",
+      "category": "Moderation"
+    },
+    {
+      "name": "writeip",
+      "description": "Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.",
+      "category": "Moderation"
+    },
+    {
+      "name": "maxplayers",
+      "description": "Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.",
+      "category": "Server"
+    },
+    {
+      "name": "maps",
+      "args": "<Filter>",
+      "description": "Listet die installierten Karten, deren Name den Filter enthält; * listet alle.",
+      "category": "Welt"
+    },
+    {
+      "name": "cvarlist",
+      "args": "[Präfix]",
+      "description": "Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.",
+      "category": "Server"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Console commands of the Source 1 dedicated server (srcds) that Counter-Strike 2 does not share: bans by SteamID and
+# IP address, among others (SPEC §14.2). Included together with source-engine.
+commands:
+  - name: banid
+    args: <Minuten> <UserID|SteamID> [kick]
+    description: Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.
+    category: Moderation
+  - name: removeid
+    args: <SteamID>
+    description: Hebt die Sperre einer SteamID auf.
+    category: Moderation
+  - name: listid
+    description: Listet die gesperrten SteamIDs.
+    category: Moderation
+  - name: writeid
+    description: Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.
+    category: Moderation
+  - name: addip
+    args: <Minuten> <IP-Adresse>
+    description: Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.
+    category: Moderation
+  - name: removeip
+    args: <IP-Adresse>
+    description: Hebt die Sperre einer IP-Adresse auf.
+    category: Moderation
+  - name: listip
+    description: Listet die gesperrten IP-Adressen.
+    category: Moderation
+  - name: writeip
+    description: Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.
+    category: Moderation
+  - name: maxplayers
+    description: Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.
+    category: Server
+  - name: maps
+    args: <Filter>
+    description: Listet die installierten Karten, deren Name den Filter enthält; * listet alle.
+    category: Welt
+  - name: cvarlist
+    args: '[Präfix]'
+    description: Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.
+    category: Server

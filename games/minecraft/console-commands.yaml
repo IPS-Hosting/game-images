@@ -1,0 +1,177 @@
+# Commands of the vanilla server, which Paper, Spigot, Forge and Fabric servers understand too. In the console they
+# are typed without the leading slash; commands that act on a player need the player, because the console is no player.
+commands:
+  - name: list
+    args: '[uuids]'
+    description: Zeigt die Spieler, die gerade online sind.
+    category: Server
+  - name: say
+    args: <Nachricht>
+    description: Schreibt eine Nachricht als Server in den Chat aller Spieler.
+    category: Chat
+  - name: tell
+    args: <Spieler> <Nachricht>
+    description: Schickt einem Spieler eine private Nachricht.
+    aliases: [msg, w]
+    category: Chat
+  - name: op
+    args: <Spieler>
+    description: Gibt einem Spieler Operator-Rechte.
+    category: Moderation
+  - name: deop
+    args: <Spieler>
+    description: Nimmt einem Spieler die Operator-Rechte.
+    category: Moderation
+  - name: whitelist add
+    args: <Spieler>
+    description: Setzt einen Spieler auf die Whitelist.
+    category: Moderation
+  - name: whitelist remove
+    args: <Spieler>
+    description: Entfernt einen Spieler von der Whitelist.
+    category: Moderation
+  - name: whitelist list
+    description: Zeigt die Spieler auf der Whitelist.
+    category: Moderation
+  - name: whitelist on
+    description: Schaltet die Whitelist ein; nur Spieler auf der Liste können beitreten.
+    category: Moderation
+  - name: whitelist off
+    description: Schaltet die Whitelist aus.
+    category: Moderation
+  - name: whitelist reload
+    description: Lädt die Whitelist neu aus whitelist.json.
+    category: Moderation
+  - name: kick
+    args: <Spieler> [Grund]
+    description: Wirft einen Spieler vom Server.
+    category: Moderation
+  - name: ban
+    args: <Spieler> [Grund]
+    description: Sperrt einen Spieler dauerhaft.
+    category: Moderation
+  - name: ban-ip
+    args: <Spieler|IP-Adresse> [Grund]
+    description: Sperrt eine IP-Adresse oder die IP-Adresse eines Spielers.
+    category: Moderation
+  - name: pardon
+    args: <Spieler>
+    description: Hebt die Sperre eines Spielers auf.
+    category: Moderation
+  - name: pardon-ip
+    args: <IP-Adresse>
+    description: Hebt die Sperre einer IP-Adresse auf.
+    category: Moderation
+  - name: banlist
+    args: '[ips|players]'
+    description: Zeigt die gesperrten Spieler oder IP-Adressen.
+    category: Moderation
+  - name: gamemode
+    args: <survival|creative|adventure|spectator> <Spieler>
+    description: Ändert den Spielmodus eines Spielers.
+    category: Spieler
+  - name: defaultgamemode
+    args: <survival|creative|adventure|spectator>
+    description: Setzt den Spielmodus für Spieler, die neu beitreten.
+    category: Spielregeln
+  - name: difficulty
+    args: '[peaceful|easy|normal|hard]'
+    description: Zeigt oder ändert den Schwierigkeitsgrad.
+    category: Spielregeln
+  - name: gamerule
+    args: <Regel> [Wert]
+    description: Zeigt oder ändert eine Spielregel, z. B. keepInventory true.
+    category: Spielregeln
+  - name: tp
+    args: <Spieler> <Zielspieler|x y z>
+    description: Teleportiert einen Spieler zu einem anderen Spieler oder zu Koordinaten.
+    aliases: [teleport]
+    category: Spieler
+  - name: give
+    args: <Spieler> <Item> [Anzahl]
+    description: Gibt einem Spieler Items, z. B. give Steve minecraft:diamond 5.
+    category: Spieler
+  - name: clear
+    args: <Spieler> [Item] [Anzahl]
+    description: Entfernt Items aus dem Inventar eines Spielers, ohne Item alle.
+    category: Spieler
+  - name: effect give
+    args: <Spieler> <Effekt> [Sekunden] [Stärke]
+    description: Gibt einem Spieler einen Statuseffekt, z. B. minecraft:speed.
+    category: Spieler
+  - name: effect clear
+    args: <Spieler> [Effekt]
+    description: Entfernt einem Spieler einen oder alle Statuseffekte.
+    category: Spieler
+  - name: experience add
+    args: <Spieler> <Menge> [points|levels]
+    description: Gibt einem Spieler Erfahrungspunkte oder Level.
+    aliases: [xp add]
+    category: Spieler
+  - name: experience set
+    args: <Spieler> <Menge> [points|levels]
+    description: Setzt die Erfahrungspunkte oder Level eines Spielers.
+    aliases: [xp set]
+    category: Spieler
+  - name: kill
+    args: <Ziel>
+    description: Tötet einen Spieler oder andere Ziele, z. B. @e[type=minecraft:zombie].
+    category: Spieler
+  - name: spawnpoint
+    args: <Spieler> [x y z]
+    description: Setzt den Spawnpunkt eines Spielers.
+    category: Spieler
+  - name: setworldspawn
+    args: <x y z>
+    description: Setzt den Spawnpunkt der Welt.
+    category: Welt
+  - name: time set
+    args: <day|noon|night|midnight|Ticks>
+    description: Setzt die Tageszeit.
+    category: Welt
+  - name: time add
+    args: <Ticks>
+    description: Stellt die Tageszeit um die angegebenen Ticks vor; 24000 Ticks sind ein Tag.
+    category: Welt
+  - name: time query
+    args: <daytime|gametime|day>
+    description: Zeigt die Tageszeit, die Spielzeit oder den Tag.
+    category: Welt
+  - name: weather
+    args: <clear|rain|thunder> [Dauer]
+    description: Ändert das Wetter.
+    category: Welt
+  - name: worldborder set
+    args: <Durchmesser> [Sekunden]
+    description: Setzt den Durchmesser der Weltgrenze, optional allmählich über die Sekunden.
+    category: Welt
+  - name: worldborder center
+    args: <x> <z>
+    description: Setzt die Mitte der Weltgrenze.
+    category: Welt
+  - name: worldborder get
+    description: Zeigt den Durchmesser der Weltgrenze.
+    category: Welt
+  - name: seed
+    description: Zeigt den Seed der Welt.
+    category: Welt
+  - name: save-all
+    args: '[flush]'
+    description: Speichert die Welt sofort; mit flush wartet der Server, bis alles geschrieben ist.
+    category: Server
+  - name: save-off
+    description: Schaltet das automatische Speichern aus, z. B. für eine eigene Sicherung.
+    category: Server
+  - name: save-on
+    description: Schaltet das automatische Speichern wieder ein.
+    category: Server
+  - name: setidletimeout
+    args: <Minuten>
+    description: Wirft Spieler, die so lange inaktiv sind, vom Server; 0 schaltet es aus.
+    category: Server
+  - name: reload
+    description: Lädt Datenpakete neu. Auf Paper und Spigot lädt der Befehl auch die Plugins neu, was Fehler verursachen kann.
+    category: Server
+  - name: stop
+    description: Speichert die Welt und stoppt den Server.
+    category: Server
