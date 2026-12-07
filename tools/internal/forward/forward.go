@@ -5,13 +5,21 @@
 package forward
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/netip"
+	"os"
 	"strconv"
 	"strings"
+	"sync/atomic"
+	"time"
 )
+
+// HalfClosedIdleTimeout ends the relay when, after in has ended, the peer sends nothing for this long. A service that
+// keeps a half-closed connection open would otherwise keep the relay (an exec in the workspace) running forever.
+var HalfClosedIdleTimeout = 2 * time.Minute
 
 // Target returns the address (host:port) to dial for a host and a port. Only loopback addresses are allowed:
 // 127.0.0.0/8, ::1 and the name localhost (127.0.0.1, without a lookup). The relay runs inside the network namespace
@@ -40,15 +48,38 @@ type halfCloser interface {
 }
 
 // Relay copies in to conn and conn to out until the peer closes the connection. When in ends, the write side of the
-// connection is closed (the peer reads EOF) and the relay goes on reading the answer. It returns the error of the
-// copy from the connection; the copy to the connection ends silently, its errors show on the read side.
+// connection is closed (the peer reads EOF) and the relay goes on reading the answer until the peer closes or stays
+// silent for HalfClosedIdleTimeout. It returns the error of the copy from the connection; the copy to the connection
+// ends silently, its errors show on the read side.
 func Relay(conn net.Conn, in io.Reader, out io.Writer) error {
+	var halfClosed atomic.Bool
 	go func() {
 		_, _ = io.Copy(conn, in)
 		if closer, ok := conn.(halfCloser); ok {
 			_ = closer.CloseWrite()
 		}
+		halfClosed.Store(true)
+		_ = conn.SetReadDeadline(time.Now().Add(HalfClosedIdleTimeout))
 	}()
-	_, err := io.Copy(out, conn)
-	return err
+	buf := make([]byte, 32*1024)
+	for {
+		n, err := conn.Read(buf)
+		if n > 0 {
+			if halfClosed.Load() {
+				_ = conn.SetReadDeadline(time.Now().Add(HalfClosedIdleTimeout))
+			}
+			if _, werr := out.Write(buf[:n]); werr != nil {
+				return werr
+			}
+		}
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if errors.Is(err, os.ErrDeadlineExceeded) && halfClosed.Load() {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
 }

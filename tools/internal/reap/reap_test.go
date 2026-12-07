@@ -48,10 +48,10 @@ func TestLoopCollectsExitedChildren(t *testing.T) {
 	go func() { Loop(signals); close(done) }()
 	deadline := time.Now().Add(10 * time.Second)
 	for {
-		// Once collected, the pid is no child of the test any more.
-		var status syscall.WaitStatus
-		_, err := syscall.Wait4(pid, &status, syscall.WNOHANG, nil)
-		if errors.Is(err, syscall.ECHILD) {
+		// A zombie still accepts signal 0; once Loop collected it, the pid is gone. The test must not wait for the
+		// child itself, or it would collect it instead of Loop.
+		err := syscall.Kill(pid, 0)
+		if errors.Is(err, syscall.ESRCH) {
 			break
 		}
 		if time.Now().After(deadline) {

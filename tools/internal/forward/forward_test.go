@@ -105,3 +105,34 @@ func TestRelayEndsWhenThePeerCloses(t *testing.T) {
 		t.Fatal("the relay did not end after the peer closed")
 	}
 }
+
+// A peer that keeps a half-closed connection open and stays silent does not keep the relay running forever.
+func TestRelayEndsWhenAHalfClosedPeerStaysSilent(t *testing.T) {
+	old := HalfClosedIdleTimeout
+	HalfClosedIdleTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { HalfClosedIdleTimeout = old })
+
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	addr := listen(t, func(conn net.Conn) {
+		_, _ = io.ReadAll(conn)
+		_, _ = conn.Write([]byte("partial"))
+		<-release // never closes while the relay runs
+	})
+	conn, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	var out bytes.Buffer
+	done := make(chan error, 1)
+	go func() { done <- Relay(conn, strings.NewReader("request"), &out) }()
+	select {
+	case err := <-done:
+		if err != nil || out.String() != "partial" {
+			t.Fatalf("relay: %q, %v", out.String(), err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the relay did not end after the idle timeout")
+	}
+}
