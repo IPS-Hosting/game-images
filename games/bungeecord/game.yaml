@@ -67,8 +67,8 @@ settings:
       de: Die Java Version, die der Server nutzen soll. Aktuelle Velocity-Versionen brauchen Java 25, ältere mindestens Java 21.
       en: The Java version the server uses. Current Velocity versions need Java 25, older ones at least Java 21.
     type: STRINGENUM
-    # Stays 17 so that servers without a stored value keep their Java; Velocity servers get a warning below.
-    default: '17'
+    # The default is always the newest Java LTS; servers that keep the default move with it.
+    default: '25'
     values:
       - { value: '25', label: Java 25 }
       - { value: '21', label: Java 21 }
