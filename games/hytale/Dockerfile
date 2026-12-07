@@ -1,6 +1,6 @@
 # Base of ipshosting/hytale (cartridge SPEC §16): ipshosting/steam plus a Java 25 runtime made with jlink. The image
 # also runs the install script stage (Hytale downloader).
-FROM docker.io/library/eclipse-temurin:25@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS jre-build
+FROM docker.io/library/eclipse-temurin:27@sha256:efb718e704212897cae823d91ac5cc9ce4597419c39449299faee2eadbc8294a AS jre-build
 RUN $JAVA_HOME/bin/jlink \
 	--module-path $JAVA_HOME/jmods \
 	--add-modules java.se,jdk.management,jdk.net,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.charsets,jdk.security.auth,jdk.naming.dns,jdk.naming.rmi \
