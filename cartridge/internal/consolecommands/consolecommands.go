@@ -1,7 +1,7 @@
 // Package consolecommands parses, checks and resolves the console commands of the games (SPEC §14.2): suggestions
-// for the console of the panel, with their arguments and a short German description. They are documentation like
-// config schemas: drivers ignore them, they are not part of the game images, and nothing executes them. The package
-// is a development tool of the catalog, so a change of it does not rebuild the images.
+// for the console of the panel, with their arguments and a short description in German and English. They are
+// documentation like config schemas: drivers ignore them, they are not part of the game images, and nothing executes
+// them. The package is a development tool of the catalog, so a change of it does not rebuild the images.
 package consolecommands
 
 import (
@@ -39,26 +39,28 @@ const (
 )
 
 // APIVersion is the version of the resolved document that the platform reads (games/<short>/console-commands.json).
+// It stays 1 with localized texts: no version with plain German texts was ever released to the platform.
 const APIVersion = 1
 
-// Categories are the allowed values of Command.Category, in the order the panel shows them.
-var Categories = []string{"Server", "Spieler", "Moderation", "Chat", "Welt", "Spielregeln", "Bots"}
+// Categories are the allowed values of Command.Category, in the order the panel shows them. They are keys, not
+// texts: the panel translates them. The platform writes them in upper snake case (gameRules is GAME_RULES).
+var Categories = []string{"server", "players", "moderation", "chat", "world", "gameRules", "bots"}
 
 // Command is one suggestion for the console.
 type Command struct {
 	// Name is what is typed, without arguments. Subcommands are part of the name: "whitelist add".
 	Name string `yaml:"name" json:"name"`
-	// Args is the syntax of the arguments for display, e.g. "<Spieler> [Grund]".
-	Args string `yaml:"args,omitempty" json:"args,omitempty"`
-	// Description is a short German text.
-	Description string `yaml:"description" json:"description"`
+	// Args is the syntax of the arguments for display, e.g. { de: "<Spieler> [Grund]", en: "<player> [reason]" }.
+	Args *cartridge.I18n `yaml:"args,omitempty" json:"args,omitempty"`
+	// Description is a short text in German and English.
+	Description cartridge.I18n `yaml:"description" json:"description"`
 	// Aliases are other names of the same command, e.g. msg for tell.
 	Aliases  []string `yaml:"aliases,omitempty" json:"aliases,omitempty"`
 	Category string   `yaml:"category,omitempty" json:"category,omitempty"`
 }
 
 // List is the source of console commands: the commands of a game (games/<short>/console-commands.yaml) with the
-// shared catalogs it includes, or a shared catalog (games/console-commands/<name>.yaml), which includes nothing.
+// shared catalogs it includes, or a shared catalog (catalogs/console-commands/<name>.yaml), which includes nothing.
 type List struct {
 	Include  []string  `yaml:"include,omitempty"`
 	Commands []Command `yaml:"commands,omitempty"`
@@ -111,10 +113,11 @@ func Parse(data []byte) (*List, error) {
 	return &list, nil
 }
 
-// fields are the field names of List and Command.
-var fields = []string{"include", "commands", "name", "args", "description", "aliases", "category"}
+// fields are the field names of List, Command and of a localized text (cartridge.I18n).
+var fields = []string{"include", "commands", "name", "args", "description", "aliases", "category", "de", "en"}
 
-// checkStrings requires a string for every scalar value below node: every value of the format is a string.
+// checkStrings requires a string for every scalar value below node: every value of the format is a string, and a
+// localized text is a string or a mapping of strings.
 func checkStrings(node *yaml.Node, at string, errs *[]cartridge.Error) {
 	if node.Kind == yaml.AliasNode {
 		node = node.Alias
@@ -192,14 +195,14 @@ func (c Command) validate() []cartridge.Error {
 		}
 	}
 	name("/name", c.Name)
-	if c.Args != "" {
-		if err := checkText(c.Args, MaxArgs); err != "" {
+	if c.Args != nil {
+		if err := checkI18n(*c.Args, MaxArgs); err != "" {
 			add("/args", "%s", err)
 		}
 	}
-	if c.Description == "" {
+	if c.Description == (cartridge.I18n{}) {
 		add("/description", "required")
-	} else if err := checkText(c.Description, MaxDescription); err != "" {
+	} else if err := checkI18n(c.Description, MaxDescription); err != "" {
 		add("/description", "%s", err)
 	}
 	if len(c.Aliases) > MaxAliases {
@@ -212,6 +215,20 @@ func (c Command) validate() []cartridge.Error {
 		add("/category", "must be one of %s", strings.Join(Categories, ", "))
 	}
 	return errs
+}
+
+// checkI18n checks a localized text (cartridge.I18n, SPEC §4.1) like the texts of config schemas: de and en are both
+// required, and each is a text of one line (checkText). It returns the problem or "".
+func checkI18n(value cartridge.I18n, max int) string {
+	if strings.TrimSpace(value.De) == "" || strings.TrimSpace(value.En) == "" {
+		return "needs de and en"
+	}
+	for _, text := range []string{value.De, value.En} {
+		if err := checkText(text, max); err != "" {
+			return err
+		}
+	}
+	return ""
 }
 
 // checkText checks a text of one line: not blank, no blanks at the ends, no control characters, at most max
@@ -293,7 +310,7 @@ func Resolve(game *List, catalogs map[string]*List) ([]Command, error) {
 }
 
 // Marshal returns the resolved document of the platform (Document) as indented JSON with a final newline. HTML
-// characters stay as they are: arguments are written as <Spieler>.
+// characters stay as they are: arguments are written as <player>.
 func Marshal(commands []Command) []byte {
 	if commands == nil {
 		commands = []Command{}

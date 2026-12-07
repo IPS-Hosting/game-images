@@ -27,6 +27,23 @@ func Files(root string) ([]string, error) {
 	return files, nil
 }
 
+// NonGames returns the directories below games/ of the repository root without a game.yaml, sorted. games/ holds
+// only games: the tools that walk games/*/ take every directory there for a game, so files for several games, such
+// as the shared catalogs of console commands, live outside it (ConsoleCommandCatalogDir).
+func NonGames(root string) ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(root, "games"))
+	if err != nil {
+		return nil, err
+	}
+	var dirs []string
+	for _, entry := range entries {
+		if entry.IsDir() && !isFile(filepath.Join(root, "games", entry.Name(), DefinitionFile)) {
+			dirs = append(dirs, "games/"+entry.Name())
+		}
+	}
+	return dirs, nil
+}
+
 // Root returns the repository root: the first directory from dir upwards that contains games/ and cartridge/.
 func Root(dir string) (string, error) {
 	dir, err := filepath.Abs(dir)
@@ -118,4 +135,9 @@ func InCatalog(root string, file string) bool {
 func isDir(name string) bool {
 	info, err := os.Stat(name)
 	return err == nil && info.IsDir()
+}
+
+func isFile(name string) bool {
+	info, err := os.Stat(name)
+	return err == nil && info.Mode().IsRegular()
 }

@@ -1,0 +1,64 @@
+# Console commands of the Source 1 dedicated server (srcds) that Counter-Strike 2 does not share: bans by SteamID and
+# IP address, among others (SPEC §14.2). Included together with source-engine.
+commands:
+  - name: banid
+    args: { de: '<Minuten> <UserID|SteamID> [kick]', en: '<minutes> <userid|steamid> [kick]' }
+    description:
+      de: Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.
+      en: Bans a player for the given minutes, 0 for permanent. With kick, the player is kicked at once.
+    category: moderation
+  - name: removeid
+    args: { de: <SteamID>, en: <steamid> }
+    description:
+      de: Hebt die Sperre einer SteamID auf.
+      en: Removes the ban of a SteamID.
+    category: moderation
+  - name: listid
+    description:
+      de: Listet die gesperrten SteamIDs.
+      en: Lists the banned SteamIDs.
+    category: moderation
+  - name: writeid
+    description:
+      de: Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.
+      en: Saves the permanent SteamID bans to banned_user.cfg.
+    category: moderation
+  - name: addip
+    args: { de: <Minuten> <IP-Adresse>, en: <minutes> <ip address> }
+    description:
+      de: Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.
+      en: Bans an IP address for the given minutes, 0 for permanent.
+    category: moderation
+  - name: removeip
+    args: { de: <IP-Adresse>, en: <ip address> }
+    description:
+      de: Hebt die Sperre einer IP-Adresse auf.
+      en: Removes the ban of an IP address.
+    category: moderation
+  - name: listip
+    description:
+      de: Listet die gesperrten IP-Adressen.
+      en: Lists the banned IP addresses.
+    category: moderation
+  - name: writeip
+    description:
+      de: Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.
+      en: Saves the permanent IP address bans to banned_ip.cfg.
+    category: moderation
+  - name: maxplayers
+    description:
+      de: Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.
+      en: Shows the maximum number of players. It can only be changed when the server starts.
+    category: server
+  - name: maps
+    args: { de: <Filter>, en: <filter> }
+    description:
+      de: Listet die installierten Karten, deren Name den Filter enthält; * listet alle.
+      en: Lists the installed maps whose name contains the filter; * lists all.
+    category: world
+  - name: cvarlist
+    args: { de: '[Präfix]', en: '[prefix]' }
+    description:
+      de: Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.
+      en: Lists the console variables and commands, optionally only those with the prefix.
+    category: server
