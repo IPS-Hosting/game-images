@@ -1244,11 +1244,14 @@ exits with 143. It works in four steps:
 `games/` holds only games. Files for several games live outside it: the shared catalogs of console commands are in
 `catalogs/console-commands/` (§14.2).
 
+`tools/` is a Go module of its own with the static helpers of the platform pod (§16): `pause`, `ips-workspace` and
+`ips-forward`. They are not part of the game images.
+
 **Workflows**
 
 | Workflow | When | What |
 |---|---|---|
-| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `catalogs/`, `cartridge/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
+| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `catalogs/`, `cartridge/`, `tools/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`; `go mod tidy -diff` and `go test` of `tools/`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
 | `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
