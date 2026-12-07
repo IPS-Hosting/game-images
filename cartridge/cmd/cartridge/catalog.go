@@ -96,6 +96,17 @@ func catalogCheck(root string) error {
 	if failed > 0 {
 		return fmt.Errorf("%d of %d definition(s) invalid", failed, len(files))
 	}
+	// Every directory below games/ is a game: the tools that walk games/*/ would take anything else for one.
+	nonGames, err := catalog.NonGames(root)
+	if err != nil {
+		return err
+	}
+	for _, dir := range nonGames {
+		fmt.Printf("::error file=%s::not a game (no %s); files for several games belong outside games/, e.g. %s/\n", dir, catalog.DefinitionFile, catalog.ConsoleCommandCatalogDir)
+	}
+	if len(nonGames) > 0 {
+		return fmt.Errorf("%d director(ies) below games/ without a game", len(nonGames))
+	}
 	// The bases of the Dockerfiles (game build contexts, own base images, the game image) are pinned and allowed like
 	// the images of the definitions; `catalog images check` checks that they exist.
 	_, problems, err := catalog.CheckDockerfileBases(root)
@@ -119,7 +130,7 @@ func catalogCheck(root string) error {
 		return err
 	}
 	for _, name := range unused {
-		fmt.Printf("::error file=games/%s/%s.yaml::no game includes this catalog of console commands\n", catalog.ConsoleCommandCatalogDir, name)
+		fmt.Printf("::error file=%s/%s.yaml::no game includes this catalog of console commands\n", catalog.ConsoleCommandCatalogDir, name)
 	}
 	if len(unused) > 0 {
 		return fmt.Errorf("%d unused catalog(s) of console commands", len(unused))

@@ -36,8 +36,8 @@ func TestConsoleCommands(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writeFile(t, filepath.Join(root, "games", ConsoleCommandCatalogDir, "shared.yaml"), "commands: [{ name: status, description: Zeigt den Status. }]\n")
-	writeFile(t, filepath.Join(game, ConsoleCommandsFile), "include: [shared]\ncommands: [{ name: say, args: <Nachricht>, description: Schreibt in den Chat. }]\n")
+	writeFile(t, filepath.Join(root, ConsoleCommandCatalogDir, "shared.yaml"), "commands: [{ name: status, description: Zeigt den Status. }]\n")
+	writeFile(t, filepath.Join(game, ConsoleCommandsFile), "include: [shared]\ncommands: [{ name: say, args: { de: <Nachricht>, en: <message> }, description: { de: Schreibt in den Chat., en: Sends a message. } }]\n")
 	if catalogs, err = ConsoleCommandCatalogs(root); err != nil || catalogs["shared"] == nil {
 		t.Fatalf("catalogs: %v %v", catalogs, err)
 	}
@@ -45,7 +45,8 @@ func TestConsoleCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"name": "say"`) || !strings.Contains(string(data), `"name": "status"`) || strings.Contains(string(data), "include") {
+	if !strings.Contains(string(data), `"name": "say"`) || !strings.Contains(string(data), `"name": "status"`) || strings.Contains(string(data), "include") ||
+		!strings.Contains(string(data), `"en": "<message>"`) || !strings.Contains(string(data), `"en": "Zeigt den Status."`) {
 		t.Fatalf("resolved: %s", data)
 	}
 	if err := CheckConsoleCommands(game, definition, catalogs); err == nil || !strings.Contains(err.Error(), "not current") {
@@ -59,7 +60,7 @@ func TestConsoleCommands(t *testing.T) {
 		t.Fatalf("no game.yaml, Files must fail: %v", unused)
 	}
 	writeFile(t, filepath.Join(game, DefinitionFile), "short: example\n")
-	writeFile(t, filepath.Join(root, "games", ConsoleCommandCatalogDir, "other.yaml"), "commands: [{ name: x, description: y }]\n")
+	writeFile(t, filepath.Join(root, ConsoleCommandCatalogDir, "other.yaml"), "commands: [{ name: x, description: y }]\n")
 	catalogs, _ = ConsoleCommandCatalogs(root)
 	if unused, err := UnusedConsoleCommandCatalogs(root, catalogs); err != nil || strings.Join(unused, ",") != "other" {
 		t.Fatalf("unused: %v %v", unused, err)
@@ -93,8 +94,9 @@ func TestConsoleCommands(t *testing.T) {
 		"nested.yaml": "include: [shared]\n",
 		"Bad.yaml":    "commands: [{ name: x, description: y }]\n",
 		"broken.yaml": "commands: [{ name: x }]\n",
+		"german.yaml": "commands: [{ name: x, description: { de: y } }]\n",
 	} {
-		name := filepath.Join(root, "games", ConsoleCommandCatalogDir, file)
+		name := filepath.Join(root, ConsoleCommandCatalogDir, file)
 		writeFile(t, name, content)
 		if _, err := ConsoleCommandCatalogs(root); err == nil || !strings.Contains(err.Error(), file) {
 			t.Errorf("%s: %v", file, err)
@@ -120,6 +122,9 @@ func TestCatalogConsoleCommands(t *testing.T) {
 	if err != nil || len(unused) > 0 {
 		t.Errorf("unused catalogs %v: %v", unused, err)
 	}
+	if nonGames, err := NonGames(root); err != nil || len(nonGames) > 0 {
+		t.Errorf("directories below games/ without a game %v: %v", nonGames, err)
+	}
 	files, err := Files(root)
 	if err != nil {
 		t.Fatal(err)
@@ -136,5 +141,50 @@ func TestCatalogConsoleCommands(t *testing.T) {
 		if err := CheckConsoleCommands(filepath.Dir(file), d, catalogs); err != nil {
 			t.Errorf("%s: %v", d.Short, err)
 		}
+	}
+}
+
+// TestConsoleCommandCatalogLocation checks that the shared catalogs live outside games/ (catalogs/console-commands/),
+// that a directory of the old place below games/ is neither a catalog nor a game, and that catalog check reports it.
+func TestConsoleCommandCatalogLocation(t *testing.T) {
+	if ConsoleCommandCatalogDir != "catalogs/console-commands" || strings.HasPrefix(ConsoleCommandCatalogDir, "games/") {
+		t.Fatalf("catalog directory %s", ConsoleCommandCatalogDir)
+	}
+	root := t.TempDir()
+	game := filepath.Join(root, "games", "example")
+	writeFile(t, filepath.Join(game, DefinitionFile), "short: example\n")
+	writeFile(t, filepath.Join(game, ConsoleCommandsFile), "include: [shared]\n")
+	writeFile(t, filepath.Join(root, "catalogs", "console-commands", "shared.yaml"), "commands: [{ name: status, description: { de: Zeigt den Status., en: Shows the status. } }]\n")
+	// The old place is no catalog: an include of it is unknown.
+	writeFile(t, filepath.Join(root, "games", "console-commands", "old.yaml"), "commands: [{ name: x, description: y }]\n")
+	catalogs, err := ConsoleCommandCatalogs(root)
+	if err != nil || len(catalogs) != 1 || catalogs["shared"] == nil {
+		t.Fatalf("catalogs: %v %v", catalogs, err)
+	}
+	definition := &cartridge.Definition{Short: "example", Run: cartridge.Run{Console: cartridge.Console{Via: cartridge.ConsoleStdin}}}
+	data, err := ConsoleCommands(game, definition, catalogs)
+	if err != nil || !strings.Contains(string(data), `"en": "Shows the status."`) {
+		t.Fatalf("include resolved from %s: %s %v", ConsoleCommandCatalogDir, data, err)
+	}
+	writeFile(t, filepath.Join(game, ConsoleCommandsFile), "include: [old]\n")
+	if _, err := ConsoleCommands(game, definition, catalogs); err == nil || !strings.Contains(err.Error(), "unknown catalog old") {
+		t.Fatalf("include of the old place: %v", err)
+	}
+	// games/ holds only games: the files of the repository see one game, and the old directory is reported.
+	files, err := Files(root)
+	if err != nil || len(files) != 1 {
+		t.Fatalf("files: %v %v", files, err)
+	}
+	nonGames, err := NonGames(root)
+	if err != nil || strings.Join(nonGames, ",") != "games/console-commands" {
+		t.Fatalf("non-games: %v %v", nonGames, err)
+	}
+	if err := os.RemoveAll(filepath.Join(root, "games", "console-commands")); err != nil {
+		t.Fatal(err)
+	}
+	// A file such as games/COVERS.md is no directory and fine.
+	writeFile(t, filepath.Join(root, "games", "COVERS.md"), "# Covers\n")
+	if nonGames, err := NonGames(root); err != nil || len(nonGames) != 0 {
+		t.Fatalf("non-games: %v %v", nonGames, err)
 	}
 }

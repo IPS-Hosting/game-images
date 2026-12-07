@@ -1,34 +1,50 @@
 include: [source-engine, source1-engine]
 commands:
   - name: gamemode
-    args: <Spielmodus>
-    description: Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.
-    category: Spielregeln
+    args: { de: <Spielmodus>, en: <gamemode> }
+    description:
+      de: Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.
+      en: Shows or sets the gamemode, e.g. sandbox. Takes effect on the next map change.
+    category: gameRules
   - name: lua_run
-    args: <Lua-Code>
-    description: Führt Lua-Code auf dem Server aus.
-    category: Server
+    args: { de: <Lua-Code>, en: <lua code> }
+    description:
+      de: Führt Lua-Code auf dem Server aus.
+      en: Runs Lua code on the server.
+    category: server
   - name: sv_allowcslua
     args: <0|1>
-    description: Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.
-    category: Spielregeln
+    description:
+      de: Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.
+      en: Allows (1) players to run their own clientside Lua code, which enables cheats; default 0.
+    category: gameRules
   - name: sbox_noclip
     args: <0|1>
-    description: Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).
-    category: Spielregeln
+    description:
+      de: Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).
+      en: Allows players to noclip in Sandbox (1) or not (0).
+    category: gameRules
   - name: sbox_godmode
     args: <0|1>
-    description: Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).
-    category: Spielregeln
+    description:
+      de: Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).
+      en: Makes all players invulnerable in Sandbox (1) or not (0).
+    category: gameRules
   - name: sbox_playershurtplayers
     args: <0|1>
-    description: Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).
-    category: Spielregeln
+    description:
+      de: Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).
+      en: Allows damage between players in Sandbox (1) or not (0).
+    category: gameRules
   - name: sbox_weapons
     args: <0|1>
-    description: Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).
-    category: Spielregeln
+    description:
+      de: Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).
+      en: Gives players the default weapons on spawn in Sandbox (1) or not (0).
+    category: gameRules
   - name: sbox_maxprops
-    args: <Anzahl>
-    description: Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.
-    category: Spielregeln
+    args: { de: <Anzahl>, en: <count> }
+    description:
+      de: Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.
+      en: Shows or sets how many props every player may spawn in Sandbox.
+    category: gameRules

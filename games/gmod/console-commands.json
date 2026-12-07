@@ -3,177 +3,339 @@
   "consoleCommands": [
     {
       "name": "gamemode",
-      "args": "<Spielmodus>",
-      "description": "Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Spielmodus>",
+        "en": "<gamemode>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt den Spielmodus, z. B. sandbox. Wirkt ab dem nächsten Kartenwechsel.",
+        "en": "Shows or sets the gamemode, e.g. sandbox. Takes effect on the next map change."
+      },
+      "category": "gameRules"
     },
     {
       "name": "lua_run",
-      "args": "<Lua-Code>",
-      "description": "Führt Lua-Code auf dem Server aus.",
-      "category": "Server"
+      "args": {
+        "de": "<Lua-Code>",
+        "en": "<lua code>"
+      },
+      "description": {
+        "de": "Führt Lua-Code auf dem Server aus.",
+        "en": "Runs Lua code on the server."
+      },
+      "category": "server"
     },
     {
       "name": "sv_allowcslua",
-      "args": "<0|1>",
-      "description": "Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Erlaubt (1) Spielern, eigenen clientseitigen Lua-Code auszuführen – ermöglicht Cheats; Standard 0.",
+        "en": "Allows (1) players to run their own clientside Lua code, which enables cheats; default 0."
+      },
+      "category": "gameRules"
     },
     {
       "name": "sbox_noclip",
-      "args": "<0|1>",
-      "description": "Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Erlaubt den Spielern Noclip im Sandbox-Modus (1) oder nicht (0).",
+        "en": "Allows players to noclip in Sandbox (1) or not (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "sbox_godmode",
-      "args": "<0|1>",
-      "description": "Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Macht alle Spieler im Sandbox-Modus unverwundbar (1) oder nicht (0).",
+        "en": "Makes all players invulnerable in Sandbox (1) or not (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "sbox_playershurtplayers",
-      "args": "<0|1>",
-      "description": "Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Erlaubt Schaden zwischen Spielern im Sandbox-Modus (1) oder nicht (0).",
+        "en": "Allows damage between players in Sandbox (1) or not (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "sbox_weapons",
-      "args": "<0|1>",
-      "description": "Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Gibt den Spielern im Sandbox-Modus beim Spawnen die Standardwaffen (1) oder nicht (0).",
+        "en": "Gives players the default weapons on spawn in Sandbox (1) or not (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "sbox_maxprops",
-      "args": "<Anzahl>",
-      "description": "Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Anzahl>",
+        "en": "<count>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt, wie viele Props jeder Spieler im Sandbox-Modus spawnen darf.",
+        "en": "Shows or sets how many props every player may spawn in Sandbox."
+      },
+      "category": "gameRules"
     },
     {
       "name": "status",
-      "description": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
-      "category": "Server"
+      "description": {
+        "de": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
+        "en": "Shows the map, the server name and the connected players with their UserID and SteamID."
+      },
+      "category": "server"
     },
     {
       "name": "changelevel",
-      "args": "<Karte>",
-      "description": "Wechselt die Karte, ohne die Spieler zu trennen.",
-      "category": "Welt"
+      "args": {
+        "de": "<Karte>",
+        "en": "<map>"
+      },
+      "description": {
+        "de": "Wechselt die Karte, ohne die Spieler zu trennen.",
+        "en": "Changes the map without disconnecting the players."
+      },
+      "category": "world"
     },
     {
       "name": "map",
-      "args": "<Karte>",
-      "description": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
-      "category": "Welt"
+      "args": {
+        "de": "<Karte>",
+        "en": "<map>"
+      },
+      "description": {
+        "de": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
+        "en": "Loads a map; all players are reconnected."
+      },
+      "category": "world"
     },
     {
       "name": "hostname",
-      "args": "[Name]",
-      "description": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
-      "category": "Server"
+      "args": {
+        "de": "[Name]",
+        "en": "[name]"
+      },
+      "description": {
+        "de": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
+        "en": "Shows or changes the name of the server in the server browser."
+      },
+      "category": "server"
     },
     {
       "name": "sv_password",
-      "args": "[Passwort]",
-      "description": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
-      "category": "Server"
+      "args": {
+        "de": "[Passwort]",
+        "en": "[password]"
+      },
+      "description": {
+        "de": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
+        "en": "Shows or sets the password to join the server. Empty (\"\") removes it."
+      },
+      "category": "server"
     },
     {
       "name": "sv_cheats",
-      "args": "<0|1>",
-      "description": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
+        "en": "Allows (1) or disallows (0) cheat commands on the server."
+      },
+      "category": "gameRules"
     },
     {
       "name": "exec",
-      "args": "<Datei>",
-      "description": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
-      "category": "Server"
+      "args": {
+        "de": "<Datei>",
+        "en": "<file>"
+      },
+      "description": {
+        "de": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
+        "en": "Executes a config file from the cfg folder, e.g. server.cfg."
+      },
+      "category": "server"
     },
     {
       "name": "say",
-      "args": "<Nachricht>",
-      "description": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
-      "category": "Chat"
+      "args": {
+        "de": "<Nachricht>",
+        "en": "<message>"
+      },
+      "description": {
+        "de": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
+        "en": "Sends a message from the console to the chat of all players."
+      },
+      "category": "chat"
     },
     {
       "name": "kick",
-      "args": "<Spielername>",
-      "description": "Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.",
-      "category": "Moderation"
+      "args": {
+        "de": "<Spielername>",
+        "en": "<player name>"
+      },
+      "description": {
+        "de": "Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.",
+        "en": "Kicks a player from the server by name. Put names with spaces in quotes."
+      },
+      "category": "moderation"
     },
     {
       "name": "kickid",
-      "args": "<UserID> [Grund]",
-      "description": "Wirft einen Spieler über seine UserID aus status vom Server.",
-      "category": "Moderation"
+      "args": {
+        "de": "<UserID> [Grund]",
+        "en": "<userid> [reason]"
+      },
+      "description": {
+        "de": "Wirft einen Spieler über seine UserID aus status vom Server.",
+        "en": "Kicks a player from the server by the UserID shown by status."
+      },
+      "category": "moderation"
     },
     {
       "name": "find",
-      "args": "<Text>",
-      "description": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
-      "category": "Server"
+      "args": {
+        "de": "<Text>",
+        "en": "<text>"
+      },
+      "description": {
+        "de": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
+        "en": "Finds commands and variables whose name or description contains the text."
+      },
+      "category": "server"
     },
     {
       "name": "banid",
-      "args": "<Minuten> <UserID|SteamID> [kick]",
-      "description": "Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.",
-      "category": "Moderation"
+      "args": {
+        "de": "<Minuten> <UserID|SteamID> [kick]",
+        "en": "<minutes> <userid|steamid> [kick]"
+      },
+      "description": {
+        "de": "Sperrt einen Spieler für die angegebenen Minuten, 0 für immer. Mit kick fliegt er sofort vom Server.",
+        "en": "Bans a player for the given minutes, 0 for permanent. With kick, the player is kicked at once."
+      },
+      "category": "moderation"
     },
     {
       "name": "removeid",
-      "args": "<SteamID>",
-      "description": "Hebt die Sperre einer SteamID auf.",
-      "category": "Moderation"
+      "args": {
+        "de": "<SteamID>",
+        "en": "<steamid>"
+      },
+      "description": {
+        "de": "Hebt die Sperre einer SteamID auf.",
+        "en": "Removes the ban of a SteamID."
+      },
+      "category": "moderation"
     },
     {
       "name": "listid",
-      "description": "Listet die gesperrten SteamIDs.",
-      "category": "Moderation"
+      "description": {
+        "de": "Listet die gesperrten SteamIDs.",
+        "en": "Lists the banned SteamIDs."
+      },
+      "category": "moderation"
     },
     {
       "name": "writeid",
-      "description": "Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.",
-      "category": "Moderation"
+      "description": {
+        "de": "Speichert die dauerhaften Sperren nach SteamID in banned_user.cfg.",
+        "en": "Saves the permanent SteamID bans to banned_user.cfg."
+      },
+      "category": "moderation"
     },
     {
       "name": "addip",
-      "args": "<Minuten> <IP-Adresse>",
-      "description": "Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.",
-      "category": "Moderation"
+      "args": {
+        "de": "<Minuten> <IP-Adresse>",
+        "en": "<minutes> <ip address>"
+      },
+      "description": {
+        "de": "Sperrt eine IP-Adresse für die angegebenen Minuten, 0 für immer.",
+        "en": "Bans an IP address for the given minutes, 0 for permanent."
+      },
+      "category": "moderation"
     },
     {
       "name": "removeip",
-      "args": "<IP-Adresse>",
-      "description": "Hebt die Sperre einer IP-Adresse auf.",
-      "category": "Moderation"
+      "args": {
+        "de": "<IP-Adresse>",
+        "en": "<ip address>"
+      },
+      "description": {
+        "de": "Hebt die Sperre einer IP-Adresse auf.",
+        "en": "Removes the ban of an IP address."
+      },
+      "category": "moderation"
     },
     {
       "name": "listip",
-      "description": "Listet die gesperrten IP-Adressen.",
-      "category": "Moderation"
+      "description": {
+        "de": "Listet die gesperrten IP-Adressen.",
+        "en": "Lists the banned IP addresses."
+      },
+      "category": "moderation"
     },
     {
       "name": "writeip",
-      "description": "Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.",
-      "category": "Moderation"
+      "description": {
+        "de": "Speichert die dauerhaften Sperren nach IP-Adresse in banned_ip.cfg.",
+        "en": "Saves the permanent IP address bans to banned_ip.cfg."
+      },
+      "category": "moderation"
     },
     {
       "name": "maxplayers",
-      "description": "Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.",
-      "category": "Server"
+      "description": {
+        "de": "Zeigt die maximale Spielerzahl. Sie lässt sich nur beim Start des Servers ändern.",
+        "en": "Shows the maximum number of players. It can only be changed when the server starts."
+      },
+      "category": "server"
     },
     {
       "name": "maps",
-      "args": "<Filter>",
-      "description": "Listet die installierten Karten, deren Name den Filter enthält; * listet alle.",
-      "category": "Welt"
+      "args": {
+        "de": "<Filter>",
+        "en": "<filter>"
+      },
+      "description": {
+        "de": "Listet die installierten Karten, deren Name den Filter enthält; * listet alle.",
+        "en": "Lists the installed maps whose name contains the filter; * lists all."
+      },
+      "category": "world"
     },
     {
       "name": "cvarlist",
-      "args": "[Präfix]",
-      "description": "Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.",
-      "category": "Server"
+      "args": {
+        "de": "[Präfix]",
+        "en": "[prefix]"
+      },
+      "description": {
+        "de": "Listet die Konsolenvariablen und Befehle, optional nur die mit dem Präfix.",
+        "en": "Lists the console variables and commands, optionally only those with the prefix."
+      },
+      "category": "server"
     }
   ]
 }

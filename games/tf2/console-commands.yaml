@@ -1,52 +1,78 @@
 include: [source-engine, source1-engine]
 commands:
   - name: mp_restartgame
-    args: <Sekunden>
-    description: Startet die Runde nach den angegebenen Sekunden neu und setzt die Punkte zurück.
-    category: Spielregeln
+    args: { de: <Sekunden>, en: <seconds> }
+    description:
+      de: Startet die Runde nach den angegebenen Sekunden neu und setzt die Punkte zurück.
+      en: Restarts the round after the given seconds and resets the scores.
+    category: gameRules
   - name: mp_timelimit
-    args: <Minuten>
-    description: Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.
-    category: Spielregeln
+    args: { de: <Minuten>, en: <minutes> }
+    description:
+      de: Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.
+      en: Shows or sets the time until the map changes, 0 for no limit.
+    category: gameRules
   - name: mp_maxrounds
-    args: <Anzahl>
-    description: Zeigt oder setzt die Rundenzahl bis zum Kartenwechsel, 0 ohne Limit.
-    category: Spielregeln
+    args: { de: <Anzahl>, en: <count> }
+    description:
+      de: Zeigt oder setzt die Rundenzahl bis zum Kartenwechsel, 0 ohne Limit.
+      en: Shows or sets the number of rounds until the map changes, 0 for no limit.
+    category: gameRules
   - name: mp_winlimit
-    args: <Anzahl>
-    description: Zeigt oder setzt die Siege, nach denen ein Team die Karte gewinnt, 0 ohne Limit.
-    category: Spielregeln
+    args: { de: <Anzahl>, en: <count> }
+    description:
+      de: Zeigt oder setzt die Siege, nach denen ein Team die Karte gewinnt, 0 ohne Limit.
+      en: Shows or sets the number of wins after which a team wins the map, 0 for no limit.
+    category: gameRules
   - name: mp_friendlyfire
     args: <0|1>
-    description: Schaltet Schaden an Teamkameraden ein (1) oder aus (0).
-    category: Spielregeln
+    description:
+      de: Schaltet Schaden an Teamkameraden ein (1) oder aus (0).
+      en: Turns damage to teammates on (1) or off (0).
+    category: gameRules
   - name: mp_autoteambalance
     args: <0|1>
-    description: Gleicht die Teams automatisch aus (1) oder nicht (0).
-    category: Spielregeln
+    description:
+      de: Gleicht die Teams automatisch aus (1) oder nicht (0).
+      en: Balances the teams automatically (1) or not (0).
+    category: gameRules
   - name: mp_scrambleteams
-    description: Mischt die Teams neu und startet die Runde neu.
-    category: Spielregeln
+    description:
+      de: Mischt die Teams neu und startet die Runde neu.
+      en: Scrambles the teams and restarts the round.
+    category: gameRules
   - name: mp_tournament
     args: <0|1>
-    description: Schaltet den Turniermodus ein (1) oder aus (0); die Teams müssen sich dann bereit melden.
-    category: Spielregeln
+    description:
+      de: Schaltet den Turniermodus ein (1) oder aus (0); die Teams müssen sich dann bereit melden.
+      en: Turns tournament mode on (1) or off (0); the teams then have to ready up.
+    category: gameRules
   - name: mp_tournament_restart
-    description: Setzt das Turnier zurück, die Teams müssen sich erneut bereit melden.
-    category: Spielregeln
+    description:
+      de: Setzt das Turnier zurück, die Teams müssen sich erneut bereit melden.
+      en: Resets the tournament; the teams have to ready up again.
+    category: gameRules
   - name: tf_bot_add
-    args: '[Anzahl] [Klasse] [Team] [Schwierigkeit]'
-    description: Fügt Bots hinzu, z. B. tf_bot_add 2 soldier red hard.
-    category: Bots
+    args: { de: '[Anzahl] [Klasse] [Team] [Schwierigkeit]', en: '[count] [class] [team] [difficulty]' }
+    description:
+      de: Fügt Bots hinzu, z. B. tf_bot_add 2 soldier red hard.
+      en: Adds bots, e.g. tf_bot_add 2 soldier red hard.
+    category: bots
   - name: tf_bot_kick
-    args: <Name|all>
-    description: Entfernt einen Bot oder mit all alle Bots.
-    category: Bots
+    args: { de: <Name|all>, en: <name|all> }
+    description:
+      de: Entfernt einen Bot oder mit all alle Bots.
+      en: Kicks a bot, or all bots with all.
+    category: bots
   - name: tf_bot_quota
-    args: <Anzahl>
-    description: Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.
-    category: Bots
+    args: { de: <Anzahl>, en: <count> }
+    description:
+      de: Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.
+      en: Keeps the number of bots on the server at the given count.
+    category: bots
   - name: sv_alltalk
     args: <0|1>
-    description: Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.
-    category: Chat
+    description:
+      de: Lässt alle Spieler per Sprachchat miteinander reden (1), auch über Teams hinweg.
+      en: Lets all players talk to each other by voice chat (1), across teams too.
+    category: chat

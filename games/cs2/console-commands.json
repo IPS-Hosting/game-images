@@ -3,216 +3,411 @@
   "consoleCommands": [
     {
       "name": "mp_warmup_end",
-      "description": "Beendet die Aufwärmphase sofort.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Beendet die Aufwärmphase sofort.",
+        "en": "Ends the warmup immediately."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_warmup_start",
-      "description": "Startet die Aufwärmphase.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Startet die Aufwärmphase.",
+        "en": "Starts the warmup."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_warmup_pausetimer",
-      "args": "<0|1>",
-      "description": "Hält den Timer der Aufwärmphase an (1) oder lässt ihn weiterlaufen (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Hält den Timer der Aufwärmphase an (1) oder lässt ihn weiterlaufen (0).",
+        "en": "Pauses (1) or resumes (0) the warmup timer."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_warmuptime",
-      "args": "<Sekunden>",
-      "description": "Zeigt oder setzt die Dauer der Aufwärmphase.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Sekunden>",
+        "en": "<seconds>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt die Dauer der Aufwärmphase.",
+        "en": "Shows or sets how long the warmup lasts."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_restartgame",
-      "args": "<Sekunden>",
-      "description": "Startet das Spiel nach den angegebenen Sekunden neu und setzt Punkte und Geld zurück.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Sekunden>",
+        "en": "<seconds>"
+      },
+      "description": {
+        "de": "Startet das Spiel nach den angegebenen Sekunden neu und setzt Punkte und Geld zurück.",
+        "en": "Restarts the game after the given seconds and resets scores and money."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_pause_match",
-      "description": "Pausiert das Match zur nächsten Freeze-Time.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Pausiert das Match zur nächsten Freeze-Time.",
+        "en": "Pauses the match in the next freeze time."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_unpause_match",
-      "description": "Setzt ein pausiertes Match fort.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Setzt ein pausiertes Match fort.",
+        "en": "Resumes a paused match."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_swapteams",
-      "description": "Tauscht die Seiten der Teams und startet die Runde neu.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Tauscht die Seiten der Teams und startet die Runde neu.",
+        "en": "Swaps the sides of the teams and restarts the round."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_scrambleteams",
-      "description": "Mischt die Teams neu und startet die Runde neu.",
-      "category": "Spielregeln"
+      "description": {
+        "de": "Mischt die Teams neu und startet die Runde neu.",
+        "en": "Scrambles the teams and restarts the round."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_maxrounds",
-      "args": "<Anzahl>",
-      "description": "Zeigt oder setzt die maximale Rundenzahl eines Matches.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Anzahl>",
+        "en": "<count>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt die maximale Rundenzahl eines Matches.",
+        "en": "Shows or sets the maximum number of rounds of a match."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_roundtime",
-      "args": "<Minuten>",
-      "description": "Rundenzeit in Minuten für Modi ohne Bombe oder Geiseln; auf de_-Maps gilt mp_roundtime_defuse, auf cs_-Maps mp_roundtime_hostage.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Minuten>",
+        "en": "<minutes>"
+      },
+      "description": {
+        "de": "Rundenzeit in Minuten für Modi ohne Bombe oder Geiseln; auf de_-Maps gilt mp_roundtime_defuse, auf cs_-Maps mp_roundtime_hostage.",
+        "en": "Round time in minutes for modes without bomb or hostages; de_ maps use mp_roundtime_defuse, cs_ maps mp_roundtime_hostage."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_roundtime_defuse",
-      "args": "<Minuten>",
-      "description": "Rundenzeit in Minuten auf Bomben-Maps (de_).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Minuten>",
+        "en": "<minutes>"
+      },
+      "description": {
+        "de": "Rundenzeit in Minuten auf Bomben-Maps (de_).",
+        "en": "Round time in minutes on bomb maps (de_)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_roundtime_hostage",
-      "args": "<Minuten>",
-      "description": "Rundenzeit in Minuten auf Geisel-Maps (cs_).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Minuten>",
+        "en": "<minutes>"
+      },
+      "description": {
+        "de": "Rundenzeit in Minuten auf Geisel-Maps (cs_).",
+        "en": "Round time in minutes on hostage maps (cs_)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_freezetime",
-      "args": "<Sekunden>",
-      "description": "Zeigt oder setzt die Freeze-Time am Anfang jeder Runde.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Sekunden>",
+        "en": "<seconds>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt die Freeze-Time am Anfang jeder Runde.",
+        "en": "Shows or sets the freeze time at the start of every round."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_timelimit",
-      "args": "<Minuten>",
-      "description": "Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Minuten>",
+        "en": "<minutes>"
+      },
+      "description": {
+        "de": "Zeigt oder setzt die Zeit bis zum Kartenwechsel, 0 ohne Limit.",
+        "en": "Shows or sets the time until the map changes, 0 for no limit."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_friendlyfire",
-      "args": "<0|1>",
-      "description": "Schaltet Schaden an Teamkameraden ein (1) oder aus (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Schaltet Schaden an Teamkameraden ein (1) oder aus (0).",
+        "en": "Turns damage to teammates on (1) or off (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "mp_autoteambalance",
-      "args": "<0|1>",
-      "description": "Gleicht die Teams automatisch aus (1) oder nicht (0).",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Gleicht die Teams automatisch aus (1) oder nicht (0).",
+        "en": "Balances the teams automatically (1) or not (0)."
+      },
+      "category": "gameRules"
     },
     {
       "name": "game_type",
-      "args": "<Zahl>",
-      "description": "Setzt den Spieltyp zusammen mit game_mode, z. B. 0 und 1 für Competitive. Wirkt ab dem nächsten Kartenwechsel.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Zahl>",
+        "en": "<number>"
+      },
+      "description": {
+        "de": "Setzt den Spieltyp zusammen mit game_mode, z. B. 0 und 1 für Competitive. Wirkt ab dem nächsten Kartenwechsel.",
+        "en": "Sets the game type together with game_mode, e.g. 0 and 1 for Competitive. Takes effect on the next map change."
+      },
+      "category": "gameRules"
     },
     {
       "name": "game_mode",
-      "args": "<Zahl>",
-      "description": "Setzt den Spielmodus zusammen mit game_type, z. B. 0 und 0 für Casual. Wirkt ab dem nächsten Kartenwechsel.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<Zahl>",
+        "en": "<number>"
+      },
+      "description": {
+        "de": "Setzt den Spielmodus zusammen mit game_type, z. B. 0 und 0 für Casual. Wirkt ab dem nächsten Kartenwechsel.",
+        "en": "Sets the game mode together with game_type, e.g. 0 and 0 for Casual. Takes effect on the next map change."
+      },
+      "category": "gameRules"
     },
     {
       "name": "host_workshop_map",
-      "args": "<Workshop-ID>",
-      "description": "Lädt eine Karte aus dem Steam Workshop und wechselt auf sie.",
-      "category": "Welt"
+      "args": {
+        "de": "<Workshop-ID>",
+        "en": "<workshop id>"
+      },
+      "description": {
+        "de": "Lädt eine Karte aus dem Steam Workshop und wechselt auf sie.",
+        "en": "Downloads a map from the Steam Workshop and changes to it."
+      },
+      "category": "world"
     },
     {
       "name": "bot_add",
-      "args": "[t|ct]",
-      "description": "Fügt einen Bot hinzu, optional in einem bestimmten Team.",
-      "category": "Bots"
+      "args": {
+        "de": "[t|ct]",
+        "en": "[t|ct]"
+      },
+      "description": {
+        "de": "Fügt einen Bot hinzu, optional in einem bestimmten Team.",
+        "en": "Adds a bot, optionally to a given team."
+      },
+      "category": "bots"
     },
     {
       "name": "bot_add_t",
-      "description": "Fügt einen Bot zum Team der Terroristen hinzu.",
-      "category": "Bots"
+      "description": {
+        "de": "Fügt einen Bot zum Team der Terroristen hinzu.",
+        "en": "Adds a bot to the Terrorist team."
+      },
+      "category": "bots"
     },
     {
       "name": "bot_add_ct",
-      "description": "Fügt einen Bot zum Team der Counter-Terroristen hinzu.",
-      "category": "Bots"
+      "description": {
+        "de": "Fügt einen Bot zum Team der Counter-Terroristen hinzu.",
+        "en": "Adds a bot to the Counter-Terrorist team."
+      },
+      "category": "bots"
     },
     {
       "name": "bot_kick",
-      "args": "[Name]",
-      "description": "Entfernt einen Bot oder ohne Angabe alle Bots.",
-      "category": "Bots"
+      "args": {
+        "de": "[Name]",
+        "en": "[name]"
+      },
+      "description": {
+        "de": "Entfernt einen Bot oder ohne Angabe alle Bots.",
+        "en": "Kicks a bot, or all bots without a name."
+      },
+      "category": "bots"
     },
     {
       "name": "bot_quota",
-      "args": "<Anzahl>",
-      "description": "Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.",
-      "category": "Bots"
+      "args": {
+        "de": "<Anzahl>",
+        "en": "<count>"
+      },
+      "description": {
+        "de": "Hält die Zahl der Bots auf dem Server bei der angegebenen Anzahl.",
+        "en": "Keeps the number of bots on the server at the given count."
+      },
+      "category": "bots"
     },
     {
       "name": "bot_difficulty",
-      "args": "<0-3>",
-      "description": "Setzt die Schwierigkeit neuer Bots, von 0 (leicht) bis 3 (Experte).",
-      "category": "Bots"
+      "args": {
+        "de": "<0-3>",
+        "en": "<0-3>"
+      },
+      "description": {
+        "de": "Setzt die Schwierigkeit neuer Bots, von 0 (leicht) bis 3 (Experte).",
+        "en": "Sets the difficulty of new bots, from 0 (easy) to 3 (expert)."
+      },
+      "category": "bots"
     },
     {
       "name": "status",
-      "description": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
-      "category": "Server"
+      "description": {
+        "de": "Zeigt Karte, Servername und die verbundenen Spieler mit UserID und SteamID.",
+        "en": "Shows the map, the server name and the connected players with their UserID and SteamID."
+      },
+      "category": "server"
     },
     {
       "name": "changelevel",
-      "args": "<Karte>",
-      "description": "Wechselt die Karte, ohne die Spieler zu trennen.",
-      "category": "Welt"
+      "args": {
+        "de": "<Karte>",
+        "en": "<map>"
+      },
+      "description": {
+        "de": "Wechselt die Karte, ohne die Spieler zu trennen.",
+        "en": "Changes the map without disconnecting the players."
+      },
+      "category": "world"
     },
     {
       "name": "map",
-      "args": "<Karte>",
-      "description": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
-      "category": "Welt"
+      "args": {
+        "de": "<Karte>",
+        "en": "<map>"
+      },
+      "description": {
+        "de": "Lädt eine Karte; alle Spieler werden dabei neu verbunden.",
+        "en": "Loads a map; all players are reconnected."
+      },
+      "category": "world"
     },
     {
       "name": "hostname",
-      "args": "[Name]",
-      "description": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
-      "category": "Server"
+      "args": {
+        "de": "[Name]",
+        "en": "[name]"
+      },
+      "description": {
+        "de": "Zeigt oder ändert den Namen des Servers in der Serverliste.",
+        "en": "Shows or changes the name of the server in the server browser."
+      },
+      "category": "server"
     },
     {
       "name": "sv_password",
-      "args": "[Passwort]",
-      "description": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
-      "category": "Server"
+      "args": {
+        "de": "[Passwort]",
+        "en": "[password]"
+      },
+      "description": {
+        "de": "Zeigt oder setzt das Passwort zum Betreten des Servers. Leer (\"\") entfernt es.",
+        "en": "Shows or sets the password to join the server. Empty (\"\") removes it."
+      },
+      "category": "server"
     },
     {
       "name": "sv_cheats",
-      "args": "<0|1>",
-      "description": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
-      "category": "Spielregeln"
+      "args": {
+        "de": "<0|1>",
+        "en": "<0|1>"
+      },
+      "description": {
+        "de": "Erlaubt (1) oder verbietet (0) Cheat-Befehle auf dem Server.",
+        "en": "Allows (1) or disallows (0) cheat commands on the server."
+      },
+      "category": "gameRules"
     },
     {
       "name": "exec",
-      "args": "<Datei>",
-      "description": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
-      "category": "Server"
+      "args": {
+        "de": "<Datei>",
+        "en": "<file>"
+      },
+      "description": {
+        "de": "Führt eine Konfigurationsdatei aus dem cfg-Ordner aus, z. B. server.cfg.",
+        "en": "Executes a config file from the cfg folder, e.g. server.cfg."
+      },
+      "category": "server"
     },
     {
       "name": "say",
-      "args": "<Nachricht>",
-      "description": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
-      "category": "Chat"
+      "args": {
+        "de": "<Nachricht>",
+        "en": "<message>"
+      },
+      "description": {
+        "de": "Schreibt eine Nachricht als Konsole in den Chat aller Spieler.",
+        "en": "Sends a message from the console to the chat of all players."
+      },
+      "category": "chat"
     },
     {
       "name": "kick",
-      "args": "<Spielername>",
-      "description": "Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.",
-      "category": "Moderation"
+      "args": {
+        "de": "<Spielername>",
+        "en": "<player name>"
+      },
+      "description": {
+        "de": "Wirft einen Spieler über seinen Namen vom Server. Namen mit Leerzeichen in Anführungszeichen.",
+        "en": "Kicks a player from the server by name. Put names with spaces in quotes."
+      },
+      "category": "moderation"
     },
     {
       "name": "kickid",
-      "args": "<UserID> [Grund]",
-      "description": "Wirft einen Spieler über seine UserID aus status vom Server.",
-      "category": "Moderation"
+      "args": {
+        "de": "<UserID> [Grund]",
+        "en": "<userid> [reason]"
+      },
+      "description": {
+        "de": "Wirft einen Spieler über seine UserID aus status vom Server.",
+        "en": "Kicks a player from the server by the UserID shown by status."
+      },
+      "category": "moderation"
     },
     {
       "name": "find",
-      "args": "<Text>",
-      "description": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
-      "category": "Server"
+      "args": {
+        "de": "<Text>",
+        "en": "<text>"
+      },
+      "description": {
+        "de": "Sucht Befehle und Variablen, deren Name oder Beschreibung den Text enthält.",
+        "en": "Finds commands and variables whose name or description contains the text."
+      },
+      "category": "server"
     }
   ]
 }

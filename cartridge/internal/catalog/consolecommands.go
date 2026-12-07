@@ -19,15 +19,15 @@ const (
 	ConsoleCommandsFile = "console-commands.yaml"
 	// ConsoleCommandsJSONFile is generated from ConsoleCommandsFile with the includes resolved. The platform reads it.
 	ConsoleCommandsJSONFile = "console-commands.json"
-	// ConsoleCommandCatalogDir is the directory of the shared catalogs below games/: <name>.yaml. Its name is no
-	// valid short, so it is never a game.
-	ConsoleCommandCatalogDir = "console-commands"
+	// ConsoleCommandCatalogDir is the directory of the shared catalogs, relative to the repository root:
+	// <name>.yaml. It is outside games/, which holds only games, so no tool that walks games/*/ sees it.
+	ConsoleCommandCatalogDir = "catalogs/console-commands"
 )
 
-// ConsoleCommandCatalogs reads and checks the shared catalogs of console commands (games/console-commands/*.yaml)
+// ConsoleCommandCatalogs reads and checks the shared catalogs of console commands (catalogs/console-commands/*.yaml)
 // of the repository root, by name. A repository without the directory has none.
 func ConsoleCommandCatalogs(root string) (map[string]*consolecommands.List, error) {
-	dir := filepath.Join(root, "games", ConsoleCommandCatalogDir)
+	dir := filepath.Join(root, filepath.FromSlash(ConsoleCommandCatalogDir))
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return map[string]*consolecommands.List{}, nil
@@ -37,7 +37,7 @@ func ConsoleCommandCatalogs(root string) (map[string]*consolecommands.List, erro
 	}
 	catalogs := map[string]*consolecommands.List{}
 	for _, entry := range entries {
-		at := "games/" + ConsoleCommandCatalogDir + "/" + entry.Name()
+		at := ConsoleCommandCatalogDir + "/" + entry.Name()
 		name, ok := strings.CutSuffix(entry.Name(), ".yaml")
 		if entry.IsDir() || !ok || !consolecommands.CatalogNamePattern.MatchString(name) {
 			return nil, fmt.Errorf("%s: only shared catalogs <name>.yaml belong here (name %s)", at, consolecommands.CatalogNamePattern)
