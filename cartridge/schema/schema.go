@@ -15,7 +15,7 @@ import (
 
 	"github.com/ips-hosting/game-images/cartridge"
 	"github.com/santhosh-tekuri/jsonschema/v6"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
 )

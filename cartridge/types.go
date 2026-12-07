@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/ips-hosting/game-images/cartridge/internal/configkey"
 )
