@@ -98,7 +98,7 @@ hooks:
     - symlink: { target: ShooterGame/Saved/Config/LinuxServer/Game.ini, link: Game.ini }
 
   preStart:
-    # The whitelist of -exclusivejoin, with a shortcut for the file manager.
+    # The whitelist of -exclusivejoin, with a shortcut for the file manager. Backups keep it (backupIgnore).
     - writeFile: { path: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, content: '', ifMissing: true }
     - symlink: { target: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, link: PlayersExclusiveJoinList.txt }
 
@@ -177,17 +177,16 @@ settings:
     type: HIDDENSTRING
     category: admin
     validation: { maxLength: 255 }
-  # The list stays writable: protectedFiles leaves the .txt files of ShooterGame/Binaries out.
   - key: exclusiveJoin
     name: { de: Whitelist aktivieren, en: Enable whitelist }
     description:
       de: >-
         Nur Spieler auf der Whitelist können dem Server beitreten (-exclusivejoin). Die Whitelist ist die
-        Datei ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt mit einer SteamID64 pro Zeile;
+        Datei PlayersExclusiveJoinList.txt (im Hauptverzeichnis verlinkt) mit einer SteamID64 pro Zeile;
         Admins können Spieler auch im Spiel mit „AllowPlayerToJoinNoCheck <SteamID64>“ hinzufügen.
       en: >-
         Only players on the whitelist can join the server (-exclusivejoin). The whitelist is the file
-        ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt with one SteamID64 per line; admins can also
+        PlayersExclusiveJoinList.txt (linked in the main directory) with one SteamID64 per line; admins can also
         add players in game with "AllowPlayerToJoinNoCheck <SteamID64>".
     type: BOOLEAN
     default: '0'
@@ -266,7 +265,11 @@ backupIgnore:
   - /steamapps
   - /steamclient.so
   - /ShooterGame/AssetRegistry.bin
-  - /ShooterGame/Binaries
+  # The binaries, except the whitelist of -exclusivejoin (a parent directory must be included again before a
+  # file in it, as in .gitignore).
+  - /ShooterGame/Binaries/**
+  - '!/ShooterGame/Binaries/Linux/'
+  - '!/ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt'
   - /ShooterGame/Content
   - /ShooterGame/ShooterGame.uproject
   - /*.dll

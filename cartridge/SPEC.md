@@ -877,7 +877,8 @@ These fields steer the panel and the platform around the game server.
 - `hidden` means no read and no write. `readOnly` means no write.
 - Earlier entries win.
 
-**`backupIgnore`** lists globs that backups leave out.
+**`backupIgnore`** lists globs that backups leave out, with the syntax of `.gitignore` (Kopia ignore rules): a
+leading `!` includes a path again, which only works when its parent directory is not left out.
 
 **`preconditions`** are checks before the start.
 

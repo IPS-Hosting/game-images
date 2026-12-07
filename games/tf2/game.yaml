@@ -21,7 +21,8 @@ run:
     - -norestart
     - -strictportbind
     # More than 32 players need -unrestricted_maxplayers (up to 100, not officially supported by Valve).
-    - arg: '{{ if gt (.SettingInt "maxPlayers") 32 }}-unrestricted_maxplayers{{ end }}'
+    - arg: -unrestricted_maxplayers
+      when: { setting: maxPlayers, matches: '^(3[3-9]|[4-9][0-9]|100)$' }
     - -port
     - '{{ (.Port "game").Container }}'
     - +ip
