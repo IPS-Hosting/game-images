@@ -29,7 +29,9 @@ run:
     signal: SIGINT
     timeoutSeconds: 30
   ready:
-    pattern: 'Engine Initialization'
+    # Printed once the server API listens (Satisfactory 1.x); "Engine Initialization" of older
+    # versions is no longer printed.
+    pattern: 'Game Engine Initialized'
 
 install:
   # steamSdk links linux64/steamclient.so to ~/.steam/sdk64, where SteamAPI_Init looks.
