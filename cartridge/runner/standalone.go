@@ -72,19 +72,20 @@ const defaultID = 1000
 //  3. run the install stages on the first start, after a change of the definition, and with CARTRIDGE_UPDATE=1
 //     (default for steamcmd games: every start updates the game);
 //  4. render the start plan, install its mods (with the user's own CurseForge API key, CURSEFORGE_API_KEY), apply
-//     the config files and hooks and supervise the game as PID 1. docker stop is translated into the stop of the
+//     the config files and hooks and supervise the game as PID 1 (or a subreaper, see supervise). docker stop is translated into the stop of the
 //     definition (stop command on stdin or stop signal).
 //
 // It returns the exit code of the game.
 func Run(log *slog.Logger) (int, error) {
 	// docker stop before the game runs (chown, downloads, between install stages): PID 1 has no default handler, so
-	// without this the signal is dropped and the container is killed after the stop timeout.
+	// without this the signal is dropped and the container is killed after the stop timeout. (As a subreaper the
+	// runner is not PID 1, but the handler is the same.)
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
 
-	// The environment of PID 1 holds STEAM_PASSWORD and CURSEFORGE_API_KEY, which the children never get (childEnv).
-	// A container started with --user keeps PID 1 dumpable, so any process of the same uid (the game, its mods and
-	// plugins) could read them from /proc/1/environ. Not dumpable, /proc/1 belongs to root.
+	// The environment of the runner holds STEAM_PASSWORD and CURSEFORGE_API_KEY, which the children never get
+	// (childEnv). A container started with --user keeps the runner dumpable, so any process of the same uid (the game,
+	// its mods and plugins) could read them from /proc/<pid>/environ. Not dumpable, /proc/<pid> belongs to root.
 	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_DUMPABLE, 0, 0); errno != 0 {
 		return 0, fmt.Errorf("prctl(PR_SET_DUMPABLE): %w", errno)
 	}

@@ -135,13 +135,6 @@ config:
     values:
       WorldConfig.Seed: '{{ .Setting "seed" }}'
 
-protectedFiles:
-  - { path: /VintagestoryServer*, readOnly: true }
-  - { path: /VintagestoryAPI.*, readOnly: true }
-  - { path: /VintagestoryLib.*, readOnly: true }
-  - { path: /Lib/**, readOnly: true }
-  - { path: /assets/**, readOnly: true }
-
 backupIgnore:
   - assets/**
   - Lib/**

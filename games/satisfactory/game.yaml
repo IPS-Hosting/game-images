@@ -88,10 +88,6 @@ config:
     values:
       /Script/Engine.GameSession.MaxPlayers: '{{ .Setting "maxPlayers" }}'
 
-protectedFiles:
-  - { path: /Engine/Binaries/Linux/FactoryServer-Linux-Shipping, readOnly: true }
-  - { path: /FactoryGame/Binaries/**, readOnly: true }
-
 # Server files from the steamcmd stage (re-downloaded on install); saves are in .config/Epic/.
 backupIgnore:
   - /Engine/**

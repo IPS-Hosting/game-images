@@ -137,10 +137,6 @@ preconditions:
       de: Bitte trage die IP Adresse des ARMA Servers ein, mit dem sich der Headless Client verbinden soll.
       en: Please enter the IP address of the ARMA server the headless client should connect to.
 
-protectedFiles:
-  - { path: /arma3server, readOnly: true }
-  - { path: /arma3server_x64, readOnly: true }
-
 backupIgnore:
   - /addons/**
   - /Steam/steamapps/workshop/**

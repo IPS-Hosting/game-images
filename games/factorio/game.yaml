@@ -206,11 +206,6 @@ preconditions:
       en: The public server list needs a factorio.com username and token. Without them the server is reachable by IP only.
     severity: warning
 
-protectedFiles:
-  - { path: /bin/**, readOnly: true }
-  - { path: /data/base/**, readOnly: true }
-  - { path: /data/core/**, readOnly: true }
-
 # Game files come from the download; saves, mods and data/*.json are kept.
 backupIgnore:
   - bin/**

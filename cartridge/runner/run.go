@@ -18,9 +18,13 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/query"
 )
 
+// prSetChildSubreaper is PR_SET_CHILD_SUBREAPER of prctl(2). The syscall package defines it only for some
+// architectures (not for amd64), and its value is the same on all of them.
+const prSetChildSubreaper = 36
+
 // Init is `cartridge init <plan>`, the entrypoint of game containers of a driver: it applies
 // the config files and pre-start hooks of the plan file, then runs the game process as its child while it stays PID 1
-// and returns its exit code.
+// (or a subreaper, see supervise) and returns its exit code.
 func Init(planFile string, log *slog.Logger) (int, error) {
 	plan, err := ReadPlan(planFile)
 	if err != nil {
@@ -73,8 +77,8 @@ func prepare(plan *Plan, log *slog.Logger) error {
 	return root.MkdirAll(workingDir, 0o755)
 }
 
-// runAsInit starts the command of the plan and waits for it as PID 1 (see supervise). The runner also does the graceful
-// stop of the definition, so a driver only sends SIGTERM (SPEC §12).
+// runAsInit starts the command of the plan and waits for it as PID 1 or a subreaper (see supervise). The runner also
+// does the graceful stop of the definition, so a driver only sends SIGTERM (SPEC §12).
 func runAsInit(plan *Plan, log *slog.Logger) (int, error) {
 	return supervise(process{Command: plan.Command, Dir: plan.WorkingDir, Env: os.Environ(), Stop: plan.Stop, Console: plan.Console, Log: log})
 }
@@ -112,7 +116,8 @@ var stopSignals = map[string]syscall.Signal{
 	"SIGKILL": syscall.SIGKILL,
 }
 
-// supervise starts the process and waits for it while acting as PID 1:
+// supervise starts the process and waits for it while acting as PID 1, or as a subreaper when it is not PID 1
+// (becomeSubreaper):
 //   - every signal the runner receives (docker stop, docker kill, window size changes) is forwarded to the process,
 //     the first SIGTERM/SIGINT translated by p.Stop;
 //   - orphaned processes are reaped, so that zombies do not exhaust the PID limit of the container;
@@ -120,6 +125,13 @@ var stopSignals = map[string]syscall.Signal{
 func supervise(p process) (int, error) {
 	if len(p.Command) == 0 {
 		return 0, errors.New("no command")
+	}
+
+	if p.Log == nil {
+		p.Log = slog.Default()
+	}
+	if err := becomeSubreaper(); err != nil {
+		p.Log.Warn("cartridge: orphans of the game are not reaped by the runner: " + err.Error())
 	}
 
 	// Subscribe before starting the child, so that no signal is lost in between.
@@ -130,9 +142,6 @@ func supervise(p process) (int, error) {
 	executable, err := lookPath(p.Command[0], p.Dir)
 	if err != nil {
 		return 0, err
-	}
-	if p.Log == nil {
-		p.Log = slog.Default()
 	}
 	files := []*os.File{os.Stdin, os.Stdout, os.Stderr}
 	var stdin io.Writer
@@ -261,6 +270,20 @@ func sendRcon(console *cartridge.PlanConsole, commands []string) error {
 
 // rconSend sends one RCON command (a variable for tests).
 var rconSend = query.SendRcon
+
+// becomeSubreaper makes the runner the reaper of the orphans of its descendants when it is not PID 1. In the pod of the
+// platform, PID 1 is the infra container (ipshosting/pause) and the game container joins its PID namespace. Without
+// this, a process that the game daemonizes would be reparented to the infra container, and the runner would no longer
+// see it; as a subreaper, the runner collects it as it would as PID 1 (reap). Setting it again is harmless.
+func becomeSubreaper() error {
+	if os.Getpid() == 1 {
+		return nil
+	}
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, prSetChildSubreaper, 1, 0); errno != 0 {
+		return fmt.Errorf("prctl(PR_SET_CHILD_SUBREAPER): %w", errno)
+	}
+	return nil
+}
 
 // reap collects all exited child processes. It reports the exit code once the game process exited.
 func reap(pid int) (int, bool) {

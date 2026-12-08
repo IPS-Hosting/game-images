@@ -158,10 +158,6 @@ backupIgnore:
   - /GameAssembly.dll
   - /UnityPlayer.dll
 
-protectedFiles:
-  - { path: /VRisingServer.exe, readOnly: true }
-  - { path: /VRisingServer_Data/Managed/**, readOnly: true }
-
 requirements:
   minCpuThreads: 2
   minRam: 4096

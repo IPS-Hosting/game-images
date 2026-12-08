@@ -188,10 +188,6 @@ hooks:
   preStart:
     - ensureDir: { path: .steam/steam/steamapps/compatdata/2278520 }
 
-protectedFiles:
-  - { path: /enshrouded_server.exe, readOnly: true }
-  - { path: /.ips-defaults/**, readOnly: true }
-
 # Game files and the Proton prefix are recreated by install and the first start.
 backupIgnore:
   - '*.exe'

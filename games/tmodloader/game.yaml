@@ -159,11 +159,8 @@ config:
       secure: '{{ .SettingBool "secure" | boolInt }}'
       npcstream: '{{ .Setting "npcStream" }}'
       upnp: '0'
-      # In the data directory, not in the protected server files.
+      # In the data directory, not among the server files in server/.
       banlist: /home/container/banlist.txt
-
-protectedFiles:
-  - { path: /server/**, readOnly: true }
 
 backupIgnore:
   - server/**

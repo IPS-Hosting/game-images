@@ -121,12 +121,6 @@ preconditions:
       de: Ohne Game Server Login Token läuft der Server mit einem anonymen Konto ohne feste Steam-ID. Für öffentliche Server wird ein Token empfohlen.
       en: 'Without a Game Server Login Token, the server runs with an anonymous account without a fixed Steam ID. A token is recommended for public servers.'
 
-protectedFiles:
-  - { path: /srcds_run*, readOnly: true }
-  - { path: /srcds_linux*, readOnly: true }
-  - { path: /bin/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - bin/**
   - tf/*.vpk

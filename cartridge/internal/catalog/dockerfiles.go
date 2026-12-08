@@ -46,8 +46,8 @@ func Dockerfiles(root string) ([]string, error) {
 }
 
 // DockerfileBases returns the images of the FROM lines (and COPY --from=<image>) of a Dockerfile. References to an
-// earlier stage of the same Dockerfile and references with build arguments (FROM ${BASE}: the build passes them, and
-// they are checked where they are declared) are left out.
+// earlier stage of the same Dockerfile, references with build arguments (FROM ${BASE}: the build passes them, and
+// they are checked where they are declared) and the empty image scratch are left out.
 func DockerfileBases(root string, rel string) ([]Base, error) {
 	f, err := os.Open(filepath.Join(root, filepath.FromSlash(rel)))
 	if err != nil {
@@ -57,7 +57,7 @@ func DockerfileBases(root string, rel string) ([]Base, error) {
 	stages := map[string]bool{}
 	var bases []Base
 	add := func(line int, image string) {
-		if image == "" || strings.Contains(image, "$") || stages[strings.ToLower(image)] {
+		if image == "" || strings.Contains(image, "$") || stages[strings.ToLower(image)] || strings.EqualFold(image, "scratch") {
 			return
 		}
 		bases = append(bases, Base{File: rel, Line: line, Image: image})

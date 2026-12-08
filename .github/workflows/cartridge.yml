@@ -33,7 +33,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|catalogs/|cartridge/|installer/|bases/|README\.md$|renovate\.json$|\.github/)'; then
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|catalogs/|cartridge/|tools/|installer/|bases/|README\.md$|renovate\.json$|\.github/)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nothing to validate."
@@ -61,3 +61,14 @@ jobs:
       - name: Check pinned images
         if: steps.changes.outputs.relevant == 'true'
         run: go run ./cmd/cartridge catalog images check
+
+      # The helpers of the pod and the workspace (pause, ips-forward, ips-workspace), a module of their own.
+      - name: Check go.mod of the tools
+        if: steps.changes.outputs.relevant == 'true'
+        working-directory: tools
+        run: go mod tidy -diff
+
+      - name: Test the tools
+        if: steps.changes.outputs.relevant == 'true'
+        working-directory: tools
+        run: go test ./...

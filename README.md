@@ -144,8 +144,25 @@ packages. Games with other runtimes use a public base: Wine and Proton (Pelican)
 Source and DayZ (parkervcp).
 
 Own base images live in `bases/<name>/` (`Dockerfile`, `README.md`, a one-line `DESCRIPTION` and the contract
-`check.sh`). The [bases workflow](.github/workflows/bases.yml) builds every base whose directory changed as
-`ipshosting/<name>`, with CalVer tags like the game images.
+`check.sh`, or `check-image.sh` for an image without a shell). The [bases workflow](.github/workflows/bases.yml) builds
+every base whose directory changed as `ipshosting/<name>`, with CalVer tags like the game images. `bases/` also holds
+the images of the platform pod, [ipshosting/pause](bases/pause/README.md) and
+[ipshosting/workspace](bases/workspace/README.md), built with the helpers in `tools/`.
+
+### Pod and workspace helpers
+
+The Go module [tools/](tools/) contains small static helpers of the platform, which runs every game server as a pod:
+
+- `pause`: PID 1 of the pod; it owns the network and PID namespaces, collects orphans and exits on SIGTERM.
+- `ips-workspace hold`: the main process of the on-demand workspace container (shell, VS Code Remote-SSH).
+- `ips-forward tcp <host> <port>`: relays stdin and stdout to a TCP port on the loopback address of the pod (SSH port
+  forwarding); other hosts are refused.
+
+```sh
+cd tools
+go test ./...
+CGO_ENABLED=0 GOOS=linux go build -trimpath -o bin/ ./cmd/...
+```
 
 The images `ipshosting/game-<short>` of the legacy implementation were built from the former game directories with an
 `entrypoint.sh`; they stay in the registry for the game servers that still run on the legacy implementation, and are

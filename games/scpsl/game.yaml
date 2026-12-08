@@ -97,10 +97,6 @@ preconditions:
       de: 'Der Server startet erst, wenn du die EULA von SCP: Secret Laboratory in den Einstellungen akzeptiert hast.'
       en: 'The server only starts once you have accepted the EULA of SCP: Secret Laboratory in the settings.'
 
-protectedFiles:
-  - { path: /LocalAdmin, readOnly: true }
-  - { path: /SCPSL.x86_64, readOnly: true }
-
 backupIgnore:
   - /.steam
   - /Steam

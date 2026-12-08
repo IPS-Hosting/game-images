@@ -211,12 +211,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /.ips/**, readOnly: true }
-  - { path: /ArmaReforgerServer, readOnly: true }
-  - { path: /addons/data/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - addons/**
   - steamapps/**

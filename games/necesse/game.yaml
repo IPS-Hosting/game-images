@@ -97,10 +97,6 @@ settings:
     default: public
     category: steamBeta
 
-protectedFiles:
-  - { path: /Server.jar, readOnly: true }
-  - { path: /jre/**, readOnly: true }
-
 backupIgnore:
   - jre/**
   - '*.jar'

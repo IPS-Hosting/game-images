@@ -191,12 +191,6 @@ config:
       RConPassword: '{{ .Setting "rconPassword" }}'
       RestrictRCon: '0'
 
-protectedFiles:
-  - { path: /DayZServer, readOnly: true }
-  - { path: /dta/**, readOnly: true }
-  - { path: /addons/**, readOnly: true }
-  - { path: /steamworks/**, readOnly: true }
-
 backupIgnore:
   - addons/**
   - dta/**

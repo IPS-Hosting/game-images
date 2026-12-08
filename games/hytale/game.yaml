@@ -241,10 +241,6 @@ settings:
     generate: { length: 24 }
     userEditable: false
 
-protectedFiles:
-  - { path: /Server/HytaleServer.jar, readOnly: true }
-  - { path: /hytale-launcher/hytale-downloader-linux-amd64, readOnly: true }
-
 # Downloaded by the Hytale downloader on install/update.
 backupIgnore:
   - /Server/HytaleServer.jar

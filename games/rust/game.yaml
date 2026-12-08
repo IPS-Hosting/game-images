@@ -319,9 +319,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /RustDedicated, readOnly: true }
-
 # Re-downloadable game files. RustDedicated_Data stays in the backup: Oxide/Carbon patch it.
 backupIgnore:
   - /.steam

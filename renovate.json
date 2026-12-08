@@ -53,7 +53,7 @@
       "groupSlug": "game-images"
     },
     {
-      "description": "The Go toolchain in a pull request of its own: the build stage of the cartridge binary (cartridge/image/Dockerfile) and the go directive of cartridge/go.mod, from which CI (setup-go) takes the Go version. Without the bump strategy Renovate leaves the go directive alone, and the images and CI build with different Go versions.",
+      "description": "The Go toolchain in a pull request of its own: the build stages of the cartridge binary (cartridge/image/Dockerfile) and of the tools (bases/*/Dockerfile) and the go directives of cartridge/go.mod and tools/go.mod; CI (setup-go) takes the Go version from cartridge/go.mod. Without the bump strategy Renovate leaves the go directive alone, and the images and CI build with different Go versions.",
       "matchDatasources": ["docker", "golang-version"],
       "matchPackageNames": ["go", "docker.io/library/golang"],
       "rangeStrategy": "bump",

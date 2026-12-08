@@ -93,7 +93,7 @@ query:
 | `config`, `hooks` | §10 Config files and hooks |
 | `mods` | §11 Mods |
 | `run.console`, `run.stop`, `run.ready`, `players`, `query` | §12 Console, stop, ready, players, query |
-| `protectedFiles`, `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Files, preconditions, flags, requirements |
+| `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Backups, preconditions, flags, requirements |
 | `build` | §16 Game images |
 
 Next to `game.yaml`, a game directory can hold config schemas and console commands (§14). §15 says how a definition is validated, §17 how
@@ -105,7 +105,7 @@ the repository and its CI are organized.
 |---|---|
 | **Library** | The Go packages of this module. `cartridge.Parse` parses and validates (§15). `cartridge.Render` and `cartridge.RenderInstall` render the plans. `configfile`, `fetch`, `mods` and `query` execute parts of a plan. `lifecycle` runs the steps that every driver runs the same way. |
 | **Plan** | The rendered result for one server and its setting values (§9.2). It has no templates and no conditions left. The *start plan* starts the game, the *install plan* installs it. |
-| **Runner** | The `cartridge` binary inside a game container. It is PID 1. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. It also does the graceful stop (§12). |
+| **Runner** | The `cartridge` binary inside a game container. It is PID 1 or a subreaper: in the pod of the platform, PID 1 is the infra container (`ipshosting/pause`, §16), and the runner sets `PR_SET_CHILD_SUBREAPER`, so orphans of the game are still reparented to it. It applies config files and hooks inside the data directory, links Steam Workshop items, starts the game as its child, forwards signals, reaps zombies and exits with the exit code of the game. It also does the graceful stop (§12). |
 | **Driver** | The program that runs a game server with the library, from installation to stop. |
 
 **What a driver does.** A driver renders the plans, runs the install, installs the mods and starts the game container
@@ -864,18 +864,11 @@ limits the result:
 - strings are trimmed, invalid UTF-8 is removed, and they are cut to 128 bytes;
 - `players` and `maxPlayers` are 0 to 65535.
 
-## 13. Files, preconditions, flags, requirements
+## 13. Backups, preconditions, flags, requirements
 
 These fields steer the panel and the platform around the game server.
 
-### 13.1 Files and preconditions
-
-**`protectedFiles`** are guard rails for the file manager of the panel. They are not a security boundary.
-
-- Each entry is `{path, readOnly?, hidden?}`. `path` is a glob relative to the data directory; a leading `/` is
-  allowed. At least one flag is true.
-- `hidden` means no read and no write. `readOnly` means no write.
-- Earlier entries win.
+### 13.1 Backups and preconditions
 
 **`backupIgnore`** lists globs that backups leave out, with the syntax of `.gitignore` (Kopia ignore rules): a
 leading `!` includes a path again, which only works when its parent directory is not left out.
@@ -886,7 +879,7 @@ leading `!` includes a path again, which only works when its parent directory is
 - `severity: error` (the default) blocks the start. `warning` is shown in the panel.
 - `StartPlan.Blocking()` returns the failed errors.
 
-Limits: 64 `protectedFiles`, 64 `backupIgnore` globs, 16 `preconditions`.
+Limits: 64 `backupIgnore` globs, 16 `preconditions`.
 
 ### 13.2 Flags and requirements
 
@@ -1156,9 +1149,20 @@ locale `en_US.UTF-8`; no steamcmd, no user, no entrypoint):
   and installs them.
 
 Every own base is a directory `bases/<name>/` with `Dockerfile`, `README.md` (Docker Hub description), `DESCRIPTION`
-(one line) and `check.sh` (its contract); the `bases` workflow builds it as `ipshosting/<name>` (§17). A derived base
+(one line) and `check.sh` (its contract, run inside the image), or `check-image.sh` for an image without a shell (run on
+the host with the image as argument); the `bases` workflow builds it as `ipshosting/<name>` (§17). The Go module
+`tools/` is the named build context `tools` of every base build (`COPY --from=tools`). A derived base
 (e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
 a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican yolks), Source and DayZ (parkervcp).
+
+The platform pod of a game server has images of its own in `bases/`, which are not bases of games. ipsd pins them by
+CalVer tag and digest:
+
+- `ipshosting/pause` (`FROM scratch`, the static `pause` of `tools/`): PID 1 of the pod. It owns the network and PID
+  namespaces and collects orphans.
+- `ipshosting/workspace` (Debian with shell tools, git, Node.js and Python, plus `ips-workspace` and `ips-forward` of
+  `tools/`): the on-demand workspace container of the pod (shell, VS Code Remote-SSH, port forwarding). It works on a
+  read-only root filesystem as any user, with `HOME` in the data directory.
 
 **Image contents** (`cartridge/image/Dockerfile`)
 
@@ -1183,7 +1187,7 @@ exits with 143. It works in four steps:
      default is 1000; both must be greater than 0. It changes the owner of the data directory only when it differs,
      and leaves world-writable tmpfs paths as they are. Then it drops the privileges.
    - Started as another user, it runs as that user.
-   - PID 1 is not dumpable, so the game cannot read the environment of the runner.
+   - The runner is not dumpable, so the game cannot read the environment of the runner.
 2. **Settings.**
    - The definition is `/cartridge/game.yaml`. `CARTRIDGE_DEFINITION` overrides the path.
    - A setting comes from the environment variable of its key in UPPER_SNAKE_CASE: `serverName` → `SERVER_NAME`
@@ -1211,7 +1215,7 @@ exits with 143. It works in four steps:
    - It renders the start plan and fails on preconditions with severity `error`.
    - It installs the mods (§11, with `CURSEFORGE_API_KEY`).
    - It applies the `preStart` hooks and the config files (§10.1, §10.2).
-   - It supervises the game as its child (§9.2): signals are forwarded, zombies reaped.
+   - It supervises the game as its child (§9.2), as PID 1 or a subreaper: signals are forwarded, zombies reaped.
    - The first SIGTERM or SIGINT (`docker stop`, Ctrl+C) becomes the stop of the definition, exactly as with
      `cartridge init` (§12).
    - `run.machineId` is not supported.
@@ -1251,14 +1255,17 @@ exits with 143. It works in four steps:
 `games/` holds only games. Files for several games live outside it: the shared catalogs of console commands are in
 `catalogs/console-commands/` (§14.2).
 
+`tools/` is a Go module of its own with the static helpers of the platform pod (§16): `pause`, `ips-workspace` and
+`ips-forward`. They are not part of the game images.
+
 **Workflows**
 
 | Workflow | When | What |
 |---|---|---|
-| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `catalogs/`, `cartridge/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
+| `cartridge` ("Test and validate", a required check) | Every pull request. It does its work when `games/`, `catalogs/`, `cartridge/`, `tools/`, `installer/`, `bases/`, `README.md`, `renovate.json` or `.github/` changed. | `go mod tidy -diff`, `go test` (including the catalog test and the check of generated files), `cartridge catalog check`, `cartridge catalog images check`; `go mod tidy -diff` and `go test` of `tools/`. The image check uses the registry v2 API without pulling; a missing own tag is a warning. |
 | `images` | After a merge to `main` (not for changes of Markdown only) and on manual dispatch. | Builds the game images (§16). |
 | `installer` | After a change of `installer/`. | Builds `ipshosting/installer`. |
-| `bases` | After a change of `bases/<name>/` on `main` (pushes), on pull requests that change it (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base and runs its `check.sh`. |
+| `bases` | After a change of `bases/<name>/` or `tools/` on `main` (pushes), on pull requests that change them (builds and checks only), and on manual dispatch. | Builds `ipshosting/<name>` for every changed base (for `tools/`: every base that copies from it) and runs its `check.sh` or `check-image.sh`. |
 | `boot-tests` ("Boot tests", a required check) | Every pull request, Sundays 02:00 UTC, and on manual dispatch. | Boot tests (below). Pull requests test the games whose image fingerprint has no published image yet (`cartridge catalog plan`), with an image built from the pull request; with no such game the check passes at once. The scheduled run tests every game with its published image and reports failures in one tracking issue (label `boot-tests`). |
 
 **Boot tests** run the phases install, start, ready, query, stop, restart, ready, stop.

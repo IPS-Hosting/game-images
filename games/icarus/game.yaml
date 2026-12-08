@@ -168,9 +168,6 @@ config:
       /Script/Icarus.DedicatedServerSettings.AllowNonAdminsToDeleteProspects: '{{ ternary "True" "False" (.SettingBool "allowNonAdminsToDeleteProspects") }}'
       /Script/Icarus.DedicatedServerSettings.ResumeProspect: '{{ ternary "True" "False" (.SettingBool "resumeProspect") }}'
 
-protectedFiles:
-  - { path: /Icarus/Binaries/**, readOnly: true }
-
 # Game files and the Wine prefix are recreated by install and the first start.
 backupIgnore:
   - Icarus/Binaries/**

@@ -59,8 +59,6 @@ settings:
   - { key: a, name: A, type: NUMBER, default: '1', validation: { min: 0, integer: true }, category: gameplay }
 config:
   - { path: a.xml, format: xml, values: { 'Root.A@x': '1' } }
-protectedFiles:
-  - { path: /server, readOnly: true }
 `
 
 // TestSchemaAndParseAgree checks documents that both validators must accept or reject.
@@ -68,11 +66,11 @@ func TestSchemaAndParseAgree(t *testing.T) {
 	cases := map[string]bool{
 		valid:                      true,
 		valid + "futureField: 1\n": false,
+		valid + "protectedFiles: [{ path: /server, readOnly: true }]\n":                                                                                                         false,
 		strings.Replace(valid, "path: /status", "path: /status, url: 'http://x'", 1):                                                                                            false,
 		strings.Replace(valid, "{ setting: a, truthy: true }", "{ setting: a, truthy: true, equals: '1' }", 1):                                                                  false,
 		strings.Replace(valid, "{ setting: a, truthy: true }", "'{{ .Setting \"a\" }}'", 1):                                                                                     false,
 		strings.Replace(valid, "category: gameplay", "category: Allgemein", 1):                                                                                                  false,
-		strings.Replace(valid, "readOnly: true", "hidden: false", 1):                                                                                                            false,
 		strings.Replace(valid, "image: ipshosting/runtime-test:v1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "image: '{{ .Setting \"a\" }}'", 1): false,
 		strings.Replace(valid, "format: xml", "format: template", 1):                                                                                                            false,
 		strings.Replace(valid, "default: 27015 }", "default: 27015 }\n  - { identifier: map, protocol: TCP, default: 8100, appProtocol: http }", 1):                             true,
@@ -137,8 +135,6 @@ ports:
 query: { protocol: http, port: game, path: /status }
 settings:
   - { key: a, name: A, type: NUMBER, default: '1', category: gameplay }
-protectedFiles:
-  - { path: /server, readOnly: false, hidden: true }
 `
 
 // TestSchemaAndParseAgreeOnMutations applies one mutation per schema constraint to a valid
@@ -158,8 +154,6 @@ func TestSchemaAndParseAgreeOnMutations(t *testing.T) {
 		ok       bool
 	}{
 		{"", "", true},
-		{"readOnly: false, hidden: true", "readOnly: false, hidden: false", false},
-		{"readOnly: false, hidden: true", "hidden: false", false},
 		{"default: '1', category", "default: 1, category", false},
 		{"path: /status }", "path: /status, query: {} }", false},
 		{"path: /status }", "path: '/st{a}' }", false},

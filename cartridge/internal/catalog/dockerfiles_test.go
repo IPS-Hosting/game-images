@@ -20,6 +20,8 @@ func TestCheckDockerfileBases(t *testing.T) {
 		"games/c/Dockerfile":         "FROM evil.example.com/x:1" + digest + "\n",
 		"cartridge/image/Dockerfile": "ARG BASE\nFROM ${BASE}\n",
 		".github/x/Dockerfile":       "FROM ignored\n",
+		"bases/pause/Dockerfile": "FROM docker.io/library/golang:1.26" + digest + " AS build\nCOPY --from=tools . ./\n" +
+			"FROM scratch\nCOPY --from=build /out/pause /pause\n",
 	}
 	for name, content := range files {
 		path := filepath.Join(root, filepath.FromSlash(name))
@@ -38,7 +40,7 @@ func TestCheckDockerfileBases(t *testing.T) {
 	for _, base := range bases {
 		images = append(images, base.Image)
 	}
-	if len(bases) != 5 {
+	if len(bases) != 6 {
 		t.Fatalf("bases %v", images)
 	}
 	// Not pinned (games/b); not allowed (games/c). The .NET runtime of Microsoft is allowed in Dockerfiles only.

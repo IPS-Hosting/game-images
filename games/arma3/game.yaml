@@ -179,10 +179,6 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
-protectedFiles:
-  - { path: /arma3server, readOnly: true }
-  - { path: /arma3server_x64, readOnly: true }
-
 # Base game content and workshop downloads are restored by steamcmd.
 backupIgnore:
   - /addons/**
