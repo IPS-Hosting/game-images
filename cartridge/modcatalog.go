@@ -62,7 +62,7 @@ type ModCatalog struct {
 
 // ModCatalogCurseForge are the options of a CurseForge catalog.
 type ModCatalogCurseForge struct {
-	GameID  int `yaml:"gameId" json:"gameId"`
+	GameID int `yaml:"gameId" json:"gameId"`
 	// ClassID is required: a catalog never searches all classes of a game with the key of the platform.
 	ClassID int `yaml:"classId" json:"classId"`
 }
@@ -235,14 +235,35 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 		}
 		return strings.Join(signature, "\n")
 	}
-	signatures := map[string]string{}
 	for i, catalog := range c.Catalogs {
 		at := fmt.Sprintf("/catalogs/%d/install", i)
-		signature := values(at+"/settings", catalog.Install.Settings)
-		if other, taken := signatures[signature]; taken {
-			add(at+"/settings", "the same settings as catalog %s: the installed catalog could not be told apart", other)
+		values(at+"/settings", catalog.Install.Settings)
+		// The installed catalog is the one whose install settings all have their values: a catalog whose settings are
+		// part of those of another would match when the other is installed.
+		for j, other := range c.Catalogs {
+			if i != j && containsSettings(other.Install.Settings, catalog.Install.Settings) {
+				add(at+"/settings", "the settings are part of those of catalog %s: the installed catalog could not be told apart", other.ID)
+			}
 		}
-		signatures[signature] = catalog.ID
+		// Every setting has one role: a literal install setting, the project, the version, the game version or the key.
+		roles := map[string]string{}
+		for key := range catalog.Install.Settings {
+			roles[key] = "settings"
+		}
+		for role, ref := range map[string]string{
+			"project":     catalog.Install.Project.Setting,
+			"version":     settingRef(catalog.Install.Version),
+			"gameVersion": settingRef(catalog.Install.GameVersion),
+			"apiKey":      settingRef(catalog.Install.APIKey),
+		} {
+			if ref == "" {
+				continue
+			}
+			if other, taken := roles[ref]; taken {
+				add(at+"/"+role, "%s is already the setting of %s", ref, other)
+			}
+			roles[ref] = role
+		}
 		project := []string{SettingString}
 		if catalog.Install.Project.Value == ModCatalogProjectID && catalog.Source != ModCatalogSourceModrinth {
 			project = append(project, SettingNumber)
@@ -266,4 +287,21 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 		}
 	}
 	return errs
+}
+
+// containsSettings reports whether all settings of part have the same values in all.
+func containsSettings(all, part map[string]string) bool {
+	for key, value := range part {
+		if other, ok := all[key]; !ok || other != value {
+			return false
+		}
+	}
+	return true
+}
+
+func settingRef(ref *ModCatalogSettingRef) string {
+	if ref == nil {
+		return ""
+	}
+	return ref.Setting
 }

@@ -77,6 +77,8 @@ func TestModCatalogsErrors(t *testing.T) {
 		{"unknown setting", "{ setting: pack, value: slug }", "{ setting: missing, value: slug }", "missing is not a setting"},
 		{"invalid literal value", "settings: { type: Pack }", "settings: { type: Nope }", "/install/settings/type"},
 		{"same install settings", "settings: { type: Other }", "settings: { type: Pack }", "could not be told apart"},
+		{"install settings part of another", "settings: { type: Other }", "settings: { type: Pack, key: x }", "part of those of catalog ftb-packs"},
+		{"one setting in two roles", "version: { setting: packVersion }", "version: { setting: pack }", "already the setting of project"},
 		{"api key not hidden", "apiKey: { setting: key }", "apiKey: { setting: pack }", "must be of type HIDDENSTRING"},
 		{"game version not a string", "gameVersion: { setting: gameVersion }", "gameVersion: { setting: packVersion }", "must be of type STRING"},
 		{"slug into a number", "{ setting: pack, value: slug }", "{ setting: packId, value: slug }", "must be of type STRING"},
