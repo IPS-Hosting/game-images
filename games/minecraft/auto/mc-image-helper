@@ -1,0 +1,18 @@
+#!/bin/sh
+# mc-image-helper of the variant AUTO. The helper needs Java 17 or newer, but the start shell of the definition may run
+# the server on an older Java (JAVA_HOME=/opt/java/<major>). So the helper itself always runs on the Java 25 of the
+# image, and `java-release`, which the start scripts use to choose the JVM flags, reports the Java of the server.
+set -eu
+if [ "${1:-}" = java-release ] && [ -f "${JAVA_HOME:-}/release" ]; then
+	release=$(sed -n 's/^JAVA_VERSION="\(.*\)"$/\1/p' "$JAVA_HOME/release")
+	release=${release#1.}
+	release=${release%%[._-]*}
+	case "$release" in
+	'' | *[!0-9]*) ;;
+	*)
+		echo "$release"
+		exit 0
+		;;
+	esac
+fi
+JAVA_HOME=/opt/java/openjdk exec /usr/bin/mc-image-helper "$@"
