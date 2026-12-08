@@ -24,10 +24,6 @@
       "phase": "ready",
       "reason": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
     },
-    "7dtd": {
-      "phase": "ready",
-      "reason": "Exits with \"Unable to open log file\" (code 127): probably because the game (uid 1000) may not reopen -logfile /dev/stdout, the pipe of the container that belongs to root."
-    },
     "ark": {
       "phase": "stop",
       "reason": "The graceful stop times out."

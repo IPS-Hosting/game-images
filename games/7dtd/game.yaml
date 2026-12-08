@@ -15,12 +15,14 @@ run:
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: .
-  # The server logs to stdout; the admin console is the telnet port 8081 inside the
+  # The server logs to stdout ("-logfile -", Unity): it runs as the game user and may not
+  # reopen /dev/stdout, the pipe or terminal of the container that belongs to root ("Unable
+  # to open log file, exiting."). The admin console is the telnet port 8081 inside the
   # container (bound to 127.0.0.1 because TelnetPassword is empty, never published).
   # Panel console lines are forwarded there, so "shutdown" works as stop command.
   shell: |
     ./7DaysToDieServer.x86_64 -configfile=sdtdserver.xml -quit -batchmode -nographics -dedicated \
-      -logfile /dev/stdout &
+      -logfile - &
     server=$!
     trap 'kill -TERM "$server" 2>/dev/null' TERM INT
     exec 3<&0
