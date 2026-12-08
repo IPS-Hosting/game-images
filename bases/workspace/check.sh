@@ -18,20 +18,40 @@ test "$LANG" = en_US.UTF-8
 git --version
 echo "node $(node --version), $(python3 --version), $(lua5.4 -v), $(gcc --version | head -n 1)"
 
-# HOME in a writable directory, as ipsd points it into the data directory.
+# Processes that are no login shell (VS Code server, its tasks) get the environment of the image for the HOME of ipsd.
+test "$HOME" = /home/ips-workspace
+test "$(sh -c 'echo "$NPM_CONFIG_PREFIX"')" = /home/ips-workspace/.npm-global
+test "$(sh -c 'echo "$CARGO_HOME"')" = /home/ips-workspace/.cargo
+test "$(sh -c 'echo "$GOPATH"')" = /home/ips-workspace/go
+test "$(sh -c 'echo "$NUGET_PACKAGES"')" = /home/ips-workspace/.nuget/packages
+test "$(sh -c 'echo "$LUA_PATH"')" = "/home/ips-workspace/.luarocks/share/lua/5.4/?.lua;/home/ips-workspace/.luarocks/share/lua/5.4/?/init.lua;;"
+test "$(sh -c 'echo "$LUA_CPATH"')" = "/home/ips-workspace/.luarocks/lib/lua/5.4/?.so;;"
+for dir in .npm-global/bin .local/bin go/bin .cargo/bin .dotnet/tools .luarocks/bin; do
+	sh -c 'case ":$PATH:" in *":/home/ips-workspace/'"$dir"':"*) ;; *) exit 1 ;; esac' || {
+		echo "missing on the PATH of non-login processes: /home/ips-workspace/$dir" >&2
+		exit 1
+	}
+done
+for tool in go rustc cargo dotnet lua5.4; do
+	sh -c "command -v $tool" >/dev/null
+done
+
+# HOME in a writable directory (ipsd mounts one at /home/ips-workspace); login shells derive everything from it.
 HOME=$(mktemp -d)/home
 export HOME
 mkdir "$HOME"
 bash -lc true
-test "$(bash -lc 'npm config get prefix')" = "$HOME/.local"
+test "$(bash -lc 'npm config get prefix')" = "$HOME/.npm-global"
 bash -lc 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) exit 1 ;; esac'
+# No entry twice on the PATH of login shells.
+test "$(bash -lc 'printf "%s\n" "$PATH" | tr : "\n" | sort | uniq -d')" = ""
 git config --global user.name workspace-check
 test -f "$HOME/.gitconfig"
 python3 -m venv "$HOME/venv"
 "$HOME/venv/bin/python" -m pip --version >/dev/null
 
 # The toolchains as login shells see them: on the PATH, caches in HOME, nothing written to the root filesystem.
-for tool in go gofmt rustc cargo rustup clippy-driver rustfmt dotnet; do
+for tool in go gofmt rustc cargo cargo-clippy clippy-driver rustfmt dotnet; do
 	bash -lc "command -v $tool" >/dev/null || {
 		echo "missing in login shells: $tool" >&2
 		exit 1
@@ -42,7 +62,7 @@ test "$(bash -lc 'go env GOCACHE')" = "$HOME/.cache/go-build"
 test "$(bash -lc 'echo "$CARGO_HOME"')" = "$HOME/.cargo"
 test "$(bash -lc 'echo "$NUGET_PACKAGES"')" = "$HOME/.nuget/packages"
 test "$(bash -lc 'echo "$DOTNET_CLI_TELEMETRY_OPTOUT"')" = 1
-for dir in go/bin .cargo/bin .dotnet/tools .luarocks/bin; do
+for dir in .npm-global/bin go/bin .cargo/bin .dotnet/tools .luarocks/bin; do
 	bash -lc 'case ":$PATH:" in *":$HOME/'"$dir"':"*) ;; *) exit 1 ;; esac'
 done
 # Built programs run only where the file system allows it (docker --tmpfs /tmp is noexec unless :exec is given).
@@ -91,6 +111,13 @@ test -d "$HOME/.dotnet"
 lua5.4 -e 'assert(_VERSION == "Lua 5.4")'
 test "$(bash -lc 'luarocks config lua_version')" = 5.4
 test "$(bash -lc 'luarocks config local_by_default')" = true
+# Modules in the LuaRocks tree of HOME can be required (LUA_PATH), without installing anything.
+mkdir -p "$HOME/.luarocks/share/lua/5.4/ipscheck"
+printf 'return "lua module ok"\n' >"$HOME/.luarocks/share/lua/5.4/ipscheck_mod.lua"
+printf 'return "lua package ok"\n' >"$HOME/.luarocks/share/lua/5.4/ipscheck/init.lua"
+test "$(bash -lc 'lua5.4 -e "print((require(\"ipscheck_mod\")))"')" = "lua module ok"
+test "$(bash -lc 'lua5.4 -e "print((require(\"ipscheck\")))"')" = "lua package ok"
+test "$(bash -lc 'lua5.4 -e "print(require(\"string\") == string)"')" = true
 printf '#!/bin/sh\necho ok\n' >"$HOME/hello/ok.sh"
 shellcheck "$HOME/hello/ok.sh"
 

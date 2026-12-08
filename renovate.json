@@ -75,13 +75,14 @@
       "allowedVersions": "/^(25|29|33)$/"
     },
     {
-      "description": "Toolchains of ipshosting/workspace (Go, rustup, Rust, .NET SDK) in a pull request of their own, apart from the Go toolchain of the build stages. Renovate bumps only the version; the checksum ARG next to it is updated by hand in the same pull request (the build fails until then).",
+      "description": "Toolchains of ipshosting/workspace (Go, Rust, .NET SDK) in a pull request of their own, apart from the Go toolchain of the build stages. Renovate bumps only the version: every version bump needs the new checksum ARGs next to it (GO_SHA256; RUST_SHA256 and RUST_SRC_SHA256; DOTNET_SHA512, sources in bases/workspace/Dockerfile), added by hand in the same pull request; the build fails until then.",
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["bases/workspace/Dockerfile"],
       "groupName": "workspace toolchains",
       "groupSlug": "workspace-toolchains",
       "rangeStrategy": "pin",
-      "automerge": false
+      "automerge": false,
+      "prBodyNotes": ["**Update the checksums in `bases/workspace/Dockerfile` by hand before merging** (`GO_SHA256`, `RUST_SHA256`, `RUST_SRC_SHA256`, `DOTNET_SHA512`; sources in the comment above them). Renovate bumps only the versions, and the build fails at the checksum until then."]
     },
     {
       "description": "The .NET SDK of ipshosting/workspace stays on the LTS 10; the next LTS is a manual change.",
