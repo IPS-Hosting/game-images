@@ -23,9 +23,8 @@ run:
       25-graalvm: itzg/minecraft-server:java25-graalvm@sha256:8e92db0dae7a44e3707f86a6c386020bebe1b2b8d7effd4ca72c3b9bdbd61cb7
       STABLE: itzg/minecraft-server:stable@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2
       LATEST: itzg/minecraft-server:latest@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3
-      # The image of the variant AUTO (build.variants.AUTO) once it is published; until then the Java 25 image, with
-      # which the start shell keeps Java 25.
-      AUTO: itzg/minecraft-server:java25@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3
+      # The image of the variant AUTO (build.variants.AUTO): the Java 25 image of itzg with the older Java versions.
+      AUTO: ipshosting/minecraft:auto-2026.12.08@sha256:7b68534808294411b9cbe958747b41b4d47d3320d09e774d53e06eb9b50c8b96
   # The itzg image expects its data at /data.
   dataPath: /data
   # No tmpfs at /tmp: the private tmp directory is writable and JNA (oshi system report) loads its
