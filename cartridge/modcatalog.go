@@ -246,23 +246,24 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 			}
 		}
 		// Every setting has one role: a literal install setting, the project, the version, the game version or the key.
+		// In a fixed order, so that an error always names the same pair.
 		roles := map[string]string{}
 		for key := range catalog.Install.Settings {
 			roles[key] = "settings"
 		}
-		for role, ref := range map[string]string{
-			"project":     catalog.Install.Project.Setting,
-			"version":     settingRef(catalog.Install.Version),
-			"gameVersion": settingRef(catalog.Install.GameVersion),
-			"apiKey":      settingRef(catalog.Install.APIKey),
+		for _, entry := range []struct{ role, ref string }{
+			{"project", catalog.Install.Project.Setting},
+			{"version", settingRef(catalog.Install.Version)},
+			{"gameVersion", settingRef(catalog.Install.GameVersion)},
+			{"apiKey", settingRef(catalog.Install.APIKey)},
 		} {
-			if ref == "" {
+			if entry.ref == "" {
 				continue
 			}
-			if other, taken := roles[ref]; taken {
-				add(at+"/"+role, "%s is already the setting of %s", ref, other)
+			if other, taken := roles[entry.ref]; taken {
+				add(at+"/"+entry.role, "%s is already the setting of %s", entry.ref, other)
 			}
-			roles[ref] = role
+			roles[entry.ref] = entry.role
 		}
 		project := []string{SettingString}
 		if catalog.Install.Project.Value == ModCatalogProjectID && catalog.Source != ModCatalogSourceModrinth {
