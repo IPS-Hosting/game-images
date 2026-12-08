@@ -18,6 +18,10 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/query"
 )
 
+// prSetChildSubreaper is PR_SET_CHILD_SUBREAPER of prctl(2). The syscall package defines it only for some
+// architectures (not for amd64), and its value is the same on all of them.
+const prSetChildSubreaper = 36
+
 // Init is `cartridge init <plan>`, the entrypoint of game containers of a driver: it applies
 // the config files and pre-start hooks of the plan file, then runs the game process as its child while it stays PID 1
 // (or a subreaper, see supervise) and returns its exit code.
@@ -275,7 +279,7 @@ func becomeSubreaper() error {
 	if os.Getpid() == 1 {
 		return nil
 	}
-	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_CHILD_SUBREAPER, 1, 0); errno != 0 {
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, prSetChildSubreaper, 1, 0); errno != 0 {
 		return fmt.Errorf("prctl(PR_SET_CHILD_SUBREAPER): %w", errno)
 	}
 	return nil

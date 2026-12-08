@@ -15,6 +15,10 @@ import (
 	"time"
 )
 
+// prSetChildSubreaper is PR_SET_CHILD_SUBREAPER of prctl(2). The syscall package defines it only for some
+// architectures (not for amd64), and its value is the same on all of them.
+const prSetChildSubreaper = 36
+
 // An orphan of the namespace is reparented to its init process. The test process stands in for PID 1 as a subreaper:
 // the orphan of a helper becomes its child, and Loop collects it once it exits.
 func TestLoopCollectsOrphans(t *testing.T) {
@@ -62,7 +66,7 @@ func TestLoopCollectsOrphans(t *testing.T) {
 
 func setSubreaper(t *testing.T, value uintptr) {
 	t.Helper()
-	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_CHILD_SUBREAPER, value, 0); errno != 0 {
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, prSetChildSubreaper, value, 0); errno != 0 {
 		t.Fatalf("prctl(PR_SET_CHILD_SUBREAPER): %v", errno)
 	}
 }

@@ -19,6 +19,9 @@ import (
 	"github.com/ips-hosting/game-images/cartridge/query"
 )
 
+// prGetChildSubreaper is PR_GET_CHILD_SUBREAPER of prctl(2) (see prSetChildSubreaper).
+const prGetChildSubreaper = 37
+
 const standaloneDefinition = `
 apiVersion: 1
 short: demo
@@ -157,7 +160,7 @@ func TestSuperviseReapsOrphansAsSubreaper(t *testing.T) {
 	if os.Getpid() == 1 {
 		t.Skip("the test runs as PID 1")
 	}
-	t.Cleanup(func() { _, _, _ = syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_SET_CHILD_SUBREAPER, 0, 0) })
+	t.Cleanup(func() { _, _, _ = syscall.RawSyscall(syscall.SYS_PRCTL, prSetChildSubreaper, 0, 0) })
 	dir := t.TempDir()
 	// The orphan writes its parent (field 4 of /proc/self/stat) after the middle process exited.
 	orphan := `sleep 0.3; cut -d' ' -f4 /proc/$$/stat > ppid`
@@ -169,7 +172,7 @@ func TestSuperviseReapsOrphansAsSubreaper(t *testing.T) {
 		t.Fatalf("exit code %d, %v", code, err)
 	}
 	var subreaper int32
-	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, syscall.PR_GET_CHILD_SUBREAPER, uintptr(unsafe.Pointer(&subreaper)), 0); errno != 0 || subreaper != 1 {
+	if _, _, errno := syscall.RawSyscall(syscall.SYS_PRCTL, prGetChildSubreaper, uintptr(unsafe.Pointer(&subreaper)), 0); errno != 0 || subreaper != 1 {
 		t.Fatalf("PR_GET_CHILD_SUBREAPER = %d, %v", subreaper, errno)
 	}
 	pid := strings.TrimSpace(readFile(t, filepath.Join(dir, "orphan")))
