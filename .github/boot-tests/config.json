@@ -16,10 +16,6 @@
       "phase": "stop",
       "reason": "The graceful stop times out (game-images#109)."
     },
-    "gmod": {
-      "phase": "ready",
-      "reason": "The ready line does not match (game-images#109)."
-    },
     "vrising": {
       "phase": "query",
       "reason": "The A2S query does not answer (game-images#109)."
@@ -40,10 +36,6 @@
       "phase": "stop-after-restart",
       "reason": "Now and then hangs on exit after a restored session (see run.stop of the definition)."
     },
-    "l4d2": {
-      "phase": "ready",
-      "reason": "The ready line does not arrive in time; srcds buffers its output when stdout is not a terminal (like gmod)."
-    },
     "satisfactory": {
       "phase": "ready",
       "reason": "Not ready within the timeout: the log stops after InitBase GameNetDriver."
@@ -51,14 +43,6 @@
     "sbox": {
       "phase": "ready",
       "reason": "Killed (exit code 137) while it loads, at the memory limit of the game (requirements.minRam)."
-    },
-    "spaceengineers": {
-      "phase": "ready",
-      "reason": "Not ready within the timeout under Wine."
-    },
-    "tf2": {
-      "phase": "ready-after-restart",
-      "reason": "srcds buffers its output when stdout is not a terminal: after the restart the ready line can stay in the buffer until more output follows."
     }
   }
 }

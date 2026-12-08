@@ -1272,6 +1272,10 @@ exits with 143. It works in four steps:
   phase they fail in: they run and are reported, and fail the check only when they fail in another phase.
 - On the game hosts of the platform only by hand, for games that do not run in GitHub Actions.
 
+The container runs with a terminal (`-it`), like on the platform (ipsd) and in the generated READMEs: srcds, Wine and
+Unreal servers buffer their output while stdout is a pipe, so the ready line could stay in the buffer. The test
+removes the carriage returns at the end of the console lines.
+
 The container always runs with hard limits: `--memory` and `--memory-swap` (no swap) and `--cpus`, by default
 `requirements.minRam` and `minCpuThreads`; lower limits are refused, and a probe container checks the cgroup v2 limits
 before the game starts.
