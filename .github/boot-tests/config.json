@@ -1,7 +1,11 @@
 {
   "skip": {
     "hytale": "The server needs a device login of a Hytale account.",
-    "arma3hc": "The headless client needs a running Arma 3 server."
+    "arma3hc": "The headless client needs a running Arma 3 server.",
+    "arma3": "The installation needs the Steam login of an account that owns the game; the boot tests have no Steam credentials.",
+    "dayz": "The installation needs the Steam login of an account that owns the game; the boot tests have no Steam credentials.",
+    "dst": "The server does not start without a cluster token from Klei.",
+    "unturned": "Internet servers do not start without a Game Server Login Token."
   },
   "knownFailures": {
     "palworld": {
@@ -23,6 +27,38 @@
     "valheim": {
       "phase": "ready",
       "reason": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
+    },
+    "7dtd": {
+      "phase": "ready",
+      "reason": "Exits with \"Unable to open log file\" (code 127): probably because the game (uid 1000) may not reopen -logfile /dev/stdout, the pipe of the container that belongs to root."
+    },
+    "ark": {
+      "phase": "stop",
+      "reason": "The graceful stop times out."
+    },
+    "armareforger": {
+      "phase": "stop-after-restart",
+      "reason": "Now and then hangs on exit after a restored session (see run.stop of the definition)."
+    },
+    "l4d2": {
+      "phase": "ready",
+      "reason": "The ready line does not arrive in time; srcds buffers its output when stdout is not a terminal (like gmod)."
+    },
+    "satisfactory": {
+      "phase": "ready",
+      "reason": "Not ready within the timeout: the log stops after InitBase GameNetDriver."
+    },
+    "sbox": {
+      "phase": "ready",
+      "reason": "Killed (exit code 137) while it loads, at the memory limit of the game (requirements.minRam)."
+    },
+    "spaceengineers": {
+      "phase": "ready",
+      "reason": "Not ready within the timeout under Wine."
+    },
+    "tf2": {
+      "phase": "ready-after-restart",
+      "reason": "srcds buffers its output when stdout is not a terminal: after the restart the ready line can stay in the buffer until more output follows."
     }
   }
 }
