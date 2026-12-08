@@ -58,6 +58,7 @@ One image per JAVA_VERSION:
 | `java25` | 25 |
 | `java25-graalvm` | 25-graalvm |
 | `java8` | 8 |
+| `auto` | AUTO |
 | `stable` | STABLE |
 
 Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never changes; pin it to update on your own schedule.

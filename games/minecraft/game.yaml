@@ -23,6 +23,9 @@ run:
       25-graalvm: itzg/minecraft-server:java25-graalvm@sha256:8e92db0dae7a44e3707f86a6c386020bebe1b2b8d7effd4ca72c3b9bdbd61cb7
       STABLE: itzg/minecraft-server:stable@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2
       LATEST: itzg/minecraft-server:latest@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3
+      # The image of the variant AUTO (build.variants.AUTO) once it is published; until then the Java 25 image, with
+      # which the start shell keeps Java 25.
+      AUTO: itzg/minecraft-server:java25@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3
   # The itzg image expects its data at /data.
   dataPath: /data
   # No tmpfs at /tmp: the private tmp directory is writable and JNA (oshi system report) loads its
@@ -43,6 +46,9 @@ run:
     USE_MEOWICE_GRAALVM_FLAGS: '{{ if .Setting "useMeowiceGraalvmFlags" }}{{ .SettingBool "useMeowiceGraalvmFlags" }}{{ end }}'
     USE_SIMD_FLAGS: '{{ if .Setting "useSimdFlags" }}{{ .SettingBool "useSimdFlags" }}{{ end }}'
     JVM_OPTS: '{{ .Setting "jvmOpts" }}'
+    # Java of the variant AUTO, chosen by the start shell from the Minecraft version.
+    MC_JAVA: '{{ .Setting "javaVersion" }}'
+    MC_JAVA_FOR_VERSION: '{{ .Setting "minecraftVersion" }}'
 
     EULA: '{{ if .Setting "eula" }}{{ .SettingBool "eula" }}{{ end }}'
 
@@ -123,6 +129,45 @@ run:
       unset "$name"
     done
     unset name
+    # javaVersion AUTO: the image has the Java versions in /opt/java/<major>. The Java is chosen from the Minecraft
+    # version (Mojang: up to 1.16 Java 8, 1.17 Java 16, 1.18 to 1.20.4 Java 17, 1.20.5 to 1.21 Java 21, from 26.1
+    # Java 25). An unknown version (LATEST, SNAPSHOT, a snapshot id, empty) gets the newest Java, like LATEST before.
+    if [ "${MC_JAVA:-}" = AUTO ]; then
+      version=${MC_JAVA_FOR_VERSION:-}
+      java=25
+      reason="the newest Minecraft version"
+      case "$TYPE" in
+        GTNH) java=21 reason="GT New Horizons" ;;
+        AUTO_CURSEFORGE | MODRINTH | FTBA | CUSTOM) reason="a server whose Minecraft version is unknown" ;;
+        *)
+          case "$version" in
+            1.[0-9] | 1.[0-9][.-]* | 1.1[0-6] | 1.1[0-6][.-]*) java=8 ;;
+            1.17 | 1.17[.-]* | 1.18 | 1.18[.-]* | 1.19 | 1.19[.-]* | 1.20 | 1.20-* | 1.20.[0-4] | 1.20.[0-4][.-]*) java=17 ;;
+            1.20.[5-9] | 1.20.[5-9][.-]* | 1.21 | 1.21[.-]*) java=21 ;;
+          esac
+          case "$version" in
+            '' | [Ll][Aa][Tt][Ee][Ss][Tt] | [Ss][Nn][Aa][Pp][Ss][Hh][Oo][Tt]) ;;
+            1.* | [1-9][0-9] | [1-9][0-9].*) reason="Minecraft $version" ;;
+            *) reason="Minecraft $version (no release number, so the newest Java)" ;;
+          esac
+          ;;
+      esac
+      if [ -x "/opt/java/$java/bin/java" ]; then
+        export JAVA_HOME="/opt/java/$java" PATH="/opt/java/$java/bin:$PATH"
+        echo "[java] Java $java chosen automatically for $reason. Choose a Java version in the settings to override it."
+      else
+        # The image of the variant AUTO is not pinned yet: the server keeps the Java 25 of the image.
+        echo "[java] Java $java would fit $reason, but this image only has Java 25: the server runs on Java 25. Choose a Java version in the settings if it does not start."
+        java=25
+      fi
+      # The Vector API (SIMD flags) exists from Java 16 on; with an older Java the JVM would not start.
+      if [ "$java" -lt 16 ] && [ "${USE_SIMD_FLAGS:-}" = true ]; then
+        unset USE_SIMD_FLAGS
+        echo "[java] SIMD flags are ignored: they need Java 16 or newer."
+      fi
+      unset version java reason
+    fi
+    unset MC_JAVA MC_JAVA_FOR_VERSION
     exec /image/scripts/start
   console:
     via: stdin
@@ -286,12 +331,14 @@ settings:
     name: { de: Java-Version, en: Java version }
     description:
       de: >-
-        Die Java Version, die der Server nutzen soll. Je nach Typ und Modpack, werden eventuell nur
-        bestimmte Versionen unterstützt.
-      en: 'The Java version the server uses. Depending on the type and modpack, only some versions may be supported.'
+        Die Java Version, die der Server nutzen soll. Automatisch wählt beim Start die passende Version für die
+        Minecraft Version (bis 1.16 Java 8, bis 1.20.4 Java 17, bis 1.21 Java 21, ab 26.1 Java 25) und schreibt
+        die Wahl in die Konsole. Eine feste Version brauchst du nur, wenn ein Modpack oder Plugin eine andere verlangt.
+      en: 'The Java version the server uses. Automatic chooses the right version for the Minecraft version on every start (up to 1.16 Java 8, up to 1.20.4 Java 17, up to 1.21 Java 21, from 26.1 Java 25) and logs the choice to the console. A fixed version is only needed when a modpack or plugin asks for another one.'
     type: STRINGENUM
     default: LATEST
     values:
+      - { value: AUTO, label: { de: Automatisch (empfohlen), en: Automatic (recommended) } }
       - { value: LATEST, label: { de: Neueste, en: Latest } }
       - { value: STABLE, label: { de: Stabil, en: Stable } }
       - { value: '25', label: Java 25 }
@@ -764,7 +811,7 @@ preconditions:
   # Minecraft 26.1 and newer need Java 25 (UnsupportedClassVersionError with an older Java).
   - check:
       any:
-        - { setting: javaVersion, in: [LATEST, '25', 25-graalvm] }
+        - { setting: javaVersion, in: [AUTO, LATEST, '25', 25-graalvm] }
         - { not: { setting: minecraftVersion, matches: '^(?i:latest|snapshot)$|^(2[6-9]|[3-9][0-9])\.' } }
     message:
       de: Die neuesten Minecraft Versionen (ab 26.1) brauchen Java 25. Wähle Java 25 oder eine ältere Minecraft Version.
@@ -789,3 +836,4 @@ build:
     '25-graalvm': { base: itzg/minecraft-server:java25-graalvm@sha256:8e92db0dae7a44e3707f86a6c386020bebe1b2b8d7effd4ca72c3b9bdbd61cb7, tag: java25-graalvm }
     'STABLE': { base: itzg/minecraft-server:stable@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2, tag: stable }
     'LATEST': { base: itzg/minecraft-server:latest@sha256:f4375fbbc3e5f797c394856739ea664442d2b5c647470d2c9c7735a96406f8d3, tag: java-latest }
+    'AUTO': { context: auto, tag: auto }
