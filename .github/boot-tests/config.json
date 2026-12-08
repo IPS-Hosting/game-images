@@ -37,8 +37,8 @@
       "reason": "Not ready within the timeout: the log stops after InitBase GameNetDriver."
     },
     "sbox": {
-      "phase": "ready",
-      "reason": "Killed (exit code 137) while it loads, at the memory limit of the game (requirements.minRam)."
+      "phase": "stop",
+      "reason": "The quit on the console does not stop the server within 20 s; it prints nothing after the quit and is killed."
     }
   }
 }
