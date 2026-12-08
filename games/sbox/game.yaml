@@ -111,7 +111,9 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  minRam: 2048
+  # The default game (facepunch.sandbox) downloads and loads its packages at the start; with 2 GB the server was killed
+  # at the memory limit while it loaded.
+  minRam: 4096
   minDiskspace: 10
 
 build:

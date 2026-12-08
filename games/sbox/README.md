@@ -64,7 +64,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
-- Needs at least 2048 MB RAM, 2 CPU thread(s), 10 GB disk space.
+- Needs at least 4096 MB RAM, 2 CPU thread(s), 10 GB disk space.
 
 ## Hosted
 

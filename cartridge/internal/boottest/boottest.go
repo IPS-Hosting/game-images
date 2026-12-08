@@ -238,7 +238,9 @@ func (t *test) start(ctx context.Context, p *Phase) error {
 	}
 	memory := strconv.Itoa(t.opts.MemoryMB) + "m"
 	// A private cgroup namespace, so that the runner reads the limits of the container at /sys/fs/cgroup.
-	args := []string{"run", "-d", "-i", "--platform", "linux/amd64", "--cgroupns", "private", "--name", t.container,
+	// A terminal (-t) like on the platform (ipsd) and in the README of the images: srcds, Wine and Unreal servers
+	// buffer their output when stdout is a pipe, so the ready line would stay in the buffer.
+	args := []string{"run", "-d", "-i", "-t", "--platform", "linux/amd64", "--cgroupns", "private", "--name", t.container,
 		"-v", t.volume + ":" + t.d.Run.DataPath,
 		"--stop-timeout", strconv.Itoa(t.stopTimeout()),
 		// Hard limits: the memory includes swap, so the container cannot push the host into swapping.
@@ -448,7 +450,8 @@ func (t *test) follow(since time.Time) *console {
 // maxLineLength truncates console lines.
 const maxLineLength = 1 << 20
 
-// readLine reads one line without the line break; the part beyond limit is discarded.
+// readLine reads one line without the line break; the part beyond limit is discarded. The terminal of the container
+// ends lines with CR LF, a game that writes CR LF itself with CR CR LF: every carriage return at the end is removed.
 func readLine(r *bufio.Reader, limit int) (string, error) {
 	var line []byte
 	for {
@@ -457,7 +460,7 @@ func readLine(r *bufio.Reader, limit int) (string, error) {
 			line = append(line, chunk[:min(len(chunk), limit-len(line))]...)
 		}
 		if err != nil || !isPrefix {
-			return string(line), err
+			return strings.TrimRight(string(line), "\r"), err
 		}
 	}
 }

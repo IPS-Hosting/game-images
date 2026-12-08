@@ -89,6 +89,15 @@ func TestReadLineTruncatesAndContinues(t *testing.T) {
 	}
 }
 
+func TestReadLineRemovesCarriageReturns(t *testing.T) {
+	r := bufio.NewReader(strings.NewReader("a\r\nb\r\r\nc\rd\n"))
+	for _, want := range []string{"a", "b", "c\rd"} {
+		if line, err := readLine(r, 100); err != nil || line != want {
+			t.Fatalf("got %q, %v, want %q", line, err, want)
+		}
+	}
+}
+
 func TestCheckLimits(t *testing.T) {
 	d := &cartridge.Definition{Short: "g", Requirements: cartridge.Requirements{MinRAM: 2048, MinCPUThreads: 2}}
 	for _, c := range []struct {

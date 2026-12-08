@@ -49,6 +49,9 @@ run:
     if [ "$FORCE_ALLOW_CAVE_FLYERS" = 1 ]; then set -- "$@" -ForceAllowCaveFlyers; fi
     if [ "$NO_BATTLEYE" = 1 ]; then set -- "$@" -NoBattlEye; fi
     if [ "$EXCLUSIVE_JOIN" = 1 ]; then set -- "$@" -exclusivejoin; fi
+    # The server aborts after its save on SIGINT (below): without this limit the kernel writes a
+    # core dump of several GB, which takes longer than the stop timeout.
+    ulimit -c 0
     exec ./ShooterGameServer "$url" "$@"
   # ARK ignores stdin, so console commands go over RCON. ARK authenticates RCON with
   # ServerAdminPassword.
@@ -57,7 +60,8 @@ run:
     port: rcon
     passwordSetting: serverAdminPassword
   stop:
-    # On SIGINT the server saves the world and exits within seconds (with exit code 134).
+    # On SIGINT the server saves the world and exits within seconds (it aborts: exit code 134,
+    # without a core dump, see the start script).
     via: signal
     signal: SIGINT
     timeoutSeconds: 60
