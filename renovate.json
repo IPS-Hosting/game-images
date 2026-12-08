@@ -22,6 +22,14 @@
         "DefaultInstallerImage = \"(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\""
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Toolchains of ipshosting/workspace, downloaded with a pinned version and checksum: a comment \"# renovate: datasource=<datasource> depName=<name> [packageName=<package>]\" right above ARG <NAME>=<version>",
+      "managerFilePatterns": ["/^bases/[^/]+/Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?\\s+ARG [A-Z0-9_]+=(?<currentValue>\\S+)"
+      ]
     }
   ],
   "packageRules": [
@@ -65,6 +73,21 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["docker.io/library/eclipse-temurin"],
       "allowedVersions": "/^(25|29|33)$/"
+    },
+    {
+      "description": "Toolchains of ipshosting/workspace (Go, rustup, Rust, .NET SDK) in a pull request of their own, apart from the Go toolchain of the build stages. Renovate bumps only the version; the checksum ARG next to it is updated by hand in the same pull request (the build fails until then).",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["bases/workspace/Dockerfile"],
+      "groupName": "workspace toolchains",
+      "groupSlug": "workspace-toolchains",
+      "rangeStrategy": "pin",
+      "automerge": false
+    },
+    {
+      "description": "The .NET SDK of ipshosting/workspace stays on the LTS 10; the next LTS is a manual change.",
+      "matchDatasources": ["dotnet-version"],
+      "matchPackageNames": ["dotnet-sdk"],
+      "allowedVersions": "/^10\\./"
     }
   ]
 }
