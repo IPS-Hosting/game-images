@@ -48,7 +48,7 @@ One image per JAVA_VERSION:
 
 | Tag | JAVA_VERSION |
 |---|---|
-| `java-latest`, `latest` | LATEST |
+| `auto`, `latest` | AUTO |
 | `java11` | 11 |
 | `java16` | 16 |
 | `java17` | 17 |
@@ -58,7 +58,7 @@ One image per JAVA_VERSION:
 | `java25` | 25 |
 | `java25-graalvm` | 25-graalvm |
 | `java8` | 8 |
-| `auto` | AUTO |
+| `java-latest` | LATEST |
 | `stable` | STABLE |
 
 Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never changes; pin it to update on your own schedule.
@@ -67,17 +67,22 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 
 | Variable | Default | Setting |
 |---|---|---|
-| `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Purpur`, `Leaf`, `Folia`, `Fabric`, `Forge`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
+| `TYPE` | `Vanilla` | Type: `Vanilla`, `Paper`, `Purpur`, `Leaf`, `Folia`, `Fabric`, `Forge`, `NeoForge`, `Quilt`, `Sponge`, `CurseForge`, `Feed the Beast`, `Modrinth`, `GT New Horizons`, `Custom` |
 | `MINECRAFT_VERSION` | `LATEST` | Minecraft version |
 | `CUSTOM_SERVER` |  | Custom server |
 | `FABRIC_LAUNCHER_VERSION` |  | Fabric launcher version |
 | `FABRIC_LOADER_VERSION` |  | Fabric loader version |
 | `FORGE_VERSION` | `RECOMMENDED` | Forge version |
+| `NEOFORGE_VERSION` |  | NeoForge version |
+| `QUILT_LOADER_VERSION` |  | Quilt loader version |
 | `CF_MODPACK` |  | Modpack |
+| `CF_MODPACK_FILE_ID` |  | Modpack file ID (1–) |
 | `CF_API_KEY` |  | CurseForge API key |
 | `FTB_MODPACK_ID` |  | Modpack ID (1–) |
 | `FTB_MODPACK_VERSION_ID` |  | Modpack version ID (1–) |
 | `MODRINTH_MODPACK` |  | Modrinth modpack |
+| `MODRINTH_MODPACK_VERSION` |  | Modrinth modpack version |
+| `MODPACK_MINECRAFT_VERSION` |  | Minecraft version of the modpack |
 | `EULA` | `0` | Accept EULA: `1` or `0` |
 | `INIT_HEAP_MEMORY_PERCENTAGE` |  | Initial heap (%) (0–100) |
 | `USE_AIKAR_FLAG` |  | Use Aikar flags: `1` or `0` |

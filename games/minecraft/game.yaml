@@ -46,9 +46,11 @@ run:
     USE_MEOWICE_GRAALVM_FLAGS: '{{ if .Setting "useMeowiceGraalvmFlags" }}{{ .SettingBool "useMeowiceGraalvmFlags" }}{{ end }}'
     USE_SIMD_FLAGS: '{{ if .Setting "useSimdFlags" }}{{ .SettingBool "useSimdFlags" }}{{ end }}'
     JVM_OPTS: '{{ .Setting "jvmOpts" }}'
-    # Java of the variant AUTO, chosen by the start shell from the Minecraft version.
+    # Java of the variant AUTO, chosen by the start shell from the Minecraft version: for modpacks the
+    # version of the installed modpack (written by the modpack page of the panel), else minecraftVersion.
     MC_JAVA: '{{ .Setting "javaVersion" }}'
-    MC_JAVA_FOR_VERSION: '{{ .Setting "minecraftVersion" }}'
+    MC_JAVA_FOR_VERSION: >-
+      {{ $t := .Setting "type" }}{{ if or (eq $t "CurseForge") (eq $t "Feed the Beast") (eq $t "Modrinth") }}{{ .Setting "modpackMinecraftVersion" }}{{ else if ne $t "Custom" }}{{ .Setting "minecraftVersion" }}{{ end }}
 
     EULA: '{{ if .Setting "eula" }}{{ .SettingBool "eula" }}{{ end }}'
 
@@ -99,19 +101,23 @@ run:
     # Server type. The type specific variables render empty for other types, which the image
     # treats as unset. An unknown type leaves TYPE empty (image default VANILLA).
     TYPE: >-
-      {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Purpur" }}PURPUR{{ else if eq $t "Leaf" }}LEAF{{ else if eq $t "Folia" }}FOLIA{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
+      {{ $t := .Setting "type" }}{{ if eq $t "Vanilla" }}VANILLA{{ else if eq $t "Fabric" }}FABRIC{{ else if eq $t "Forge" }}FORGE{{ else if eq $t "NeoForge" }}NEOFORGE{{ else if eq $t "Quilt" }}QUILT{{ else if eq $t "Paper" }}PAPER{{ else if eq $t "Purpur" }}PURPUR{{ else if eq $t "Leaf" }}LEAF{{ else if eq $t "Folia" }}FOLIA{{ else if eq $t "Sponge" }}SPONGEVANILLA{{ else if eq $t "CurseForge" }}AUTO_CURSEFORGE{{ else if eq $t "Feed the Beast" }}FTBA{{ else if eq $t "Modrinth" }}MODRINTH{{ else if eq $t "GT New Horizons" }}GTNH{{ else if eq $t "Custom" }}CUSTOM{{ end }}
     FABRIC_LAUNCHER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLauncherVersion" }}{{ end }}'
     FABRIC_LOADER_VERSION: '{{ if eq (.Setting "type") "Fabric" }}{{ .Setting "fabricLoaderVersion" }}{{ end }}'
     FORGE_VERSION: '{{ if eq (.Setting "type") "Forge" }}{{ .Setting "forgeVersion" }}{{ end }}'
+    NEOFORGE_VERSION: '{{ if eq (.Setting "type") "NeoForge" }}{{ .Setting "neoforgeVersion" }}{{ end }}'
+    QUILT_LOADER_VERSION: '{{ if eq (.Setting "type") "Quilt" }}{{ .Setting "quiltLoaderVersion" }}{{ end }}'
     CF_API_KEY: '{{ if eq (.Setting "type") "CurseForge" }}{{ .Setting "cfApiKey" }}{{ end }}'
     # cfModpack: an https URL is a modpack page URL, anything else a slug.
     CF_PAGE_URL: >-
       {{ $m := .Setting "cfModpack" }}{{ if and (eq (.Setting "type") "CurseForge") (hasPrefix "https://" (lower $m)) }}{{ $m }}{{ end }}
     CF_SLUG: >-
       {{ $m := .Setting "cfModpack" }}{{ if and (eq (.Setting "type") "CurseForge") (ne $m "") (not (hasPrefix "https://" (lower $m))) }}{{ $m }}{{ end }}
+    CF_FILE_ID: '{{ if eq (.Setting "type") "CurseForge" }}{{ .Setting "cfModpackFileId" }}{{ end }}'
     FTB_MODPACK_ID: '{{ if eq (.Setting "type") "Feed the Beast" }}{{ .Setting "ftbModpackId" }}{{ end }}'
     FTB_MODPACK_VERSION_ID: '{{ if eq (.Setting "type") "Feed the Beast" }}{{ .Setting "ftbModpackVersionId" }}{{ end }}'
     MODRINTH_MODPACK: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpack" }}{{ end }}'
+    MODRINTH_VERSION: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpackVersion" }}{{ end }}'
     CUSTOM_SERVER: '{{ if eq (.Setting "type") "Custom" }}{{ .Setting "customServer" }}{{ end }}'
   # Constant variables and the type specific ones are exported here (run.env is limited to 128
   # entries). Empty variables are unset so that the image keeps its own defaults. Then the image
@@ -131,14 +137,14 @@ run:
     unset name
     # javaVersion AUTO: the image has the Java versions in /opt/java/<major>. The Java is chosen from the Minecraft
     # version (Mojang: up to 1.16 Java 8, 1.17 Java 16, 1.18 to 1.20.4 Java 17, 1.20.5 to 1.21 Java 21, from 26.1
-    # Java 25). An unknown version (LATEST, SNAPSHOT, a snapshot id, empty) gets the newest Java, like LATEST before.
+    # Java 25), for modpacks from the version of the modpack. An unknown version (LATEST, SNAPSHOT, a snapshot id,
+    # a modpack installed without the modpack page, a custom JAR) gets the newest Java, like LATEST before.
     if [ "${MC_JAVA:-}" = AUTO ]; then
       version=${MC_JAVA_FOR_VERSION:-}
       java=25
       reason="the newest Minecraft version"
       case "$TYPE" in
         GTNH) java=21 reason="GT New Horizons" ;;
-        AUTO_CURSEFORGE | MODRINTH | FTBA | CUSTOM) reason="a server whose Minecraft version is unknown" ;;
         *)
           case "$version" in
             1.[0-9] | 1.[0-9][.-]* | 1.1[0-6] | 1.1[0-6][.-]*) java=8 ;;
@@ -146,7 +152,12 @@ run:
             1.20.[5-9] | 1.20.[5-9][.-]* | 1.21 | 1.21[.-]*) java=21 ;;
           esac
           case "$version" in
-            '' | [Ll][Aa][Tt][Ee][Ss][Tt] | [Ss][Nn][Aa][Pp][Ss][Hh][Oo][Tt]) ;;
+            '')
+              case "$TYPE" in
+                AUTO_CURSEFORGE | MODRINTH | FTBA | CUSTOM) reason="a server whose Minecraft version is unknown" ;;
+              esac
+              ;;
+            [Ll][Aa][Tt][Ee][Ss][Tt] | [Ss][Nn][Aa][Pp][Ss][Hh][Oo][Tt]) ;;
             1.* | [1-9][0-9] | [1-9][0-9].*) reason="Minecraft $version" ;;
             *) reason="Minecraft $version (no release number, so the newest Java)" ;;
           esac
@@ -225,6 +236,8 @@ settings:
       - { value: Folia, label: { de: Folia (experimentell), en: Folia (experimental) } }
       - { value: Fabric, label: Fabric }
       - { value: Forge, label: Forge }
+      - { value: NeoForge, label: NeoForge }
+      - { value: Quilt, label: Quilt }
       - { value: Sponge, label: Sponge }
       - { value: CurseForge, label: { de: CurseForge Modpack, en: CurseForge modpack } }
       - { value: Feed the Beast, label: { de: Feed the Beast Modpack, en: Feed the Beast modpack } }
@@ -262,6 +275,7 @@ settings:
       de: Die Version des Fabric Launchers. Leer lassen für die neueste Version.
       en: The version of the Fabric launcher. Leave empty for the newest version.
     type: STRING
+    category: advanced
     visibleWhen: { setting: type, equals: Fabric }
     validation: { maxLength: 64 }
   - key: fabricLoaderVersion
@@ -270,6 +284,7 @@ settings:
       de: Die Version des Fabric Loaders. Leer lassen für die neueste Version.
       en: The version of the Fabric loader. Leave empty for the newest version.
     type: STRING
+    category: advanced
     visibleWhen: { setting: type, equals: Fabric }
     validation: { maxLength: 64 }
   - key: forgeVersion
@@ -281,8 +296,27 @@ settings:
       en: The version of Forge to install. RECOMMENDED installs the version recommended for the selected Minecraft version.
     type: STRING
     default: RECOMMENDED
+    category: advanced
     visibleWhen: { setting: type, equals: Forge }
     validation: { maxLength: 64 }
+  - key: neoforgeVersion
+    name: { de: NeoForge-Version, en: NeoForge version }
+    description:
+      de: Die Version von NeoForge, die installiert wird. Leer lassen für die neueste Version zur Minecraft Version.
+      en: The version of NeoForge to install. Leave empty for the newest version for the Minecraft version.
+    type: STRING
+    category: advanced
+    visibleWhen: { setting: type, equals: NeoForge }
+    validation: { maxLength: 64, pattern: '[A-Za-z0-9._-]+' }
+  - key: quiltLoaderVersion
+    name: { de: Quilt-Loader-Version, en: Quilt loader version }
+    description:
+      de: Die Version des Quilt Loaders. Leer lassen für die neueste Version.
+      en: The version of the Quilt loader. Leave empty for the newest version.
+    type: STRING
+    category: advanced
+    visibleWhen: { setting: type, equals: Quilt }
+    validation: { maxLength: 64, pattern: '[A-Za-z0-9._-]+' }
   - key: cfModpack
     name: Modpack
     description:
@@ -293,6 +327,15 @@ settings:
     type: STRING
     visibleWhen: { setting: type, equals: CurseForge }
     validation: { maxLength: 2048 }
+  # Written by the modpack page of the panel together with cfModpack.
+  - key: cfModpackFileId
+    name: { de: Modpack-Datei-ID, en: Modpack file ID }
+    description:
+      de: Die ID der Datei (Version) des CurseForge Modpacks. Leer lassen für die neueste Version.
+      en: The ID of the file (version) of the CurseForge modpack. Leave empty for the newest version.
+    type: NUMBER
+    visibleWhen: { setting: type, equals: CurseForge }
+    validation: { integer: true, min: 1 }
   - key: cfApiKey
     name: { de: CurseForge-API-Key, en: CurseForge API key }
     description:
@@ -327,16 +370,42 @@ settings:
     type: STRING
     visibleWhen: { setting: type, equals: Modrinth }
     validation: { maxLength: 2048 }
+  # Written by the modpack page of the panel together with modrinthModpack.
+  - key: modrinthModpackVersion
+    name: { de: Modrinth-Modpack-Version, en: Modrinth modpack version }
+    description:
+      de: Die ID oder Nummer der Version des Modrinth Modpacks. Leer lassen für die neueste Version.
+      en: The ID or number of the version of the Modrinth modpack. Leave empty for the newest version.
+    type: STRING
+    visibleWhen: { setting: type, equals: Modrinth }
+    validation: { maxLength: 128, pattern: '[A-Za-z0-9._+-]+' }
+  # Written by the modpack page of the panel: the Minecraft version of the installed modpack, from which
+  # javaVersion AUTO chooses the Java.
+  - key: modpackMinecraftVersion
+    name: { de: Minecraft-Version des Modpacks, en: Minecraft version of the modpack }
+    description:
+      de: >-
+        Die Minecraft Version des installierten Modpacks. Die automatische Java Version richtet sich danach.
+        Das Panel trägt sie bei der Installation eines Modpacks ein.
+      en: The Minecraft version of the installed modpack, which the automatic Java version follows. The panel fills it in when a modpack is installed.
+    type: STRING
+    category: advanced
+    userEditable: false
+    visibleWhen: { setting: type, in: [CurseForge, Feed the Beast, Modrinth] }
+    validation: { maxLength: 64, pattern: '[A-Za-z0-9._-]+' }
   - key: javaVersion
     name: { de: Java-Version, en: Java version }
     description:
       de: >-
         Die Java Version, die der Server nutzen soll. Automatisch wählt beim Start die passende Version für die
         Minecraft Version (bis 1.16 Java 8, bis 1.20.4 Java 17, bis 1.21 Java 21, ab 26.1 Java 25) und schreibt
-        die Wahl in die Konsole. Eine feste Version brauchst du nur, wenn ein Modpack oder Plugin eine andere verlangt.
-      en: 'The Java version the server uses. Automatic chooses the right version for the Minecraft version on every start (up to 1.16 Java 8, up to 1.20.4 Java 17, up to 1.21 Java 21, from 26.1 Java 25) and logs the choice to the console. A fixed version is only needed when a modpack or plugin asks for another one.'
+        die Wahl in die Konsole. Bei Modpacks zählt die Minecraft Version, die beim Installieren auf der Modpack-Seite
+        gewählt wurde; ist sie unbekannt, nutzt der Server Java 25. Eine feste Version brauchst du nur, wenn ein
+        Modpack oder Plugin eine andere verlangt.
+      en: 'The Java version the server uses. Automatic chooses the right version for the Minecraft version on every start (up to 1.16 Java 8, up to 1.20.4 Java 17, up to 1.21 Java 21, from 26.1 Java 25) and logs the choice to the console. For modpacks it is the Minecraft version chosen on the modpack page; when it is unknown, the server uses Java 25. A fixed version is only needed when a modpack or plugin asks for another one.'
     type: STRINGENUM
-    default: LATEST
+    default: AUTO
+    category: advanced
     values:
       - { value: AUTO, label: { de: Automatisch (empfohlen), en: Automatic (recommended) } }
       - { value: LATEST, label: { de: Neueste, en: Latest } }
