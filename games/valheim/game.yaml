@@ -44,6 +44,9 @@ run:
       -password "$PASSWORD" -savedir "$HOME/data" -public "$PUBLIC" \
       -saveinterval "$SAVEINTERVAL" -backups "$BACKUPS" -backupshort "$BACKUPSHORT" -backuplong "$BACKUPLONG"
     if [ "$CROSSPLAY" = "1" ]; then set -- "$@" -crossplay; fi
+    # Restores of older backups left the binary without its executable bit (0600), and steamcmd validate does not
+    # restore modes: set it before every start.
+    chmod u+x ./valheim_server.x86_64
     exec ./valheim_server.x86_64 "$@"
   console:
     via: none
