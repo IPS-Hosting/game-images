@@ -16,29 +16,50 @@ sources:
 run:
   image: ipshosting/armareforger:2026.12.01.5@sha256:459654529570ae34873f6b29a5dc4b961882fbd27d1571779fb99b53185ba451
   dataPath: /home/container
-  exec:
-    - ./ArmaReforgerServer
-    - -gproj
-    - ./addons/data/ArmaReforger.gproj
-    - -config
-    - ./config.json
-    - -profile
-    - ./profile
-    - -addonTempDir
-    - ./tmp
-    - -backendlog
-    - -nothrow
-    - -listScenarios
-    - -maxFPS
-    - '{{ .Setting "maxFps" }}'
+  env:
+    MAX_FPS: '{{ .Setting "maxFps" }}'
+  # On SIGINT the server saves and exits within seconds. After a restored session ("[PERSISTENCE]
+  # Session restored") it now and then hangs on exit after "Save completed successfully" and
+  # "Replication finished", with the save already written. The trap forwards the stop signal and
+  # ends such a server 10 s after "Replication finished" in its console log, as a clean stop.
+  # A background job of sh ignores SIGINT: env resets it for the server.
+  shell: |
+    env --default-signal=INT ./ArmaReforgerServer -gproj ./addons/data/ArmaReforger.gproj -config ./config.json \
+      -profile ./profile -addonTempDir ./tmp -backendlog -nothrow -listScenarios -maxFPS "$MAX_FPS" &
+    server=$!
+    saved=0
+    stop_server() {
+      kill -INT "$server" 2>/dev/null
+      log="$(ls -td profile/logs/logs_*/ 2>/dev/null | head -n 1)console.log"
+      i=0
+      while kill -0 "$server" 2>/dev/null && [ "$i" -lt 70 ]; do
+        if grep -q 'Replication finished' "$log" 2>/dev/null; then
+          j=0
+          while kill -0 "$server" 2>/dev/null && [ "$j" -lt 10 ]; do sleep 1; j=$((j + 1)); done
+          if kill -0 "$server" 2>/dev/null; then
+            echo "The server hangs after its save, ending it." >&2
+            kill -KILL "$server" 2>/dev/null
+            saved=1
+          fi
+          return
+        fi
+        sleep 1; i=$((i + 1))
+      done
+    }
+    trap stop_server INT TERM
+    status=0
+    while :; do
+      wait "$server"; status=$?
+      kill -0 "$server" 2>/dev/null || break # wait was interrupted by the trap
+    done
+    if [ "$saved" = 1 ]; then exit 0; fi
+    exit "$status"
   console:
     via: none
   stop:
     via: signal
     signal: SIGINT
-    # After a restored session ("[PERSISTENCE] Session restored") the server hangs on exit after "Save completed
-    # successfully" and "Replication finished": it is killed after the timeout, the save is already written. A fresh
-    # playthrough exits in seconds.
+    # The trap of the start script needs at most 80 s.
     timeoutSeconds: 90
   ready:
     # "Starting RPL server" comes before the session is restored; a stop at that point hangs.
