@@ -1,0 +1,107 @@
+package cartridge
+
+import (
+	"strings"
+	"testing"
+)
+
+const modCatalogGame = `
+apiVersion: 1
+short: testgame
+name: Test
+ports:
+  - { identifier: game, protocol: UDP, default: 2456 }
+settings:
+  - key: type
+    name: Type
+    type: STRINGENUM
+    default: Vanilla
+    values: [{ value: Vanilla, label: Vanilla }, { value: Pack, label: Pack }, { value: Other, label: Other }]
+  - { key: pack, name: Pack, type: STRING }
+  - { key: packId, name: Pack ID, type: NUMBER }
+  - { key: packVersion, name: Pack version, type: NUMBER }
+  - { key: gameVersion, name: Game version, type: STRING }
+  - { key: key, name: Key, type: HIDDENSTRING }
+`
+
+const validModCatalogs = `
+apiVersion: 1
+catalogs:
+  - id: cf-packs
+    name: CurseForge
+    kind: modpack
+    source: curseforge
+    curseforge: { gameId: 432, classId: 4471 }
+    install:
+      settings: { type: Pack }
+      project: { setting: pack, value: slug }
+      version: { setting: packVersion }
+      gameVersion: { setting: gameVersion }
+      apiKey: { setting: key }
+    uninstall:
+      settings: { type: Vanilla }
+  - id: ftb-packs
+    name: { de: Feed the Beast, en: Feed the Beast }
+    kind: modpack
+    source: ftb
+    ftb: {}
+    install:
+      settings: { type: Other }
+      project: { setting: packId, value: id }
+`
+
+func checkModCatalogsDoc(t *testing.T, doc string) []Error {
+	t.Helper()
+	catalogs, err := ParseModCatalogs([]byte(doc))
+	if err != nil {
+		return err.(*ValidationError).Errors
+	}
+	return CheckModCatalogs(catalogs, withRunDefinition(t))
+}
+
+func withRunDefinition(t *testing.T) *Definition {
+	t.Helper()
+	return mustParse(t, withRun(modCatalogGame, "  exec: [./server]\n"))
+}
+
+func TestModCatalogsValid(t *testing.T) {
+	if errs := checkModCatalogsDoc(t, validModCatalogs); len(errs) > 0 {
+		t.Fatalf("unexpected errors: %v", errs)
+	}
+}
+
+func TestModCatalogsErrors(t *testing.T) {
+	cases := []struct {
+		name, from, to, want string
+	}{
+		{"unknown setting", "{ setting: pack, value: slug }", "{ setting: missing, value: slug }", "missing is not a setting"},
+		{"invalid literal value", "settings: { type: Pack }", "settings: { type: Nope }", "/install/settings/type"},
+		{"same install settings", "settings: { type: Other }", "settings: { type: Pack }", "could not be told apart"},
+		{"api key not hidden", "apiKey: { setting: key }", "apiKey: { setting: pack }", "must be of type HIDDENSTRING"},
+		{"game version not a string", "gameVersion: { setting: gameVersion }", "gameVersion: { setting: packVersion }", "must be of type STRING"},
+		{"slug into a number", "{ setting: pack, value: slug }", "{ setting: packId, value: slug }", "must be of type STRING"},
+		{"ftb has no slug", "{ setting: packId, value: id }", "{ setting: pack, value: slug }", "FTB modpacks have no slug"},
+		{"options of another source", "    ftb: {}\n", "    modrinth: { projectType: modpack }\n", "is required for source ftb"},
+		{"ftb mods", "    kind: modpack\n    source: ftb", "    kind: mod\n    source: ftb", "FTB has modpacks only"},
+		{"key only for curseforge", "      project: { setting: packId, value: id }\n", "      project: { setting: packId, value: id }\n      apiKey: { setting: key }\n", "only CurseForge needs a key"},
+		{"duplicate id", "id: ftb-packs", "id: cf-packs", "used twice"},
+		{"curseforge without class", "{ gameId: 432, classId: 4471 }", "{ gameId: 432 }", "classId must be positive"},
+		{"unknown field", "kind: modpack\n    source: curseforge", "kind: modpack\n    extra: 1\n    source: curseforge", "extra"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			doc := strings.Replace(validModCatalogs, c.from, c.to, 1)
+			if doc == validModCatalogs {
+				t.Fatalf("replacement %q not found", c.from)
+			}
+			errs := checkModCatalogsDoc(t, doc)
+			text := ""
+			for _, err := range errs {
+				text += err.Path + ": " + err.Message + "\n"
+			}
+			if !strings.Contains(text, c.want) {
+				t.Fatalf("want an error with %q, got:\n%s", c.want, text)
+			}
+		})
+	}
+}

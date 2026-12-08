@@ -84,6 +84,9 @@ func checkFile(root string, file string) error {
 	if _, err := catalog.ConfigSchemas(filepath.Dir(abs), d); err != nil {
 		return err
 	}
+	if _, err := catalog.ModCatalogs(filepath.Dir(abs), d); err != nil {
+		return err
+	}
 	catalogs, err := catalog.ConsoleCommandCatalogs(root)
 	if err != nil {
 		return err

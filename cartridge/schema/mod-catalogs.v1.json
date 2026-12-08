@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IPS-Hosting/game-images/cartridge/schema/mod-catalogs.v1.json",
+  "title": "Cartridge mod catalogs v1",
+  "description": "Where the panel searches mods or modpacks of a game and which settings it writes when one is installed (games/<short>/mod-catalogs.yaml, SPEC §14.3). Drivers ignore it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "catalogs"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": 1
+    },
+    "catalogs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/catalog"
+      }
+    }
+  },
+  "$defs": {
+    "settingKey": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+    },
+    "i18n": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "\\S"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "de",
+            "en"
+          ],
+          "properties": {
+            "de": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "\\S"
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "\\S"
+            }
+          }
+        }
+      ]
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "source",
+        "install"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "description": "Unique within the game."
+        },
+        "name": {
+          "$ref": "#/$defs/i18n",
+          "description": "The name of the catalog in the panel, e.g. CurseForge."
+        },
+        "kind": {
+          "enum": [
+            "mod",
+            "modpack"
+          ]
+        },
+        "source": {
+          "enum": [
+            "curseforge",
+            "modrinth",
+            "ftb"
+          ]
+        },
+        "curseforge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gameId",
+            "classId"
+          ],
+          "properties": {
+            "gameId": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "classId": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "The CurseForge game and class (e.g. modpacks). The class is required: a catalog never searches all classes of a game with the key of the platform."
+        },
+        "modrinth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "projectType"
+          ],
+          "properties": {
+            "projectType": {
+              "enum": [
+                "mod",
+                "modpack",
+                "plugin"
+              ]
+            }
+          }
+        },
+        "ftb": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "install": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "settings",
+            "project"
+          ],
+          "properties": {
+            "settings": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 16,
+              "propertyNames": {
+                "$ref": "#/$defs/settingKey"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "description": "Written with these literal values; they also identify the catalog of the installed project."
+            },
+            "project": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting",
+                "value"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                },
+                "value": {
+                  "enum": [
+                    "slug",
+                    "id"
+                  ]
+                }
+              }
+            },
+            "version": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              }
+            },
+            "gameVersion": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              }
+            },
+            "apiKey": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              }
+            }
+          }
+        },
+        "uninstall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "settings"
+          ],
+          "properties": {
+            "settings": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 16,
+              "propertyNames": {
+                "$ref": "#/$defs/settingKey"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "curseforge"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "curseforge"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "modrinth"
+                  ]
+                },
+                {
+                  "required": [
+                    "ftb"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "modrinth"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "modrinth"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "curseforge"
+                  ]
+                },
+                {
+                  "required": [
+                    "ftb"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "ftb"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ftb"
+            ],
+            "properties": {
+              "kind": {
+                "const": "modpack"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "curseforge"
+                  ]
+                },
+                {
+                  "required": [
+                    "modrinth"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

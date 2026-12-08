@@ -1,0 +1,269 @@
+package cartridge
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"reflect"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+	"unicode/utf8"
+
+	"go.yaml.in/yaml/v4"
+)
+
+// Sources and kinds of mod catalogs (SPEC §14.3).
+const (
+	ModCatalogSourceCurseForge = "curseforge"
+	ModCatalogSourceModrinth   = "modrinth"
+	ModCatalogSourceFTB        = "ftb"
+
+	ModCatalogKindMod     = "mod"
+	ModCatalogKindModpack = "modpack"
+
+	// ModCatalogProjectSlug and ModCatalogProjectID say how the project of an install is written to its setting.
+	ModCatalogProjectSlug = "slug"
+	ModCatalogProjectID   = "id"
+
+	// MaxModCatalogs is the most catalogs of one game.
+	MaxModCatalogs = 16
+)
+
+var (
+	modCatalogSources = []string{ModCatalogSourceCurseForge, ModCatalogSourceModrinth, ModCatalogSourceFTB}
+	modCatalogKinds   = []string{ModCatalogKindMod, ModCatalogKindModpack}
+	modCatalogIDRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+)
+
+// ModCatalogs lists where the panel searches mods or modpacks of a game and which settings it writes when one is
+// installed (games/<short>/mod-catalogs.yaml, SPEC §14.3). Like config schemas it is a file for the panel: drivers
+// ignore it, it is not part of the game image, and the platform syncs it without a new revision of the definition.
+// Adding mod support to a game is a change of game-images only.
+type ModCatalogs struct {
+	APIVersion int          `yaml:"apiVersion" json:"apiVersion"`
+	Catalogs   []ModCatalog `yaml:"catalogs" json:"catalogs"`
+}
+
+// ModCatalog is one searchable catalog of a source.
+type ModCatalog struct {
+	ID         string                `yaml:"id" json:"id"`
+	Name       I18n                  `yaml:"name" json:"name"`
+	Kind       string                `yaml:"kind" json:"kind"`
+	Source     string                `yaml:"source" json:"source"`
+	CurseForge *ModCatalogCurseForge `yaml:"curseforge,omitempty" json:"curseforge,omitempty"`
+	Modrinth   *ModCatalogModrinth   `yaml:"modrinth,omitempty" json:"modrinth,omitempty"`
+	FTB        *struct{}             `yaml:"ftb,omitempty" json:"ftb,omitempty"`
+	Install    ModCatalogInstall     `yaml:"install" json:"install"`
+	Uninstall  *ModCatalogUninstall  `yaml:"uninstall,omitempty" json:"uninstall,omitempty"`
+}
+
+// ModCatalogCurseForge are the options of a CurseForge catalog.
+type ModCatalogCurseForge struct {
+	GameID  int `yaml:"gameId" json:"gameId"`
+	// ClassID is required: a catalog never searches all classes of a game with the key of the platform.
+	ClassID int `yaml:"classId" json:"classId"`
+}
+
+// ModCatalogModrinth are the options of a Modrinth catalog.
+type ModCatalogModrinth struct {
+	// ProjectType is the Modrinth project type: mod, modpack or plugin.
+	ProjectType string `yaml:"projectType" json:"projectType"`
+}
+
+// ModCatalogInstall says which settings the panel writes when a project of the catalog is installed.
+type ModCatalogInstall struct {
+	// Settings are written with these literal values. They also identify the catalog of the installed project: it
+	// is the catalog whose settings all have these values.
+	Settings map[string]string `yaml:"settings" json:"settings"`
+	// Project gets the project, as slug or id.
+	Project ModCatalogProject `yaml:"project" json:"project"`
+	// Version gets the id of the chosen version. Without it, the newest version is installed on every start.
+	Version *ModCatalogSettingRef `yaml:"version,omitempty" json:"version,omitempty"`
+	// GameVersion gets the game version of the chosen version (e.g. the Minecraft version of a modpack).
+	GameVersion *ModCatalogSettingRef `yaml:"gameVersion,omitempty" json:"gameVersion,omitempty"`
+	// APIKey is a HIDDENSTRING that the panel asks for when it is empty: the game server downloads the project with
+	// the key of the customer (CurseForge). The key of the platform never reaches a game server.
+	APIKey *ModCatalogSettingRef `yaml:"apiKey,omitempty" json:"apiKey,omitempty"`
+}
+
+// ModCatalogProject is the setting of the project and how the project is written to it.
+type ModCatalogProject struct {
+	Setting string `yaml:"setting" json:"setting"`
+	Value   string `yaml:"value" json:"value"`
+}
+
+// ModCatalogSettingRef names a setting.
+type ModCatalogSettingRef struct {
+	Setting string `yaml:"setting" json:"setting"`
+}
+
+// ModCatalogUninstall says which settings the panel writes when the installed project is removed.
+type ModCatalogUninstall struct {
+	Settings map[string]string `yaml:"settings" json:"settings"`
+}
+
+// ParseModCatalogs decodes a mod catalog file strictly (unknown fields are rejected) and checks it on its own;
+// CheckModCatalogs checks it against the definition of its game.
+func ParseModCatalogs(data []byte) (*ModCatalogs, error) {
+	var root yaml.Node
+	if err := yaml.Unmarshal(data, &root); err != nil || len(root.Content) == 0 || root.Content[0].Kind != yaml.MappingNode {
+		return nil, invalid("", "invalid mod catalogs: must be a YAML mapping")
+	}
+	var typeErrs []Error
+	checkNodeTypes(root.Content[0], reflect.TypeFor[ModCatalogs](), "", &typeErrs)
+	if len(typeErrs) > 0 {
+		return nil, &ValidationError{Errors: typeErrs}
+	}
+	var catalogs ModCatalogs
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	decoder.KnownFields(true)
+	if err := decoder.Decode(&catalogs); err != nil {
+		return nil, invalid("", "invalid mod catalogs: %v", err)
+	}
+	var extra any
+	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+		return nil, invalid("", "expected a single YAML document")
+	}
+	if errs := catalogs.validate(); len(errs) > 0 {
+		return nil, &ValidationError{Errors: errs}
+	}
+	return &catalogs, nil
+}
+
+func (c *ModCatalogs) validate() []Error {
+	var errs []Error
+	add := func(at string, format string, args ...any) {
+		errs = append(errs, Error{Path: at, Message: fmt.Sprintf(format, args...)})
+	}
+	if c.APIVersion != APIVersion {
+		add("/apiVersion", "must be %d", APIVersion)
+	}
+	if len(c.Catalogs) == 0 || len(c.Catalogs) > MaxModCatalogs {
+		add("/catalogs", "1 to %d catalogs", MaxModCatalogs)
+	}
+	ids := map[string]bool{}
+	for i, catalog := range c.Catalogs {
+		at := fmt.Sprintf("/catalogs/%d", i)
+		if !modCatalogIDRe.MatchString(catalog.ID) {
+			add(at+"/id", "must match %s", modCatalogIDRe)
+		} else if ids[catalog.ID] {
+			add(at+"/id", "%q is used twice", catalog.ID)
+		}
+		ids[catalog.ID] = true
+		if strings.TrimSpace(catalog.Name.De) == "" || strings.TrimSpace(catalog.Name.En) == "" ||
+			utf8.RuneCountInString(catalog.Name.De) > 64 || utf8.RuneCountInString(catalog.Name.En) > 64 {
+			add(at+"/name", "needs de and en, at most 64 characters")
+		}
+		if !slices.Contains(modCatalogKinds, catalog.Kind) {
+			add(at+"/kind", "must be one of %s", strings.Join(modCatalogKinds, ", "))
+		}
+		if !slices.Contains(modCatalogSources, catalog.Source) {
+			add(at+"/source", "must be one of %s", strings.Join(modCatalogSources, ", "))
+		}
+		// Exactly the options object of the source.
+		options := map[string]bool{
+			ModCatalogSourceCurseForge: catalog.CurseForge != nil,
+			ModCatalogSourceModrinth:   catalog.Modrinth != nil,
+			ModCatalogSourceFTB:        catalog.FTB != nil,
+		}
+		for source, present := range options {
+			if present != (source == catalog.Source) {
+				add(at+"/"+source, "is required for source %s and only allowed there", source)
+			}
+		}
+		if cf := catalog.CurseForge; cf != nil && (cf.GameID <= 0 || cf.ClassID <= 0) {
+			add(at+"/curseforge", "gameId and classId must be positive")
+		}
+		if mr := catalog.Modrinth; mr != nil && !slices.Contains([]string{"mod", "modpack", "plugin"}, mr.ProjectType) {
+			add(at+"/modrinth/projectType", "must be mod, modpack or plugin")
+		}
+		if catalog.Source == ModCatalogSourceFTB && catalog.Kind != ModCatalogKindModpack {
+			add(at+"/kind", "FTB has modpacks only")
+		}
+		install := catalog.Install
+		if len(install.Settings) == 0 {
+			add(at+"/install/settings", "at least one setting identifies the catalog")
+		}
+		if install.Project.Value != ModCatalogProjectSlug && install.Project.Value != ModCatalogProjectID {
+			add(at+"/install/project/value", "must be slug or id")
+		}
+		if install.Project.Value == ModCatalogProjectSlug && catalog.Source == ModCatalogSourceFTB {
+			add(at+"/install/project/value", "FTB modpacks have no slug")
+		}
+		if install.APIKey != nil && catalog.Source != ModCatalogSourceCurseForge {
+			add(at+"/install/apiKey", "only CurseForge needs a key")
+		}
+	}
+	return errs
+}
+
+// CheckModCatalogs checks mod catalogs against the definition of their game: every setting exists, the literal values
+// are valid values of their settings, the settings of a reference have a fitting type, and no two catalogs have the
+// same install settings (they identify the installed catalog).
+func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
+	var errs []Error
+	add := func(at string, format string, args ...any) {
+		errs = append(errs, Error{Path: at, Message: fmt.Sprintf(format, args...)})
+	}
+	setting := func(at, key string, types ...string) *Setting {
+		s := d.Setting(key)
+		switch {
+		case s == nil:
+			add(at, "%s is not a setting of the definition", key)
+		case len(types) > 0 && !slices.Contains(types, s.Type):
+			add(at, "%s must be of type %s", key, strings.Join(types, " or "))
+		}
+		return s
+	}
+	values := func(at string, settings map[string]string) string {
+		keys := make([]string, 0, len(settings))
+		for key := range settings {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		var signature []string
+		for _, key := range keys {
+			if s := setting(at+"/"+key, key); s != nil {
+				if err := ValidateValue(*s, settings[key]); err != nil {
+					add(at+"/"+key, "%v", err)
+				}
+			}
+			signature = append(signature, key+"="+settings[key])
+		}
+		return strings.Join(signature, "\n")
+	}
+	signatures := map[string]string{}
+	for i, catalog := range c.Catalogs {
+		at := fmt.Sprintf("/catalogs/%d/install", i)
+		signature := values(at+"/settings", catalog.Install.Settings)
+		if other, taken := signatures[signature]; taken {
+			add(at+"/settings", "the same settings as catalog %s: the installed catalog could not be told apart", other)
+		}
+		signatures[signature] = catalog.ID
+		project := []string{SettingString}
+		if catalog.Install.Project.Value == ModCatalogProjectID && catalog.Source != ModCatalogSourceModrinth {
+			project = append(project, SettingNumber)
+		}
+		setting(at+"/project/setting", catalog.Install.Project.Setting, project...)
+		if ref := catalog.Install.Version; ref != nil {
+			types := []string{SettingString}
+			if catalog.Source != ModCatalogSourceModrinth {
+				types = append(types, SettingNumber)
+			}
+			setting(at+"/version/setting", ref.Setting, types...)
+		}
+		if ref := catalog.Install.GameVersion; ref != nil {
+			setting(at+"/gameVersion/setting", ref.Setting, SettingString)
+		}
+		if ref := catalog.Install.APIKey; ref != nil {
+			setting(at+"/apiKey/setting", ref.Setting, SettingHiddenString)
+		}
+		if catalog.Uninstall != nil {
+			values(fmt.Sprintf("/catalogs/%d/uninstall/settings", i), catalog.Uninstall.Settings)
+		}
+	}
+	return errs
+}

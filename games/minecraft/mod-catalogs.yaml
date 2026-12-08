@@ -1,0 +1,42 @@
+# Modpacks the panel searches and installs (SPEC §14.3). The itzg image downloads the modpack on the next start;
+# modpackMinecraftVersion is the Minecraft version from which javaVersion AUTO chooses the Java.
+apiVersion: 1
+catalogs:
+  - id: curseforge-modpacks
+    name: CurseForge
+    kind: modpack
+    source: curseforge
+    curseforge: { gameId: 432, classId: 4471 }
+    install:
+      settings: { type: CurseForge }
+      project: { setting: cfModpack, value: slug }
+      version: { setting: cfModpackFileId }
+      gameVersion: { setting: modpackMinecraftVersion }
+      # The image downloads CurseForge modpacks with the key of the customer.
+      apiKey: { setting: cfApiKey }
+    uninstall:
+      settings: { type: Vanilla }
+  - id: modrinth-modpacks
+    name: Modrinth
+    kind: modpack
+    source: modrinth
+    modrinth: { projectType: modpack }
+    install:
+      settings: { type: Modrinth }
+      project: { setting: modrinthModpack, value: slug }
+      version: { setting: modrinthModpackVersion }
+      gameVersion: { setting: modpackMinecraftVersion }
+    uninstall:
+      settings: { type: Vanilla }
+  - id: ftb-modpacks
+    name: Feed the Beast
+    kind: modpack
+    source: ftb
+    ftb: {}
+    install:
+      settings: { type: Feed the Beast }
+      project: { setting: ftbModpackId, value: id }
+      version: { setting: ftbModpackVersionId }
+      gameVersion: { setting: modpackMinecraftVersion }
+    uninstall:
+      settings: { type: Vanilla }
