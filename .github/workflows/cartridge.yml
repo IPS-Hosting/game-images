@@ -33,7 +33,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|catalogs/|cartridge/|tools/|installer/|bases/|README\.md$|renovate\.json$|\.github/)'; then
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(games/|catalogs/|cartridge/|compat/|tools/|installer/|bases/|README\.md$|renovate\.json$|\.github/)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nothing to validate."
@@ -61,6 +61,14 @@ jobs:
       - name: Check pinned images
         if: steps.changes.outputs.relevant == 'true'
         run: go run ./cmd/cartridge catalog images check
+
+      # The definitions with the cartridge module of the oldest ipsd on hosts, see compat/README.md.
+      - name: Check the definitions with the oldest ipsd
+        if: steps.changes.outputs.relevant == 'true'
+        working-directory: compat
+        run: |
+          go mod tidy -diff
+          go run . ../games/*/game.yaml
 
       # The helpers of the pod and the workspace (pause, ips-forward, ips-workspace), a module of their own.
       - name: Check go.mod of the tools

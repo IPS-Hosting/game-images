@@ -48,6 +48,10 @@ type Definition struct {
 	Build         *Build         `yaml:"build,omitempty" json:"build,omitempty"`
 	Mods          []Mods         `yaml:"mods,omitempty" json:"mods,omitempty"`
 
+	// Warnings are the problems that Compat parsing ignored (ParseOptions): unknown fields and
+	// exceeded size limits. Empty after strict parsing.
+	Warnings []Error `yaml:"-" json:"-"`
+
 	// raw is the decoded source document, used by the check of versioned fields (SPEC §3).
 	raw any
 }

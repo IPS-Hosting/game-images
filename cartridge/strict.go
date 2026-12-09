@@ -103,6 +103,65 @@ func checkNodeTypes(node *yaml.Node, t reflect.Type, at string, errs *[]Error) {
 	}
 }
 
+// pruneUnknown removes the keys that the types of the module do not know from the YAML
+// document and returns them as warnings, for Compat parsing (SPEC §3.1). It follows the types
+// like checkNodeTypes, including the object forms of I18n and ArgItem, so that the strict
+// decode afterwards (also inside their unmarshalers) sees only known fields.
+func pruneUnknown(node *yaml.Node, t reflect.Type, at string, warnings *[]Error) {
+	if node.Kind == yaml.AliasNode {
+		node = node.Alias
+	}
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	switch t {
+	case reflect.TypeFor[ArgItem]():
+		if node.Kind != yaml.MappingNode {
+			return
+		}
+		t = reflect.TypeFor[argObject]()
+	}
+	switch t.Kind() {
+	case reflect.Struct:
+		if node.Kind != yaml.MappingNode {
+			return
+		}
+		fields := map[string]reflect.Type{}
+		for i := range t.NumField() {
+			name, _, _ := strings.Cut(t.Field(i).Tag.Get("yaml"), ",")
+			if name != "" && name != "-" {
+				fields[name] = t.Field(i).Type
+			}
+		}
+		kept := make([]*yaml.Node, 0, len(node.Content))
+		for i := 0; i+1 < len(node.Content); i += 2 {
+			key, value := node.Content[i], node.Content[i+1]
+			field, ok := fields[key.Value]
+			if !ok {
+				*warnings = append(*warnings, Error{Path: at + "/" + escapePointer(key.Value), Message: "ignored: unknown field"})
+				continue
+			}
+			pruneUnknown(value, field, at+"/"+escapePointer(key.Value), warnings)
+			kept = append(kept, key, value)
+		}
+		node.Content = kept
+	case reflect.Map:
+		if node.Kind != yaml.MappingNode {
+			return
+		}
+		for i := 0; i+1 < len(node.Content); i += 2 {
+			pruneUnknown(node.Content[i+1], t.Elem(), at+"/"+escapePointer(node.Content[i].Value), warnings)
+		}
+	case reflect.Slice:
+		if node.Kind != yaml.SequenceNode {
+			return
+		}
+		for i, child := range node.Content {
+			pruneUnknown(child, t.Elem(), fmt.Sprintf("%s/%d", at, i), warnings)
+		}
+	}
+}
+
 func escapePointer(segment string) string {
 	return strings.NewReplacer("~", "~0", "/", "~1").Replace(segment)
 }
@@ -167,6 +226,13 @@ var limits = func() []limit {
 
 // checkLimits applies the limits table to the source document.
 func checkLimits(document any, errs *[]Error) {
+	checkLimitsWith(document, 0, errs)
+}
+
+// checkLimitsWith is checkLimits for Compat parsing: with a factor above 0, a count or length
+// above its maximum is a warning up to factor times the maximum, and an error beyond. Minimums
+// and the ranges of numbers stay errors. It returns the warnings.
+func checkLimitsWith(document any, factor float64, errs *[]Error) (warnings []Error) {
 	walkPointers(document, nil, func(pointer []string) {
 		value := lookupPointer(document, pointer)
 		for _, l := range limits {
@@ -196,10 +262,16 @@ func checkLimits(document any, errs *[]Error) {
 			case unit != "" && size < l.min:
 				*errs = append(*errs, Error{Path: at, Message: fmt.Sprintf("must have at least %s %s", formatNumber(l.min), unit)})
 			case unit != "" && size > l.max:
-				*errs = append(*errs, Error{Path: at, Message: fmt.Sprintf("must have at most %s %s", formatNumber(l.max), unit)})
+				problem := Error{Path: at, Message: fmt.Sprintf("must have at most %s %s", formatNumber(l.max), unit)}
+				if factor > 0 && size <= l.max*factor {
+					warnings = append(warnings, problem)
+				} else {
+					*errs = append(*errs, problem)
+				}
 			}
 		}
 	})
+	return warnings
 }
 
 func escapeAll(pointer []string) []string {

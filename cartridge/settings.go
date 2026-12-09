@@ -272,3 +272,50 @@ func (v *validator) checkSettings() {
 		}
 	}
 }
+
+// Substitution is a setting value that SanitizeValues replaced.
+type Substitution struct {
+	Key string
+	// Value is the value of the game server.
+	Value string
+	// Used is the value the game server runs with instead: the default of the setting, or "".
+	// Empty for a setting that the definition does not declare (Declared false).
+	Used     string
+	Declared bool
+	// Reason is the error of ValidateValue, or that the setting is not declared.
+	Reason string
+}
+
+// SanitizeValues returns the values without the setting values that the definition does not
+// accept, so that a game server can run with an older definition than its settings were saved
+// for (SPEC §3.1). An undeclared setting is left out; an invalid value (e.g. an enum value of a
+// newer revision) falls back to the declared default, as if it had never been set. When the
+// default is not valid either (e.g. no default for a required setting), the value is kept and
+// rendering fails on it. Every change is returned, so that the driver can report it.
+func SanitizeValues(d *Definition, values Values) (Values, []Substitution) {
+	var substitutions []Substitution
+	settings := make(map[string]string, len(values.Settings))
+	for _, key := range sortedKeys(values.Settings) {
+		value := values.Settings[key]
+		setting := d.Setting(key)
+		if setting == nil {
+			substitutions = append(substitutions, Substitution{Key: key, Value: value, Reason: "the setting is not declared"})
+			continue
+		}
+		if err := ValidateValue(*setting, value); err != nil {
+			used := ""
+			if setting.Default != nil {
+				used = *setting.Default
+			}
+			if ValidateValue(*setting, used) != nil {
+				settings[key] = value
+				continue
+			}
+			substitutions = append(substitutions, Substitution{Key: key, Value: value, Used: used, Declared: true, Reason: err.Error()})
+			continue
+		}
+		settings[key] = value
+	}
+	values.Settings = settings
+	return values, substitutions
+}
