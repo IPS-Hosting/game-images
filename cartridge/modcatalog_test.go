@@ -21,6 +21,7 @@ settings:
   - { key: packId, name: Pack ID, type: NUMBER }
   - { key: packVersion, name: Pack version, type: NUMBER }
   - { key: gameVersion, name: Game version, type: STRING }
+  - { key: gameVersion2, name: Game version 2, type: STRING }
   - { key: key, name: Key, type: HIDDENSTRING }
 `
 
@@ -40,6 +41,7 @@ catalogs:
       apiKey: { setting: key }
     uninstall:
       settings: { type: Vanilla }
+      gameVersion: { setting: gameVersion2 }
   - id: ftb-packs
     name: { de: Feed the Beast, en: Feed the Beast }
     kind: modpack
@@ -88,6 +90,9 @@ func TestModCatalogsErrors(t *testing.T) {
 		{"key only for curseforge", "      project: { setting: packId, value: id }\n", "      project: { setting: packId, value: id }\n      apiKey: { setting: key }\n", "only CurseForge needs a key"},
 		{"duplicate id", "id: ftb-packs", "id: cf-packs", "used twice"},
 		{"curseforge without class", "{ gameId: 432, classId: 4471 }", "{ gameId: 432 }", "classId must be positive"},
+		{"uninstall game version not a string", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: packVersion }", "must be of type STRING"},
+		{"uninstall game version without install game version", "      gameVersion: { setting: gameVersion }\n", "", "needs install.gameVersion"},
+		{"uninstall game version also literal", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: type }", "already a setting of uninstall.settings"},
 		{"unknown field", "kind: modpack\n    source: curseforge", "kind: modpack\n    extra: 1\n    source: curseforge", "extra"},
 	}
 	for _, c := range cases {

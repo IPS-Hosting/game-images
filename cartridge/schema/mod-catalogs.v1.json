@@ -225,6 +225,19 @@
                 "type": "string",
                 "maxLength": 2048
               }
+            },
+            "gameVersion": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              },
+              "description": "Gets the game version of the removed project (install.gameVersion), so that the game stays on the version of its world."
             }
           }
         }

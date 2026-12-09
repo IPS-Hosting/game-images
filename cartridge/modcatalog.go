@@ -103,6 +103,9 @@ type ModCatalogSettingRef struct {
 // ModCatalogUninstall says which settings the panel writes when the installed project is removed.
 type ModCatalogUninstall struct {
 	Settings map[string]string `yaml:"settings" json:"settings"`
+	// GameVersion gets the game version of the removed project (install.gameVersion), so that the game stays on the
+	// version of its world instead of a newer one that converts it.
+	GameVersion *ModCatalogSettingRef `yaml:"gameVersion,omitempty" json:"gameVersion,omitempty"`
 }
 
 // ParseModCatalogs decodes a mod catalog file strictly (unknown fields are rejected) and checks it on its own;
@@ -284,7 +287,18 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 			setting(at+"/apiKey/setting", ref.Setting, SettingHiddenString)
 		}
 		if catalog.Uninstall != nil {
-			values(fmt.Sprintf("/catalogs/%d/uninstall/settings", i), catalog.Uninstall.Settings)
+			uninstallAt := fmt.Sprintf("/catalogs/%d/uninstall", i)
+			values(uninstallAt+"/settings", catalog.Uninstall.Settings)
+			if ref := catalog.Uninstall.GameVersion; ref != nil {
+				switch {
+				case catalog.Install.GameVersion == nil:
+					add(uninstallAt+"/gameVersion", "needs install.gameVersion, which holds the game version to keep")
+				case catalog.Uninstall.Settings[ref.Setting] != "":
+					add(uninstallAt+"/gameVersion", "%s is already a setting of uninstall.settings", ref.Setting)
+				default:
+					setting(uninstallAt+"/gameVersion/setting", ref.Setting, SettingString)
+				}
+			}
 		}
 	}
 	return errs
