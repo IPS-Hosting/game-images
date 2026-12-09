@@ -123,6 +123,40 @@ test "$(bash -lc 'lua5.4 -e "print(require(\"string\") == string)"')" = true
 printf '#!/bin/sh\necho ok\n' >"$HOME/hello/ok.sh"
 shellcheck "$HOME/hello/ok.sh"
 
+# Colours in interactive shells (/etc/ips-workspace/bashrc.sh from /etc/bash.bashrc), login (web terminal, SSH) and
+# non-login (VS Code terminal); bash -i without a terminal complains about job control on stderr. ipsd sets TERM.
+TERM=xterm-256color
+export TERM
+for flags in -ic -lic; do
+	test "$(bash "$flags" 'alias ls' 2>/dev/null)" = "alias ls='ls --color=auto'"
+	for cmd in grep egrep fgrep diff ip; do
+		test "$(bash "$flags" "alias $cmd" 2>/dev/null)" = "alias $cmd='$cmd --color=auto'"
+	done
+	test "$(bash "$flags" 'echo "$LESS"' 2>/dev/null)" = -R
+	test -n "$(bash "$flags" 'echo "$LS_COLORS"' 2>/dev/null)"
+	bash "$flags" 'echo "$PS1"' 2>/dev/null | grep -qF '\[\e[1;32m\]\u@\h'
+	# Sourcing /etc/bash.bashrc again does not define anything twice or fail.
+	test "$(bash "$flags" '. /etc/bash.bashrc; alias ls' 2>/dev/null)" = "alias ls='ls --color=auto'"
+done
+test "$(TERM=dumb bash -ic 'echo "$PS1"' 2>/dev/null)" = '\u@\h:\w\$ '
+test "$(LESS=-X bash -lic 'echo "$LESS"' 2>/dev/null)" = -X
+test "$(git config --system core.pager)" = 'less -FRX'
+# Non-interactive shells (bash -lc of ipsd, the VS Code server) get no aliases, no LESS and print nothing.
+test "$(bash -lc true 2>&1)" = ""
+test "$(bash -c true 2>&1)" = ""
+test "$(bash -lc 'alias')" = ""
+test "$(bash -lc 'echo "${LESS-unset}"')" = unset
+# The files of the user in HOME run after the system files and win.
+printf "PS1='mine> '\nalias ls='ls -F'\n" >"$HOME/.bashrc"
+# shellcheck disable=SC2016 # expanded by bash -l
+printf '. "$HOME/.bashrc"\n' >"$HOME/.bash_profile"
+for flags in -ic -lic; do
+	test "$(bash "$flags" 'echo "$PS1"' 2>/dev/null)" = 'mine> '
+	test "$(bash "$flags" 'alias ls' 2>/dev/null)" = "alias ls='ls -F'"
+	test "$(bash "$flags" 'alias grep' 2>/dev/null)" = "alias grep='grep --color=auto'"
+done
+rm "$HOME/.bashrc" "$HOME/.bash_profile"
+
 # ips-forward relays to the loopback address and refuses other hosts (exit code 2).
 code=0
 ips-forward tcp 10.0.0.1 22 </dev/null 2>/dev/null || code=$?
