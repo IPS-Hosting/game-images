@@ -90,6 +90,8 @@ fn main() {
 EOF
 bash -lc 'rustc --version && cargo --version && cargo clippy --version && rustfmt --check "$HOME/hello/main.rs" && rustc -O -o "$HOME/hello/hello-rs" "$HOME/hello/main.rs"'
 if $exec_ok; then test "$("$HOME/hello/hello-rs")" = "hello rust"; fi
+# rust-src is in the sysroot, where rust-analyzer looks for the sources of the standard library.
+test -f "$(rustc --print sysroot)/lib/rustlib/src/rust/library/std/src/lib.rs"
 # A cargo project without dependencies builds offline; the target directory and CARGO_HOME are in HOME.
 bash -lc 'cd "$HOME" && cargo new --quiet --vcs none hello-cargo && cd hello-cargo && cargo build --quiet --offline'
 test -f "$HOME/hello-cargo/target/debug/hello-cargo"
