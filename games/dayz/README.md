@@ -63,6 +63,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `TIME_ACCELERATION` | `12` | Time acceleration (0–24) |
 | `NIGHT_TIME_ACCELERATION` | `1` | Night acceleration (0.1–64) |
 | `PERSISTENT_TIME` | `0` | Persistent time: `1` or `0` |
+| `INSTANCE_ID` | `1` | Instance ID (1–2147483647) |
 | `MODS` |  | Client mods |
 | `SERVER_MODS` |  | Server mods |
 

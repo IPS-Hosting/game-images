@@ -73,7 +73,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 - Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/container/.cartridge/generated-settings.json`.
 - The server does not start without a cluster token from Klei. Please enter the token in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
-- Needs at least 2048 MB RAM, 2 CPU thread(s), 5 GB disk space.
+- Needs at least 3072 MB RAM, 2 CPU thread(s), 5 GB disk space.
 
 ## Hosted
 
