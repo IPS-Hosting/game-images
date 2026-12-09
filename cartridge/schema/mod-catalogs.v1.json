@@ -93,8 +93,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "gameId",
-            "classId"
+            "gameId"
           ],
           "properties": {
             "gameId": {
@@ -104,9 +103,35 @@
             "classId": {
               "type": "integer",
               "minimum": 1
+            },
+            "allClasses": {
+              "const": true,
+              "description": "Searches all classes of the game. Explicit, so that no catalog does it by accident."
             }
           },
-          "description": "The CurseForge game and class (e.g. modpacks). The class is required: a catalog never searches all classes of a game with the key of the platform."
+          "description": "The CurseForge game and either a class (e.g. modpacks) or allClasses: true.",
+          "oneOf": [
+            {
+              "required": [
+                "classId"
+              ],
+              "not": {
+                "required": [
+                  "allClasses"
+                ]
+              }
+            },
+            {
+              "required": [
+                "allClasses"
+              ],
+              "not": {
+                "required": [
+                  "classId"
+                ]
+              }
+            }
+          ]
         },
         "modrinth": {
           "type": "object",
@@ -132,10 +157,7 @@
         "install": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "settings",
-            "project"
-          ],
+          "required": [],
           "properties": {
             "settings": {
               "type": "object",
@@ -217,6 +239,19 @@
                 }
               },
               "description": "A STRINGLIST setting of a curseforge mods entry: gets the server pack file of the chosen version as <modId>:<fileId>, resolved with the key of the platform and downloaded by the driver."
+            },
+            "list": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              },
+              "description": "Mod catalogs: the STRINGLIST setting of a curseforge mods entry that mods are added to and removed from (<modId>)."
             }
           }
         },
@@ -342,6 +377,90 @@
                   ]
                 }
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "mod"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "curseforge"
+              },
+              "install": {
+                "required": [
+                  "list"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "settings"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "project"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "version"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "gameVersion"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "serverPack"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "apiKey"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "uninstall"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "modpack"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "install": {
+                "required": [
+                  "settings",
+                  "project"
+                ],
+                "not": {
+                  "required": [
+                    "list"
+                  ]
+                }
+              }
             }
           }
         }

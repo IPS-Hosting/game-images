@@ -1114,8 +1114,9 @@ their ids from this file, not from its own code.
 | `catalogs` | 1 to 16 catalogs. |
 | `catalogs[].id` | `^[a-z][a-z0-9-]{0,31}$`, unique. |
 | `catalogs[].name` | Localized text, at most 64 characters, e.g. `CurseForge`. |
-| `catalogs[].kind` | `mod` or `modpack`. |
-| `catalogs[].source` | `curseforge`, `modrinth` or `ftb` (Feed the Beast, modpacks only), with the options object of the same name: `curseforge: {gameId, classId}` (the class is required: a catalog never searches all classes of a game with the key of the platform), `modrinth: {projectType}` (`mod`, `modpack` or `plugin`), `ftb: {}`. |
+| `catalogs[].kind` | `mod` or `modpack`. A `mod` catalog installs several mods into a list (`install.list`) and has none of the other `install` fields and no `uninstall`; a `modpack` catalog installs one project with `install.settings` and `install.project`. |
+| `catalogs[].source` | `curseforge`, `modrinth` or `ftb` (Feed the Beast, modpacks only), with the options object of the same name: `curseforge: {gameId, classId}` or `curseforge: {gameId, allClasses: true}` (a catalog names its class, or explicitly all classes: it never searches all classes of a game with the key of the platform by accident), `modrinth: {projectType}` (`mod`, `modpack` or `plugin`), `ftb: {}`. |
+| `install.list` | `{setting}`, mod catalogs only, CurseForge only: a STRINGLIST setting of a `curseforge` mods entry of the definition (§11) with the same `gameId`. The panel adds and removes mods as `<modId>` entries; pinned entries (`<modId>:<fileId>`) of the customer stay. |
 | `install.settings` | Settings with literal values, written on install. They also identify the catalog of the installed project: it is the catalog whose settings all have these values, so no two catalogs have the same ones. |
 | `install.project` | `{setting, value}`: the setting that gets the project, as `slug` or `id`. A slug needs a STRING, an id a STRING or NUMBER (Modrinth ids are strings). FTB has ids only. |
 | `install.version` | `{setting}`, optional: gets the id of the chosen version. Without it, the server installs the newest version on every start. |

@@ -94,7 +94,8 @@ func TestModCatalogsErrors(t *testing.T) {
 		{"ftb mods", "    kind: modpack\n    source: ftb", "    kind: mod\n    source: ftb", "FTB has modpacks only"},
 		{"key only for curseforge", "      project: { setting: packId, value: id }\n", "      project: { setting: packId, value: id }\n      apiKey: { setting: key }\n", "only CurseForge needs a key"},
 		{"duplicate id", "id: ftb-packs", "id: cf-packs", "used twice"},
-		{"curseforge without class", "{ gameId: 432, classId: 4471 }", "{ gameId: 432 }", "classId must be positive"},
+		{"curseforge without class", "{ gameId: 432, classId: 4471 }", "{ gameId: 432 }", "exactly one of classId"},
+		{"curseforge with class and all classes", "{ gameId: 432, classId: 4471 }", "{ gameId: 432, classId: 4471, allClasses: true }", "exactly one of classId"},
 		{"uninstall game version not a string", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: packVersion }", "must be of type STRING"},
 		{"uninstall game version without install game version", "      gameVersion: { setting: gameVersion }\n", "", "needs install.gameVersion"},
 		{"uninstall game version also literal", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: type }", "already a setting of uninstall.settings"},
@@ -112,6 +113,44 @@ func TestModCatalogsErrors(t *testing.T) {
 			errs := checkModCatalogsDoc(t, doc)
 			text := ""
 			for _, err := range errs {
+				text += err.Path + ": " + err.Message + "\n"
+			}
+			if !strings.Contains(text, c.want) {
+				t.Fatalf("want an error with %q, got:\n%s", c.want, text)
+			}
+		})
+	}
+}
+
+const validModListCatalogs = `
+apiVersion: 1
+catalogs:
+  - id: cf-mods
+    name: CurseForge
+    kind: mod
+    source: curseforge
+    curseforge: { gameId: 432, allClasses: true }
+    install:
+      list: { setting: packFiles }
+`
+
+func TestModListCatalogs(t *testing.T) {
+	if errs := checkModCatalogsDoc(t, validModListCatalogs); len(errs) > 0 {
+		t.Fatalf("unexpected errors: %v", errs)
+	}
+	for name, c := range map[string]struct{ from, to, want string }{
+		"list outside a mods entry":  {"list: { setting: packFiles }", "list: { setting: otherFiles }", "must be a setting of a curseforge mods entry"},
+		"mod catalog with a project": {"      list: { setting: packFiles }\n", "      list: { setting: packFiles }\n      project: { setting: pack, value: slug }\n", "mod catalogs only have install.list"},
+		"mod catalog without list":   {"      list: { setting: packFiles }\n", "      settings: { type: Pack }\n", "install into a list setting"},
+		"mod catalog of modrinth":    {"    source: curseforge\n    curseforge: { gameId: 432, allClasses: true }", "    source: modrinth\n    modrinth: { projectType: mod }", "CurseForge only"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc := strings.Replace(validModListCatalogs, c.from, c.to, 1)
+			if doc == validModListCatalogs {
+				t.Fatalf("replacement %q not found", c.from)
+			}
+			text := ""
+			for _, err := range checkModCatalogsDoc(t, doc) {
 				text += err.Path + ": " + err.Message + "\n"
 			}
 			if !strings.Contains(text, c.want) {

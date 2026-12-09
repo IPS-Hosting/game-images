@@ -63,8 +63,10 @@ type ModCatalog struct {
 // ModCatalogCurseForge are the options of a CurseForge catalog.
 type ModCatalogCurseForge struct {
 	GameID int `yaml:"gameId" json:"gameId"`
-	// ClassID is required: a catalog never searches all classes of a game with the key of the platform.
-	ClassID int `yaml:"classId" json:"classId"`
+	// ClassID limits the catalog to one class of the game (e.g. modpacks). A catalog names it or, explicitly,
+	// AllClasses: it never searches all classes of a game with the key of the platform by accident.
+	ClassID    int  `yaml:"classId,omitempty" json:"classId,omitempty"`
+	AllClasses bool `yaml:"allClasses,omitempty" json:"allClasses,omitempty"`
 }
 
 // ModCatalogModrinth are the options of a Modrinth catalog.
@@ -75,11 +77,14 @@ type ModCatalogModrinth struct {
 
 // ModCatalogInstall says which settings the panel writes when a project of the catalog is installed.
 type ModCatalogInstall struct {
+	// List is the STRINGLIST setting of a curseforge mods entry that mods of a mod catalog are added to and removed
+	// from, one entry per mod (`<modId>`, SPEC §11). Mod catalogs only; they have none of the other fields.
+	List *ModCatalogSettingRef `yaml:"list,omitempty" json:"list,omitempty"`
 	// Settings are written with these literal values. They also identify the catalog of the installed project: it
-	// is the catalog whose settings all have these values.
-	Settings map[string]string `yaml:"settings" json:"settings"`
-	// Project gets the project, as slug or id.
-	Project ModCatalogProject `yaml:"project" json:"project"`
+	// is the catalog whose settings all have these values. Modpack catalogs only.
+	Settings map[string]string `yaml:"settings,omitempty" json:"settings,omitempty"`
+	// Project gets the project, as slug or id. Modpack catalogs only.
+	Project *ModCatalogProject `yaml:"project,omitempty" json:"project,omitempty"`
 	// Version gets the id of the chosen version. Without it, the newest version is installed on every start.
 	Version *ModCatalogSettingRef `yaml:"version,omitempty" json:"version,omitempty"`
 	// GameVersion gets the game version of the chosen version (e.g. the Minecraft version of a modpack).
@@ -181,8 +186,8 @@ func (c *ModCatalogs) validate() []Error {
 				add(at+"/"+source, "is required for source %s and only allowed there", source)
 			}
 		}
-		if cf := catalog.CurseForge; cf != nil && (cf.GameID <= 0 || cf.ClassID <= 0) {
-			add(at+"/curseforge", "gameId and classId must be positive")
+		if cf := catalog.CurseForge; cf != nil && (cf.GameID <= 0 || cf.ClassID < 0 || (cf.ClassID > 0) == cf.AllClasses) {
+			add(at+"/curseforge", "gameId must be positive, and exactly one of classId (positive) or allClasses: true")
 		}
 		if mr := catalog.Modrinth; mr != nil && !slices.Contains([]string{"mod", "modpack", "plugin"}, mr.ProjectType) {
 			add(at+"/modrinth/projectType", "must be mod, modpack or plugin")
@@ -191,14 +196,35 @@ func (c *ModCatalogs) validate() []Error {
 			add(at+"/kind", "FTB has modpacks only")
 		}
 		install := catalog.Install
+		if catalog.Kind == ModCatalogKindMod {
+			// Mods go into a list of a mods entry, several at once; nothing else is written.
+			if install.List == nil {
+				add(at+"/install/list", "mod catalogs install into a list setting")
+			}
+			if catalog.Source != ModCatalogSourceCurseForge {
+				add(at+"/source", "mod catalogs are CurseForge only, the source of the mods entries")
+			}
+			if len(install.Settings) > 0 || install.Project != nil || install.Version != nil || install.GameVersion != nil ||
+				install.ServerPack != nil || install.APIKey != nil || catalog.Uninstall != nil {
+				add(at+"/install", "mod catalogs only have install.list")
+			}
+			continue
+		}
+		if install.List != nil {
+			add(at+"/install/list", "only mod catalogs install into a list")
+		}
 		if len(install.Settings) == 0 {
 			add(at+"/install/settings", "at least one setting identifies the catalog")
 		}
-		if install.Project.Value != ModCatalogProjectSlug && install.Project.Value != ModCatalogProjectID {
-			add(at+"/install/project/value", "must be slug or id")
-		}
-		if install.Project.Value == ModCatalogProjectSlug && catalog.Source == ModCatalogSourceFTB {
-			add(at+"/install/project/value", "FTB modpacks have no slug")
+		if install.Project == nil {
+			add(at+"/install/project", "modpack catalogs name the setting of the project")
+		} else {
+			if install.Project.Value != ModCatalogProjectSlug && install.Project.Value != ModCatalogProjectID {
+				add(at+"/install/project/value", "must be slug or id")
+			}
+			if install.Project.Value == ModCatalogProjectSlug && catalog.Source == ModCatalogSourceFTB {
+				add(at+"/install/project/value", "FTB modpacks have no slug")
+			}
 		}
 		if install.ServerPack != nil && (catalog.Source != ModCatalogSourceCurseForge || catalog.Kind != ModCatalogKindModpack) {
 			add(at+"/install/serverPack", "only CurseForge modpacks have server packs")
@@ -247,11 +273,21 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 	}
 	for i, catalog := range c.Catalogs {
 		at := fmt.Sprintf("/catalogs/%d/install", i)
+		if ref := catalog.Install.List; ref != nil {
+			// The driver installs the mods only when a curseforge mods entry of the same game carries the list.
+			if setting(at+"/list/setting", ref.Setting, SettingStringList) != nil && !carriesModSetting(d, ref.Setting, catalog.CurseForge) {
+				add(at+"/list/setting", "%s must be a setting of a curseforge mods entry with the gameId of the catalog", ref.Setting)
+			}
+		}
+		if catalog.Install.Project == nil {
+			// Mod catalogs (checked by ParseModCatalogs): no project, no install settings.
+			continue
+		}
 		values(at+"/settings", catalog.Install.Settings)
 		// The installed catalog is the one whose install settings all have their values: a catalog whose settings are
-		// part of those of another would match when the other is installed.
+		// part of those of another would match when the other is installed. Only modpack catalogs have them.
 		for j, other := range c.Catalogs {
-			if i != j && containsSettings(other.Install.Settings, catalog.Install.Settings) {
+			if i != j && other.Install.Project != nil && containsSettings(other.Install.Settings, catalog.Install.Settings) {
 				add(at+"/settings", "the settings are part of those of catalog %s: the installed catalog could not be told apart", other.ID)
 			}
 		}
@@ -296,7 +332,7 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 		}
 		if ref := catalog.Install.ServerPack; ref != nil {
 			// The driver installs it only when a curseforge mods entry of the same game carries the setting.
-			if setting(at+"/serverPack/setting", ref.Setting, SettingStringList) != nil && !carriesServerPack(d, ref.Setting, catalog.CurseForge) {
+			if setting(at+"/serverPack/setting", ref.Setting, SettingStringList) != nil && !carriesModSetting(d, ref.Setting, catalog.CurseForge) {
 				add(at+"/serverPack/setting", "%s must be a setting of a curseforge mods entry with gameId %d", ref.Setting, catalog.CurseForge.GameID)
 			}
 		}
@@ -335,9 +371,9 @@ func settingRef(ref *ModCatalogSettingRef) string {
 	return ref.Setting
 }
 
-// carriesServerPack reports whether a curseforge mods entry of the definition installs the setting, for the game of
+// carriesModSetting reports whether a curseforge mods entry of the definition installs the setting, for the game of
 // the catalog.
-func carriesServerPack(d *Definition, key string, cf *ModCatalogCurseForge) bool {
+func carriesModSetting(d *Definition, key string, cf *ModCatalogCurseForge) bool {
 	if cf == nil {
 		return false
 	}
