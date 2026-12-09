@@ -224,7 +224,8 @@ backupIgnore:
 
 requirements:
   minCpuThreads: 2
-  minRam: 2048
+  # Master and Caves (on by default) generate their worlds at the same time: with 2 GB the Master shard is killed.
+  minRam: 3072
   minDiskspace: 5
 
 build:

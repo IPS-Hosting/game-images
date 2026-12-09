@@ -53,9 +53,12 @@ hooks:
     # it the first start quits with "server init failed (GameServer API initialization failed!)".
     - writeFile: { path: steam_appid.txt, content: '304930', mode: '0644', ifMissing: true }
 
+# Unturned answers Steam queries on Port of Commands.dat (the port "game" here) and takes the game traffic on
+# Port+1 (https://docs.smartlydressedgames.com/en/stable/servers/port-forwarding.html). The identifiers stay as they
+# are, so that the ports of existing servers do not change.
 query:
   protocol: a2s
-  port: query
+  port: game
 
 ports:
   - { identifier: game,  protocol: UDP, default: 27015, group: 0 }
