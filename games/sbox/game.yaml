@@ -11,29 +11,65 @@ sources:
   - kind: manual
 
 run:
-  # Ubuntu 24.04: libengine2.so needs glibc 2.38 and libstdc++ GLIBCXX_3.4.32 (the debian
-  # bookworm image has glibc 2.36).
-  image: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452
+  # Own image on ipshosting/steam (Debian trixie: glibc 2.41 and GLIBCXX_3.4.33, which libengine2.so needs).
+  image: ipshosting/sbox:2026.12.09.1@sha256:ae574a11b01a2661621556a291da06ee6458b7e0bf3398dde11a5e8765be24bc
   dataPath: /home/container
-  exec:
-    - ./sbox-server
-    - +game
-    - '{{ .Setting "game" }}'
-    - arg: '{{ .Setting "map" }}'
-    - +hostname
-    - '{{ .Setting "name" }}'
-    - +port
-    - '{{ (.Port "game").Container }}'
-    - +net_query_port
-    - '{{ (.Port "query").Container }}'
-    - arg: +net_game_server_token
-      value: '{{ .Setting "gslt" }}'
+  env:
+    GAME: '{{ .Setting "game" }}'
+    MAP: '{{ .Setting "map" }}'
+    NAME: '{{ .Setting "name" }}'
+    PASSWORD: '{{ .Setting "password" }}'
+    GSLT: '{{ .Setting "gslt" }}'
+    WORKSHOP_COLLECTION: '{{ .Setting "workshopCollection" }}'
+    ADMINS: '{{ .Setting "admins" }}'
+    ADMIN_CLAIMS: '{{ .Setting "adminClaims" }}'
+    EXTRA_ARGS: '{{ .Setting "extraArgs" }}'
+    GAME_PORT: '{{ (.Port "game").Container }}'
+    QUERY_PORT: '{{ (.Port "query").Container }}'
+  # -nooverlay: in a terminal (the console of the panel is one) the server draws an overlay console that reads single
+  # keys with Console.ReadKey; the lines of the panel console and the quit of the stop never reach it. With
+  # -nooverlay it reads plain lines from stdin, as with a pipe.
+  #
+  # Admins: the SteamID64s of the setting admins are added to config/users.json with the claims of adminClaims at
+  # every start. Entries that are already there (and their claims) stay, the examples of the default file (SteamId
+  # 00000000000000000) are dropped. The default file has /* */ comments, which perl removes before jq reads it.
+  shell: |
+    set -f
+    if [ "$ADMINS" != "" ] && [ "$ADMINS" != "[]" ]; then
+      mkdir -p config
+      current='[]'
+      if [ -s config/users.json ]; then
+        current=$(perl -0777 -pe 's{/\*.*?\*/}{}gs; s{^\s*//[^\n]*}{}mg' config/users.json | jq -c '.' 2>/dev/null) || current=
+      fi
+      if [ -z "$current" ]; then
+        echo "config/users.json is not valid JSON: the admins of the settings were not added" >&2
+      else
+        jq -n --argjson current "$current" --argjson admins "$ADMINS" --argjson claims "${ADMIN_CLAIMS:-[]}" '
+          ($current | map(select(.SteamId != "00000000000000000"))) as $kept
+          | ($kept | map(.SteamId | tostring)) as $known
+          | $kept + [$admins[] | select(test("^[0-9]{17}$") and (. as $id | $known | index($id) | not))
+              | {SteamId: ., Claims: $claims, Name: "Admin"}]' > config/users.json.tmp \
+          && mv config/users.json.tmp config/users.json
+      fi
+    fi
+    set -- -nooverlay +game "$GAME"
+    if [ -n "$MAP" ]; then set -- "$@" "$MAP"; fi
+    set -- "$@" +hostname "$NAME" +port "$GAME_PORT" +net_query_port "$QUERY_PORT"
+    if [ -n "$PASSWORD" ]; then set -- "$@" +sv_password "$PASSWORD"; fi
+    if [ -n "$GSLT" ]; then set -- "$@" +net_game_server_token "$GSLT"; fi
+    if [ -n "$WORKSHOP_COLLECTION" ]; then set -- "$@" +host_workshop_collection "$WORKSHOP_COLLECTION"; fi
+    # Additional arguments, separated by blanks (no quoting); set -f keeps * and ? literal.
+    # shellcheck disable=SC2086
+    set -- "$@" $EXTRA_ARGS
+    exec ./sbox-server "$@"
   console:
     via: stdin
   stop:
     via: command
     commands: [quit]
     timeoutSeconds: 20
+  ready:
+    pattern: 'Server started!'
 
 install:
   - kind: steamcmd
@@ -62,18 +98,76 @@ settings:
     validation: { required: true, minLength: 3, maxLength: 64 }
   - key: game
     name: { de: Spiel, en: Game }
-    description: { de: 'Paket-Ident des Spiels auf sbox.game, z. B. facepunch.sandbox.', en: 'Package ident of the game on sbox.game, e.g. facepunch.sandbox.' }
+    description:
+      de: >-
+        Paket-Ident des Spiels auf sbox.game, z. B. facepunch.sandbox, oder der Pfad zu einem eigenen Projekt
+        (.sbproj) im Serverordner, z. B. projects/mygame/mygame.sbproj. Nur ein eigenes Projekt kann serverseitigen
+        Code ausführen; Clients bekommen fehlende Dateien und Code vom Server.
+      en: >-
+        Package ident of the game on sbox.game, e.g. facepunch.sandbox, or the path of an own project (.sbproj) in
+        the server folder, e.g. projects/mygame/mygame.sbproj. Only an own project can run server-side code; clients
+        get missing files and code from the server.
     type: STRING
     default: facepunch.sandbox
     category: gameplay
-    validation: { required: true, maxLength: 128, pattern: '[a-z0-9_-]+\.[a-z0-9_.-]+' }
+    validation: { required: true, maxLength: 256, pattern: '[a-z0-9_-]+\.[a-z0-9_.-]+|[A-Za-z0-9_][A-Za-z0-9_./ -]*\.sbproj' }
   - key: map
     name: { de: Karte, en: Map }
-    description: { de: 'Paket-Ident der Karte, z. B. facepunch.flatgrass. Leer für die Standardkarte des Spiels.', en: 'Package ident of the map, e.g. facepunch.flatgrass. Empty for the default map of the game.' }
+    description:
+      de: 'Paket-Ident der Karte, z. B. facepunch.flatgrass, oder ihre Steam-Workshop-ID. Leer für die Standardkarte des Spiels.'
+      en: 'Package ident of the map, e.g. facepunch.flatgrass, or its Steam Workshop ID. Empty for the default map of the game.'
     type: STRING
     default: facepunch.flatgrass
     category: gameplay
-    validation: { maxLength: 128, pattern: '[a-z0-9_-]+\.[a-z0-9_.-]+' }
+    validation: { maxLength: 128, pattern: '[a-z0-9_-]+\.[a-z0-9_.-]+|[0-9]{1,20}' }
+  - key: password
+    name: { de: Server-Passwort, en: Server password }
+    description: { de: Leer lassen für einen öffentlichen Server., en: Leave empty for a public server. }
+    type: HIDDENSTRING
+    validation: { maxLength: 64 }
+  - key: workshopCollection
+    name: { de: Workshop-Collection, en: Workshop collection }
+    description:
+      de: >-
+        ID einer Steam-Workshop-Collection mit Addons, Spielen und Karten
+        (https://steamcommunity.com/sharedfiles/filedetails/?id=<ID>). Der Server installiert und aktualisiert sie bei
+        jedem Start. Einzelne Items gehen auch über config/workshop.json.
+      en: >-
+        ID of a Steam Workshop collection with addons, games and maps
+        (https://steamcommunity.com/sharedfiles/filedetails/?id=<ID>). The server installs and updates them at every
+        start. Single items also work with config/workshop.json.
+    type: STRING
+    category: mods
+    validation: { maxLength: 20, pattern: '[0-9]*' }
+  - key: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: >-
+        SteamID64s (17 Ziffern), die bei jedem Start mit den Admin-Rechten in config/users.json eingetragen werden.
+        Weitere Einträge und eigene Rechte in der Datei bleiben erhalten; wer hier entfernt wird, bleibt in der Datei,
+        bis du ihn dort löschst.
+      en: >-
+        SteamID64s (17 digits) that are added to config/users.json with the admin claims at every start. Other entries
+        and own claims in the file stay; an ID removed here stays in the file until you delete it there.
+    type: STRINGLIST
+    default: '[]'
+    category: admin
+  - key: adminClaims
+    name: { de: Admin-Rechte, en: Admin claims }
+    description:
+      de: 'Die Rechte (Claims) neuer Admins, z. B. kick, ban, restart. Spiele können eigene Claims prüfen.'
+      en: 'The claims of new admins, e.g. kick, ban, restart. Games can check claims of their own.'
+    type: STRINGLIST
+    default: '["kick","ban","restart"]'
+    category: admin
+  - key: extraArgs
+    name: { de: Zusätzliche Startparameter, en: Additional start arguments }
+    description:
+      de: 'Weitere Startparameter, durch Leerzeichen getrennt, z. B. +sandbox.allow.pvp 0. Anführungszeichen werden nicht ausgewertet.'
+      en: 'More start arguments, separated by blanks, e.g. +sandbox.allow.pvp 0. Quotes are not interpreted.'
+    type: STRING
+    category: advanced
+    validation: { maxLength: 1024 }
   - key: gslt
     name: Game Server Login Token
     description: { de: 'Optional, für eine feste Steam-ID des Servers. Token erstellen unter https://steamcommunity.com/dev/managegameservers (App-ID 590830).', en: 'Optional, gives the server a stable Steam ID. Create a token at https://steamcommunity.com/dev/managegameservers (app id 590830).' }
@@ -112,4 +206,4 @@ requirements:
   minDiskspace: 10
 
 build:
-  base: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452
+  context: .

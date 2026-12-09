@@ -47,6 +47,11 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `NAME` | `Mein s&box Server` | Server name |
 | `GAME` | `facepunch.sandbox` | Game |
 | `MAP` | `facepunch.flatgrass` | Map |
+| `PASSWORD` |  | Server password |
+| `WORKSHOP_COLLECTION` |  | Workshop collection |
+| `ADMINS` | `[]` | Admins (JSON list, e.g. ["a","b"]) |
+| `ADMIN_CLAIMS` | `["kick","ban","restart"]` | Admin claims (JSON list, e.g. ["a","b"]) |
+| `EXTRA_ARGS` |  | Additional start arguments |
 | `GSLT` |  | Game Server Login Token |
 | `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |

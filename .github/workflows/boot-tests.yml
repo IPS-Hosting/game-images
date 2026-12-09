@@ -9,8 +9,9 @@ name: "Boot tests"
 # - Every week (and on manual dispatch) every game is tested with its published image. Failures are reported in one
 #   tracking issue (label boot-tests), which is closed again by the next green run.
 #
-# .github/boot-tests/config.json lists the games that are skipped (they cannot run here) and the known failures (they
-# run and are reported, but do not fail the check).
+# .github/boot-tests/config.json lists the games that are skipped (they cannot run here), the games that need
+# credentials (secrets BOOT_TESTS_*; skipped while a secret is not set) and the known failures (they run and are
+# reported, but do not fail the check).
 on:
   pull_request:
   schedule:
@@ -115,6 +116,12 @@ jobs:
           KNOWN_PHASE: ${{ matrix.knownPhase }}
           MODE: ${{ needs.plan.outputs.mode }}
           CARTRIDGE_ENGINE: docker
+          # Credentials of the games in "credentials" of config.json. A game whose secrets are not set is skipped (the
+          # secrets of the repository do not reach pull requests from forks either).
+          BOOT_TESTS_STEAM_USERNAME: ${{ secrets.BOOT_TESTS_STEAM_USERNAME }}
+          BOOT_TESTS_STEAM_PASSWORD: ${{ secrets.BOOT_TESTS_STEAM_PASSWORD }}
+          BOOT_TESTS_DST_CLUSTER_TOKEN: ${{ secrets.BOOT_TESTS_DST_CLUSTER_TOKEN }}
+          BOOT_TESTS_UNTURNED_GSLT: ${{ secrets.BOOT_TESTS_UNTURNED_GSLT }}
         run: |
           # Docker like on the game hosts (infrastructure: site_game.yaml): the default seccomp profile of Docker 29.4.2
           # blocks the 32-bit socket calls of SteamCMD ("CreateBoundSocket: failed to create socket, error [no name
@@ -128,16 +135,39 @@ jobs:
           docker version --format 'docker {{.Server.Version}}'
           args=(-json)
           if [[ -n $VARIANT ]]; then args+=(-variant "$VARIANT"); fi
+          mkdir -p "$RUNNER_TEMP/reports"
+          report="$RUNNER_TEMP/reports/$SHORT.json"
+          # Games that need credentials: settings from secrets (-set), the Steam login of login: host stages.
+          credentials=$(jq -c --arg s "$SHORT" '.credentials[$s] // empty' .github/boot-tests/config.json)
+          if [[ -n $credentials ]]; then
+            missing=()
+            while IFS=$'\t' read -r key secret; do
+              if [[ -z ${!secret:-} ]]; then missing+=("$secret"); else args+=(-set "$key=${!secret}"); fi
+            done < <(jq -r '.settings // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$credentials")
+            if jq -e '.steamLogin == true' <<<"$credentials" >/dev/null; then
+              if [[ -z $BOOT_TESTS_STEAM_USERNAME || -z $BOOT_TESTS_STEAM_PASSWORD ]]; then
+                missing+=(BOOT_TESTS_STEAM_USERNAME BOOT_TESTS_STEAM_PASSWORD)
+              fi
+              export STEAM_USERNAME=$BOOT_TESTS_STEAM_USERNAME STEAM_PASSWORD=$BOOT_TESTS_STEAM_PASSWORD
+            fi
+            if (( ${#missing[@]} > 0 )); then
+              reason="$(jq -r .reason <<<"$credentials") Secrets not set: ${missing[*]}."
+              echo "::notice::$SHORT skipped: $reason"
+              jq -n --arg short "$SHORT" --arg reason "$reason" '{short: $short, ok: true, skipped: $reason, phases: []}' > "$report"
+              exit 0
+            fi
+          fi
           if [[ $MODE == published ]]; then args+=(-image "docker.io/ipshosting/$SHORT:${VARIANT:-latest}"); fi
           # A known failure gets less time to start than the 30 minutes of the others, so that one that hangs does not
           # run into the timeout of the job (and turn the check red).
           if [[ -n $KNOWN_PHASE ]]; then args+=(-timeout 15m); fi
-          mkdir -p "$RUNNER_TEMP/reports"
-          report="$RUNNER_TEMP/reports/$SHORT.json"
           for attempt in 1 2; do
             echo "::group::Attempt $attempt"
             if "$RUNNER_TEMP/cartridge" test "${args[@]}" "games/$SHORT" > "$report"; then
               echo "::endgroup::"
+              if [[ -n $KNOWN_PHASE ]]; then
+                echo "::warning::$SHORT passed, but is listed as a known failure in $KNOWN_PHASE: remove it from .github/boot-tests/config.json"
+              fi
               exit 0
             fi
             echo "::endgroup::"

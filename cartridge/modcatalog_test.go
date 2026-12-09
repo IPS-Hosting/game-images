@@ -77,6 +77,84 @@ func TestModCatalogsValid(t *testing.T) {
 	}
 }
 
+const sboxCatalogGame = `
+apiVersion: 1
+short: testgame
+name: Test
+ports:
+  - { identifier: game, protocol: UDP, default: 27015 }
+settings:
+  - { key: game, name: Game, type: STRING, default: facepunch.sandbox, validation: { required: true } }
+  - { key: map, name: Map, type: STRING }
+`
+
+const validSboxCatalogs = `
+apiVersion: 1
+catalogs:
+  - id: games
+    name: Games
+    kind: game
+    source: sbox
+    sbox: { type: game }
+    install:
+      project: { setting: game, value: slug }
+    uninstall:
+      settings: { game: facepunch.sandbox }
+  - id: maps
+    name: Maps
+    kind: map
+    source: sbox
+    sbox: { type: map }
+    install:
+      project: { setting: map, value: slug }
+`
+
+func checkSboxCatalogsDoc(t *testing.T, doc string) string {
+	t.Helper()
+	catalogs, err := ParseModCatalogs([]byte(doc))
+	var errs []Error
+	if err != nil {
+		errs = err.(*ValidationError).Errors
+	} else {
+		errs = CheckModCatalogs(catalogs, mustParse(t, withRun(sboxCatalogGame, "  exec: [./sbox-server]\n")))
+	}
+	text := ""
+	for _, err := range errs {
+		text += err.Path + ": " + err.Message + "\n"
+	}
+	return text
+}
+
+// s&box catalogs have no install settings: a game and a map are installed at the same time, each in its own setting.
+func TestModCatalogsSbox(t *testing.T) {
+	if text := checkSboxCatalogsDoc(t, validSboxCatalogs); text != "" {
+		t.Fatalf("unexpected errors:\n%s", text)
+	}
+	cases := []struct {
+		name, from, to, want string
+	}{
+		{"kind is not the package type", "kind: map\n", "kind: game\n", "must be the package type of the catalog (map)"},
+		{"unknown package type", "sbox: { type: map }", "sbox: { type: model }", "must be one of game, map"},
+		{"sbox mods", "kind: map\n", "kind: mod\n", "must be the package type"},
+		{"games of curseforge", "    source: sbox\n    sbox: { type: map }\n", "    source: curseforge\n    curseforge: { gameId: 1, classId: 2 }\n", "games and maps are packages of sbox.game"},
+		{"ids", "{ setting: map, value: slug }", "{ setting: map, value: id }", "installed by their ident"},
+		{"versions", "      project: { setting: map, value: slug }\n", "      project: { setting: map, value: slug }\n      version: { setting: game }\n", "newest revision"},
+		{"shared project setting", "{ setting: map, value: slug }", "{ setting: game, value: slug }", "needs a project setting of its own"},
+		{"options without sbox", "    sbox: { type: game }\n", "", "is required for source sbox"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			doc := strings.Replace(validSboxCatalogs, c.from, c.to, 1)
+			if doc == validSboxCatalogs {
+				t.Fatalf("replacement %q not found", c.from)
+			}
+			if text := checkSboxCatalogsDoc(t, doc); !strings.Contains(text, c.want) {
+				t.Fatalf("want an error with %q, got:\n%s", c.want, text)
+			}
+		})
+	}
+}
+
 func TestModCatalogsErrors(t *testing.T) {
 	cases := []struct {
 		name, from, to, want string

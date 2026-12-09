@@ -12,9 +12,8 @@ sources:
   - kind: manual
 
 run:
-  # Ubuntu 24.04: the server needs libstdc++ GLIBCXX_3.4.32 (GCC 13+), the debian (bookworm) image
-  # has only 3.4.30.
-  image: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452
+  # Own image on ipshosting/steam (Debian trixie: libstdc++ GLIBCXX_3.4.33; the server needs 3.4.32).
+  image: ipshosting/nanosworld:2026.12.09.1@sha256:501e1bc2a3eed9bb632c9304681ba2018d3889d164adc356f2c61fdc9f263196
   dataPath: /home/container
   exec:
     - ./NanosWorldServer.sh
@@ -149,4 +148,4 @@ requirements:
   minDiskspace: 2
 
 build:
-  base: ghcr.io/parkervcp/steamcmd:ubuntu@sha256:c79047b2370a2ad613d37ad8b7c2d75dcf8ec7c236db57a1c7791245e2b26452
+  context: .

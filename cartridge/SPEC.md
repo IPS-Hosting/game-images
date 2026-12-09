@@ -1121,7 +1121,7 @@ version.
 
 ### 14.3 Mod catalogs
 
-Mod catalogs say where the panel searches mods or modpacks of a game and which settings it writes when the customer
+Mod catalogs say where the panel searches mods, modpacks or s&box packages of a game and which settings it writes when the customer
 installs one. With them, mod support for a game is a change of game-images only: the platform reads the sources and
 their ids from this file, not from its own code.
 
@@ -1137,23 +1137,23 @@ their ids from this file, not from its own code.
 | `catalogs` | 1 to 16 catalogs. |
 | `catalogs[].id` | `^[a-z][a-z0-9-]{0,31}$`, unique. |
 | `catalogs[].name` | Localized text, at most 64 characters, e.g. `CurseForge`. |
-| `catalogs[].kind` | `mod` or `modpack`. |
-| `catalogs[].source` | `curseforge`, `modrinth` or `ftb` (Feed the Beast, modpacks only), with the options object of the same name: `curseforge: {gameId, classId}` (the class is required: a catalog never searches all classes of a game with the key of the platform), `modrinth: {projectType}` (`mod`, `modpack` or `plugin`), `ftb: {}`. |
-| `install.settings` | Settings with literal values, written on install. They also identify the catalog of the installed project: it is the catalog whose settings all have these values, so no two catalogs have the same ones. |
-| `install.project` | `{setting, value}`: the setting that gets the project, as `slug` or `id`. A slug needs a STRING, an id a STRING or NUMBER (Modrinth ids are strings). FTB has ids only. |
-| `install.version` | `{setting}`, optional: gets the id of the chosen version. Without it, the server installs the newest version on every start. |
+| `catalogs[].kind` | `mod` or `modpack`; `game` or `map` for s&box, the package type of the catalog. |
+| `catalogs[].source` | `curseforge`, `modrinth`, `ftb` (Feed the Beast, modpacks only) or `sbox` (packages of sbox.game), with the options object of the same name: `curseforge: {gameId, classId}` (the class is required: a catalog never searches all classes of a game with the key of the platform), `modrinth: {projectType}` (`mod`, `modpack` or `plugin`), `ftb: {}`, `sbox: {type}` (`game` or `map`, the `type:` filter of `https://public.facepunch.com/sbox/package/find/2?q=type:<type> <text>`; the kind of the catalog). |
+| `install.settings` | Optional: settings with literal values, written on install. They also identify the catalog of the installed project: it is the catalog whose settings all have these values, so no two catalogs have the same ones. A catalog without settings counts as installed while its project setting has a value, independently of the other catalogs (s&box: a game and a map at the same time); no other catalog writes a project into that setting. |
+| `install.project` | `{setting, value}`: the setting that gets the project, as `slug` or `id`. A slug needs a STRING, an id a STRING or NUMBER (Modrinth ids are strings). FTB has ids only. sbox.game packages are written by their ident `org.package` as `slug`. |
+| `install.version` | `{setting}`, optional: gets the id of the chosen version. Without it, the server installs the newest version on every start. Not for `sbox`: the server always loads the newest revision. |
 | `install.gameVersion` | `{setting}`, optional, a STRING: gets the game version of the chosen version, e.g. the Minecraft version of a modpack. |
 | `install.serverPack` | `{setting}`, optional, CurseForge modpacks only: a STRINGLIST setting of a `curseforge` mods entry of the definition (§11) with the same `gameId`. The panel writes the server pack file of the chosen version into it as `<modId>:<fileId>`; the platform resolves it with its own key and the driver downloads it before the start, so the game server needs no key of the customer. The definition starts the game from the file in the `dir` of the mods entry. |
 | `install.apiKey` | `{setting}`, optional, a HIDDENSTRING, CurseForge only: the panel asks for it when it is empty. Use it when the game server downloads from CurseForge itself, with the key of the customer; the key of the platform never reaches a game server. |
-| `uninstall.settings` | Optional: settings with literal values, written when the customer removes the installed project. |
+| `uninstall.settings` | Optional: settings with literal values, written when the customer removes the installed project. It may give the project setting a value, e.g. the default game of s&box, which the server needs. |
 | `uninstall.gameVersion` | `{setting}`, optional, a STRING, needs `install.gameVersion`: gets the game version of the removed project, so that the game stays on the version of its world. A newer version would convert the world irreversibly (e.g. Minecraft: `minecraftVersion`). |
 
 Every literal value must be a valid value of its setting (`ValidateValue`). The install settings of a catalog are not
 part of those of another catalog, and every setting has one role in a catalog.
 
 The panel writes these settings also when they are not `userEditable`: they are managed by the catalogs, and the panel
-does not show them in its settings form. Removing the installed project writes `uninstall.settings` and clears the
-project, version and game version settings, so that a later setup by hand never inherits a pinned version.
+does not show them in its settings form. Removing the installed project clears the project, version and game version
+settings, so that a later setup by hand never inherits a pinned version, and then writes `uninstall.settings`.
 
 ## 15. Validation
 
@@ -1211,8 +1211,9 @@ Every own base is a directory `bases/<name>/` with `Dockerfile`, `README.md` (Do
 (one line) and `check.sh` (its contract, run inside the image), or `check-image.sh` for an image without a shell (run on
 the host with the image as argument); the `bases` workflow builds it as `ipshosting/<name>` (§17). The Go module
 `tools/` is the named build context `tools` of every base build (`COPY --from=tools`). A derived base
-(e.g. with Java or .NET) is added only when more than one game needs it. Games with other runtimes keep
-a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican yolks), Source and DayZ (parkervcp).
+(e.g. with Java or .NET) is added only when more than one game needs it. Source servers (srcds,
+CS2), DayZ and s&box build on `ipshosting/steam` as well. Games with other runtimes keep a public base: Wine and Proton (Pelican), Minecraft
+(itzg), .NET (Pelican yolks).
 
 The platform pod of a game server has images of its own in `bases/`, which are not bases of games. ipsd pins them by
 CalVer tag and digest:
@@ -1334,8 +1335,13 @@ exits with 143. It works in four steps:
 - In GitHub Actions (`boot-tests`, one job per game on a standard runner, with docker and the seccomp profile of the
   game hosts). The default variant is tested, or the first
   changed variant when the default variant did not change. A failed test runs once more. `.github/boot-tests/config.json`
-  lists the games that are skipped (they cannot run there, e.g. a login is needed) and the known failures with the
-  phase they fail in: they run and are reported, and fail the check only when they fail in another phase.
+  lists the games that are skipped (they cannot run there, e.g. a device login is needed), the games that need
+  credentials (`credentials`: settings from repository secrets `BOOT_TESTS_*` and the Steam login of `login: host`
+  stages; such a game is skipped while a secret is not set) and the known failures with the phase they fail in: they
+  run and are reported, and fail the check only when they fail in another phase. Skipping and known failures are the
+  exception: a known failure that passes is reported as a warning, so that it is removed.
+- A stop counts as graceful when the game exits before the runner would kill it (`timeoutSeconds`), whatever its exit
+  code: Rust ends itself with SIGKILL (137) right after the save of its quit.
 - On the game hosts of the platform only by hand, for games that do not run in GitHub Actions.
 
 The container runs with a terminal (`-it`), like on the platform (ipsd) and in the generated READMEs: srcds, Wine and

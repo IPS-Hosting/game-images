@@ -79,8 +79,10 @@ run:
     via: signal
     signal: SIGINT
     timeoutSeconds: 60
+  # Ready once the online session exists: "Engine is initialized" comes before the map load and the
+  # EOS session creation, and a stop during the session creation hangs the EOS SDK on exit.
   ready:
-    pattern: 'LogInit: Display: Engine is initialized\.'
+    pattern: 'OSS: Session creation completed'
 
 install:
   # Steamworks redistributable (steamclient64.dll and friends).
