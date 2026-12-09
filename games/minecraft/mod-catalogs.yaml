@@ -16,6 +16,8 @@ catalogs:
       apiKey: { setting: cfApiKey }
     uninstall:
       settings: { type: Vanilla }
+      # Vanilla on the version of the modpack: a newer one would convert the world irreversibly.
+      gameVersion: { setting: minecraftVersion }
   - id: modrinth-modpacks
     name: Modrinth
     kind: modpack
@@ -28,6 +30,7 @@ catalogs:
       gameVersion: { setting: modpackMinecraftVersion }
     uninstall:
       settings: { type: Vanilla }
+      gameVersion: { setting: minecraftVersion }
   - id: ftb-modpacks
     name: Feed the Beast
     kind: modpack
@@ -40,3 +43,4 @@ catalogs:
       gameVersion: { setting: modpackMinecraftVersion }
     uninstall:
       settings: { type: Vanilla }
+      gameVersion: { setting: minecraftVersion }

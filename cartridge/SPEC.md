@@ -1122,6 +1122,7 @@ their ids from this file, not from its own code.
 | `install.gameVersion` | `{setting}`, optional, a STRING: gets the game version of the chosen version, e.g. the Minecraft version of a modpack. |
 | `install.apiKey` | `{setting}`, optional, a HIDDENSTRING, CurseForge only: the panel asks for it when it is empty. Use it when the game server downloads from CurseForge itself, with the key of the customer; the key of the platform never reaches a game server. |
 | `uninstall.settings` | Optional: settings with literal values, written when the customer removes the installed project. |
+| `uninstall.gameVersion` | `{setting}`, optional, a STRING, needs `install.gameVersion`: gets the game version of the removed project, so that the game stays on the version of its world. A newer version would convert the world irreversibly (e.g. Minecraft: `minecraftVersion`). |
 
 Every literal value must be a valid value of its setting (`ValidateValue`). The install settings of a catalog are not
 part of those of another catalog, and every setting has one role in a catalog.
