@@ -42,6 +42,14 @@ process sees it, also the VS Code server and its tasks, which are no login shell
 (`python3 -m venv`). There is one Rust toolchain and no rustup: `rust-toolchain.toml` files are not followed (a user
 who needs another toolchain can install rustup into HOME).
 
+Every interactive bash has colours: login shells (web terminal and SSH, `bash -l`) and non-login ones (VS Code
+terminal). `/etc/bash.bashrc` (also read by login shells through `/etc/profile`) sources
+`/etc/ips-workspace/bashrc.sh`: `LS_COLORS` (`dircolors`, from `~/.dircolors` when present), the aliases `ls`, `grep`,
+`egrep`, `fgrep`, `diff` and `ip` with `--color=auto`, a colour prompt `user@host:cwd$` and `LESS=-R` (less shows
+coloured output and the ANSI logs). The files of the user in HOME (`~/.bashrc`, `~/.bash_profile`, `~/.profile`) run
+afterwards and win; the image never creates them. Non-interactive shells (`bash -lc`, the VS Code server) get none of
+it. git keeps its default pager flags through `core.pager = less -FRX` in `/etc/gitconfig`.
+
 The image user is `nobody` (65534) and the command `ips-workspace hold`. Like the game images, it is built for
 `linux/amd64` only. Every build gets a CalVer tag (`YYYY.MM.DD[.N]`, never overwritten) and moves `latest`; the
 platform pins a CalVer tag with its digest.

@@ -119,6 +119,13 @@ ENV PATH=/home/ips-workspace/.npm-global/bin:/home/ips-workspace/.local/bin:/hom
 	DOTNET_GENERATE_ASPNET_CERTIFICATE=false
 
 COPY profile.sh /etc/profile.d/ips-workspace.sh
+# Colours in every interactive bash (aliases with --color=auto, LS_COLORS, a colour PS1, LESS=-R): /etc/bash.bashrc is
+# read by interactive non-login shells and, through /etc/profile, by the login shells of ipsd. git keeps its default
+# pager flags (FRX: no pager for output that fits the screen), which it only sets itself when LESS is unset; a
+# core.pager of the user (~/.gitconfig) wins.
+COPY bashrc.sh /etc/ips-workspace/bashrc.sh
+RUN printf '\n# ipshosting/workspace: colours (/etc/ips-workspace/bashrc.sh)\n[ -r /etc/ips-workspace/bashrc.sh ] && . /etc/ips-workspace/bashrc.sh\n' >>/etc/bash.bashrc \
+	&& git config --system core.pager 'less -FRX'
 COPY --from=build /out/ips-workspace /out/ips-forward /usr/local/bin/
 
 USER 65534:65534
