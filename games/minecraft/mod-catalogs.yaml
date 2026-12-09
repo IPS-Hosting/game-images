@@ -12,8 +12,8 @@ catalogs:
       project: { setting: cfModpack, value: slug }
       version: { setting: cfModpackFileId }
       gameVersion: { setting: modpackMinecraftVersion }
-      # The image downloads CurseForge modpacks with the key of the customer.
-      apiKey: { setting: cfApiKey }
+      # The server pack of the chosen version: downloaded with the key of the platform, no key of the customer.
+      serverPack: { setting: cfServerPack }
     uninstall:
       settings: { type: Vanilla }
       # Vanilla on the version of the modpack: a newer one would convert the world irreversibly.

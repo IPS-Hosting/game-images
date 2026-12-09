@@ -222,6 +222,19 @@
                   "$ref": "#/$defs/settingKey"
                 }
               }
+            },
+            "serverPack": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "$ref": "#/$defs/settingKey"
+                }
+              },
+              "description": "A STRINGLIST setting of a curseforge mods entry: gets the server pack file of the chosen version as <modId>:<fileId>, resolved with the key of the platform and downloaded by the driver."
             }
           }
         },
