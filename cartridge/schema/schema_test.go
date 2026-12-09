@@ -251,19 +251,14 @@ func TestConfigSchemaJSONSchema(t *testing.T) {
 }
 
 func TestValidateModCatalogs(t *testing.T) {
-	data, err := os.ReadFile("../../games/minecraft/mod-catalogs.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := ValidateModCatalogs(data); err != nil {
-		t.Fatalf("games/minecraft/mod-catalogs.yaml: %v", err)
-	}
-	data, err = os.ReadFile("../../games/sbox/mod-catalogs.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := ValidateModCatalogs(data); err != nil {
-		t.Fatalf("games/sbox/mod-catalogs.yaml: %v", err)
+	for _, game := range []string{"minecraft", "hytale", "sbox"} {
+		data, err := os.ReadFile("../../games/" + game + "/mod-catalogs.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ValidateModCatalogs(data); err != nil {
+			t.Fatalf("games/%s/mod-catalogs.yaml: %v", game, err)
+		}
 	}
 	for name, doc := range map[string]string{
 		"sbox map as mod":           "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: sbox, sbox: { type: map }, install: { project: { setting: p, value: slug } } }\n",

@@ -1,0 +1,12 @@
+# The mods the panel searches and installs (SPEC §14.3). The mods entry of the definition (cfMods) installs them before
+# every start, resolved with the key of the platform.
+apiVersion: 1
+catalogs:
+  - id: curseforge-mods
+    name: CurseForge
+    kind: mod
+    source: curseforge
+    # All classes, like the mods page of the panel before the catalogs; set classId once the class of the mods is known.
+    curseforge: { gameId: 70216, allClasses: true }
+    install:
+      list: { setting: cfMods }
