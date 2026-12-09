@@ -146,6 +146,15 @@ settings:
     type: BOOLEAN
     default: '0'
     category: world
+  - key: instanceId
+    name: { de: Instanz-ID, en: Instance ID }
+    description:
+      de: Nummer der Serverinstanz. Der Spielstand liegt in mpmissions/<Mission>/storage_<ID>; eine andere ID beginnt mit einer neuen Welt.
+      en: Number of the server instance. The persistence lives in mpmissions/<mission>/storage_<id>; another id starts a new world.
+    type: NUMBER
+    default: '1'
+    category: world
+    validation: { required: true, integer: true, min: 1, max: 2147483647 }
   - key: mods
     name: { de: Client-Mods, en: Client mods }
     description: { de: 'Mod-Ordner im Serververzeichnis, getrennt durch Semikolon, z. B. @CF;@VPPAdminTools.', en: 'Mod folders in the server directory, separated by semicolons, e.g. @CF;@VPPAdminTools.' }
@@ -165,13 +174,15 @@ config:
   - path: ips-serverDZ.cfg
     format: lines
     values:
-      '// IPS Hosting:': '// IPS Hosting: hostname, passwords, maxPlayers, steamQueryPort and the mission are managed in the panel.'
+      '// IPS Hosting:': '// IPS Hosting: hostname, passwords, maxPlayers, instanceId, steamQueryPort and the mission are managed in the panel.'
       hostname: 'hostname = "{{ .Setting "name" }}";'
       password: 'password = "{{ .Setting "password" }}";'
       passwordAdmin: 'passwordAdmin = "{{ .Setting "adminPassword" }}";'
       maxPlayers: 'maxPlayers = {{ .Setting "maxPlayers" }};'
       verifySignatures: 'verifySignatures = 2;'
       guaranteedUpdates: 'guaranteedUpdates = 1;'
+      # Mandatory since DayZ 1.30: the server quits without it. It also names the storage folder (storage_<id>).
+      instanceId: 'instanceId = {{ .Setting "instanceId" }};'
       steamQueryPort: 'steamQueryPort = {{ (.Port "query").Container }};'
       disable3rdPerson: 'disable3rdPerson = {{ .SettingBool "disable3rdPerson" | boolInt }};'
       disableCrosshair: 'disableCrosshair = {{ .SettingBool "disableCrosshair" | boolInt }};'
