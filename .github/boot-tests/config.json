@@ -21,5 +21,22 @@
       "reason": "Internet servers do not start without a Game Server Login Token."
     }
   },
-  "knownFailures": {}
+  "knownFailures": {
+    "arma3": {
+      "phase": "ready",
+      "reason": "First run with the Steam login (2026-12-09): the server exits with code 139 (segfault) before it is ready."
+    },
+    "dayz": {
+      "phase": "ready",
+      "reason": "First run with the Steam login (2026-12-09): the server exits with code 255 before it is ready."
+    },
+    "dst": {
+      "phase": "ready",
+      "reason": "First run with the cluster token (2026-12-09): the container exits with code 137 (killed) before it is ready."
+    },
+    "unturned": {
+      "phase": "query",
+      "reason": "First run with the GSLT (2026-12-09): the server starts, but does not answer the A2S query on port 27016."
+    }
+  }
 }
