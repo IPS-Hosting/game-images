@@ -89,6 +89,11 @@
       "matchDatasources": ["dotnet-version"],
       "matchPackageNames": ["dotnet-sdk"],
       "allowedVersions": "/^10\\./"
+    },
+    {
+      "description": "compat/go.mod pins the cartridge module of the oldest ipsd on hosts (compat/README.md); it changes by hand when that ipsd changes.",
+      "matchFileNames": ["compat/go.mod"],
+      "enabled": false
     }
   ]
 }

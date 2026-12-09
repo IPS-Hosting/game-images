@@ -170,6 +170,29 @@ In this document, docker and podman are called *container runtimes*.
 - A game image contains the module and the definition of the same commit. `cartridge run` therefore always
   implements the apiVersion of its definition.
 
+### 3.1 Daemons of an older module
+
+A daemon runs with the module it was built with, which can be older than the revisions the platform hands out. The rules
+of §3 let a definition add fields and raise limits without a new apiVersion, so a daemon parses revisions with
+`cartridge.ParseWith(data, ParseOptions{Compat: true})`:
+
+- an unknown field is ignored;
+- a count or length above a limit is accepted up to `CompatLimitFactor` times the limit;
+- both are listed in `Definition.Warnings`, which the daemon logs;
+- everything else is an error as with strict parsing: wrong types, missing required fields, minimums, number ranges and
+  the semantic checks (§15).
+
+A field whose meaning a daemon must know to run the game correctly therefore needs a new apiVersion; an optional field
+that a daemon may ignore does not.
+
+When a daemon falls back to an older revision (its last-known-good definition), the setting values of the game server
+can be values of a newer revision, for example a new enum value. `cartridge.SanitizeValues` leaves out settings that the
+revision does not declare and replaces invalid values with the declared default. It returns every substitution; the
+daemon reports them in the console of the game server.
+
+Daemons built before Compat parsing reject such revisions. `compat/` checks every definition with the module of the
+oldest daemon on hosts (`compat/README.md`).
+
 ## 4. Identity and catalog
 
 | Field | Meaning |
