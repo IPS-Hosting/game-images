@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/IPS-Hosting/game-images/cartridge/schema/mod-catalogs.v1.json",
   "title": "Cartridge mod catalogs v1",
-  "description": "Where the panel searches mods or modpacks of a game and which settings it writes when one is installed (games/<short>/mod-catalogs.yaml, SPEC §14.3). Drivers ignore it.",
+  "description": "Where the panel searches mods, modpacks or s&box packages of a game and which settings it writes when one is installed (games/<short>/mod-catalogs.yaml, SPEC §14.3). Drivers ignore it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -79,14 +79,17 @@
         "kind": {
           "enum": [
             "mod",
-            "modpack"
+            "modpack",
+            "game",
+            "map"
           ]
         },
         "source": {
           "enum": [
             "curseforge",
             "modrinth",
-            "ftb"
+            "ftb",
+            "sbox"
           ]
         },
         "curseforge": {
@@ -129,11 +132,26 @@
           "additionalProperties": false,
           "properties": {}
         },
+        "sbox": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "game",
+                "map"
+              ]
+            }
+          },
+          "description": "The package type of sbox.game (public.facepunch.com/sbox/package/find, type: filter); the kind of the catalog."
+        },
         "install": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "settings",
             "project"
           ],
           "properties": {
@@ -148,7 +166,7 @@
                 "type": "string",
                 "maxLength": 2048
               },
-              "description": "Written with these literal values; they also identify the catalog of the installed project."
+              "description": "Written with these literal values; they also identify the catalog of the installed project. Without settings, the catalog counts as installed while its project setting has a value."
             },
             "project": {
               "type": "object",
@@ -266,8 +284,21 @@
                   "required": [
                     "ftb"
                   ]
+                },
+                {
+                  "required": [
+                    "sbox"
+                  ]
                 }
               ]
+            },
+            "properties": {
+              "kind": {
+                "enum": [
+                  "mod",
+                  "modpack"
+                ]
+              }
             }
           }
         },
@@ -294,8 +325,21 @@
                   "required": [
                     "ftb"
                   ]
+                },
+                {
+                  "required": [
+                    "sbox"
+                  ]
                 }
               ]
+            },
+            "properties": {
+              "kind": {
+                "enum": [
+                  "mod",
+                  "modpack"
+                ]
+              }
             }
           }
         },
@@ -326,6 +370,52 @@
                 {
                   "required": [
                     "modrinth"
+                  ]
+                },
+                {
+                  "required": [
+                    "sbox"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "sbox"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sbox"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "game",
+                  "map"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "curseforge"
+                  ]
+                },
+                {
+                  "required": [
+                    "modrinth"
+                  ]
+                },
+                {
+                  "required": [
+                    "ftb"
                   ]
                 }
               ]

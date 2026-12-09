@@ -141,8 +141,8 @@ All game images are built for `linux/amd64` only: steamcmd and almost every dedi
 
 Linux dedicated servers that are installed with steamcmd build on the own base image [ipshosting/steam](bases/steam/README.md):
 directly (`build.base`), or with a small `Dockerfile` next to the definition (`build.context: .`) that adds a few
-packages. Games with other runtimes use a public base: Wine and Proton (Pelican), Minecraft (itzg), .NET (Pelican),
-Source and DayZ (parkervcp).
+packages, also Source servers (srcds, CS2), DayZ and s&box. Games with other runtimes use a public base: Wine and Proton
+(Pelican), Minecraft (itzg), .NET (Pelican).
 
 Own base images live in `bases/<name>/` (`Dockerfile`, `README.md`, a one-line `DESCRIPTION` and the contract
 `check.sh`, or `check-image.sh` for an image without a shell). The [bases workflow](.github/workflows/bases.yml) builds

@@ -1,0 +1,21 @@
+# Games and maps of sbox.game the panel searches (SPEC §14.3). The server downloads both by their ident at every start.
+# The catalogs have no install settings: a game and a map are installed at the same time, each in its own setting.
+apiVersion: 1
+catalogs:
+  - id: sbox-games
+    name: { de: s&box-Spiele, en: s&box games }
+    kind: game
+    source: sbox
+    sbox: { type: game }
+    install:
+      project: { setting: game, value: slug }
+    # The server needs a game: removing one goes back to the sandbox.
+    uninstall:
+      settings: { game: facepunch.sandbox }
+  - id: sbox-maps
+    name: { de: s&box-Karten, en: s&box maps }
+    kind: map
+    source: sbox
+    sbox: { type: map }
+    install:
+      project: { setting: map, value: slug }

@@ -11,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:sniper@sha256:99d436be50b2c57e94e922597adca0f327a8fcc29204520be929c26efb1f4810
+  image: ipshosting/cs2:2026.12.09.1@sha256:ed4d405368ef29c67aa2e88e00698e97d19f37b693053879a0811ff03cc21ae7
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: /home/container/game/bin/linuxsteamrt64
@@ -167,4 +167,4 @@ requirements:
   minDiskspace: 60
 
 build:
-  base: ghcr.io/parkervcp/steamcmd:sniper@sha256:99d436be50b2c57e94e922597adca0f327a8fcc29204520be929c26efb1f4810
+  context: .

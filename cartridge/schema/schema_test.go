@@ -258,7 +258,17 @@ func TestValidateModCatalogs(t *testing.T) {
 	if err := ValidateModCatalogs(data); err != nil {
 		t.Fatalf("games/minecraft/mod-catalogs.yaml: %v", err)
 	}
+	data, err = os.ReadFile("../../games/sbox/mod-catalogs.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateModCatalogs(data); err != nil {
+		t.Fatalf("games/sbox/mod-catalogs.yaml: %v", err)
+	}
 	for name, doc := range map[string]string{
+		"sbox map as mod":           "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: sbox, sbox: { type: map }, install: { project: { setting: p, value: slug } } }\n",
+		"sbox without options":      "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: map, source: sbox, install: { project: { setting: p, value: slug } } }\n",
+		"curseforge game":           "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: game, source: curseforge, curseforge: { gameId: 1, classId: 2 }, install: { project: { setting: p, value: id } } }\n",
 		"options of another source": "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, curseforge: { gameId: 1 }, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
 		"ftb mods":                  "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: ftb, ftb: {}, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
 		"no install settings":       "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, ftb: {}, install: { settings: {}, project: { setting: p, value: id } } }\n",

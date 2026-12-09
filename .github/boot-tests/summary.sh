@@ -17,7 +17,10 @@ for report in "${reports[@]}"; do
   known=$(jq -r --arg s "$short" '.knownFailures[$s].reason // ""' "$config")
   known_phase=$(jq -r --arg s "$short" '.knownFailures[$s].phase // ""' "$config")
   failed_phase=$(jq -r '[.phases[] | select(.status == "fail")][0].name // ""' "$report")
-  if [[ $ok == true ]]; then
+  skipped=$(jq -r '.skipped // ""' "$report")
+  if [[ -n $skipped ]]; then
+    result="⏭️ skipped: $skipped"
+  elif [[ $ok == true ]]; then
     result="✅ ok"
   elif [[ -n $known && $failed_phase == "$known_phase" ]]; then
     result="⚠️ known failure ($known_phase): $known"

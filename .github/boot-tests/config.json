@@ -1,32 +1,25 @@
 {
   "skip": {
     "hytale": "The server needs a device login of a Hytale account.",
-    "arma3hc": "The headless client needs a running Arma 3 server.",
-    "arma3": "The installation needs the Steam login of an account that owns the game; the boot tests have no Steam credentials.",
-    "dayz": "The installation needs the Steam login of an account that owns the game; the boot tests have no Steam credentials.",
-    "dst": "The server does not start without a cluster token from Klei.",
-    "unturned": "Internet servers do not start without a Game Server Login Token."
+    "arma3hc": "The headless client needs a running Arma 3 server."
   },
-  "knownFailures": {
-    "palworld": {
-      "phase": "query",
-      "reason": "RCON, which the query uses, is not ready in time (game-images#109)."
+  "credentials": {
+    "arma3": {
+      "steamLogin": true,
+      "reason": "The installation needs the Steam login of an account that owns the game."
     },
-    "rust": {
-      "phase": "stop",
-      "reason": "The graceful stop times out (game-images#109)."
+    "dayz": {
+      "steamLogin": true,
+      "reason": "The installation needs the Steam login of an account that owns the game."
     },
-    "vrising": {
-      "phase": "query",
-      "reason": "The A2S query does not answer (game-images#109)."
+    "dst": {
+      "settings": { "clusterToken": "BOOT_TESTS_DST_CLUSTER_TOKEN" },
+      "reason": "The server does not start without a cluster token from Klei."
     },
-    "valheim": {
-      "phase": "ready",
-      "reason": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
-    },
-    "sbox": {
-      "phase": "stop",
-      "reason": "The quit on the console does not stop the server within 20 s; it prints nothing after the quit and is killed."
+    "unturned": {
+      "settings": { "gslt": "BOOT_TESTS_UNTURNED_GSLT" },
+      "reason": "Internet servers do not start without a Game Server Login Token."
     }
-  }
+  },
+  "knownFailures": {}
 }
