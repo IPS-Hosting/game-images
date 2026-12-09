@@ -22,7 +22,11 @@ settings:
   - { key: packVersion, name: Pack version, type: NUMBER }
   - { key: gameVersion, name: Game version, type: STRING }
   - { key: gameVersion2, name: Game version 2, type: STRING }
+  - { key: packFiles, name: Pack files, type: STRINGLIST }
+  - { key: otherFiles, name: Other files, type: STRINGLIST }
   - { key: key, name: Key, type: HIDDENSTRING }
+mods:
+  - { provider: curseforge, settings: [packFiles], dir: packs, curseforge: { gameId: 432 } }
 `
 
 const validModCatalogs = `
@@ -39,6 +43,7 @@ catalogs:
       version: { setting: packVersion }
       gameVersion: { setting: gameVersion }
       apiKey: { setting: key }
+      serverPack: { setting: packFiles }
     uninstall:
       settings: { type: Vanilla }
       gameVersion: { setting: gameVersion2 }
@@ -93,6 +98,9 @@ func TestModCatalogsErrors(t *testing.T) {
 		{"uninstall game version not a string", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: packVersion }", "must be of type STRING"},
 		{"uninstall game version without install game version", "      gameVersion: { setting: gameVersion }\n", "", "needs install.gameVersion"},
 		{"uninstall game version also literal", "gameVersion: { setting: gameVersion2 }", "gameVersion: { setting: type }", "already a setting of uninstall.settings"},
+		{"server pack outside a mods entry", "serverPack: { setting: packFiles }", "serverPack: { setting: otherFiles }", "must be a setting of a curseforge mods entry"},
+		{"server pack not a list", "serverPack: { setting: packFiles }", "serverPack: { setting: pack }", "must be of type STRINGLIST"},
+		{"server pack of ftb", "      project: { setting: packId, value: id }\n", "      project: { setting: packId, value: id }\n      serverPack: { setting: packFiles }\n", "only CurseForge modpacks have server packs"},
 		{"unknown field", "kind: modpack\n    source: curseforge", "kind: modpack\n    extra: 1\n    source: curseforge", "extra"},
 	}
 	for _, c := range cases {

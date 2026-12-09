@@ -13,6 +13,7 @@ docker run -d -it --name minecraft \
   -v minecraft-data:/data \
   -e MINECRAFT_VERSION="LATEST" \
   -e EULA="1" \
+  -e CURSEFORGE_API_KEY=... \
   --stop-timeout 80 \
   ipshosting/minecraft
 ```
@@ -38,6 +39,7 @@ services:
     environment:
       MINECRAFT_VERSION: "LATEST"
       EULA: "1"
+      CURSEFORGE_API_KEY: "..."
 volumes:
   data:
 ```
@@ -77,6 +79,7 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | `QUILT_LOADER_VERSION` |  | Quilt loader version |
 | `CF_MODPACK` |  | Modpack |
 | `CF_MODPACK_FILE_ID` |  | Modpack file ID (1–) |
+| `CF_SERVER_PACK` | `[]` | CurseForge server pack (JSON list, e.g. ["a","b"]) |
 | `CF_API_KEY` |  | CurseForge API key |
 | `FTB_MODPACK_ID` |  | Modpack ID (1–) |
 | `FTB_MODPACK_VERSION_ID` |  | Modpack version ID (1–) |
@@ -143,6 +146,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 
 ## Good to know
 
+- Mods from CurseForge: list the mod ids in `CF_SERVER_PACK` (JSON array, e.g. `["123456", "234567:5012345"]`); `<modId>:<fileId>` pins a file, otherwise every start installs the newest version together with its required dependencies into `modpack-server/`. This needs your own CurseForge API key in `CURSEFORGE_API_KEY` (create one at https://console.curseforge.com; without it the mods are skipped with a warning); the key never reaches the game server. Your own files in `modpack-server/` are kept.
 - The server sizes its memory from the memory limit of the container: set one (`--memory 4g`, compose `mem_limit`), else it plans with the memory of the whole host.
 - The server only starts once you have accepted the Minecraft EULA in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
