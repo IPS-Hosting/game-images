@@ -1,0 +1,9 @@
+# Problems of definitions that the oldest ipsd rejects, accepted on purpose: "<game> <part of the error message>".
+# Hosts with that ipsd keep running these games with their last-known-good revision; they need an ipsd with
+# cartridge Compat parsing. Any other problem of these games is an error.
+# Automatic Java: run.env has more than 64 entries.
+minecraft /run/env: must have at most 64 properties
+# The port that players connect to (ports[].connect) is newer than the oldest ipsd.
+bungeecord field connect not found in type cartridge.Port
+enshrouded field connect not found in type cartridge.Port
+pz field connect not found in type cartridge.Port
