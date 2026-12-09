@@ -351,7 +351,9 @@ func (t *test) stop(ctx context.Context, p *Phase) error {
 		return err
 	}
 	p.Detail = map[string]any{"exitCode": code, "via": t.d.Run.Stop.Via, "seconds": took.Round(100 * time.Millisecond).Seconds()}
-	if code == 137 || took >= time.Duration(t.stopTimeout())*time.Second {
+	// The runner kills the game after timeoutSeconds, the engine the container 5 seconds later. An exit code 137
+	// before that is the game's own: Rust ends itself with SIGKILL right after the save of its quit.
+	if took >= time.Duration(t.d.Run.Stop.TimeoutSeconds)*time.Second {
 		return fmt.Errorf("the server did not stop within %ds and was killed (exit code %d)", t.stopTimeout(), code)
 	}
 	return nil

@@ -60,6 +60,15 @@ RUN set -eu; \
 		fi; \
 	fi
 
+# A passwd entry for the default PUID 1000, unless the base has one (the user of a yolk): libraries look the user up and
+# crash without one, e.g. the PlayFab library of Valheim reads the home directory with getpwuid in a static initializer
+# (BumblelionLogger, a null pointer). The bases of the repository have no user of their own.
+RUN set -eu; \
+	if ! grep -q '^[^:]*:[^:]*:1000:' /etc/passwd; then \
+		grep -q '^[^:]*:[^:]*:1000:' /etc/group || echo 'ips-hosting:x:1000:' >> /etc/group; \
+		echo 'ips-hosting:x:1000:1000::/home/ips-hosting:/bin/sh' >> /etc/passwd; \
+	fi
+
 # steamcmd in a directory of its own: files of the base image stay untouched (the cartridge runner sets STEAMCMD_DIR and PATH for
 # the install stages).
 COPY --from=steamcmd /opt/steamcmd /opt/cartridge/steamcmd

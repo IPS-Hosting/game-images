@@ -251,7 +251,7 @@ func TestConfigSchemaJSONSchema(t *testing.T) {
 }
 
 func TestValidateModCatalogs(t *testing.T) {
-	for _, game := range []string{"minecraft", "hytale"} {
+	for _, game := range []string{"minecraft", "hytale", "sbox"} {
 		data, err := os.ReadFile("../../games/" + game + "/mod-catalogs.yaml")
 		if err != nil {
 			t.Fatal(err)
@@ -261,6 +261,9 @@ func TestValidateModCatalogs(t *testing.T) {
 		}
 	}
 	for name, doc := range map[string]string{
+		"sbox map as mod":           "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: sbox, sbox: { type: map }, install: { project: { setting: p, value: slug } } }\n",
+		"sbox without options":      "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: map, source: sbox, install: { project: { setting: p, value: slug } } }\n",
+		"curseforge game":           "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: game, source: curseforge, curseforge: { gameId: 1, classId: 2 }, install: { project: { setting: p, value: id } } }\n",
 		"options of another source": "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, curseforge: { gameId: 1 }, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
 		"ftb mods":                  "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: ftb, ftb: {}, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
 		"no install settings":       "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, ftb: {}, install: { settings: {}, project: { setting: p, value: id } } }\n",

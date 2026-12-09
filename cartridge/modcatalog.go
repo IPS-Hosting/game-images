@@ -20,9 +20,14 @@ const (
 	ModCatalogSourceCurseForge = "curseforge"
 	ModCatalogSourceModrinth   = "modrinth"
 	ModCatalogSourceFTB        = "ftb"
+	// ModCatalogSourceSbox are the packages of sbox.game (public.facepunch.com/sbox/package/find).
+	ModCatalogSourceSbox = "sbox"
 
 	ModCatalogKindMod     = "mod"
 	ModCatalogKindModpack = "modpack"
+	// ModCatalogKindGame and ModCatalogKindMap are the games and maps of s&box: packages the server loads by ident.
+	ModCatalogKindGame = "game"
+	ModCatalogKindMap  = "map"
 
 	// ModCatalogProjectSlug and ModCatalogProjectID say how the project of an install is written to its setting.
 	ModCatalogProjectSlug = "slug"
@@ -33,9 +38,11 @@ const (
 )
 
 var (
-	modCatalogSources = []string{ModCatalogSourceCurseForge, ModCatalogSourceModrinth, ModCatalogSourceFTB}
-	modCatalogKinds   = []string{ModCatalogKindMod, ModCatalogKindModpack}
-	modCatalogIDRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+	modCatalogSources = []string{ModCatalogSourceCurseForge, ModCatalogSourceModrinth, ModCatalogSourceFTB, ModCatalogSourceSbox}
+	modCatalogKinds   = []string{ModCatalogKindMod, ModCatalogKindModpack, ModCatalogKindGame, ModCatalogKindMap}
+	// sboxPackageTypes are the package types of sbox.game a catalog can search: the kind of the catalog.
+	sboxPackageTypes = []string{ModCatalogKindGame, ModCatalogKindMap}
+	modCatalogIDRe   = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 )
 
 // ModCatalogs lists where the panel searches mods or modpacks of a game and which settings it writes when one is
@@ -56,6 +63,7 @@ type ModCatalog struct {
 	CurseForge *ModCatalogCurseForge `yaml:"curseforge,omitempty" json:"curseforge,omitempty"`
 	Modrinth   *ModCatalogModrinth   `yaml:"modrinth,omitempty" json:"modrinth,omitempty"`
 	FTB        *struct{}             `yaml:"ftb,omitempty" json:"ftb,omitempty"`
+	Sbox       *ModCatalogSbox       `yaml:"sbox,omitempty" json:"sbox,omitempty"`
 	Install    ModCatalogInstall     `yaml:"install" json:"install"`
 	Uninstall  *ModCatalogUninstall  `yaml:"uninstall,omitempty" json:"uninstall,omitempty"`
 }
@@ -75,15 +83,23 @@ type ModCatalogModrinth struct {
 	ProjectType string `yaml:"projectType" json:"projectType"`
 }
 
+// ModCatalogSbox are the options of an sbox.game catalog.
+type ModCatalogSbox struct {
+	// Type is the package type of sbox.game (the type: filter of the search): game or map, the kind of the catalog.
+	Type string `yaml:"type" json:"type"`
+}
+
 // ModCatalogInstall says which settings the panel writes when a project of the catalog is installed.
 type ModCatalogInstall struct {
 	// List is the STRINGLIST setting of a curseforge mods entry that mods of a mod catalog are added to and removed
 	// from, one entry per mod (`<modId>`, SPEC §11). Mod catalogs only; they have none of the other fields.
 	List *ModCatalogSettingRef `yaml:"list,omitempty" json:"list,omitempty"`
 	// Settings are written with these literal values. They also identify the catalog of the installed project: it
-	// is the catalog whose settings all have these values. Modpack catalogs only.
+	// is the catalog whose settings all have these values. A catalog without settings counts as installed while its
+	// project setting has a value; it is independent of the other catalogs (s&box: a game and a map at the same time).
+	// Not for mod catalogs.
 	Settings map[string]string `yaml:"settings,omitempty" json:"settings,omitempty"`
-	// Project gets the project, as slug or id. Modpack catalogs only.
+	// Project gets the project, as slug or id. Every catalog but a mod catalog has one.
 	Project *ModCatalogProject `yaml:"project,omitempty" json:"project,omitempty"`
 	// Version gets the id of the chosen version. Without it, the newest version is installed on every start.
 	Version *ModCatalogSettingRef `yaml:"version,omitempty" json:"version,omitempty"`
@@ -180,6 +196,7 @@ func (c *ModCatalogs) validate() []Error {
 			ModCatalogSourceCurseForge: catalog.CurseForge != nil,
 			ModCatalogSourceModrinth:   catalog.Modrinth != nil,
 			ModCatalogSourceFTB:        catalog.FTB != nil,
+			ModCatalogSourceSbox:       catalog.Sbox != nil,
 		}
 		for source, present := range options {
 			if present != (source == catalog.Source) {
@@ -194,6 +211,15 @@ func (c *ModCatalogs) validate() []Error {
 		}
 		if catalog.Source == ModCatalogSourceFTB && catalog.Kind != ModCatalogKindModpack {
 			add(at+"/kind", "FTB has modpacks only")
+		}
+		if sb := catalog.Sbox; sb != nil {
+			if !slices.Contains(sboxPackageTypes, sb.Type) {
+				add(at+"/sbox/type", "must be one of %s", strings.Join(sboxPackageTypes, ", "))
+			} else if catalog.Kind != sb.Type {
+				add(at+"/kind", "must be the package type of the catalog (%s)", sb.Type)
+			}
+		} else if catalog.Kind == ModCatalogKindGame || catalog.Kind == ModCatalogKindMap {
+			add(at+"/kind", "games and maps are packages of sbox.game")
 		}
 		install := catalog.Install
 		if catalog.Kind == ModCatalogKindMod {
@@ -213,11 +239,8 @@ func (c *ModCatalogs) validate() []Error {
 		if install.List != nil {
 			add(at+"/install/list", "only mod catalogs install into a list")
 		}
-		if len(install.Settings) == 0 {
-			add(at+"/install/settings", "at least one setting identifies the catalog")
-		}
 		if install.Project == nil {
-			add(at+"/install/project", "modpack catalogs name the setting of the project")
+			add(at+"/install/project", "the catalog names the setting of the project")
 		} else {
 			if install.Project.Value != ModCatalogProjectSlug && install.Project.Value != ModCatalogProjectID {
 				add(at+"/install/project/value", "must be slug or id")
@@ -225,6 +248,13 @@ func (c *ModCatalogs) validate() []Error {
 			if install.Project.Value == ModCatalogProjectSlug && catalog.Source == ModCatalogSourceFTB {
 				add(at+"/install/project/value", "FTB modpacks have no slug")
 			}
+			// The ident (org.package) is what the s&box server loads.
+			if install.Project.Value == ModCatalogProjectID && catalog.Source == ModCatalogSourceSbox {
+				add(at+"/install/project/value", "sbox.game packages are installed by their ident (slug)")
+			}
+		}
+		if install.Version != nil && catalog.Source == ModCatalogSourceSbox {
+			add(at+"/install/version", "the s&box server always loads the newest revision of a package")
 		}
 		if install.ServerPack != nil && (catalog.Source != ModCatalogSourceCurseForge || catalog.Kind != ModCatalogKindModpack) {
 			add(at+"/install/serverPack", "only CurseForge modpacks have server packs")
@@ -285,10 +315,18 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 		}
 		values(at+"/settings", catalog.Install.Settings)
 		// The installed catalog is the one whose install settings all have their values: a catalog whose settings are
-		// part of those of another would match when the other is installed. Only modpack catalogs have them.
+		// part of those of another would match when the other is installed. Mod catalogs have none.
 		for j, other := range c.Catalogs {
-			if i != j && other.Install.Project != nil && containsSettings(other.Install.Settings, catalog.Install.Settings) {
+			if i == j || other.Install.Project == nil {
+				continue
+			}
+			if len(catalog.Install.Settings) > 0 && containsSettings(other.Install.Settings, catalog.Install.Settings) {
 				add(at+"/settings", "the settings are part of those of catalog %s: the installed catalog could not be told apart", other.ID)
+			}
+			// A catalog without settings is installed while its project setting has a value: no other catalog may
+			// write a project into that setting.
+			if len(catalog.Install.Settings) == 0 && other.Install.Project.Setting == catalog.Install.Project.Setting {
+				add(at+"/project/setting", "%s is also the project setting of catalog %s: a catalog without settings needs a project setting of its own", catalog.Install.Project.Setting, other.ID)
 			}
 		}
 		// Every setting has one role: a literal install setting, the project, the version, the game version or the key.
