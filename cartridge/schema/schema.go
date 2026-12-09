@@ -26,10 +26,14 @@ var schemaJSON []byte
 //go:embed config-schema.v1.json
 var configSchemaJSON []byte
 
+//go:embed mod-catalogs.v1.json
+var modCatalogsJSON []byte
+
 // URL is the $id of the schema of game definitions, ConfigSchemaURL that of config schemas.
 const (
 	URL             = "https://github.com/IPS-Hosting/game-images/cartridge/schema/game-definition.v1.json"
 	ConfigSchemaURL = "https://github.com/IPS-Hosting/game-images/cartridge/schema/config-schema.v1.json"
+	ModCatalogsURL  = "https://github.com/IPS-Hosting/game-images/cartridge/schema/mod-catalogs.v1.json"
 )
 
 // JSON returns the JSON schema of the definition format.
@@ -40,6 +44,11 @@ func JSON() []byte {
 // ConfigSchemaJSON returns the JSON schema of config schemas (games/<short>/config-schemas/*.schema.yaml).
 func ConfigSchemaJSON() []byte {
 	return bytes.Clone(configSchemaJSON)
+}
+
+// ModCatalogsJSON returns the JSON schema of mod catalogs (games/<short>/mod-catalogs.yaml).
+func ModCatalogsJSON() []byte {
+	return bytes.Clone(modCatalogsJSON)
 }
 
 func compileSchema(url string, source []byte) func() (*jsonschema.Schema, error) {
@@ -59,6 +68,7 @@ func compileSchema(url string, source []byte) func() (*jsonschema.Schema, error)
 var (
 	compile             = compileSchema(URL, schemaJSON)
 	compileConfigSchema = compileSchema(ConfigSchemaURL, configSchemaJSON)
+	compileModCatalogs  = compileSchema(ModCatalogsURL, modCatalogsJSON)
 )
 
 var printer = message.NewPrinter(language.English)
@@ -72,6 +82,11 @@ func ValidateSchema(data []byte) error {
 // ValidateConfigSchema validates a config schema document against its JSON schema, like ValidateSchema.
 func ValidateConfigSchema(data []byte) error {
 	return validate(compileConfigSchema, data)
+}
+
+// ValidateModCatalogs validates a mod catalogs document against its JSON schema, like ValidateSchema.
+func ValidateModCatalogs(data []byte) error {
+	return validate(compileModCatalogs, data)
 }
 
 func validate(compile func() (*jsonschema.Schema, error), data []byte) error {

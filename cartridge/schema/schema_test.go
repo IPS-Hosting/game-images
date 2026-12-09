@@ -249,3 +249,22 @@ func TestConfigSchemaJSONSchema(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateModCatalogs(t *testing.T) {
+	data, err := os.ReadFile("../../games/minecraft/mod-catalogs.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateModCatalogs(data); err != nil {
+		t.Fatalf("games/minecraft/mod-catalogs.yaml: %v", err)
+	}
+	for name, doc := range map[string]string{
+		"options of another source": "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, curseforge: { gameId: 1 }, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
+		"ftb mods":                  "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: mod, source: ftb, ftb: {}, install: { settings: { t: x }, project: { setting: p, value: id } } }\n",
+		"no install settings":       "apiVersion: 1\ncatalogs:\n  - { id: a, name: A, kind: modpack, source: ftb, ftb: {}, install: { settings: {}, project: { setting: p, value: id } } }\n",
+	} {
+		if err := ValidateModCatalogs([]byte(doc)); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}

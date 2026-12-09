@@ -25,8 +25,8 @@
       "reason": "Crashes on start in PlayFab (BumblelionLogger) on GitHub runners, also with docker and the seccomp profile of the hosts (game-images#139)."
     },
     "sbox": {
-      "phase": "stop",
-      "reason": "The quit on the console does not stop the server within 20 s; it prints nothing after the quit and is killed."
+      "phase": "ready",
+      "reason": "Since the s&box server build 27244232 (public branch, 2026-12-08 22:53 UTC) the server aborts on start: BadImageFormatException loading Sandbox.Engine under its .NET 11 runtime. Upstream; before it, the known failure was the stop (the quit on the console does not stop the server within 20 s). When upstream is fixed, set the phase back to stop."
     }
   }
 }

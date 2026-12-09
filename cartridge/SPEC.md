@@ -96,7 +96,7 @@ query:
 | `backupIgnore`, `preconditions`, `flags`, `requirements` | §13 Backups, preconditions, flags, requirements |
 | `build` | §16 Game images |
 
-Next to `game.yaml`, a game directory can hold config schemas and console commands (§14). §15 says how a definition is validated, §17 how
+Next to `game.yaml`, a game directory can hold config schemas, console commands and mod catalogs (§14). §15 says how a definition is validated, §17 how
 the repository and its CI are organized.
 
 ## 2. Roles: library, plans, runner, driver
@@ -896,9 +896,9 @@ Limits: 64 `backupIgnore` globs, 16 `preconditions`.
 **`requirements`**: `minCpuThreads`, `minRam` (MB) and `minDiskspace` (GB). The platform checks them for orders,
 downgrades and game switches.
 
-## 14. Config schemas and console commands
+## 14. Config schemas, console commands and mod catalogs
 
-Config schemas and console commands are files for the panel next to `game.yaml`. They are documentation: drivers
+Config schemas, console commands and mod catalogs are files for the panel next to `game.yaml`. They are documentation: drivers
 ignore them, they are not part of the game image and do not change its fingerprint, and the platform syncs them
 without a new revision of the definition.
 
@@ -1096,6 +1096,40 @@ never released to the platform (no production sync read it), so no reader depend
 leave a gap without a version 1 anyone used. Later changes of the shape that the platform has read raise the
 version.
 
+### 14.3 Mod catalogs
+
+Mod catalogs say where the panel searches mods or modpacks of a game and which settings it writes when the customer
+installs one. With them, mod support for a game is a change of game-images only: the platform reads the sources and
+their ids from this file, not from its own code.
+
+- File: `games/<short>/mod-catalogs.yaml`. Format: `schema/mod-catalogs.v1.json`. Parser: `cartridge.ParseModCatalogs`,
+  checked against the definition with `cartridge.CheckModCatalogs`.
+- Like config schemas, it is for the panel: drivers ignore it, it is not part of the game image, and the platform syncs
+  it without a new revision of the definition. The settings it writes are ordinary settings of the definition, which
+  the definition turns into the install (environment, mods entries, §11).
+
+| Field | Meaning |
+|---|---|
+| `apiVersion` | `1` |
+| `catalogs` | 1 to 16 catalogs. |
+| `catalogs[].id` | `^[a-z][a-z0-9-]{0,31}$`, unique. |
+| `catalogs[].name` | Localized text, at most 64 characters, e.g. `CurseForge`. |
+| `catalogs[].kind` | `mod` or `modpack`. |
+| `catalogs[].source` | `curseforge`, `modrinth` or `ftb` (Feed the Beast, modpacks only), with the options object of the same name: `curseforge: {gameId, classId}` (the class is required: a catalog never searches all classes of a game with the key of the platform), `modrinth: {projectType}` (`mod`, `modpack` or `plugin`), `ftb: {}`. |
+| `install.settings` | Settings with literal values, written on install. They also identify the catalog of the installed project: it is the catalog whose settings all have these values, so no two catalogs have the same ones. |
+| `install.project` | `{setting, value}`: the setting that gets the project, as `slug` or `id`. A slug needs a STRING, an id a STRING or NUMBER (Modrinth ids are strings). FTB has ids only. |
+| `install.version` | `{setting}`, optional: gets the id of the chosen version. Without it, the server installs the newest version on every start. |
+| `install.gameVersion` | `{setting}`, optional, a STRING: gets the game version of the chosen version, e.g. the Minecraft version of a modpack. |
+| `install.apiKey` | `{setting}`, optional, a HIDDENSTRING, CurseForge only: the panel asks for it when it is empty. Use it when the game server downloads from CurseForge itself, with the key of the customer; the key of the platform never reaches a game server. |
+| `uninstall.settings` | Optional: settings with literal values, written when the customer removes the installed project. |
+
+Every literal value must be a valid value of its setting (`ValidateValue`). The install settings of a catalog are not
+part of those of another catalog, and every setting has one role in a catalog.
+
+The panel writes these settings also when they are not `userEditable`: they are managed by the catalogs, and the panel
+does not show them in its settings form. Removing the installed project writes `uninstall.settings` and clears the
+project, version and game version settings, so that a later setup by hand never inherits a pinned version.
+
 ## 15. Validation
 
 A definition is valid when it passes three levels.
@@ -1227,7 +1261,7 @@ exits with 143. It works in four steps:
 - The fingerprint covers:
   - the definition, with references to the image itself blanked;
   - the variant;
-  - the base, or the build context (without the definition, README, cover, config schemas and console commands of the game directory);
+  - the base, or the build context (without the definition, README, cover, config schemas, console commands and mod catalogs of the game directory);
   - the root `.dockerignore`;
   - the sources of `cartridge/` that end up in the image: everything except development packages, tests, test data
     and Markdown;

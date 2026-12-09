@@ -22,6 +22,8 @@ import (
 const (
 	// CoverFile is the cover of the game (SPEC §4.3).
 	CoverFile = "cover.webp"
+	// ModCatalogsFile lists the mod catalogs of the game (SPEC §14.3).
+	ModCatalogsFile = "mod-catalogs.yaml"
 	// ConfigSchemaDir holds the config schemas of the game (SPEC §14).
 	ConfigSchemaDir = "config-schemas"
 	// ConfigSchemaSuffix ends the name of a config schema: <name of the config file>.schema.yaml.
@@ -39,10 +41,10 @@ const (
 
 // InImage reports whether a file of a game directory (rel: its slash path inside the directory) can end up in the
 // game image when the directory is the build context. The definition is hashed on its own; the README, the cover,
-// the config schemas and the console commands are for the platform and must not rebuild the image.
+// the config schemas, the console commands and the mod catalogs are for the platform and must not rebuild the image.
 func InImage(rel string) bool {
 	switch rel {
-	case DefinitionFile, ReadmeFile, CoverFile, ConsoleCommandsFile, ConsoleCommandsJSONFile:
+	case DefinitionFile, ReadmeFile, CoverFile, ConsoleCommandsFile, ConsoleCommandsJSONFile, ModCatalogsFile:
 		return false
 	}
 	return filepath.ToSlash(filepath.Dir(rel)) != ConfigSchemaDir
@@ -438,4 +440,27 @@ func isIdentityTemplate(text, key, booleans string) bool {
 		}
 	}
 	return false
+}
+
+// ModCatalogs reads and checks the mod catalogs of a game directory (mod-catalogs.yaml): the JSON schema,
+// cartridge.ParseModCatalogs and cartridge.CheckModCatalogs against the definition. Nil when the game has none.
+func ModCatalogs(gameDir string, d *cartridge.Definition) (*cartridge.ModCatalogs, error) {
+	data, err := os.ReadFile(filepath.Join(gameDir, ModCatalogsFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := schema.ValidateModCatalogs(data); err != nil {
+		return nil, fmt.Errorf("%s: %w", ModCatalogsFile, err)
+	}
+	parsed, err := cartridge.ParseModCatalogs(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", ModCatalogsFile, err)
+	}
+	if errs := cartridge.CheckModCatalogs(parsed, d); len(errs) > 0 {
+		return nil, fmt.Errorf("%s: %w", ModCatalogsFile, &cartridge.ValidationError{Errors: errs})
+	}
+	return parsed, nil
 }
