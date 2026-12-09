@@ -107,6 +107,9 @@ run:
     NEOFORGE_VERSION: '{{ if eq (.Setting "type") "NeoForge" }}{{ .Setting "neoforgeVersion" }}{{ end }}'
     QUILT_LOADER_VERSION: '{{ if eq (.Setting "type") "Quilt" }}{{ .Setting "quiltLoaderVersion" }}{{ end }}'
     CF_API_KEY: '{{ if eq (.Setting "type") "CurseForge" }}{{ .Setting "cfApiKey" }}{{ end }}'
+    # The directory of the server pack of a CurseForge modpack, when the panel installed one (cfServerPack, the mods
+    # entry below downloads it before the start). Then the image starts it without a key of the customer.
+    MC_CF_SERVER_PACK_DIR: '{{ if and (eq (.Setting "type") "CurseForge") (gt (len (.SettingList "cfServerPack")) 0) }}modpack-server{{ end }}'
     # cfModpack: an https URL is a modpack page URL, anything else a slug.
     CF_PAGE_URL: >-
       {{ $m := .Setting "cfModpack" }}{{ if and (eq (.Setting "type") "CurseForge") (hasPrefix "https://" (lower $m)) }}{{ $m }}{{ end }}
@@ -134,6 +137,21 @@ run:
       unset "$name"
     done
     unset name
+    # CurseForge modpacks with a server pack (installed by the panel): the image unpacks the downloaded server pack
+    # (TYPE=CURSEFORGE). Without one, the image downloads the modpack itself with the key of the customer
+    # (AUTO_CURSEFORGE), as before.
+    if [ "$TYPE" = AUTO_CURSEFORGE ] && [ -n "${MC_CF_SERVER_PACK_DIR:-}" ]; then
+      pack=$(find "$MC_CF_SERVER_PACK_DIR" -maxdepth 1 -name '*.zip' 2>/dev/null | sort | head -n 1)
+      if [ -n "$pack" ]; then
+        export TYPE=CURSEFORGE CF_SERVER_MOD="$PWD/$pack"
+        unset CF_API_KEY CF_SLUG CF_PAGE_URL CF_FILE_ID
+        echo "[modpack] Starting the server pack $pack."
+      else
+        echo "[modpack] The server pack was not downloaded; see the messages above."
+      fi
+      unset pack
+    fi
+    unset MC_CF_SERVER_PACK_DIR
     # javaVersion AUTO: the image has the Java versions in /opt/java/<major>. The Java is chosen from the Minecraft
     # version (Mojang: up to 1.16 Java 8, 1.17 Java 16, 1.18 to 1.20.4 Java 17, 1.20.5 to 1.21 Java 21, from 26.1
     # Java 25), for modpacks from the version of the modpack. An unknown version (LATEST, SNAPSHOT, a snapshot id,
@@ -193,6 +211,13 @@ run:
 
 # Some modpack start scripts ping the internet before starting; ping cannot work without
 # NET_RAW, so the check is disabled.
+# The server pack of a CurseForge modpack (cfServerPack), downloaded before every start with the key of the platform.
+mods:
+  - provider: curseforge
+    settings: [cfServerPack]
+    dir: modpack-server
+    curseforge: { gameId: 432 }
+
 config:
   - path: FeedTheBeast/settings.cfg
     format: properties
@@ -335,11 +360,24 @@ settings:
     type: NUMBER
     visibleWhen: { setting: type, equals: CurseForge }
     validation: { integer: true, min: 1 }
+  # Written by the panel: the server pack file of the chosen version, downloaded with the key of the platform.
+  - key: cfServerPack
+    name: { de: CurseForge-Server-Pack, en: CurseForge server pack }
+    description:
+      de: Die Datei des Server-Packs des Modpacks als <modId>:<fileId>. Das Panel trägt sie bei der Installation ein.
+      en: The server pack file of the modpack as <modId>:<fileId>. The panel fills it in when a modpack is installed.
+    type: STRINGLIST
+    default: '[]'
+    category: mods
+    userEditable: false
+    visibleWhen: { setting: type, equals: CurseForge }
   - key: cfApiKey
     name: { de: CurseForge-API-Key, en: CurseForge API key }
     description:
-      de: Ein eigener CurseForge API Key, der zum Herunterladen des Modpacks genutzt wird.
-      en: 'Your own CurseForge API key, used to download the modpack.'
+      de: >-
+        Ein eigener CurseForge API Key, der zum Herunterladen des Modpacks genutzt wird. Nur für Modpacks ohne
+        Server-Pack aus dem Panel nötig.
+      en: 'Your own CurseForge API key, used to download the modpack. Only needed for modpacks without a server pack from the panel.'
     type: HIDDENSTRING
     visibleWhen: { setting: type, equals: CurseForge }
     validation: { maxLength: 256 }

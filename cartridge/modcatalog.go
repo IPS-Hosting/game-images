@@ -84,6 +84,10 @@ type ModCatalogInstall struct {
 	Version *ModCatalogSettingRef `yaml:"version,omitempty" json:"version,omitempty"`
 	// GameVersion gets the game version of the chosen version (e.g. the Minecraft version of a modpack).
 	GameVersion *ModCatalogSettingRef `yaml:"gameVersion,omitempty" json:"gameVersion,omitempty"`
+	// ServerPack is a STRINGLIST setting of a curseforge mods entry of the definition (SPEC §11): the panel writes the
+	// server pack file of the chosen version into it as `<modId>:<fileId>`. The platform resolves it with its own key
+	// and the driver downloads it before the start, so the game server needs no key of the customer.
+	ServerPack *ModCatalogSettingRef `yaml:"serverPack,omitempty" json:"serverPack,omitempty"`
 	// APIKey is a HIDDENSTRING that the panel asks for when it is empty: the game server downloads the project with
 	// the key of the customer (CurseForge). The key of the platform never reaches a game server.
 	APIKey *ModCatalogSettingRef `yaml:"apiKey,omitempty" json:"apiKey,omitempty"`
@@ -196,6 +200,9 @@ func (c *ModCatalogs) validate() []Error {
 		if install.Project.Value == ModCatalogProjectSlug && catalog.Source == ModCatalogSourceFTB {
 			add(at+"/install/project/value", "FTB modpacks have no slug")
 		}
+		if install.ServerPack != nil && (catalog.Source != ModCatalogSourceCurseForge || catalog.Kind != ModCatalogKindModpack) {
+			add(at+"/install/serverPack", "only CurseForge modpacks have server packs")
+		}
 		if install.APIKey != nil && catalog.Source != ModCatalogSourceCurseForge {
 			add(at+"/install/apiKey", "only CurseForge needs a key")
 		}
@@ -259,6 +266,7 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 			{"version", settingRef(catalog.Install.Version)},
 			{"gameVersion", settingRef(catalog.Install.GameVersion)},
 			{"apiKey", settingRef(catalog.Install.APIKey)},
+			{"serverPack", settingRef(catalog.Install.ServerPack)},
 		} {
 			if entry.ref == "" {
 				continue
@@ -285,6 +293,12 @@ func CheckModCatalogs(c *ModCatalogs, d *Definition) []Error {
 		}
 		if ref := catalog.Install.APIKey; ref != nil {
 			setting(at+"/apiKey/setting", ref.Setting, SettingHiddenString)
+		}
+		if ref := catalog.Install.ServerPack; ref != nil {
+			// The driver installs it only when a curseforge mods entry of the same game carries the setting.
+			if setting(at+"/serverPack/setting", ref.Setting, SettingStringList) != nil && !carriesServerPack(d, ref.Setting, catalog.CurseForge) {
+				add(at+"/serverPack/setting", "%s must be a setting of a curseforge mods entry with gameId %d", ref.Setting, catalog.CurseForge.GameID)
+			}
 		}
 		if catalog.Uninstall != nil {
 			uninstallAt := fmt.Sprintf("/catalogs/%d/uninstall", i)
@@ -319,4 +333,19 @@ func settingRef(ref *ModCatalogSettingRef) string {
 		return ""
 	}
 	return ref.Setting
+}
+
+// carriesServerPack reports whether a curseforge mods entry of the definition installs the setting, for the game of
+// the catalog.
+func carriesServerPack(d *Definition, key string, cf *ModCatalogCurseForge) bool {
+	if cf == nil {
+		return false
+	}
+	for _, entry := range d.Mods {
+		if entry.Provider == ModProviderCurseForge && entry.CurseForge != nil && entry.CurseForge.GameID == cf.GameID &&
+			slices.Contains(entry.Settings, key) {
+			return true
+		}
+	}
+	return false
 }
