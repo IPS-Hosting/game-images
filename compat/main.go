@@ -1,6 +1,8 @@
 // Command compat parses the game definitions with the cartridge module of the oldest ipsd that
-// still runs on hosts (the version in go.mod, the one ipsd pins), as that daemon does: a
-// definition that it rejects falls back to an older revision on those hosts (SPEC §3.1).
+// still runs on hosts (the version in go.mod, the one ipsd pins), as that daemon does: Compat
+// parsing (SPEC §3.1), and for a definition with warnings the render with default values that
+// ipsd needs before it takes such a revision. A definition that it rejects falls back to an
+// older revision on those hosts.
 //
 // Usage (from the repository root): go -C compat run . ../games/*/game.yaml
 package main
@@ -29,7 +31,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(2)
 		}
-		if _, err := cartridge.Parse(data); err != nil {
+		if err := parseLikeTheDaemon(game, data); err != nil {
 			for _, line := range strings.Split(err.Error(), "\n") {
 				// Only the accepted problems are warnings: a new one of an accepted game is an error.
 				level := "error"
@@ -91,4 +93,28 @@ func readAccepted(name string) (map[string][]string, error) {
 		accepted[game] = append(accepted[game], problem)
 	}
 	return accepted, scanner.Err()
+}
+
+// parseLikeTheDaemon parses a definition as ipsd does (game/generic_definition.go of ipsd): Compat
+// parsing, and a revision with warnings only counts when it renders with default values. The
+// warnings are reported, as a newer field or a raised limit is fine for that daemon.
+func parseLikeTheDaemon(game string, data []byte) error {
+	d, err := cartridge.ParseWith(data, cartridge.ParseOptions{Compat: true})
+	if err != nil {
+		return err
+	}
+	if len(d.Warnings) == 0 {
+		return nil
+	}
+	for _, warning := range d.Warnings {
+		fmt.Printf("::warning file=games/%s/game.yaml::the oldest ipsd ignores it: %s\n", game, warning.Error())
+	}
+	values := cartridge.DefaultValues(d)
+	if _, err := cartridge.Render(d, values); err != nil {
+		return fmt.Errorf("does not render with the oldest ipsd: %w", err)
+	}
+	if _, err := cartridge.RenderInstall(d, values, cartridge.InstallOptions{}); err != nil {
+		return fmt.Errorf("the install stages do not render with the oldest ipsd: %w", err)
+	}
+	return nil
 }
