@@ -2,7 +2,7 @@
 # WoW64 setup) and Xvfb for the Windows-only dedicated server. Wine comes from Debian trixie, not from WineHQ: the
 # packages move with the pinned Debian base of ipshosting/steam and need no third-party apt repository. xvfb-run needs
 # xauth, a recommendation of xvfb that --no-install-recommends leaves out.
-FROM docker.io/ipshosting/steam:2026.12.01@sha256:49a61f46ab59ced32f977b0ba59b14c66b649348352fd80cf8ed5b506eea5ec4
+FROM docker.io/ipshosting/steam:2026.12.08@sha256:4277877e60018ddbe3bb11b810a3bcf5b7807b7c0f2ad3c87e4feccc0a3b9841
 RUN export DEBIAN_FRONTEND=noninteractive \
 	&& apt-get update \
 	&& apt-get install -y --no-install-recommends wine wine64 wine32:i386 xvfb xauth winbind \
