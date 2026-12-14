@@ -1,3 +1,3 @@
 module github.com/ips-hosting/game-images/tools
 
-go 1.26.10
+go 1.27.5
