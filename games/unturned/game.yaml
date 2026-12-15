@@ -14,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/steamcmd:debian@sha256:c59cff8cd1202c8f283b8b36344166a9fc16e3f781aa1be7d10187cd9d7566d8
+  image: ipshosting/unturned:2026.12.09.6@sha256:80e862c9694ab7e3a7e9777a0e2ef6315606921c3b59c0f14db41fd83a16c1cd
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: ./Unturned_Headless_Data/Plugins/x86_64/
