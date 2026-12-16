@@ -1,6 +1,6 @@
 module github.com/ips-hosting/game-images/cartridge
 
-go 1.26.10
+go 1.27.5
 
 require (
 	github.com/gorcon/rcon v1.4.0

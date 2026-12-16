@@ -17,7 +17,7 @@ ARG BASE
 ARG INSTALLER=docker.io/ipshosting/installer:latest
 ARG STEAMCMD=0
 
-FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS cartridge
+FROM docker.io/library/golang:1.27-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS cartridge
 WORKDIR /src
 COPY cartridge/go.mod cartridge/go.sum ./
 RUN go mod download

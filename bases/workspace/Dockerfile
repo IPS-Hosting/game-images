@@ -9,7 +9,7 @@
 # server), /etc/profile.d/ips-workspace.sh sets them again for the login shells of ipsd (/etc/profile resets PATH).
 #
 #   docker build --build-context tools=tools -t ipshosting/workspace:dev bases/workspace/   (from the repository root; or podman build)
-FROM docker.io/library/golang:1.26-trixie@sha256:f9e99477a80ccd7adfb69780510b22c7249ce9169885f18aa762cd886e75e018 AS build
+FROM docker.io/library/golang:1.27-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
 WORKDIR /src
 COPY --from=tools . ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/ips-workspace ./cmd/ips-forward
