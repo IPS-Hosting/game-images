@@ -13,7 +13,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/soulmask:2026.12.01.5@sha256:faadd908d8f69bdf2082536f3bf11c8e2a392c4fcf217b0459d5004d62a303ed
+  image: ipshosting/soulmask:2026.12.17@sha256:5de51d5c6698d147d35c610c891144c9e95177e3b4c15ea6430aa7ac0f09fcd0
   dataPath: /home/container
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

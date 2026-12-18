@@ -12,7 +12,7 @@ sources:
 
 run:
   # The image provides the 32-bit runtime libraries srcds needs.
-  image: ipshosting/gmod:2026.12.01.4@sha256:3fe1221c2028f5f5098c686e7dc3cf9e401a69329e5bcfe3ee51c372418fa766
+  image: ipshosting/gmod:2026.12.17@sha256:e2ed6688fc0db74ddf6c6d99732c14a8f725cc00618655e281c87fe7ea516eeb
   dataPath: /home/ips-hosting
   # Empty optional values drop their flag.
   exec:
