@@ -12,7 +12,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/conan:2026.12.01.5@sha256:009ad603f2aec17bf05b8d154a9e80cc33e1909204ba8a75739494bd87db1f3f
+  image: ipshosting/conan:2026.12.17@sha256:438d3289c1d2af7a771b78e40de19187d6c49cae11c3d23280c0892651296fd4
   dataPath: /home/container
   exec:
     - ./ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping

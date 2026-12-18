@@ -13,7 +13,7 @@ sources:
 
 run:
   # Own image on ipshosting/steam (Debian trixie: libstdc++ GLIBCXX_3.4.33; the server needs 3.4.32).
-  image: ipshosting/nanosworld:2026.12.09.1@sha256:501e1bc2a3eed9bb632c9304681ba2018d3889d164adc356f2c61fdc9f263196
+  image: ipshosting/nanosworld:2026.12.17@sha256:e2dc8ea600616c082ff8e71bbfb3cb95d0a68f8c195db50fab9d22a752c4b7cb
   dataPath: /home/container
   exec:
     - ./NanosWorldServer.sh

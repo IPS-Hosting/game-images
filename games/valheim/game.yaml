@@ -9,7 +9,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/valheim:2026.12.01.4@sha256:e421e755838e32a4bc14effb774962853277124702da84458510a9e3a03af3f7
+  image: ipshosting/valheim:2026.12.17@sha256:5722b07bd8019dba089e0b415655a32b79276e1535ad0bbec4ee35126f7d61b0
   dataPath: /home/ips-hosting
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

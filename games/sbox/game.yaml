@@ -12,7 +12,7 @@ sources:
 
 run:
   # Own image on ipshosting/steam (Debian trixie: glibc 2.41 and GLIBCXX_3.4.33, which libengine2.so needs).
-  image: ipshosting/sbox:2026.12.09.1@sha256:ae574a11b01a2661621556a291da06ee6458b7e0bf3398dde11a5e8765be24bc
+  image: ipshosting/sbox:2026.12.17@sha256:370ba41e5b2062df02ce8e0043f15da31d3552b6c27ab12a0d84fefe357d0609
   dataPath: /home/container
   env:
     GAME: '{{ .Setting "game" }}'
