@@ -9,7 +9,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/pz:2026.12.17@sha256:7e6835bc4aeffc7ffa383563e016bd1ddcd250cb0bed76436735bfe72ea82f64
+  image: ipshosting/pz:2026.12.19@sha256:4fa3bec3733d848a5a06293134fcf874da50c32371f09077117b50439f3c56e9
   dataPath: /home/ips-hosting
   env:
     GAME_PORT: '{{ (.Port "game").Container }}'

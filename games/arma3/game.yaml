@@ -13,7 +13,7 @@ sources:
 
 run:
   # The image provides the 32/64-bit runtime libraries and perl rename; only the server binary is executed.
-  image: ipshosting/arma3:2026.12.17@sha256:29dcd92871199d9d9454bfdf1123b2016fa4151d52c35f55e50b356e4134643d
+  image: ipshosting/arma3:2026.12.19@sha256:870de03de740ff80e16a7bcbfffbeb24e43e618e966ed0848308b02cd4a3591d
   dataPath: /home/ips-hosting
   env:
     USE_X64: '{{ .SettingBool "useX64" | boolInt }}'

@@ -11,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/7dtd:2026.12.17@sha256:aeca26a7c6caff0e98c9a581b995aa87c5d52eac1bf760f3b15d74759e069483
+  image: ipshosting/7dtd:2026.12.19@sha256:a3b4c59bd0635662c39832a47c7e5fd69289d98f1342734ff159d63375e2366a
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: .

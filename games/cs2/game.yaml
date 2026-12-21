@@ -11,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/cs2:2026.12.17@sha256:690db96b90a0b30af01037ed847023f9092466a89a8c1c540db44be2b297cbd1
+  image: ipshosting/cs2:2026.12.19@sha256:3389457d545458b1d4c717d535c4b28054bd43d7837c96c88cea5e6dd43e06f6
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: /home/container/game/bin/linuxsteamrt64

@@ -11,7 +11,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/rust:2026.12.17@sha256:cc97564209594911fdac5d81cdf70684b478e5081a9d51684d1a7924daa60c43
+  image: ipshosting/rust:2026.12.19@sha256:a23aaebb13c410ce4f297571d41bc9b47c773d2a48d38a9173cff0522e7cb8f1
   dataPath: /home/ips-hosting
   exec:
     - ./RustDedicated

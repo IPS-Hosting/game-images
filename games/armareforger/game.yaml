@@ -14,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/armareforger:2026.12.17@sha256:37c3154432da47a414936e173004599efa52b89320c2ba58a8e443bec8d7a7e7
+  image: ipshosting/armareforger:2026.12.19@sha256:6f333c464ab6db378d45059ca04aedfdc451c61692483fbfbe8c21fb403d6956
   dataPath: /home/container
   env:
     MAX_FPS: '{{ .Setting "maxFps" }}'

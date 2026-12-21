@@ -14,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/corekeeper:2026.12.17@sha256:fa4ed246ef540dbd8b55a36cf2cc0c73866d698f19fac314b3e0d504cefd19bb
+  image: ipshosting/corekeeper:2026.12.19@sha256:3dc6fefc5816c7b8a9abbab9d487e5edcb42b2cff9729c09de742b0da12158a8
   dataPath: /home/container
   tmpfs: [/tmp]
   env:

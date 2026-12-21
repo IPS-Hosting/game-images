@@ -13,7 +13,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/palworld:2026.12.17@sha256:af69bf90bc6a019be1a9690e3d315f6beccdd9794d6134a48b0a154c12f4198c
+  image: ipshosting/palworld:2026.12.19@sha256:5eaab1c980a8dcee005f8824b50f0386490aef65364f4aa5c6222bf7d0831322
   dataPath: /home/ips-hosting
   exec:
     - ./Pal/Binaries/Linux/PalServer-Linux-Shipping
