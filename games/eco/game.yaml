@@ -9,7 +9,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/eco:2026.12.17@sha256:68af84e01d59e6760247bd8252850f79a5e5a6cee7861aeee5edef91cc2065c8
+  image: ipshosting/eco:2026.12.19@sha256:5c09746b55739aa9191b060949c99978ab72b58a9053a8265600f587c0f5f709
   dataPath: /home/ips-hosting
   # The server needs a writable /tmp.
   tmpfs: [/tmp]

@@ -11,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/tf2:2026.12.17@sha256:ddd217a69461aace0b63e55ff09f0fd96af23c16d14e13159023a3e2b586dfe6
+  image: ipshosting/tf2:2026.12.19@sha256:7dce11761408d7bff1f6d81fbb1639839568483bf0343f556b9d6c031ef4651a
   dataPath: /home/container
   exec:
     - ./srcds_run_64

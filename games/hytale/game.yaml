@@ -14,7 +14,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/hytale:2026.12.17@sha256:fab06ba08c1d0920b05e54c78819ad2a94482e114f31b8f32acceab74237c0ec
+  image: ipshosting/hytale:2026.12.19@sha256:366df5d6521e274e06b98efa0171e4c3f483495dcaf27fb9f071839cab7c3ffa
   dataPath: /home/ips-hosting
   # Hytale derives its hardware UUID from the machine id; the encrypted auth persistence needs it
   # to stay stable.
@@ -65,7 +65,7 @@ run:
 # CurseForge mods.
 install:
   - kind: script
-    image: ipshosting/hytale:2026.12.17@sha256:fab06ba08c1d0920b05e54c78819ad2a94482e114f31b8f32acceab74237c0ec
+    image: ipshosting/hytale:2026.12.19@sha256:366df5d6521e274e06b98efa0171e4c3f483495dcaf27fb9f071839cab7c3ffa
     env:
       PATCHLINE: '{{ .Setting "patchline" }}'
     shell: |

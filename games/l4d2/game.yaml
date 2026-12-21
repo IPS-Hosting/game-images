@@ -11,7 +11,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/l4d2:2026.12.17@sha256:b5d8b7f6509fb141370442cec3353d5c2f0fe05113cff463f94acbb0bbd0e475
+  image: ipshosting/l4d2:2026.12.19@sha256:4fb2bfc9f09141d6de0444f8547aef7c75416fcbf80cc9a80316b74c13e7947e
   dataPath: /home/container
   exec:
     - ./srcds_run

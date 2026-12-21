@@ -10,7 +10,7 @@ sources:
 
 run:
   # The image provides mono-runtime and libgdiplus (needed by popular plugins).
-  image: ipshosting/scpsl:2026.12.17@sha256:d0e38fdf97dbbf5d0f2b3bc139efbd1226137810d05878c70a4b53a1934c8776
+  image: ipshosting/scpsl:2026.12.19@sha256:47f597c42ac83deaaa9b2a981fdd3188aae7a0aca17c521bc80475eea6f9bd71
   dataPath: /home/ips-hosting
   exec:
     - ./LocalAdmin

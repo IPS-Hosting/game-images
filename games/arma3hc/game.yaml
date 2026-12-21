@@ -12,7 +12,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/arma3hc:2026.12.17@sha256:332a71bade3b75184e5d46252daf19075b151d1d8adb7d5710d6e03980661cb4
+  image: ipshosting/arma3hc:2026.12.19@sha256:54609e77559965be46d940aec437b498d166e9b1f45993bade671ad13f8a567a
   dataPath: /home/ips-hosting
   env:
     USE_X64: '{{ .SettingBool "useX64" | boolInt }}'

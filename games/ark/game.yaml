@@ -9,7 +9,7 @@ sources:
   - kind: manual
 
 run:
-  image: ipshosting/ark:2026.12.17@sha256:919cfa93d4cbeafe158f827f140db76dc43b6f231db50717fdf52ab87de6fdf5
+  image: ipshosting/ark:2026.12.19@sha256:d4e6f841b272e6ccc23b8549991b9fdeef01b96a299868272e87dfa2037ee1dd
   dataPath: /home/ips-hosting
   workingDir: ShooterGame/Binaries/Linux
   # -automanagedmods runs steamcmd inside the game container; it needs a writable /tmp.
