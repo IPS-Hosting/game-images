@@ -45,12 +45,16 @@ run:
 install:
   # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
   # version still starts. Folders of the release are replaced as a whole. Worlds, mods and settings are outside server/.
+  # Runs before every start too. An installed version is only checked, not downloaded again.
   - kind: script
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
+      # The files of the installed version and their checksums, written after everything is in place.
+      manifest=.ips-server-files
+      installed() { [ "$(head -n 1 "$manifest" 2>/dev/null)" = "# $1" ] && sha256sum --status -c "$manifest" 2>/dev/null; }
       tmp=.ips-update
       trap 'rm -rf "$tmp"' EXIT
       rm -rf "$tmp"
@@ -60,6 +64,10 @@ install:
       tag=$(fetch -o /dev/null -w '%{url_effective}' https://github.com/tModLoader/tModLoader/releases/latest)
       tag=${tag##*/}
       case "$tag" in v[0-9]*) ;; *) fail "The newest release could not be determined." ;; esac
+      if installed "$tag"; then
+        echo "tModLoader $tag is up to date"
+        exit 0
+      fi
       echo "Downloading tModLoader $tag"
       fetch -o "$tmp/server.zip" "https://github.com/tModLoader/tModLoader/releases/download/$tag/tModLoader.zip"
       sum=$(curl -fsSL --max-time 20 "https://api.github.com/repos/tModLoader/tModLoader/releases/tags/$tag" 2>/dev/null \
@@ -72,6 +80,8 @@ install:
       unzip -q "$tmp/server.zip" -d "$tmp/new"
       dotnet=$(jq -r '.runtimeOptions.framework.version' "$tmp/new/tModLoader.runtimeconfig.json")
       [ "${dotnet%%.*}" = 8 ] || fail "tModLoader $tag needs .NET $dotnet, this server runs .NET 8. Please contact the support."
+      { echo "# $tag"; (cd "$tmp/new" && find . -type f -exec sha256sum {} +) | sed "s#  \./#  server/#"; } > "$tmp/files"
+      rm -f "$manifest"
       mkdir -p server
       for dir in "$tmp"/new/*/; do
         name=$(basename "$dir")
@@ -79,6 +89,7 @@ install:
         mv "$dir" "server/$name"
       done
       cp -a "$tmp/new/." server/
+      mv "$tmp/files" "$manifest"
       echo "Installed tModLoader $tag"
 
 hooks:

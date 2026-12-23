@@ -35,12 +35,16 @@ run:
 install:
   # The zip contains <version>/{Linux,Windows,Mac}. Downloads and checks everything first and replaces the server last:
   # after a failed update, the installed version still starts. terraria.org publishes no checksums.
+  # Runs before every start too. An installed version is only checked, not downloaded again.
   - kind: script
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
+      # The files of the installed version and their checksums, written after everything is in place.
+      manifest=.ips-server-files
+      installed() { [ "$(head -n 1 "$manifest" 2>/dev/null)" = "# $1" ] && sha256sum --status -c "$manifest" 2>/dev/null; }
       tmp=.ips-update
       trap 'rm -rf "$tmp"' EXIT
       rm -rf "$tmp"
@@ -49,10 +53,16 @@ install:
       version=${file#terraria-server-}
       version=${version%.zip}
       case "$version" in '' | *[!0-9]*) fail "The newest version could not be determined." ;; esac
+      if installed "$version"; then
+        echo "Terraria server $version is up to date"
+        exit 0
+      fi
       echo "Downloading Terraria server $version"
       fetch -o "$tmp/server.zip" "https://terraria.org/api/download/pc-dedicated-server/terraria-server-$version.zip"
       unzip -q "$tmp/server.zip" "$version/Linux/*" -d "$tmp/new"
       [ -f "$tmp/new/$version/Linux/TerrariaServer.bin.x86_64" ] || fail "The download does not contain the server."
+      { echo "# $version"; (cd "$tmp/new" && find . -type f -exec sha256sum {} +) | sed "s#  \./#  server/#"; } > "$tmp/files"
+      rm -f "$manifest"
       mkdir -p server
       # Bans of servers whose banlist was among the server files.
       if [ ! -f banlist.txt ]; then
@@ -62,6 +72,7 @@ install:
       fi
       rm -rf server/[0-9]*
       mv "$tmp/new/$version" "server/$version"
+      mv "$tmp/files" "$manifest"
       echo "Installed Terraria server $version"
 
 hooks:

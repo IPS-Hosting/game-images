@@ -39,14 +39,18 @@ install:
   # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
   # version still starts. assets/ and Lib/ are replaced as a whole, the server refuses to start with files of an
   # older version in assets/. Worlds, mods and settings are in data/.
+  # Runs before every start too. An installed version is only checked, not downloaded again.
   - kind: script
     env:
       VERSION: '{{ .Setting "version" }}'
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
+      # The files of the installed version and their checksums, written after everything is in place.
+      manifest=.ips-server-files
+      installed() { [ "$(head -n 1 "$manifest" 2>/dev/null)" = "# $1" ] && sha256sum --status -c "$manifest" 2>/dev/null; }
       tmp=.ips-update
       trap 'rm -rf "$tmp"' EXIT
       rm -rf "$tmp"
@@ -55,6 +59,10 @@ install:
       if [ "$VERSION" = LATEST ]; then
         VERSION=$(jq -r '[to_entries[] | select(.value.linuxserver.latest == 1) | .key][0] // empty' "$tmp/versions.json")
         [ -n "$VERSION" ] || fail "The newest stable version could not be determined."
+      fi
+      if installed "$VERSION"; then
+        echo "Vintage Story $VERSION is up to date"
+        exit 0
       fi
       url=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.urls.cdn // empty' "$tmp/versions.json")
       md5=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.md5 // empty' "$tmp/versions.json")
@@ -65,9 +73,12 @@ install:
       tar -xzf "$tmp/server.tar.gz" -C "$tmp/new"
       dotnet=$(jq -r '.runtimeOptions.framework.version' "$tmp/new/VintagestoryServer.runtimeconfig.json")
       [ "${dotnet%%.*}" = 10 ] || fail "Vintage Story $VERSION needs .NET $dotnet, this server runs .NET 10. Please choose another version."
+      { echo "# $VERSION"; (cd "$tmp/new" && find . -type f -exec sha256sum {} +); } > "$tmp/files"
+      rm -f "$manifest"
       rm -rf assets Lib
       mv "$tmp/new/assets" "$tmp/new/Lib" .
       cp -a "$tmp/new/." .
+      mv "$tmp/files" "$manifest"
       echo "Installed Vintage Story $VERSION"
   # A new server gets the full default serverconfig.json before its first start, so the managed
   # values (play style, seed, …) already apply to the first world. A partial file is not enough:
@@ -126,12 +137,12 @@ settings:
     name: { de: Version, en: Version }
     description:
       de: >-
-        LATEST installiert bei jedem Update die neueste stabile Version. Für eine feste Version trägst du sie ein,
-        z. B. 1.22.8. Möglich sind Versionen ab 1.22. Eine andere Version wird erst mit dem nächsten Update des Servers installiert.
+        LATEST bringt den Server bei jedem Start auf die neueste stabile Version. Für eine feste Version trägst du sie ein,
+        z. B. 1.22.8. Möglich sind Versionen ab 1.22. Eine andere Version wird beim nächsten Start installiert.
         Achtung: Der Wechsel auf eine ältere Version kann die Welt beschädigen.
       en: >-
-        LATEST installs the newest stable version with every update. To stay on a version, enter it, e.g. 1.22.8.
-        Versions from 1.22 on are possible. Another version is installed with the next update of the server. Note: switching to an older
+        LATEST brings the server to the newest stable version at every start. To stay on a version, enter it, e.g. 1.22.8.
+        Versions from 1.22 on are possible. Another version is installed at the next start. Note: switching to an older
         version can damage the world.
     type: STRING
     default: LATEST

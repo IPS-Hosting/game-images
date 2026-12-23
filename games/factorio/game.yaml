@@ -47,14 +47,18 @@ run:
 install:
   # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
   # version still starts. Folders of the game are replaced as a whole; data/*.json, saves/ and mods/ are kept.
+  # Runs before every start too. An installed version is only checked, not downloaded again.
   - kind: script
     env:
       VERSION: '{{ .Setting "version" }}'
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
+      # The files of the installed version and their checksums, written after everything is in place.
+      manifest=.ips-server-files
+      installed() { [ "$(head -n 1 "$manifest" 2>/dev/null)" = "# $1" ] && sha256sum --status -c "$manifest" 2>/dev/null; }
       tmp=.ips-update
       trap 'rm -rf "$tmp"' EXIT
       rm -rf "$tmp"
@@ -62,6 +66,10 @@ install:
       if [ "$VERSION" = LATEST ]; then
         VERSION=$(fetch https://factorio.com/api/latest-releases | jq -r '.stable.headless // empty')
         [ -n "$VERSION" ] || fail "The newest stable version could not be determined."
+      fi
+      if installed "$VERSION"; then
+        echo "Factorio $VERSION is up to date"
+        exit 0
       fi
       fetch -o "$tmp/sums" https://factorio.com/download/sha256sums/
       sum=$(awk -v v="$VERSION" '$2 == "factorio-headless_linux_" v ".tar.xz" || $2 == "factorio_headless_x64_" v ".tar.xz" { print $1; exit }' "$tmp/sums")
@@ -71,18 +79,18 @@ install:
       echo "$sum  $tmp/server.tar.xz" | sha256sum -c - >/dev/null || fail "The checksum of the download is wrong."
       tar -xJf "$tmp/server.tar.xz" -C "$tmp/new" --strip-components=1
       [ -f "$tmp/new/bin/x64/factorio" ] || fail "The download does not contain the server."
+      { echo "# $VERSION"; (cd "$tmp/new" && find . -type f -exec sha256sum {} +); } > "$tmp/files"
+      rm -f "$manifest"
       mkdir -p data
-      # Mods of the game itself (base, space-age, ...): one that the new version does not have must not stay.
-      for info in data/*/info.json; do
-        [ ! -f "$info" ] || rm -rf "${info%/info.json}"
-      done
-      rm -rf bin data/core
+      # The mods of the game itself: one that the new version does not have must not stay.
+      rm -rf bin data/base data/core data/elevated-rails data/quality data/recycler data/space-age
       for dir in "$tmp"/new/data/*/; do
         name=$(basename "$dir")
         rm -rf "data/$name"
         mv "$dir" "data/$name"
       done
       cp -a "$tmp/new/." .
+      mv "$tmp/files" "$manifest"
       echo "Installed Factorio $VERSION"
 
 hooks:
@@ -110,12 +118,12 @@ settings:
     name: { de: Version, en: Version }
     description:
       de: >-
-        LATEST installiert bei jedem Update die neueste stabile Version. Für eine feste Version trägst du sie ein,
-        z. B. 2.1.28. Spieler brauchen genau dieselbe Version. Eine andere Version wird erst mit dem nächsten Update des Servers installiert.
+        LATEST bringt den Server bei jedem Start auf die neueste stabile Version. Für eine feste Version trägst du sie ein,
+        z. B. 2.1.28. Spieler brauchen genau dieselbe Version. Eine andere Version wird beim nächsten Start installiert.
         Achtung: Der Wechsel auf eine ältere Version kann die Welt beschädigen.
       en: >-
-        LATEST installs the newest stable version with every update. To stay on a version, enter it, e.g. 2.1.28.
-        Players need exactly the same version. Another version is installed with the next update of the server. Note: switching to an older
+        LATEST brings the server to the newest stable version at every start. To stay on a version, enter it, e.g. 2.1.28.
+        Players need exactly the same version. Another version is installed at the next start. Note: switching to an older
         version can damage the world.
     type: STRING
     default: LATEST
