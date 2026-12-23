@@ -37,8 +37,8 @@ run:
 
 install:
   - kind: download
-    url: https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.7.tar.gz
-    checksum: sha256:a7d4a520604590a96de812ee6c6baf4404d43d86cf1ec4fbac1b3a580b52c847
+    url: https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.8.tar.gz
+    checksum: sha256:e9aad73e0c0e5b545ae141bc9bb6cf046a7ae40e6631fd2d69fbded4802a0789
     extract: { format: tar.gz }
   # A new server gets the full default serverconfig.json before its first start, so the managed
   # values (play style, seed, …) already apply to the first world. A partial file is not enough:
