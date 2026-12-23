@@ -36,7 +36,7 @@ install:
   # Terraria 1.4.6.2 (terraria-server-1462.zip). Contains 1462/{Linux,Windows,Mac}.
   - kind: download
     url: https://terraria.org/api/download/pc-dedicated-server/terraria-server-1462.zip
-    checksum: sha256:81dc32b0f32074da906f060fa8978d610d9b2b4a0f90fa96aaaf00f659f0433c
+    checksum: sha256:51a1f96c9f2c781cfaa28bd2467d4d11427fad3da90c3e6d21984ba6278deb80
     dest: server
     extract: { format: zip }
 
