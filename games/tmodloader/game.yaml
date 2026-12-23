@@ -50,7 +50,9 @@ install:
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
+      # A start waits for this and can not be cancelled: short limits when a site does not answer.
+      lookup() { curl -fsSL --proto '=https' --retry 1 --connect-timeout 5 --max-time 15 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 1 --connect-timeout 10 --speed-limit 51200 --speed-time 30 --max-time 600 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
       # The files of the installed version and their checksums, written after everything is in place.
       manifest=.ips-server-files
@@ -61,7 +63,7 @@ install:
       mkdir -p "$tmp/new"
       # The redirect names the newest stable release. The API of GitHub only allows a few requests per hour and address,
       # so its checksum is checked when it answers.
-      tag=$(fetch -o /dev/null -w '%{url_effective}' https://github.com/tModLoader/tModLoader/releases/latest)
+      tag=$(lookup -o /dev/null -w '%{url_effective}' https://github.com/tModLoader/tModLoader/releases/latest)
       tag=${tag##*/}
       case "$tag" in v[0-9]*) ;; *) fail "The newest release could not be determined." ;; esac
       if installed "$tag"; then

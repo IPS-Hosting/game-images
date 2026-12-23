@@ -46,7 +46,9 @@ install:
     shell: |
       set -eu
       cd "$IPS_DATA_PATH"
-      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 --max-time 900 "$@"; }
+      # A start waits for this and can not be cancelled: short limits when a site does not answer.
+      lookup() { curl -fsSL --proto '=https' --retry 1 --connect-timeout 5 --max-time 15 "$@"; }
+      fetch() { curl -fsSL --proto '=https' --retry 1 --connect-timeout 10 --speed-limit 51200 --speed-time 30 --max-time 600 "$@"; }
       fail() { echo "$1" >&2; exit 1; }
       # The files of the installed version and their checksums, written after everything is in place.
       manifest=.ips-server-files
@@ -55,8 +57,9 @@ install:
       trap 'rm -rf "$tmp"' EXIT
       rm -rf "$tmp"
       mkdir -p "$tmp/new"
-      fetch -o "$tmp/versions.json" https://api.vintagestory.at/stable.json
+      versions() { lookup -o "$tmp/versions.json" https://api.vintagestory.at/stable.json; }
       if [ "$VERSION" = LATEST ]; then
+        versions
         VERSION=$(jq -r '[to_entries[] | select(.value.linuxserver.latest == 1) | .key][0] // empty' "$tmp/versions.json")
         [ -n "$VERSION" ] || fail "The newest stable version could not be determined."
       fi
@@ -64,6 +67,7 @@ install:
         echo "Vintage Story $VERSION is up to date"
         exit 0
       fi
+      [ -f "$tmp/versions.json" ] || versions
       url=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.urls.cdn // empty' "$tmp/versions.json")
       md5=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.md5 // empty' "$tmp/versions.json")
       [ -n "$url" ] && [ -n "$md5" ] || fail "Vintage Story $VERSION is not a stable server version."
