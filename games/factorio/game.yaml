@@ -46,8 +46,8 @@ run:
 
 install:
   - kind: download
-    url: https://factorio.com/get-download/2.1.25/headless/linux64
-    checksum: sha256:78da2f5aa99e9e0af7586d6bf82c04aae91165d53036720dabb26e855688f3ae
+    url: https://factorio.com/get-download/2.1.28/headless/linux64
+    checksum: sha256:5f207455970c4cfb9eee40c258c08122c7544a2b1f2bcf9d02bb94d901c33cbb
     extract: { format: tar.xz, stripComponents: 1 }
 
 hooks:

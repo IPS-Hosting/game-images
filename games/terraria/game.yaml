@@ -18,7 +18,8 @@ run:
   dataPath: /home/container
   tmpfs: [/tmp]
   shell: |
-    cd server/1461/Linux
+    # The newest installed version: a server that was not updated yet still has the folder of its old one.
+    cd "$(ls -d server/[0-9]*/Linux | sort -V | tail -n 1)"
     chmod u+x TerrariaServer.bin.x86_64
     export MONO_IOMAP=all
     exec ./TerrariaServer.bin.x86_64 -config "$HOME/serverconfig.txt"
@@ -32,10 +33,10 @@ run:
     pattern: "Type 'help' for a list of commands"
 
 install:
-  # Terraria 1.4.6.1 (terraria-server-1461.zip). Contains 1461/{Linux,Windows,Mac}.
+  # Terraria 1.4.6.2 (terraria-server-1462.zip). Contains 1462/{Linux,Windows,Mac}.
   - kind: download
-    url: https://terraria.org/api/download/pc-dedicated-server/terraria-server-1461.zip
-    checksum: sha256:0fb586dfbf2bcee448612c90768648d89532eed6ab345aadbbb0829f9d447476
+    url: https://terraria.org/api/download/pc-dedicated-server/terraria-server-1462.zip
+    checksum: sha256:81dc32b0f32074da906f060fa8978d610d9b2b4a0f90fa96aaaf00f659f0433c
     dest: server
     extract: { format: zip }
 

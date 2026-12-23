@@ -45,8 +45,8 @@ run:
 install:
   # The release is built for .NET 8, matching the dotnet_8 run image.
   - kind: download
-    url: https://github.com/tModLoader/tModLoader/releases/download/v2026.09.3.1/tModLoader.zip
-    checksum: sha256:5aaed81b245044286c3ade200f8bac9162ef932ee8ff11a31e05da49a186c07b
+    url: https://github.com/tModLoader/tModLoader/releases/download/v2026.10.3.1/tModLoader.zip
+    checksum: sha256:dea9c28d015997e2f6f4222f29112cf62d456d3be183b088421ef00bf30fd7d4
     dest: server
     extract: { format: zip }
 
