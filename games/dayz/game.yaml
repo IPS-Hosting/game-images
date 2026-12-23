@@ -1,6 +1,5 @@
 # The dedicated server (app 223350) can only be downloaded by a Steam account that owns DayZ, so
-# the install uses the host's Steam login (login: host). The image entrypoint (mod downloads via
-# steamcmd at every start) is not used; the server binary is started directly. Workshop mods are
+# the install uses the host's Steam login (login: host). The server binary is started directly. Workshop mods are
 # copied into the server directory by the customer and loaded via the mod settings.
 apiVersion: 1
 
@@ -15,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ghcr.io/parkervcp/games:dayz@sha256:27da2998d9e1cc18e399c3bacb7040e75dffcce455ea4607b8a8de5888704240
+  image: ipshosting/dayz:2026.12.09.6@sha256:0772b96078019976af05638782996ecb294af8cd85de93ed2815047aebcd3d41
   dataPath: /home/container
   exec:
     - ./DayZServer
