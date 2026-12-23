@@ -49,6 +49,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `MAX_PLAYERS` | `16` | Max players (1–256) |
 | `MOTD` | `Willkommen {0}, viel Spaß!` | Message of the day |
 | `PUBLIC` | `0` | Show in server list: `1` or `0` |
+| `VERSION` | `LATEST` | Version |
 | `PLAY_STYLE` | `surviveandbuild` | Play style: `surviveandbuild`, `exploration`, `wildernesssurvival`, `creativebuilding` |
 | `SEED` |  | Seed |
 

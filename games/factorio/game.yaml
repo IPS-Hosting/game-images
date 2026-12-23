@@ -1,5 +1,5 @@
-# The headless build is a pinned download from factorio.com; a new server version needs a new url and
-# checksum in the install stage. Space Age content is available to players who own it.
+# The install stage takes the version of the setting (LATEST: the newest stable one) from factorio.com. Space Age
+# content is available to players who own it.
 apiVersion: 1
 
 short: factorio
@@ -45,10 +45,45 @@ run:
     pattern: 'Hosting game at'
 
 install:
-  - kind: download
-    url: https://factorio.com/get-download/2.1.28/headless/linux64
-    checksum: sha256:5f207455970c4cfb9eee40c258c08122c7544a2b1f2bcf9d02bb94d901c33cbb
-    extract: { format: tar.xz, stripComponents: 1 }
+  # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
+  # version still starts. Folders of the game are replaced as a whole; data/*.json, saves/ and mods/ are kept.
+  - kind: script
+    env:
+      VERSION: '{{ .Setting "version" }}'
+    shell: |
+      set -eu
+      cd "$IPS_DATA_PATH"
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fail() { echo "$1" >&2; exit 1; }
+      tmp=.ips-update
+      trap 'rm -rf "$tmp"' EXIT
+      rm -rf "$tmp"
+      mkdir -p "$tmp/new"
+      if [ "$VERSION" = LATEST ]; then
+        VERSION=$(fetch https://factorio.com/api/latest-releases | jq -r '.stable.headless // empty')
+        [ -n "$VERSION" ] || fail "The newest stable version could not be determined."
+      fi
+      fetch -o "$tmp/sums" https://factorio.com/download/sha256sums/
+      sum=$(awk -v v="$VERSION" '$2 == "factorio-headless_linux_" v ".tar.xz" || $2 == "factorio_headless_x64_" v ".tar.xz" { print $1; exit }' "$tmp/sums")
+      [ -n "$sum" ] || fail "Factorio $VERSION is not an available server version."
+      echo "Downloading Factorio $VERSION"
+      fetch -o "$tmp/server.tar.xz" "https://factorio.com/get-download/$VERSION/headless/linux64"
+      echo "$sum  $tmp/server.tar.xz" | sha256sum -c - >/dev/null || fail "The checksum of the download is wrong."
+      tar -xJf "$tmp/server.tar.xz" -C "$tmp/new" --strip-components=1
+      [ -f "$tmp/new/bin/x64/factorio" ] || fail "The download does not contain the server."
+      mkdir -p data
+      # Mods of the game itself (base, space-age, ...): one that the new version does not have must not stay.
+      for info in data/*/info.json; do
+        [ ! -f "$info" ] || rm -rf "${info%/info.json}"
+      done
+      rm -rf bin data/core
+      for dir in "$tmp"/new/data/*/; do
+        name=$(basename "$dir")
+        rm -rf "data/$name"
+        mv "$dir" "data/$name"
+      done
+      cp -a "$tmp/new/." .
+      echo "Installed Factorio $VERSION"
 
 hooks:
   postInstall:
@@ -71,6 +106,20 @@ settings:
     type: STRING
     default: Factorio Server
     validation: { required: true, minLength: 1, maxLength: 100 }
+  - key: version
+    name: { de: Version, en: Version }
+    description:
+      de: >-
+        LATEST installiert bei jedem Update die neueste stabile Version. Für eine feste Version trägst du sie ein,
+        z. B. 2.1.28. Spieler brauchen genau dieselbe Version. Eine andere Version wird erst mit dem nächsten Update des Servers installiert.
+        Achtung: Der Wechsel auf eine ältere Version kann die Welt beschädigen.
+      en: >-
+        LATEST installs the newest stable version with every update. To stay on a version, enter it, e.g. 2.1.28.
+        Players need exactly the same version. Another version is installed with the next update of the server. Note: switching to an older
+        version can damage the world.
+    type: STRING
+    default: LATEST
+    validation: { required: true, maxLength: 16, pattern: '(LATEST|[0-9]+\.[0-9]+\.[0-9]+)' }
   - key: description
     name: { de: Beschreibung, en: Description }
     type: STRING

@@ -1,6 +1,6 @@
 # tModLoader is the Terraria mod loader (MIT). steamcmd app 1281930 is not available to anonymous logins (the install
-# finishes without files), so the server is the pinned tModLoader.zip from the GitHub releases. Updates are a reviewed
-# version bump of the install stage (url, checksum).
+# finishes without files), so the install stage takes the newest stable release from GitHub. The version is no setting:
+# Steam keeps the clients on this release too.
 apiVersion: 1
 
 short: tmodloader
@@ -43,12 +43,43 @@ run:
     pattern: "Type 'help' for a list of commands"
 
 install:
-  # The release is built for .NET 8, matching the dotnet_8 run image.
-  - kind: download
-    url: https://github.com/tModLoader/tModLoader/releases/download/v2026.10.3.1/tModLoader.zip
-    checksum: sha256:dea9c28d015997e2f6f4222f29112cf62d456d3be183b088421ef00bf30fd7d4
-    dest: server
-    extract: { format: zip }
+  # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
+  # version still starts. Folders of the release are replaced as a whole. Worlds, mods and settings are outside server/.
+  - kind: script
+    shell: |
+      set -eu
+      cd "$IPS_DATA_PATH"
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fail() { echo "$1" >&2; exit 1; }
+      tmp=.ips-update
+      trap 'rm -rf "$tmp"' EXIT
+      rm -rf "$tmp"
+      mkdir -p "$tmp/new"
+      # The redirect names the newest stable release. The API of GitHub only allows a few requests per hour and address,
+      # so its checksum is checked when it answers.
+      tag=$(fetch -o /dev/null -w '%{url_effective}' https://github.com/tModLoader/tModLoader/releases/latest)
+      tag=${tag##*/}
+      case "$tag" in v[0-9]*) ;; *) fail "The newest release could not be determined." ;; esac
+      echo "Downloading tModLoader $tag"
+      fetch -o "$tmp/server.zip" "https://github.com/tModLoader/tModLoader/releases/download/$tag/tModLoader.zip"
+      sum=$(curl -fsSL --max-time 20 "https://api.github.com/repos/tModLoader/tModLoader/releases/tags/$tag" 2>/dev/null \
+        | jq -r '.assets[] | select(.name == "tModLoader.zip") | .digest // empty' 2>/dev/null) || sum=
+      if [ -n "$sum" ]; then
+        echo "${sum#sha256:}  $tmp/server.zip" | sha256sum -c - >/dev/null || fail "The checksum of the download is wrong."
+      else
+        echo "GitHub did not return a checksum, only the archive itself is checked"
+      fi
+      unzip -q "$tmp/server.zip" -d "$tmp/new"
+      dotnet=$(jq -r '.runtimeOptions.framework.version' "$tmp/new/tModLoader.runtimeconfig.json")
+      [ "${dotnet%%.*}" = 8 ] || fail "tModLoader $tag needs .NET $dotnet, this server runs .NET 8. Please contact the support."
+      mkdir -p server
+      for dir in "$tmp"/new/*/; do
+        name=$(basename "$dir")
+        rm -rf "server/$name"
+        mv "$dir" "server/$name"
+      done
+      cp -a "$tmp/new/." server/
+      echo "Installed tModLoader $tag"
 
 hooks:
   postInstall:

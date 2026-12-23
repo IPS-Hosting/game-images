@@ -1,5 +1,5 @@
-# Vanilla dedicated server. The server is a pinned download from terraria.org; updates are a
-# reviewed version bump of the install stage (url, checksum) and of the version directory in run.shell.
+# Vanilla dedicated server. The install stage takes the newest server from terraria.org. The version is no setting:
+# Steam keeps the clients on the newest version, and only clients of the same version can join.
 # The zip stores no executable bits, so the start script sets them before exec.
 apiVersion: 1
 
@@ -18,7 +18,7 @@ run:
   dataPath: /home/container
   tmpfs: [/tmp]
   shell: |
-    # The newest installed version: a server that was not updated yet still has the folder of its old one.
+    # The folder is named after the installed version.
     cd "$(ls -d server/[0-9]*/Linux | sort -V | tail -n 1)"
     chmod u+x TerrariaServer.bin.x86_64
     export MONO_IOMAP=all
@@ -33,12 +33,36 @@ run:
     pattern: "Type 'help' for a list of commands"
 
 install:
-  # Terraria 1.4.6.2 (terraria-server-1462.zip). Contains 1462/{Linux,Windows,Mac}.
-  - kind: download
-    url: https://terraria.org/api/download/pc-dedicated-server/terraria-server-1462.zip
-    checksum: sha256:51a1f96c9f2c781cfaa28bd2467d4d11427fad3da90c3e6d21984ba6278deb80
-    dest: server
-    extract: { format: zip }
+  # The zip contains <version>/{Linux,Windows,Mac}. Downloads and checks everything first and replaces the server last:
+  # after a failed update, the installed version still starts. terraria.org publishes no checksums.
+  - kind: script
+    shell: |
+      set -eu
+      cd "$IPS_DATA_PATH"
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fail() { echo "$1" >&2; exit 1; }
+      tmp=.ips-update
+      trap 'rm -rf "$tmp"' EXIT
+      rm -rf "$tmp"
+      mkdir -p "$tmp/new"
+      file=$(fetch https://terraria.org/api/get/dedicated-servers-names | jq -r '.[0] // empty')
+      version=${file#terraria-server-}
+      version=${version%.zip}
+      case "$version" in '' | *[!0-9]*) fail "The newest version could not be determined." ;; esac
+      echo "Downloading Terraria server $version"
+      fetch -o "$tmp/server.zip" "https://terraria.org/api/download/pc-dedicated-server/terraria-server-$version.zip"
+      unzip -q "$tmp/server.zip" "$version/Linux/*" -d "$tmp/new"
+      [ -f "$tmp/new/$version/Linux/TerrariaServer.bin.x86_64" ] || fail "The download does not contain the server."
+      mkdir -p server
+      # Bans of servers whose banlist was among the server files.
+      if [ ! -f banlist.txt ]; then
+        for old in server/[0-9]*/Linux/banlist.txt; do
+          [ ! -f "$old" ] || cp "$old" banlist.txt
+        done
+      fi
+      rm -rf server/[0-9]*
+      mv "$tmp/new/$version" "server/$version"
+      echo "Installed Terraria server $version"
 
 hooks:
   postInstall:

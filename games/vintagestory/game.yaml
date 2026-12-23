@@ -1,5 +1,5 @@
-# The dedicated server runs on .NET 10. It is a pinned download from cdn.vintagestory.at; a new server
-# version needs a new url and checksum in the install stage. Players need their own game licence.
+# The dedicated server runs on .NET 10. The install stage takes the version of the setting (LATEST: the newest stable
+# one) from api.vintagestory.at. Players need their own game licence.
 apiVersion: 1
 
 short: vintagestory
@@ -36,17 +36,39 @@ run:
     pattern: 'Dedicated Server now running on Port '
 
 install:
-  # The server refuses to start with files of an older version in assets/ (it finds two version-*.txt), and the
-  # download only overwrites files. Worlds, mods and settings are in data/.
+  # Downloads and checks everything first and replaces the server files last: after a failed update, the installed
+  # version still starts. assets/ and Lib/ are replaced as a whole, the server refuses to start with files of an
+  # older version in assets/. Worlds, mods and settings are in data/.
   - kind: script
-    image: ghcr.io/pelican-eggs/yolks:dotnet_10@sha256:147007122e9fc26b7c4ab437e42789a1738b9fb15a269e0f797d92425e0eeea7
+    env:
+      VERSION: '{{ .Setting "version" }}'
     shell: |
       set -eu
-      rm -rf "${IPS_DATA_PATH:?}/assets"
-  - kind: download
-    url: https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.8.tar.gz
-    checksum: sha256:e9aad73e0c0e5b545ae141bc9bb6cf046a7ae40e6631fd2d69fbded4802a0789
-    extract: { format: tar.gz }
+      cd "$IPS_DATA_PATH"
+      fetch() { curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+      fail() { echo "$1" >&2; exit 1; }
+      tmp=.ips-update
+      trap 'rm -rf "$tmp"' EXIT
+      rm -rf "$tmp"
+      mkdir -p "$tmp/new"
+      fetch -o "$tmp/versions.json" https://api.vintagestory.at/stable.json
+      if [ "$VERSION" = LATEST ]; then
+        VERSION=$(jq -r '[to_entries[] | select(.value.linuxserver.latest == 1) | .key][0] // empty' "$tmp/versions.json")
+        [ -n "$VERSION" ] || fail "The newest stable version could not be determined."
+      fi
+      url=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.urls.cdn // empty' "$tmp/versions.json")
+      md5=$(jq -r --arg v "$VERSION" '.[$v].linuxserver.md5 // empty' "$tmp/versions.json")
+      [ -n "$url" ] && [ -n "$md5" ] || fail "Vintage Story $VERSION is not a stable server version."
+      echo "Downloading Vintage Story $VERSION"
+      fetch -o "$tmp/server.tar.gz" "$url"
+      echo "$md5  $tmp/server.tar.gz" | md5sum -c - >/dev/null || fail "The checksum of the download is wrong."
+      tar -xzf "$tmp/server.tar.gz" -C "$tmp/new"
+      dotnet=$(jq -r '.runtimeOptions.framework.version' "$tmp/new/VintagestoryServer.runtimeconfig.json")
+      [ "${dotnet%%.*}" = 10 ] || fail "Vintage Story $VERSION needs .NET $dotnet, this server runs .NET 10. Please choose another version."
+      rm -rf assets Lib
+      mv "$tmp/new/assets" "$tmp/new/Lib" .
+      cp -a "$tmp/new/." .
+      echo "Installed Vintage Story $VERSION"
   # A new server gets the full default serverconfig.json before its first start, so the managed
   # values (play style, seed, …) already apply to the first world. A partial file is not enough:
   # the server stops without the default roles.
@@ -100,6 +122,20 @@ settings:
     type: BOOLEAN
     default: '0'
     category: network
+  - key: version
+    name: { de: Version, en: Version }
+    description:
+      de: >-
+        LATEST installiert bei jedem Update die neueste stabile Version. Für eine feste Version trägst du sie ein,
+        z. B. 1.22.8. Möglich sind Versionen ab 1.22. Eine andere Version wird erst mit dem nächsten Update des Servers installiert.
+        Achtung: Der Wechsel auf eine ältere Version kann die Welt beschädigen.
+      en: >-
+        LATEST installs the newest stable version with every update. To stay on a version, enter it, e.g. 1.22.8.
+        Versions from 1.22 on are possible. Another version is installed with the next update of the server. Note: switching to an older
+        version can damage the world.
+    type: STRING
+    default: LATEST
+    validation: { required: true, maxLength: 16, pattern: '(LATEST|[0-9]+\.[0-9]+\.[0-9]+)' }
   - key: playStyle
     name: { de: Spielstil, en: Play style }
     description:
