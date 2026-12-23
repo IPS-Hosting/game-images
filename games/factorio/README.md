@@ -43,6 +43,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | Variable | Default | Setting |
 |---|---|---|
 | `NAME` | `Factorio Server` | Server name |
+| `VERSION` | `LATEST` | Version |
 | `DESCRIPTION` | `Ein Factorio-Server` | Description |
 | `MAX_PLAYERS` | `0` | Max players (0–255) |
 | `PASSWORD` |  | Server password |
