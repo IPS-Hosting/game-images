@@ -1,5 +1,5 @@
 # Runs the itzg/minecraft-bedrock-server image (MIT, github.com/itzg/docker-minecraft-bedrock-server
-# @e5838a09dc04b01c6d36aec6dcba3fae75e627e5). Its entrypoint downloads the Bedrock Dedicated Server
+# @eec2f8f5cbcc67a807d568eca4c419b3e0b32653). Its entrypoint downloads the Bedrock Dedicated Server
 # from minecraft.net at start when VERSION changes (Bedrock clients update automatically and need a
 # matching server, so a pinned download would lock players out after every Bedrock release) and
 # writes server.properties from the environment.
@@ -16,14 +16,19 @@ sources:
   - kind: manual
 
 run:
-  image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:dbae8bd80befcf1b289de59834cecfbe33303cd64f2b58e1dafba6addb1db3a5
+  image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:e090d3863f8eff9f810275006bdb6fdf7961b2d080c26bce48a7abaacab00587
   dataPath: /data
   env:
     EULA: '{{ ternary "TRUE" "FALSE" (.SettingBool "eula") }}'
     VERSION: '{{ .Setting "version" }}'
+    # Clients since 26.60 connect over NetherNet only: an HTTP handshake on the TCP port, then the game over UDP. Set
+    # explicitly, so that the server.properties of an older server does not keep RakNet.
+    TRANSPORT: nethernet
     SERVER_PORT: '{{ (.Port "game").Container }}'
-    # IPv6 listener of BDS; the container has its own network namespace, so it is not exposed.
-    SERVER_PORT_V6: '{{ add (.Port "game").Container 1 }}'
+    # <public>:<local>. All players share this port.
+    SERVER_UDP_PORTS: '{{ (.Port "game_udp").Exposed }}:{{ (.Port "game_udp").Container }}'
+    # Without it, the server only offers clients the address of the container.
+    SERVER_PUBLIC_IP: '{{ .Server.IPv4 }}'
     SERVER_NAME: '{{ .Setting "name" }}'
     GAMEMODE: '{{ .Setting "gameMode" }}'
     DIFFICULTY: '{{ .Setting "difficulty" }}'
@@ -54,7 +59,8 @@ players:
   leavePattern: 'Player disconnected: (?P<name>[^,]+), xuid'
 
 ports:
-  - { identifier: game, protocol: UDP, default: 19132, group: 0 }
+  - { identifier: game, protocol: TCP, default: 19132, group: 0 }
+  - { identifier: game_udp, protocol: UDP, default: 19132, group: 0 }
 
 settings:
   - key: eula
@@ -184,4 +190,4 @@ requirements:
   minDiskspace: 3
 
 build:
-  base: docker.io/itzg/minecraft-bedrock-server:latest@sha256:dbae8bd80befcf1b289de59834cecfbe33303cd64f2b58e1dafba6addb1db3a5
+  base: docker.io/itzg/minecraft-bedrock-server:latest@sha256:e090d3863f8eff9f810275006bdb6fdf7961b2d080c26bce48a7abaacab00587
