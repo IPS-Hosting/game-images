@@ -111,7 +111,8 @@ install:
       -- The running and the last complete measurement: { start, last, ticks, longest }, times in seconds.
       local current, previous
 
-      -- An empty server can hibernate, then it has no ticks: only measure while players are online.
+      -- Only measure while players are online. An empty server hibernates, often without another tick after the last player
+      -- left, so the disconnect ends the measurement, too; otherwise the hibernation would count as one long pause.
       hook.Add("Tick", "ips_helper", function()
           if GetPlayerCount() == 0 then
               current, previous = nil, nil
@@ -133,6 +134,11 @@ install:
               previous = current
               current = { start = now, last = now, ticks = 0, longest = 0 }
           end
+      end)
+
+      hook.Add("PlayerDisconnected", "ips_helper", function()
+          -- The leaving player still counts.
+          if GetPlayerCount() <= 1 then current, previous = nil, nil end
       end)
 
       local function printTickRate()
