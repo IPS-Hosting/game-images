@@ -61,6 +61,126 @@ run:
     pattern: 'Connection to Steam servers successful'
 
 install:
+  # The helper addon of IPS Hosting: one Lua file that runs only on the server and adds the console command ips_status.
+  # - It is the first stage, so that turning it off also works while an update from Steam fails.
+  # - Only this file is written or removed, never another file in garrysmod/addons. A problem with it is a warning.
+  - kind: script
+    env:
+      HELPER_ADDON: '{{ if .SettingBool "helperAddon" }}1{{ else }}0{{ end }}'
+    shell: |
+      set -u
+      dir=garrysmod/addons/ips_helper/lua/autorun/server
+      file=$dir/ips_helper.lua
+
+      if [ "$HELPER_ADDON" != 1 ]; then
+        if [ -e "$file" ] || [ -L "$file" ]; then
+          rm -f "$file" || echo "Warning: the helper addon could not be removed: $file"
+        fi
+        # Removes only empty directories.
+        if [ -d "$dir" ]; then
+          (cd garrysmod/addons && rmdir -p ips_helper/lua/autorun/server 2>/dev/null) || true
+        fi
+        exit 0
+      fi
+
+      write_addon() {
+        mkdir -p "$dir" && cat > "$file.tmp" || return 1
+        if cmp -s "$file.tmp" "$file"; then
+          rm -f "$file.tmp"
+        else
+          mv -f "$file.tmp" "$file"
+        fi
+      }
+
+      write_addon <<'EOF' || { rm -f "$file.tmp"; echo "Warning: the helper addon could not be written: $file"; }
+      -- Helper addon of IPS Hosting (MIT license)
+      -- Source: https://github.com/IPS-Hosting/game-images/blob/main/games/gmod/game.yaml
+      --
+      -- Adds the server console command "ips_status": the measured tick rate and the mounted Workshop addons.
+      -- It runs only on the server, sends nothing to players, writes no files and opens no connections.
+      --
+      -- This file is written again before every start, so changes to it are lost. To remove it, turn off the setting
+      -- "IPS Hosting helper addon" of the game server.
+
+      local SysTime = SysTime
+      local GetPlayerCount = player.GetCount
+
+      local WINDOW = 60 -- seconds
+      local MAX_LISTED = 10
+
+      -- The running and the last complete measurement: { start, last, ticks, longest }, times in seconds.
+      local current, previous
+
+      -- An empty server can hibernate, then it has no ticks: only measure while players are online.
+      hook.Add("Tick", "ips_helper", function()
+          if GetPlayerCount() == 0 then
+              current, previous = nil, nil
+              return
+          end
+
+          local now = SysTime()
+          if not current then
+              current = { start = now, last = now, ticks = 0, longest = 0 }
+              return
+          end
+
+          local pause = now - current.last
+          if pause > current.longest then current.longest = pause end
+          current.last = now
+          current.ticks = current.ticks + 1
+
+          if now - current.start >= WINDOW then
+              previous = current
+              current = { start = now, last = now, ticks = 0, longest = 0 }
+          end
+      end)
+
+      local function printTickRate()
+          local target = 1 / engine.TickInterval()
+          local first = previous or current
+          if not first or current.last - first.start < 1 then
+              print(string.format("Tick rate: %.1f configured, measured only while players are online", target))
+              return
+          end
+
+          local seconds = current.last - first.start
+          local ticks, longest = current.ticks, current.longest
+          if previous then
+              ticks = ticks + previous.ticks
+              longest = math.max(longest, previous.longest)
+          end
+          print(string.format("Tick rate: %.1f of %.1f, longest pause between two ticks %d ms (last %d seconds)",
+              ticks / seconds, target, math.Round(longest * 1000), math.Round(seconds)))
+      end
+
+      local function printWorkshopAddons()
+          local addons = engine.GetAddons()
+          local total, notMounted = 0, 0
+          for _, addon in ipairs(addons) do
+              total = total + (addon.size or 0)
+              if not addon.mounted then notMounted = notMounted + 1 end
+          end
+          print(string.format("Workshop addons: %d (%s), %d not mounted", #addons, string.NiceSize(total), notMounted))
+
+          table.sort(addons, function(a, b) return (a.size or 0) > (b.size or 0) end)
+          for i = 1, math.min(#addons, MAX_LISTED) do
+              local addon = addons[i]
+              local title = string.gsub(tostring(addon.title), "%c", " ")
+              print(string.format("  %s  %s  %s%s", tostring(addon.wsid), string.NiceSize(addon.size or 0), title,
+                  addon.mounted and "" or "  (not mounted)"))
+          end
+          if #addons > MAX_LISTED then
+              print(string.format("  and %d smaller ones", #addons - MAX_LISTED))
+          end
+      end
+
+      concommand.Add("ips_status", function(ply)
+          -- Players can call server commands from their own console: only answer the server console and RCON.
+          if IsValid(ply) then return end
+          printTickRate()
+          printWorkshopAddons()
+      end, nil, "Shows the measured tick rate and the mounted Workshop addons.")
+      EOF
   - kind: steamcmd
     appId: 4020
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
@@ -184,6 +304,14 @@ settings:
       en: Disables the addon system. No addons are loaded from the file system.
     type: BOOLEAN
     default: '0'
+    category: mods
+  - key: helperAddon
+    name: { de: Helfer-Addon von IPS Hosting, en: IPS Hosting helper addon }
+    description:
+      de: Installiert das Addon ips_helper. Es ergänzt den Konsolenbefehl ips_status, der die gemessene Tickrate und die geladenen Workshop-Addons anzeigt. Es läuft nur auf dem Server und sendet nichts an die Spieler. Wenn du es ausschaltest, wird es beim nächsten Start entfernt.
+      en: Installs the addon ips_helper. It adds the console command ips_status, which shows the measured tick rate and the mounted Workshop addons. It runs only on the server and sends nothing to the players. If you turn it off, it is removed on the next start.
+    type: BOOLEAN
+    default: '1'
     category: mods
   - key: insecure
     name: { de: Valve Anti-Cheat deaktivieren, en: Disable Valve Anti-Cheat }

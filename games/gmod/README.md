@@ -54,6 +54,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `HOST_WORKSHOP_COLLECTION` |  | Steam collection (1–) |
 | `NOWORKSHOP` | `0` | Disable Workshop: `1` or `0` |
 | `NOADDONS` | `0` | Disable addons: `1` or `0` |
+| `HELPER_ADDON` | `1` | IPS Hosting helper addon: `1` or `0` |
 | `INSECURE` | `0` | Disable Valve Anti-Cheat: `1` or `0` |
 | `DISABLELUAREFRESH` | `1` | Disable Lua refresh: `1` or `0` |
 | `NOBOTS` | `0` | Disable bots: `1` or `0` |
