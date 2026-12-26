@@ -9,6 +9,7 @@ Docker image `ipshosting/mcbedrock`: the game server installs itself on the firs
 
 ```sh
 docker run -d -it --name mcbedrock \
+  -p 19132:19132/tcp \
   -p 19132:19132/udp \
   -v mcbedrock-data:/data \
   -e NAME="Minecraft Bedrock Server" \
@@ -30,6 +31,7 @@ services:
     stdin_open: true
     tty: true
     ports:
+      - "19132:19132/tcp"
       - "19132:19132/udp"
     volumes:
       - data:/data
@@ -65,12 +67,14 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 
 | Port | Protocol | Variable | Port |
 |---|---|---|---|
-| 19132 | UDP | `CARTRIDGE_PORT_GAME` | game |
+| 19132 | TCP | `CARTRIDGE_PORT_GAME` | game |
+| 19132 | UDP | `CARTRIDGE_PORT_GAME_UDP` | game_udp |
 
-To use another port, set its variable and publish the same port (`-e CARTRIDGE_PORT_GAME=19232 -p 19232:19232/udp`).
+To use another port, set its variable and publish the same port (`-e CARTRIDGE_PORT_GAME=19232 -p 19232:19232/tcp`).
 
 ## Good to know
 
+- Set `CARTRIDGE_PUBLIC_IP` to the public IPv4 address of the host: the server announces it to players and server lists.
 - The server only starts once you have accepted the Minecraft EULA in the settings.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 1024 MB RAM, 1 CPU thread(s), 3 GB disk space.
