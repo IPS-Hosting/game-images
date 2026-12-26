@@ -155,6 +155,8 @@ the images of the platform pod, [ipshosting/pause](bases/pause/README.md) and
 The Go module [tools/](tools/) contains small static helpers of the platform, which runs every game server as a pod:
 
 - `pause`: PID 1 of the pod; it owns the network and PID namespaces, collects orphans and exits on SIGTERM.
+- `ips`: controls the game server from the workspace (`ips restart --wait`, `ips console`, …) over the socket that ipsd
+  mounts into it.
 - `ips-workspace hold`: the main process of the on-demand workspace container (shell, VS Code Remote-SSH).
 - `ips-forward tcp <host> <port>`: relays stdin and stdout to a TCP port on the loopback address of the pod (SSH port
   forwarding); other hosts are refused.
