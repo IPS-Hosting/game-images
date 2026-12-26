@@ -25,7 +25,7 @@ FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91
 
 # renovate: datasource=golang-version depName=go-workspace packageName=go
 ARG GO_VERSION=1.27.5
-ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 # renovate: datasource=github-releases depName=rust-lang/rust
 ARG RUST_VERSION=1.100.1
 ARG RUST_SHA256=cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
@@ -33,7 +33,7 @@ ARG RUST_SRC_SHA256=7fa2b6310c255785f6567c5745b38a7c75070703f777d0c8c53a867019b3
 # The .NET LTS (10): Renovate proposes its patches only (renovate.json), the next LTS is a manual change.
 # renovate: datasource=dotnet-version depName=dotnet-sdk
 ARG DOTNET_VERSION=10.0.405
-ARG DOTNET_SHA512=577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20246c672c41847c9e1eb1dc50
+ARG DOTNET_SHA512=04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5
 
 SHELL ["/bin/sh", "-eux", "-c"]
 RUN export DEBIAN_FRONTEND=noninteractive \
