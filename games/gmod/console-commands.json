@@ -2,6 +2,14 @@
   "apiVersion": 1,
   "consoleCommands": [
     {
+      "name": "ips_status",
+      "description": {
+        "de": "Zeigt die gemessene Tickrate und die geladenen Workshop-Addons. Braucht das Helfer-Addon von IPS Hosting (Einstellung, standardmäßig an).",
+        "en": "Shows the measured tick rate and the mounted Workshop addons. Needs the IPS Hosting helper addon (setting, on by default)."
+      },
+      "category": "server"
+    },
+    {
       "name": "gamemode",
       "args": {
         "de": "<Spielmodus>",
