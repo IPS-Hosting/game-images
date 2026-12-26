@@ -1,7 +1,7 @@
 <!-- Generated from game.yaml by `cartridge catalog generate`. Do not edit. -->
 # Minecraft Bedrock Edition dedicated server
 
-Minecraft for consoles, phones and Windows with crossplay.
+Minecraft for Windows, phones and tablets with crossplay. Consoles can only join through third-party services.
 
 Docker image `ipshosting/mcbedrock`: the game server installs itself on the first start, keeps its data in one volume and is configured with environment variables. It is built from the [game definition](https://github.com/IPS-Hosting/game-images/blob/main/games/mcbedrock/game.yaml) that [IPS Hosting](https://www.ips-hosting.com/) uses for its game servers.
 
