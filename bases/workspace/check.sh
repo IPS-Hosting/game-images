@@ -13,6 +13,7 @@ for tool in bash git curl ssh node npm python3 rg jq less nano vi ps htop tmux z
 done
 test -x /usr/local/bin/ips-workspace
 test -x /usr/local/bin/ips-forward
+test -x /usr/local/bin/ips
 locale -a | grep -qix en_US.utf8
 test "$LANG" = en_US.UTF-8
 git --version
@@ -156,6 +157,18 @@ for flags in -ic -lic; do
 	test "$(bash "$flags" 'alias grep' 2>/dev/null)" = "alias grep='grep --color=auto'"
 done
 rm "$HOME/.bashrc" "$HOME/.bash_profile"
+
+# ips knows its help; without the socket of the platform it exits with 3.
+ips help | grep -q 'ips restart'
+code=0
+ips status 2>/dev/null || code=$?
+test "$code" = 3
+
+# A tmux session takes the token of ips from its client, not from the user who started the server.
+IPS_WORKSPACE_TOKEN=first tmux new-session -d -s first
+IPS_WORKSPACE_TOKEN=second tmux new-session -d -s second
+test "$(tmux show-environment -t second IPS_WORKSPACE_TOKEN)" = IPS_WORKSPACE_TOKEN=second
+tmux kill-server
 
 # ips-forward relays to the loopback address and refuses other hosts (exit code 2).
 code=0
