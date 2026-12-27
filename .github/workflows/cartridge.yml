@@ -70,7 +70,7 @@ jobs:
           go mod tidy -diff
           go run . ../games/*/game.yaml
 
-      # The helpers of the pod and the workspace (pause, ips-forward, ips-workspace), a module of their own.
+      # The helpers of the pod and the workspace (pause, ips, ips-forward, ips-workspace), a module of their own.
       - name: Check go.mod of the tools
         if: steps.changes.outputs.relevant == 'true'
         working-directory: tools

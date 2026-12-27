@@ -20,6 +20,9 @@ Debian trixie-slim with:
 - `shellcheck`, `ripgrep`, `jq`, `less`, `nano`, `vim-tiny`, `procps`, `htop`, `tmux`
 - `zip`, `unzip`, `xz-utils`, `tar`, `rsync`, `iproute2`
 - the locale `en_US.UTF-8` (`LANG`)
+- [`ips`](../../tools/cmd/ips/main.go), which controls the game server: `ips status`, `start`, `stop`, `restart`,
+  `send`, `console` and `logs` (`ips help`). It talks to the platform over the socket `/run/ips/ips.sock` with the token
+  of the session in `IPS_WORKSPACE_TOKEN`; without them it exits with 3
 - the static helpers of [tools/](../../tools/): `/usr/local/bin/ips-workspace` (`ips-workspace hold`, the main process)
   and `/usr/local/bin/ips-forward` (`ips-forward tcp <host> <port>`, the relay of SSH port forwards, loopback only)
 

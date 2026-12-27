@@ -12,7 +12,7 @@
 FROM docker.io/library/golang:1.27-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
 WORKDIR /src
 COPY --from=tools . ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/ips-workspace ./cmd/ips-forward
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/ips ./cmd/ips-workspace ./cmd/ips-forward
 
 # The toolchains, downloaded and verified against pinned checksums. Renovate bumps the versions (comments
 # "renovate:", one pull request "workspace toolchains"); the checksums of a new version are updated by hand in that
@@ -124,9 +124,10 @@ COPY profile.sh /etc/profile.d/ips-workspace.sh
 # pager flags (FRX: no pager for output that fits the screen), which it only sets itself when LESS is unset; a
 # core.pager of the user (~/.gitconfig) wins.
 COPY bashrc.sh /etc/ips-workspace/bashrc.sh
+COPY tmux.conf /etc/tmux.conf
 RUN printf '\n# ipshosting/workspace: colours (/etc/ips-workspace/bashrc.sh)\n[ -r /etc/ips-workspace/bashrc.sh ] && . /etc/ips-workspace/bashrc.sh\n' >>/etc/bash.bashrc \
 	&& git config --system core.pager 'less -FRX'
-COPY --from=build /out/ips-workspace /out/ips-forward /usr/local/bin/
+COPY --from=build /out/ips /out/ips-workspace /out/ips-forward /usr/local/bin/
 
 USER 65534:65534
 CMD ["/usr/local/bin/ips-workspace", "hold"]
