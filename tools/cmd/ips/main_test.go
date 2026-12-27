@@ -37,7 +37,7 @@ func (f *fakeIpsd) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if f.refuse != "" && (r.URL.Path != "/v1/status" || f.refuse == "NO_SESSION") {
 		w.WriteHeader(http.StatusConflict)
-		fmt.Fprintf(w, `{"code":%q,"error":"in English"}`, f.refuse)
+		fmt.Fprintf(w, `{"code":%q,"error":"from ipsd"}`, f.refuse)
 		return
 	}
 	switch {
@@ -92,7 +92,7 @@ func run(t *testing.T, f *fakeIpsd, token, stdin string, args ...string) (code i
 
 func TestStatus(t *testing.T) {
 	code, out, _ := run(t, &fakeIpsd{}, "token", "", "status")
-	if want := "My[31m server (Rust)\nStatus:  läuft\nSpieler: 3/50\n"; code != 0 || out != want {
+	if want := "My[31m server (Rust)\nStatus:  running\nPlayers: 3/50\n"; code != 0 || out != want {
 		t.Errorf("%d %q", code, out)
 	}
 	code, out, _ = run(t, &fakeIpsd{}, "token", "", "status", "--json")
@@ -112,16 +112,16 @@ func TestExitCodes(t *testing.T) {
 		text  string
 	}{
 		{"no arguments", &fakeIpsd{}, "token", nil, 2, "ips status"},
-		{"unknown command", &fakeIpsd{}, "token", []string{"explode"}, 2, "Unbekannter Befehl"},
-		{"unknown flag", &fakeIpsd{}, "token", []string{"start", "--now"}, 2, "Option"},
+		{"unknown command", &fakeIpsd{}, "token", []string{"explode"}, 2, "Unknown command"},
+		{"unknown flag", &fakeIpsd{}, "token", []string{"start", "--now"}, 2, "option"},
 		{"unknown log", &fakeIpsd{}, "token", []string{"logs", "../x"}, 2, "server, install, update"},
-		{"empty command", &fakeIpsd{}, "token", []string{"send", " "}, 2, "fehlt der Befehl"},
-		{"two lines", &fakeIpsd{}, "token", []string{"send", "a\nb"}, 1, "eine Zeile"},
-		{"refused", &fakeIpsd{refuse: "NOT_ONLINE"}, "token", []string{"stop"}, 1, "läuft nicht"},
-		{"unknown refusal", &fakeIpsd{refuse: "NEW"}, "token", []string{"stop"}, 1, "in English"},
-		{"unavailable", &fakeIpsd{refuse: "UNAVAILABLE"}, "token", []string{"stop"}, 3, "gerade nicht"},
-		{"no session", &fakeIpsd{}, "", []string{"status"}, 3, "Sitzung"},
-		{"no socket", nil, "token", []string{"status"}, 3, "unterstützt ips noch nicht"},
+		{"empty command", &fakeIpsd{}, "token", []string{"send", " "}, 2, "command is missing"},
+		{"two lines", &fakeIpsd{}, "token", []string{"send", "a\nb"}, 1, "one line"},
+		{"refused", &fakeIpsd{refuse: "NOT_ONLINE"}, "token", []string{"stop"}, 1, "is not running"},
+		{"unknown refusal", &fakeIpsd{refuse: "NEW"}, "token", []string{"stop"}, 1, "from ipsd"},
+		{"unavailable", &fakeIpsd{refuse: "UNAVAILABLE"}, "token", []string{"stop"}, 3, "not available right now"},
+		{"no session", &fakeIpsd{}, "", []string{"status"}, 3, "session"},
+		{"no socket", nil, "token", []string{"status"}, 3, "does not support ips yet"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			code, _, stderr := run(t, tt.f, tt.token, "", tt.args...)
@@ -142,13 +142,13 @@ func TestPowerWait(t *testing.T) {
 		code          int
 		text          string
 	}{
-		{"restart", "restart", []string{"STOPPING", "OFF", "STARTING", "ON"}, 0, "Der Server läuft."},
-		{"start with an update", "start", []string{"OFF", "UPDATING", "OFF", "STARTING", "ON"}, 0, "Der Server läuft."},
-		{"failed start", "start", []string{"OFF", "STARTING", "OFF"}, 1, "nicht gestartet"},
-		{"stop", "stop", []string{"STOPPING", "OFF"}, 0, "Der Server ist gestoppt."},
-		{"restart without a stop", "restart", []string{"STOPPING", "ON"}, 1, "läuft weiter"},
-		{"failed stop", "stop", []string{"STOPPING", "ON"}, 1, "läuft weiter"},
-		{"too slow", "start", []string{"STARTING"}, 1, "startet"},
+		{"restart", "restart", []string{"STOPPING", "OFF", "STARTING", "ON"}, 0, "The server is running."},
+		{"start with an update", "start", []string{"OFF", "UPDATING", "OFF", "STARTING", "ON"}, 0, "The server is running."},
+		{"failed start", "start", []string{"OFF", "STARTING", "OFF"}, 1, "did not start"},
+		{"stop", "stop", []string{"STOPPING", "OFF"}, 0, "The server is stopped."},
+		{"restart without a stop", "restart", []string{"STOPPING", "ON"}, 1, "still running"},
+		{"failed stop", "stop", []string{"STOPPING", "ON"}, 1, "still running"},
+		{"too slow", "start", []string{"STARTING"}, 1, "starting"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			f := &fakeIpsd{states: tt.states}

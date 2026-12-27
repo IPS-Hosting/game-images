@@ -27,7 +27,7 @@ const (
 )
 
 // errNoSocket means that ipsd on the machine does not know the command yet.
-var errNoSocket = errors.New("Diese Maschine unterstützt ips noch nicht. Ist es deine eigene Maschine, aktualisiere sie im Webinterface.")
+var errNoSocket = errors.New("This machine does not support ips yet. If it is your own machine, update it in the web interface.")
 
 // refusal is an error answer of ipsd.
 type refusal struct {
@@ -36,21 +36,21 @@ type refusal struct {
 }
 
 var refusalTexts = map[string]string{
-	"NOT_ONLINE":                "Der Server läuft nicht.",
-	"NOT_OFFLINE":               "Der Server ist nicht gestoppt.",
-	"NOT_INSTALLED":             "Der Server ist noch nicht installiert.",
-	"COMMANDS_NOT_SUPPORTED":    "Dieses Spiel nimmt keine Befehle über die Konsole an.",
-	"DISK_FULL":                 "Der Speicherplatz des Servers ist voll.",
-	"EXPIRED":                   "Der Server ist abgelaufen.",
-	"BUSY":                      "Gerade läuft ein Backup, eine Installation oder ein Update. Versuch es danach noch einmal.",
-	"MOVE_IN_PROGRESS":          "Der Server zieht gerade um.",
-	"GAME_CHANGE_IN_PROGRESS":   "Das Spiel des Servers wird gerade gewechselt.",
-	"GAME_SERVER_PORTS_PENDING": "Der Server wird gerade an eine neue Version des Spiels angepasst. Versuch es in ein paar Minuten noch einmal.",
-	"TOO_MANY_REQUESTS":         "Zu viele Anfragen. Warte kurz und versuch es noch einmal.",
-	"FORBIDDEN":                 "Dafür fehlt dir die Berechtigung.",
-	"NO_LOG":                    "Dieses Log gibt es bei deinem Server nicht.",
-	"NO_SESSION":                "Diese Sitzung ist nicht mehr gültig. Öffne den Workspace neu.",
-	"UNAVAILABLE":               "Das geht gerade nicht. Versuch es gleich noch einmal.",
+	"NOT_ONLINE":                "The server is not running.",
+	"NOT_OFFLINE":               "The server is not stopped.",
+	"NOT_INSTALLED":             "The server is not installed yet.",
+	"COMMANDS_NOT_SUPPORTED":    "This game does not accept console commands.",
+	"DISK_FULL":                 "The disk space of the server is full.",
+	"EXPIRED":                   "The server has expired.",
+	"BUSY":                      "A backup, an installation or an update is running. Try again when it is done.",
+	"MOVE_IN_PROGRESS":          "The server is being moved.",
+	"GAME_CHANGE_IN_PROGRESS":   "The game of the server is being changed.",
+	"GAME_SERVER_PORTS_PENDING": "The server is being adapted to a new version of the game. Try again in a few minutes.",
+	"TOO_MANY_REQUESTS":         "Too many requests. Wait a moment and try again.",
+	"FORBIDDEN":                 "You do not have the permission for this.",
+	"NO_LOG":                    "Your server does not have this log.",
+	"NO_SESSION":                "This session is no longer valid. Open the workspace again.",
+	"UNAVAILABLE":               "This is not available right now. Try again in a moment.",
 }
 
 func (r *refusal) Error() string {
@@ -146,7 +146,7 @@ func (c *client) power(ctx context.Context, action string) (status, error) {
 
 func (c *client) command(ctx context.Context, command string) error {
 	if len(command) > maxLine || strings.ContainsAny(command, "\r\n") {
-		return failure(fmt.Sprintf("Ein Befehl ist eine Zeile mit höchstens %d Zeichen.", maxLine))
+		return failure(fmt.Sprintf("A command is one line of up to %d bytes.", maxLine))
 	}
 	_, err := c.read(ctx, http.MethodPost, "/v1/command", map[string]string{"command": command})
 	return err

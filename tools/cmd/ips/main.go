@@ -33,20 +33,20 @@ const (
 	exitUnavailable = 3
 )
 
-const usage = `ips steuert deinen Gameserver aus dem Workspace.
+const usage = `ips controls your game server from the workspace.
 
-  ips status [--json]             zeigt, ob der Server läuft
-  ips start [--wait]              startet den Server
-  ips stop [--wait]               stoppt den Server
-  ips restart [--wait]            startet den Server neu
-  ips send <Befehl>               sendet einen Befehl an die Konsole
-  ips console                     öffnet die Konsole (Ende mit Strg+C)
-  ips logs [server|install|update] [-f] [-n <Zeilen>]
-                                  zeigt ein Log, mit -f laufend
+  ips status [--json]             shows whether the server is running
+  ips start [--wait]              starts the server
+  ips stop [--wait]               stops the server
+  ips restart [--wait]            restarts the server
+  ips send <command>              sends a command to the console
+  ips console                     opens the console (Ctrl+C to exit)
+  ips logs [server|install|update] [-f] [-n <lines>]
+                                  shows a log, -f follows it
 
-Mit --wait wartet ips, bis der Server läuft oder gestoppt ist (höchstens 10 Minuten).
+With --wait, ips waits until the server is running or stopped (up to 10 minutes).
 
-Exit-Codes: 0 erledigt, 1 abgelehnt oder fehlgeschlagen, 2 falscher Aufruf, 3 nicht erreichbar
+Exit codes: 0 done, 1 refused or failed, 2 wrong usage, 3 not available
 `
 
 func main() {
@@ -96,7 +96,7 @@ func (a *app) run(ctx context.Context, args []string) int {
 	case "logs":
 		err = a.logs(ctx, rest)
 	default:
-		err = usageError("Unbekannter Befehl: " + name)
+		err = usageError("Unknown command: " + name)
 	}
 	return a.exit(err)
 }
@@ -112,7 +112,7 @@ func (a *app) exit(err error) int {
 		fmt.Fprint(a.stdout, usage)
 		return exitOK
 	case errors.As(err, &wrong):
-		fmt.Fprintf(a.stderr, "ips: %s\nHilfe: ips help\n", wrong)
+		fmt.Fprintf(a.stderr, "ips: %s\nSee: ips help\n", wrong)
 		return exitUsage
 	case errors.Is(err, context.Canceled):
 		// Ctrl+C. An action that was sent already still runs.
@@ -132,7 +132,7 @@ func (a *app) exit(err error) int {
 		fmt.Fprintf(a.stderr, "ips: %s\n", failed)
 		return exitRefused
 	}
-	fmt.Fprintf(a.stderr, "ips: Der Gameserver ist gerade nicht erreichbar (%v).\n", err)
+	fmt.Fprintf(a.stderr, "ips: The game server is not reachable right now (%v).\n", err)
 	return exitUnavailable
 }
 
@@ -151,7 +151,7 @@ func parse(name string, args []string, define func(*flag.FlagSet)) ([]string, er
 		if err := fs.Parse(args); errors.Is(err, flag.ErrHelp) {
 			return nil, err
 		} else if err != nil {
-			return nil, usageError("Unbekannte oder falsche Option bei ips " + name)
+			return nil, usageError("Unknown or invalid option for ips " + name)
 		}
 		if fs.NArg() == 0 {
 			return positional, nil
@@ -162,15 +162,15 @@ func parse(name string, args []string, define func(*flag.FlagSet)) ([]string, er
 }
 
 var stateLabels = map[string]string{
-	"OFF":              "gestoppt",
-	"ON":               "läuft",
-	"STARTING":         "startet",
-	"STOPPING":         "stoppt",
-	"INSTALLING":       "wird installiert",
-	"UPDATING":         "wird aktualisiert",
-	"VALIDATING":       "wird geprüft",
-	"BACKING_UP":       "Backup läuft",
-	"RESTORING_BACKUP": "Backup wird wiederhergestellt",
+	"OFF":              "stopped",
+	"ON":               "running",
+	"STARTING":         "starting",
+	"STOPPING":         "stopping",
+	"INSTALLING":       "installing",
+	"UPDATING":         "updating",
+	"VALIDATING":       "validating",
+	"BACKING_UP":       "backing up",
+	"RESTORING_BACKUP": "restoring a backup",
 }
 
 func stateLabel(state string) string {
@@ -187,7 +187,7 @@ func (a *app) status(ctx context.Context, args []string) error {
 		return err
 	}
 	if len(rest) > 0 {
-		return usageError("ips status hat keine Argumente")
+		return usageError("ips status takes no arguments")
 	}
 	raw, s, err := a.client.status(ctx)
 	if err != nil {
@@ -199,7 +199,7 @@ func (a *app) status(ctx context.Context, args []string) error {
 	}
 	fmt.Fprintf(a.stdout, "%s (%s)\nStatus:  %s\n", printable(s.Name), printable(s.Game), stateLabel(s.State))
 	if s.Players != nil && s.MaxPlayers != nil {
-		fmt.Fprintf(a.stdout, "Spieler: %d/%d\n", *s.Players, *s.MaxPlayers)
+		fmt.Fprintf(a.stdout, "Players: %d/%d\n", *s.Players, *s.MaxPlayers)
 	}
 	if s.Map != "" {
 		fmt.Fprintf(a.stdout, "Map:     %s\n", printable(s.Map))
@@ -227,14 +227,14 @@ func (a *app) power(ctx context.Context, name string, args []string) error {
 		return err
 	}
 	if len(rest) > 0 {
-		return usageError("ips " + name + " hat keine Argumente")
+		return usageError("ips " + name + " takes no arguments")
 	}
 	before, err := a.client.power(ctx, strings.ToUpper(name))
 	if err != nil {
 		return err
 	}
 	fmt.Fprintln(a.stdout, map[string]string{
-		"start": "Der Server startet.", "stop": "Der Server stoppt.", "restart": "Der Server startet neu.",
+		"start": "The server is starting.", "stop": "The server is stopping.", "restart": "The server is restarting.",
 	}[name])
 	if !wait {
 		return nil
@@ -243,13 +243,13 @@ func (a *app) power(ctx context.Context, name string, args []string) error {
 		if err := a.waitFor(ctx, name, before); err != nil {
 			return err
 		}
-		fmt.Fprintln(a.stdout, "Der Server ist gestoppt.")
+		fmt.Fprintln(a.stdout, "The server is stopped.")
 		return nil
 	}
 	if err := a.waitFor(ctx, name, before); err != nil {
 		return err
 	}
-	fmt.Fprintln(a.stdout, "Der Server läuft.")
+	fmt.Fprintln(a.stdout, "The server is running.")
 	return nil
 }
 
@@ -280,12 +280,12 @@ func (a *app) waitFor(ctx context.Context, action string, before status) error {
 			failedSince = now
 		case now.Sub(failedSince) < a.offlineGrace:
 		case notStopped:
-			return failure("Der Server wurde nicht gestoppt und läuft weiter.")
+			return failure("The server did not stop and is still running.")
 		default:
-			return failure("Der Server ist nicht gestartet. Den Grund zeigt: ips logs")
+			return failure("The server did not start. To see why, run: ips logs")
 		}
 		if now.After(deadline) {
-			return failure("Der Server braucht länger als erwartet, sein Status ist gerade: " + stateLabel(s.State))
+			return failure("The server takes longer than expected, its status is: " + stateLabel(s.State))
 		}
 		select {
 		case <-ctx.Done():
@@ -302,7 +302,7 @@ func (a *app) send(ctx context.Context, args []string) error {
 	}
 	command := strings.Join(args, " ")
 	if strings.TrimSpace(command) == "" {
-		return usageError(`Es fehlt der Befehl, zum Beispiel: ips send "say Hallo"`)
+		return usageError(`The command is missing, for example: ips send "say Hello"`)
 	}
 	return a.client.command(ctx, command)
 }
@@ -318,14 +318,14 @@ func (a *app) logs(ctx context.Context, args []string) error {
 		return err
 	}
 	if lines < 0 || lines > 10_000 {
-		return usageError("-n braucht eine Zahl von 0 bis 10000")
+		return usageError("-n needs a number from 0 to 10000")
 	}
 	name := "server"
 	if len(rest) == 1 {
 		name = rest[0]
 	}
 	if len(rest) > 1 || name != "server" && name != "install" && name != "update" {
-		return usageError("Diese Logs gibt es: server, install, update")
+		return usageError("Available logs: server, install, update")
 	}
 	return a.copyLog(ctx, name, lines, follow)
 }
@@ -350,7 +350,7 @@ func (a *app) copyLog(ctx context.Context, name string, lines int, follow bool) 
 		return ctx.Err()
 	}
 	if err == nil && follow {
-		return failure("Die Verbindung wurde beendet.")
+		return failure("The connection was closed.")
 	}
 	return err
 }
@@ -358,13 +358,13 @@ func (a *app) copyLog(ctx context.Context, name string, lines int, follow bool) 
 // console shows the server log and sends every line of stdin as a command, until the user ends it.
 func (a *app) console(ctx context.Context, args []string) error {
 	if len(args) > 0 {
-		return usageError("ips console hat keine Argumente")
+		return usageError("ips console takes no arguments")
 	}
 	_, s, err := a.client.status(ctx)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(a.stderr, "Konsole von %s (%s). Ende mit Strg+C.\n", printable(s.Name), stateLabel(s.State))
+	fmt.Fprintf(a.stderr, "Console of %s (%s). Press Ctrl+C to exit.\n", printable(s.Name), stateLabel(s.State))
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ended := make(chan error, 2)
