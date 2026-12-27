@@ -45,7 +45,7 @@ func (i *Integration) expandFile(ref string, table *Table) {
 	if i.Reads == nil {
 		i.Reads = map[string]Read{}
 	}
-	i.Reads[read] = Read{File: &FileRead{Path: file.Path}, Parse: &Parser{Format: FormatLines, Comment: file.Comment}}
+	i.Reads[read] = Read{File: &FileRead{Path: file.Path}, Parse: &Parser{Format: FormatLines, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix}}
 	table.From = Strings{read + ".list"}
 
 	var reload []Step
@@ -58,13 +58,13 @@ func (i *Integration) expandFile(ref string, table *Table) {
 		Name:   Text{De: "Hinzufügen", En: "Add"},
 		Icon:   "add",
 		Inputs: []Input{entry},
-		Run:    append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Add: "{{ input.entry }}"}}}, reload...),
+		Run:    append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Add: "{{ input.entry }}"}}}, reload...),
 	}
 	table.Actions = append(table.Actions, Action{
 		ID:   ActionRemove,
 		Name: Text{De: "Entfernen", En: "Remove"},
 		Icon: "remove",
-		Run:  append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Remove: "{{ row.id }}"}}}, reload...),
+		Run:  append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Remove: "{{ row.id }}"}}}, reload...),
 	})
 	table.File = nil
 }

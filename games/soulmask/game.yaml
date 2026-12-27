@@ -38,8 +38,8 @@ run:
       kill -0 "$server" 2>/dev/null || break
       sleep 2
     done
-    # The answers of the echo port go to the server log.
-    nc 127.0.0.1 18888 <&3 2>/dev/null &
+    # The echo port only takes lines that end with CR LF. Its answers go to the server log.
+    sed -u 's/$/\r/' <&3 | nc 127.0.0.1 18888 2>/dev/null &
     status=0
     wait "$server" || status=$?
     while kill -0 "$server" 2>/dev/null; do wait "$server" || status=$?; done

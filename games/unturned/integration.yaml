@@ -1,0 +1,132 @@
+# What the panel shows of an Unturned server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The formats are the ones of Localization/English/Server/ServerCommand*.dat. A slash separates the arguments of a
+# command, so the inputs refuse it.
+apiVersion: 1
+
+reads:
+  online:
+    console: { command: Players, output: '^(?:Players:|PlayerID: \d+ Name: .*|Failed to find any players\.)\s*$' }
+    parse: { format: regex, each: true, pattern: '(?m)PlayerID: (?P<id>\d{17}) Name: (?P<name>.+) Character: (?P<character>.*) Ping: (?P<ping>\d+)' }
+    onDemand: true
+  bans:
+    console: { command: Bans, output: '^(?:Bans:|PlayerID: \d+|JudgeID: \d+|Reason: .* Duration: .* Remaining: .*|Failed to find any bans\.)\s*$' }
+    parse: { format: regex, each: true, pattern: '(?m)^PlayerID: (?P<id>\d{17})\s*\n(?:JudgeID: \d+\s*\n)?Reason: (?P<reason>.*) Duration: (?P<duration>\d+) Remaining: (?P<remaining>-?\d+)' }
+    every: 60
+    onDemand: true
+
+players:
+  from: online.list
+  fields: { id: id, name: name }
+  columns:
+    - { id: character, name: { de: Figur, en: Character }, path: character }
+    - { id: ping, name: Ping, path: ping, type: number, unit: ms }
+  actions:
+    - id: admin
+      name: { de: Zum Admin machen, en: Make admin }
+      icon: owner
+      run: [{ console: 'Admin {{ row.id }}' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [&reason { id: reason, name: { de: Grund, en: Reason }, maxLength: 120, pattern: '^[^/]+$' }]
+      run: [{ console: 'Kick {{ row.id }}/{{ input.reason }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs:
+        - *reason
+        - &duration
+          id: seconds
+          name: { de: Dauer, en: Duration }
+          type: select
+          default: '31536000'
+          options:
+            - { value: '3600', name: { de: 1 Stunde, en: 1 hour } }
+            - { value: '86400', name: { de: 1 Tag, en: 1 day } }
+            - { value: '604800', name: { de: 1 Woche, en: 1 week } }
+            - { value: '31536000', name: { de: 1 Jahr, en: 1 year } }
+      run: [{ console: 'Ban {{ row.id }}/{{ input.reason }}/{{ input.seconds }}' }]
+
+lists:
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    from: bans.list
+    fields: { id: id }
+    columns:
+      - { id: reason, name: { de: Grund, en: Reason }, path: reason }
+      - { id: remaining, name: { de: Noch, en: Remaining }, path: remaining, type: duration }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs:
+        - { id: id, name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
+        - *reason
+        - *duration
+      run: [{ console: 'Ban {{ input.id }}/{{ input.reason }}/{{ input.seconds }}' }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ console: 'Unban {{ row.id }}' }]
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200, pattern: '^[^/]+$' }]
+    run: [{ console: 'Say {{ input.text }}' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: Save }]
+  - id: permit
+    name: { de: Spieler auf die Whitelist setzen, en: Add a player to the whitelist }
+    icon: allow
+    inputs:
+      - { id: id, name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
+      - { id: name, name: { de: Notiz, en: Note }, maxLength: 60, pattern: '^[^/]+$' }
+    run: [{ console: 'Permit {{ input.id }}/{{ input.name }}' }]
+  - id: day
+    name: { de: Tag machen, en: Make it day }
+    icon: day
+    run: [{ console: Day }]
+  - id: night
+    name: { de: Nacht machen, en: Make it night }
+    icon: night
+    run: [{ console: Night }]
+  - id: airdrop
+    name: { de: Abwurf anfordern, en: Call an airdrop }
+    icon: gift
+    run: [{ console: Airdrop }]
+  - id: newWorld
+    name: { de: Karte zurücksetzen, en: Reset the map }
+    description:
+      de: Löscht den Spielstand aller Karten. Die Figuren bleiben, wenn du sie nicht mit löschst.
+      en: Deletes the save of all maps. The characters stay unless you delete them as well.
+    icon: delete
+    permission: world
+    offline: true
+    confirm: { de: Alle Gebäude werden gelöscht. Wirklich fortfahren?, en: All buildings are deleted. Really continue? }
+    run: [{ delete: Servers/IPS/Level }]
+  - id: newPlayers
+    name: { de: Figuren zurücksetzen, en: Reset the characters }
+    icon: delete
+    permission: world
+    offline: true
+    confirm: { de: Alle Figuren mit ihrem Inventar werden gelöscht. Wirklich fortfahren?, en: All characters with their inventory are deleted. Really continue? }
+    run: [{ delete: Servers/IPS/Players }]
+
+setup:
+  - id: gslt
+    name: { de: Server-Token eintragen, en: Enter a server token }
+    description:
+      de: Unturned braucht einen Token von Steam. Du erstellst ihn kostenlos für die App-ID 304930.
+      en: Unturned needs a token from Steam. You create it for free for the app ID 304930.
+    done: { setting: gslt, notEquals: '' }
+    link: https://steamcommunity.com/dev/managegameservers
+    setting: gslt
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: Logs/*.log }

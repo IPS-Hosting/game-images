@@ -1,0 +1,665 @@
+{
+  "apiVersion": 1,
+  "overview": [
+    "facts.fps",
+    "facts.queued",
+    "facts.entities",
+    "facts.time"
+  ],
+  "reads": {
+    "bans": {
+      "file": {
+        "path": "server/ips-hosting/cfg/bans.cfg"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^banid (?P<id>\\d+)(?: \"(?P<name>[^\"]*)\")?(?: \"(?P<reason>[^\"]*)\")?",
+        "each": true
+      },
+      "every": 15
+    },
+    "info": {
+      "console": {
+        "command": "serverinfo",
+        "output": "^(?:\\{|\\}|  \"\\w+\": .*)$",
+        "end": "^\\}$"
+      },
+      "parse": {
+        "format": "json"
+      },
+      "every": 20,
+      "onDemand": true
+    },
+    "map": {
+      "dir": {
+        "path": "server/ips-hosting/*.map",
+        "type": "file",
+        "name": "^(.+)\\.map$"
+      },
+      "every": 60
+    },
+    "online": {
+      "console": {
+        "command": "playerlist",
+        "output": "^(?:\\[|\\]|\\[\\]|  [{}],?|    \"\\w+\": .*)$",
+        "end": "^(?:\\]|\\[\\])$"
+      },
+      "parse": {
+        "format": "json"
+      },
+      "onDemand": true
+    },
+    "users": {
+      "file": {
+        "path": "server/ips-hosting/cfg/users.cfg"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^(?P<role>ownerid|moderatorid) (?P<id>\\d+)(?: \"(?P<name>[^\"]*)\")?",
+        "each": true
+      },
+      "every": 15
+    }
+  },
+  "players": {
+    "from": [
+      "online"
+    ],
+    "fields": {
+      "id": "SteamID",
+      "name": "DisplayName"
+    },
+    "columns": [
+      {
+        "id": "ping",
+        "name": {
+          "de": "Ping",
+          "en": "Ping"
+        },
+        "path": "Ping",
+        "type": "number",
+        "unit": {
+          "de": "ms",
+          "en": "ms"
+        }
+      },
+      {
+        "id": "connected",
+        "name": {
+          "de": "Verbunden seit",
+          "en": "Connected for"
+        },
+        "path": "ConnectedSeconds",
+        "type": "duration"
+      },
+      {
+        "id": "health",
+        "name": {
+          "de": "Gesundheit",
+          "en": "Health"
+        },
+        "path": "Health",
+        "type": "number"
+      }
+    ],
+    "actions": [
+      {
+        "id": "moderator",
+        "name": {
+          "de": "Zum Moderator machen",
+          "en": "Make moderator"
+        },
+        "icon": "shield",
+        "run": [
+          {
+            "console": "moderatorid {{ row.id }} \"{{ row.name }}\""
+          },
+          {
+            "console": "server.writecfg"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "owner",
+        "name": {
+          "de": "Zum Admin machen",
+          "en": "Make admin"
+        },
+        "icon": "owner",
+        "confirm": {
+          "de": "Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
+          "en": "Admins may use every command. Do you really want to allow that?"
+        },
+        "run": [
+          {
+            "console": "ownerid {{ row.id }} \"{{ row.name }}\""
+          },
+          {
+            "console": "server.writecfg"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "kick {{ row.id }} \"{{ input.reason }}\""
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "banid {{ row.id }} \"{{ row.name }}\" \"{{ input.reason }}\""
+          },
+          {
+            "console": "kick {{ row.id }} \"{{ input.reason }}\""
+          },
+          {
+            "console": "server.writecfg"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "admins",
+      "name": {
+        "de": "Admins und Moderatoren",
+        "en": "Admins and moderators"
+      },
+      "icon": "owner",
+      "from": [
+        "users.list"
+      ],
+      "fields": {
+        "id": "id",
+        "name": "name"
+      },
+      "columns": [
+        {
+          "id": "role",
+          "name": {
+            "de": "Rolle",
+            "en": "Role"
+          },
+          "path": "role",
+          "texts": {
+            "moderatorid": {
+              "de": "Moderator",
+              "en": "Moderator"
+            },
+            "ownerid": {
+              "de": "Admin",
+              "en": "Admin"
+            }
+          }
+        }
+      ],
+      "add": {
+        "name": {
+          "de": "Admin oder Moderator hinzufügen",
+          "en": "Add an admin or moderator"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          },
+          {
+            "id": "role",
+            "name": {
+              "de": "Rolle",
+              "en": "Role"
+            },
+            "type": "select",
+            "default": "moderatorid",
+            "options": [
+              {
+                "value": "moderatorid",
+                "name": {
+                  "de": "Moderator",
+                  "en": "Moderator"
+                }
+              },
+              {
+                "value": "ownerid",
+                "name": {
+                  "de": "Admin",
+                  "en": "Admin"
+                }
+              }
+            ]
+          }
+        ],
+        "run": [
+          {
+            "console": "{{ input.role }} {{ input.id }}"
+          },
+          {
+            "console": "server.writecfg"
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "console": "removeowner {{ row.id }}"
+            },
+            {
+              "console": "removemoderator {{ row.id }}"
+            },
+            {
+              "console": "server.writecfg"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keinen Admin.",
+        "en": "There is no admin yet."
+      }
+    },
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "bans.list"
+      ],
+      "fields": {
+        "id": "id",
+        "name": "name"
+      },
+      "columns": [
+        {
+          "id": "reason",
+          "name": {
+            "de": "Grund",
+            "en": "Reason"
+          },
+          "path": "reason"
+        }
+      ],
+      "add": {
+        "name": {
+          "de": "Spieler bannen",
+          "en": "Ban a player"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          },
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "banid {{ input.id }} \"\" \"{{ input.reason }}\""
+          },
+          {
+            "console": "server.writecfg"
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Bann aufheben",
+            "en": "Lift the ban"
+          },
+          "icon": "unban",
+          "run": [
+            {
+              "console": "unban {{ row.id }}"
+            },
+            {
+              "console": "server.writecfg"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "fps",
+      "name": {
+        "de": "Server-FPS",
+        "en": "Server FPS"
+      },
+      "icon": "speed",
+      "type": "number",
+      "from": [
+        "info.Framerate"
+      ]
+    },
+    {
+      "id": "queued",
+      "name": {
+        "de": "In der Warteschlange",
+        "en": "In the queue"
+      },
+      "icon": "players",
+      "type": "number",
+      "from": [
+        "info.Queued"
+      ]
+    },
+    {
+      "id": "joining",
+      "name": {
+        "de": "Treten gerade bei",
+        "en": "Joining"
+      },
+      "icon": "players",
+      "type": "number",
+      "from": [
+        "info.Joining"
+      ]
+    },
+    {
+      "id": "entities",
+      "name": {
+        "de": "Objekte auf der Karte",
+        "en": "Entities"
+      },
+      "icon": "box",
+      "type": "number",
+      "from": [
+        "info.EntityCount"
+      ]
+    },
+    {
+      "id": "time",
+      "name": {
+        "de": "Datum im Spiel",
+        "en": "Date in the game"
+      },
+      "icon": "clock",
+      "from": [
+        "info.GameTime"
+      ]
+    },
+    {
+      "id": "wiped",
+      "name": {
+        "de": "Letzter Karten-Wipe",
+        "en": "Last map wipe"
+      },
+      "icon": "calendar",
+      "from": [
+        "info.SaveCreatedTime"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Ansage an alle",
+        "en": "Announce to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "console": "say {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "save",
+      "name": {
+        "de": "Welt speichern",
+        "en": "Save the world"
+      },
+      "icon": "save",
+      "run": [
+        {
+          "console": "server.save"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "airdrop",
+      "name": {
+        "de": "Versorgungsflug rufen",
+        "en": "Call a supply drop"
+      },
+      "icon": "gift",
+      "run": [
+        {
+          "console": "supply.call"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "mapWipe",
+      "name": {
+        "de": "Karten-Wipe",
+        "en": "Map wipe"
+      },
+      "description": {
+        "de": "Löscht die Karte mit allen Gebäuden. Gelernte Baupläne bleiben. Mit einem neuen Seed entsteht eine andere Karte.",
+        "en": "Deletes the map with all buildings. Learned blueprints stay. A new seed creates a different map."
+      },
+      "icon": "map",
+      "confirm": {
+        "de": "Die Karte und alle Gebäude werden gelöscht. Wirklich fortfahren?",
+        "en": "The map and all buildings are deleted. Really continue?"
+      },
+      "inputs": [
+        {
+          "id": "seed",
+          "name": {
+            "de": "Seed der neuen Karte",
+            "en": "Seed of the new map"
+          },
+          "type": "number",
+          "default": "1337",
+          "min": 0,
+          "max": 2147483647
+        }
+      ],
+      "permission": "world",
+      "offline": true,
+      "settings": {
+        "seed": "{{ input.seed }}"
+      },
+      "run": [
+        {
+          "delete": [
+            "server/ips-hosting/*.map",
+            "server/ips-hosting/*.sav",
+            "server/ips-hosting/*.sav.*",
+            "server/ips-hosting/player.states.*",
+            "server/ips-hosting/sv.files.*"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fullWipe",
+      "name": {
+        "de": "Kompletter Wipe",
+        "en": "Full wipe"
+      },
+      "description": {
+        "de": "Löscht zusätzlich zur Karte auch die gelernten Baupläne aller Spieler.",
+        "en": "Deletes the learned blueprints of all players in addition to the map."
+      },
+      "icon": "delete",
+      "confirm": {
+        "de": "Karte, Gebäude und Baupläne werden gelöscht. Wirklich fortfahren?",
+        "en": "Map, buildings and blueprints are deleted. Really continue?"
+      },
+      "inputs": [
+        {
+          "id": "seed",
+          "name": {
+            "de": "Seed der neuen Karte",
+            "en": "Seed of the new map"
+          },
+          "type": "number",
+          "default": "1337",
+          "min": 0,
+          "max": 2147483647
+        }
+      ],
+      "permission": "world",
+      "offline": true,
+      "settings": {
+        "seed": "{{ input.seed }}"
+      },
+      "run": [
+        {
+          "delete": [
+            "server/ips-hosting/*.map",
+            "server/ips-hosting/*.sav",
+            "server/ips-hosting/*.sav.*",
+            "server/ips-hosting/player.states.*",
+            "server/ips-hosting/sv.files.*",
+            "server/ips-hosting/player.blueprints.*"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "chat",
+      "kind": "chat",
+      "pattern": "^\\[CHAT\\] (?P<name>.+)\\[\\d+\\] : (?P<text>.+)$",
+      "text": {
+        "de": "{{ name }}: {{ text }}",
+        "en": "{{ name }}: {{ text }}"
+      }
+    },
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "^\\S+:\\d+/\\d+/(?P<name>.+) joined \\[",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "^\\S+:\\d+/\\d+/(?P<name>.+) disconnecting: (?P<reason>.+)$",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen ({{ reason }})",
+        "en": "{{ name }} left ({{ reason }})"
+      }
+    },
+    {
+      "id": "kill",
+      "kind": "kill",
+      "pattern": "^(?P<name>.+)\\[\\d+\\] was killed by (?P<killer>.+)\\[\\d+\\]",
+      "text": {
+        "de": "{{ killer }} hat {{ name }} getötet",
+        "en": "{{ killer }} killed {{ name }}"
+      }
+    },
+    {
+      "id": "saved",
+      "kind": "world",
+      "pattern": "^Saving complete",
+      "text": {
+        "de": "Welt gespeichert",
+        "en": "World saved"
+      }
+    }
+  ]
+}

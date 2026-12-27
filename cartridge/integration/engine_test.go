@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -220,6 +221,59 @@ lists:
 	}
 	if strings.Join(host.sent, ",") != "reload" {
 		t.Fatalf("sent %q", host.sent)
+	}
+}
+
+func TestLongIntegersStayExact(t *testing.T) {
+	document, err := (&Parser{Format: FormatJSON}).parse([]byte(`{"ids": [102414134766312789, 18446744073709551615], "n": 1.5, "small": 7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{"ids.0": "102414134766312789", "ids.1": "18446744073709551615", "n": "1.5", "small": "7"} {
+		if got := asText(lookup(document, path)); got != want {
+			t.Errorf("%s: got %q, want %q", path, got, want)
+		}
+	}
+	changed, err := changeJSONList(`[{"id": 76561198000000001}, {"id": 76561198000000002}]`, "", func(list []any) ([]any, error) {
+		return slices.DeleteFunc(list, func(entry any) bool { return asText(lookup(entry, "id")) == "76561198000000001" }), nil
+	})
+	if err != nil || strings.Join(strings.Fields(string(changed)), "") != `[{"id":76561198000000002}]` {
+		t.Fatalf("changed list %s, %v", changed, err)
+	}
+}
+
+func TestListFileWithSectionAndPrefix(t *testing.T) {
+	i := mustParse(t, `
+lists:
+  - id: bans
+    name: Bans
+    file: { path: Admin.ini, section: Banned, prefix: 'Ban=', entry: { name: ID, pattern: '[0-9]+' } }
+`)
+	const start = "[Moderators]\nModerator=1\n\n[Banned]\nBan=2\nOther=3\n\n[Last]\nBan=4\n"
+	host := &fakeHost{files: map[string]string{"Admin.ini": start}, modified: time.Now()}
+	e := New(i, host)
+	call := func(c Call) {
+		t.Helper()
+		prepared, err := e.Prepare(t.Context(), c, false)
+		if err == nil {
+			_, err = e.Run(t.Context(), prepared, false)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	call(Call{Action: "lists.bans.add", Inputs: map[string]string{"entry": "4"}})
+	if got, want := host.files["Admin.ini"], strings.Replace(start, "Other=3\n", "Other=3\nBan=4\n", 1); got != want {
+		t.Fatalf("after add %q", got)
+	}
+	call(Call{Action: "lists.bans.remove", Row: "4"})
+	if got := host.files["Admin.ini"]; got != start {
+		t.Fatalf("after remove %q", got)
+	}
+	host.files["Admin.ini"] = "[Moderators]\n"
+	call(Call{Action: "lists.bans.add", Inputs: map[string]string{"entry": "5"}})
+	if got := host.files["Admin.ini"]; got != "[Moderators]\n[Banned]\nBan=5\n" {
+		t.Fatalf("new section %q", got)
 	}
 }
 

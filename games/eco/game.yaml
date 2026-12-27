@@ -68,7 +68,7 @@ query:
 
 ports:
   - { identifier: game, protocol: UDP, default: 3000, group: 0 }
-  - { identifier: web,  protocol: TCP, default: 3001, group: 0 }
+  - { identifier: web, protocol: TCP, default: 3001, group: 0, appProtocol: http }
 
 settings:
   - key: betaBranch

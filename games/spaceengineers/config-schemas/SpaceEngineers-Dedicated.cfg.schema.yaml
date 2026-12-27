@@ -91,6 +91,7 @@ categories:
         type: NUMBER
         validation: { integer: true, min: 1, max: 65535 }
       - key: MyConfigDedicated.RemoteApiEnabled
+        managedBy: remoteApi
         name: Remote API
         description:
           de: Ob die Remote API des Servers aktiv ist.

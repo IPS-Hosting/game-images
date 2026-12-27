@@ -1,0 +1,93 @@
+# What the panel shows of a Hytale server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Reads come from the query plugin of Nitrado, which the definition sets up; actions go to the normal console.
+apiVersion: 1
+
+sources:
+  query:
+    kind: http
+    port: web
+    scheme: https
+    insecure: true
+    user: serviceaccount.ipsd
+    passwordSetting: queryPassword
+    when: { setting: queryPassword, notEquals: '' }
+    unavailable: { de: Das Passwort der Server-Abfrage fehlt in den Einstellungen., en: The password of the server query is missing in the settings. }
+
+reads:
+  state: { http: { source: query, path: /Nitrado/Query }, every: 15 }
+  login:
+    log:
+      pattern: '(?P<link>https://oauth\.accounts\.hytale\.com/oauth2/device/verify\?user_code=(?P<code>[A-Za-z0-9-]+))'
+      clear: '(?i)authentication (?:successful|completed)|successfully authenticated'
+
+players:
+  from: state.Players
+  fields: { id: Name, name: Name }
+  columns:
+    - { id: world, name: { de: Welt, en: World }, path: World }
+  actions:
+    - id: op
+      name: { de: Zum Operator machen, en: Make operator }
+      icon: owner
+      run: [{ console: 'op add {{ row.id }}' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      run: [{ console: 'kick {{ row.id }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      run: [{ console: 'ban {{ row.id }}' }]
+
+facts:
+  - { id: world, name: { de: Hauptwelt, en: Main world }, icon: world, from: state.Universe.DefaultWorld }
+  - { id: version, name: Version, icon: version, from: state.Server.Version }
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'say {{ input.text }}' }]
+  - id: save
+    name: { de: Welten speichern, en: Save the worlds }
+    icon: save
+    run: [{ console: world save --all }]
+  - id: unban
+    name: { de: Bann aufheben, en: Lift a ban }
+    icon: unban
+    inputs: [&player { id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_]{1,32}$' }]
+    run: [{ console: 'unban {{ input.name }}' }]
+  - id: whitelistAdd
+    name: { de: Auf die Whitelist setzen, en: Add to the whitelist }
+    icon: allow
+    inputs: [*player]
+    run: [{ console: 'whitelist add {{ input.name }}' }]
+  - id: whitelistRemove
+    name: { de: Von der Whitelist nehmen, en: Remove from the whitelist }
+    icon: remove
+    inputs: [*player]
+    run: [{ console: 'whitelist remove {{ input.name }}' }]
+  - id: whitelist
+    name: { de: Whitelist ein- oder ausschalten, en: Turn the whitelist on or off }
+    icon: lock
+    inputs:
+      - id: state
+        name: Whitelist
+        type: select
+        default: enable
+        options: [{ value: enable, name: { de: Einschalten, en: Turn on } }, { value: disable, name: { de: Ausschalten, en: Turn off } }]
+    run: [{ console: 'whitelist {{ input.state }}' }]
+
+setup:
+  - id: login
+    name: { de: Bei Hytale anmelden, en: Log in to Hytale }
+    description:
+      de: Der Server muss einmal mit deinem Hytale-Konto verbunden werden. Öffne die Seite und bestätige den Code.
+      en: The server has to be connected to your Hytale account once. Open the page and confirm the code.
+    openFrom: login.code
+    link: https://oauth.accounts.hytale.com/oauth2/device/verify
+    code: login.code
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: ['*/logs/*.log', 'logs/*.log'] }

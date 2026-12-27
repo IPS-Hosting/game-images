@@ -229,8 +229,10 @@ type Parser struct {
 	// Pattern of regex: its named groups are the fields of the document. With Each, every match is an entry of list.
 	Pattern string `json:"pattern,omitempty"`
 	Each    bool   `json:"each,omitempty"`
-	// Comment starts a line that lines skips, e.g. //.
+	// Comment starts a line that lines skips, e.g. //. Section and Prefix: see ListFile.
 	Comment string `json:"comment,omitempty"`
+	Section string `json:"section,omitempty"`
+	Prefix  string `json:"prefix,omitempty"`
 }
 
 // Types of a value, which decide how the panel shows it.
@@ -328,6 +330,9 @@ type ListFile struct {
 	Entry Input `json:"entry"`
 	// Comment starts a comment, e.g. // or #; it ends the entry of a line.
 	Comment string `json:"comment,omitempty"`
+	// Section is the section of an INI file that has the entries, Prefix the text before every entry, e.g. "Admin=".
+	Section string `json:"section,omitempty"`
+	Prefix  string `json:"prefix,omitempty"`
 	// Reload is a console command that makes a running server read the file again.
 	Reload string `json:"reload,omitempty"`
 }
@@ -441,6 +446,8 @@ type ConsoleCheck struct {
 type ListFileStep struct {
 	Path    string `json:"path"`
 	Comment string `json:"comment,omitempty"`
+	Section string `json:"section,omitempty"`
+	Prefix  string `json:"prefix,omitempty"`
 	Add     string `json:"add,omitempty"`
 	Remove  string `json:"remove,omitempty"`
 }

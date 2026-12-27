@@ -872,7 +872,15 @@
           "maxLength": 4096,
           "type": "string"
         },
+        "prefix": {
+          "maxLength": 4096,
+          "type": "string"
+        },
         "reload": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "section": {
           "maxLength": 4096,
           "type": "string"
         }
@@ -898,7 +906,15 @@
           "maxLength": 4096,
           "type": "string"
         },
+        "prefix": {
+          "maxLength": 4096,
+          "type": "string"
+        },
         "remove": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "section": {
           "maxLength": 4096,
           "type": "string"
         }
@@ -1116,6 +1132,14 @@
           "type": "string"
         },
         "pattern": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "prefix": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "section": {
           "maxLength": 4096,
           "type": "string"
         }

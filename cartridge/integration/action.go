@@ -259,17 +259,28 @@ func (e *Engine) listFile(step ListFileStep, values map[string]string) error {
 	if content != "" {
 		lines = strings.Split(strings.TrimSuffix(content, newline), newline)
 	}
-	at := slices.IndexFunc(lines, func(line string) bool { return lineEntry(line, step.Comment) == entry })
+	from, to := sectionLines(lines, step.Section)
+	same := func(line string) bool { return lineEntry(line, step.Comment, step.Prefix) == entry }
+	at := slices.IndexFunc(lines[from:to], same)
 	if step.Remove != "" {
 		if at < 0 {
 			return ErrUnknownRow
 		}
-		lines = slices.DeleteFunc(lines, func(line string) bool { return lineEntry(line, step.Comment) == entry })
+		kept := slices.DeleteFunc(slices.Clone(lines[from:to]), same)
+		lines = slices.Concat(lines[:from], kept, lines[to:])
 	} else {
 		if at >= 0 {
 			return nil
 		}
-		lines = append(lines, entry)
+		if step.Section != "" && !slices.ContainsFunc(lines, func(line string) bool { return strings.TrimSpace(line) == "["+step.Section+"]" }) {
+			lines = append(lines, "["+step.Section+"]")
+			to = len(lines)
+		}
+		// Blank lines at the end of a section stay between it and the next one.
+		for step.Section != "" && to > from && strings.TrimSpace(lines[to-1]) == "" {
+			to--
+		}
+		lines = slices.Insert(lines, to, step.Prefix+entry)
 	}
 	result := ""
 	if len(lines) > 0 {

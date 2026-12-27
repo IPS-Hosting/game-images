@@ -1,0 +1,74 @@
+# What the panel shows of a Valheim server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Valheim has no console and no API: everything comes from its log and its files. Player names come from the log, so
+# there is no list of the players who are online.
+apiVersion: 1
+
+reads:
+  code:
+    log: { pattern: 'Session "[^"]*" (?:registered )?with join code (?P<code>\d{4,8})', clear: 'Unregistered session|Game server shutting down' }
+  worlds:
+    dir: { path: data/worlds_local/*, name: '^(?P<name>[^.]+)(?:\.fwl)?$' }
+    every: 60
+
+lists:
+  - id: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: Admins dürfen im Spiel kicken, bannen und speichern. Änderungen gelten sofort.
+      en: Admins may kick, ban and save in the game. Changes apply at once.
+    icon: owner
+    file:
+      path: data/adminlist.txt
+      comment: //
+      entry: &player { name: { de: Spieler-ID, en: Player ID }, description: { de: Steam-ID oder die ID aus dem F2-Menü im Spiel, en: Steam ID or the ID of the F2 menu in the game }, placeholder: '76561198000000000', pattern: '^[A-Za-z0-9_]{5,64}$' }
+    empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
+  - id: permitted
+    name: { de: Erlaubte Spieler, en: Allowed players }
+    description:
+      de: Sobald hier jemand steht, kommen nur noch diese Spieler auf den Server.
+      en: As soon as somebody is on this list, only these players can join the server.
+    icon: allow
+    file: { path: data/permittedlist.txt, comment: //, entry: *player }
+    empty: { de: Alle Spieler mit dem Passwort können beitreten., en: All players with the password can join. }
+    notEmpty: { de: Nur diese Spieler können beitreten., en: Only these players can join. }
+  - id: banned
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    file: { path: data/bannedlist.txt, comment: //, entry: *player }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+worlds:
+  description:
+    de: Die Welt mit der Markierung wird beim nächsten Start geladen. Valheim legt selbst Sicherungen an, die du hier auswählen kannst.
+    en: The marked world is loaded on the next start. Valheim makes backups itself, which you can choose here.
+  from: worlds.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+  active: { setting: world, select: true }
+
+join:
+  - id: code
+    name: { de: Beitrittscode, en: Join code }
+    description:
+      de: Mit dem Code treten Spieler aller Plattformen bei. Er ändert sich bei jedem Start.
+      en: Players of all platforms join with this code. It changes on every start.
+    icon: key
+    type: code
+    from: code.code
+    when: { setting: crossplay, truthy: true }
+
+setup:
+  - id: password
+    name: { de: Eigenes Passwort setzen, en: Set your own password }
+    description:
+      de: Dein Server nutzt noch das Beispielpasswort. Ändere es, bevor du Mitspieler einlädst.
+      en: Your server still uses the example password. Change it before you invite players.
+    done: { setting: password, notEquals: '#Change_Me!' }
+    setting: password
+
+events:
+  - { id: death, kind: death, pattern: 'Got character ZDOID from (?P<name>.+) : 0:0$', text: { de: '{{ name }} ist gestorben', en: '{{ name }} died' } }
+  - { id: join, kind: join, pattern: 'Got character ZDOID from (?P<name>.+) : -?\d+:[1-9]\d*$', text: { de: '{{ name }} ist in der Welt', en: '{{ name }} is in the world' } }
+  - { id: wrongPassword, kind: warning, pattern: 'Peer (?P<id>\d+) has wrong password', text: { de: '{{ id }} hat ein falsches Passwort eingegeben', en: '{{ id }} entered a wrong password' } }
+  - { id: saved, kind: world, pattern: 'World saved \( ?(?P<ms>[0-9.]+) ?ms ?\)', text: { de: 'Welt gespeichert ({{ ms }} ms)', en: 'World saved ({{ ms }} ms)' } }

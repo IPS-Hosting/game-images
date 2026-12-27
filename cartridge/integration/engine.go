@@ -422,11 +422,7 @@ func (e *Engine) readFile(file FileRead, parser *Parser, settings map[string]str
 	}
 	entries = slices.DeleteFunc(entries, func(entry Entry) bool { return entry.Dir })
 	if len(entries) == 0 {
-		if parser.Format == FormatLines && !strings.ContainsAny(name, "*?[") {
-			// An access list that does not exist yet is empty.
-			return map[string]any{"list": []any{}}, nil
-		}
-		return nil, errNoAnswer
+		return nil, errMissingFile
 	}
 	newest := slices.MaxFunc(entries, func(a, b Entry) int { return a.Modified.Compare(b.Modified) })
 	if newest.Size > maxReadSize {
@@ -641,6 +637,9 @@ func (e *Engine) State(ctx context.Context, running bool) *State {
 		for _, ref := range refs {
 			id, _, _ := strings.Cut(ref, ".")
 			switch {
+			case errors.Is(errs[id], errMissingFile):
+				// A list or a save that does not exist yet is empty.
+				return ""
 			case errors.Is(errs[id], ErrNotRunning):
 				return ReasonOffline
 			case errors.Is(errs[id], ErrUnavailable):

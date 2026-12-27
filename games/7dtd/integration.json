@@ -1,0 +1,529 @@
+{
+  "apiVersion": 1,
+  "overview": [
+    "facts.day",
+    "facts.time",
+    "facts.fps"
+  ],
+  "reads": {
+    "bans": {
+      "console": {
+        "command": "ban list",
+        "output": "^Ban list entries:|^\\s+Banned until - |^\\s+\\d{4}-\\d\\d-\\d\\d .* - .*|Executing command 'ban list'"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^\\s+(?P<until>\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d) - (?P<id>[^\\s(]+)(?: \\((?P<name>.*?)\\))? - (?P<reason>.*)$",
+        "each": true
+      },
+      "every": 60,
+      "onDemand": true
+    },
+    "online": {
+      "console": {
+        "command": "lp",
+        "output": "^\\d+\\. id=\\d+, |^Total of \\d+ in the game|Executing command 'lp'",
+        "end": "^Total of \\d+ in the game"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^\\d+\\. id=(?P<entity>\\d+), (?P<name>.+), pos=\\((?P<position>[^)]*)\\), rot=\\([^)]*\\), remote=\\w+, health=(?P<health>\\d+), deaths=(?P<deaths>\\d+), zombies=(?P<zombies>\\d+), players=(?P<kills>\\d+), score=-?\\d+, level=(?P<level>\\d+), .*?ping=(?P<ping>\\d+)",
+        "each": true
+      },
+      "onDemand": true
+    },
+    "stats": {
+      "log": {
+        "pattern": "INF Time: [0-9.]+m FPS: (?P<fps>[0-9.]+) Heap: .* Ply: \\d+ Zom: (?P<zombies>\\d+) Ent: (?P<entities>\\d+)"
+      }
+    },
+    "time": {
+      "console": {
+        "command": "gettime",
+        "output": "^Day \\d+, \\d+:\\d+|Executing command 'gettime'",
+        "end": "^Day \\d+"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "Day (?P<day>\\d+), (?P<time>\\d+:\\d+)"
+      },
+      "every": 30,
+      "onDemand": true
+    }
+  },
+  "players": {
+    "from": [
+      "online.list"
+    ],
+    "fields": {
+      "id": "entity",
+      "name": "name"
+    },
+    "columns": [
+      {
+        "id": "level",
+        "name": {
+          "de": "Level",
+          "en": "Level"
+        },
+        "path": "level",
+        "type": "number"
+      },
+      {
+        "id": "health",
+        "name": {
+          "de": "Gesundheit",
+          "en": "Health"
+        },
+        "path": "health",
+        "type": "number"
+      },
+      {
+        "id": "zombies",
+        "name": {
+          "de": "Getötete Zombies",
+          "en": "Zombies killed"
+        },
+        "path": "zombies",
+        "type": "number"
+      },
+      {
+        "id": "deaths",
+        "name": {
+          "de": "Tode",
+          "en": "Deaths"
+        },
+        "path": "deaths",
+        "type": "number"
+      },
+      {
+        "id": "ping",
+        "name": {
+          "de": "Ping",
+          "en": "Ping"
+        },
+        "path": "ping",
+        "type": "number",
+        "unit": {
+          "de": "ms",
+          "en": "ms"
+        }
+      },
+      {
+        "id": "position",
+        "name": {
+          "de": "Position",
+          "en": "Position"
+        },
+        "path": "position",
+        "sensitive": true
+      }
+    ],
+    "actions": [
+      {
+        "id": "message",
+        "name": {
+          "de": "Nachricht senden",
+          "en": "Send a message"
+        },
+        "icon": "message",
+        "inputs": [
+          {
+            "id": "text",
+            "name": {
+              "de": "Text",
+              "en": "Text"
+            },
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "pm {{ row.id }} \"{{ input.text }}\""
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "admin",
+        "name": {
+          "de": "Zum Admin machen",
+          "en": "Make admin"
+        },
+        "icon": "owner",
+        "confirm": {
+          "de": "Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
+          "en": "Admins may use every command. Do you really want to allow that?"
+        },
+        "run": [
+          {
+            "console": "admin add {{ row.id }} 0"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "kick {{ row.id }} \"{{ input.reason }}\""
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "duration",
+            "name": {
+              "de": "Dauer",
+              "en": "Duration"
+            },
+            "type": "select",
+            "default": "10 years",
+            "options": [
+              {
+                "value": "1 hour",
+                "name": {
+                  "de": "1 Stunde",
+                  "en": "1 hour"
+                }
+              },
+              {
+                "value": "1 day",
+                "name": {
+                  "de": "1 Tag",
+                  "en": "1 day"
+                }
+              },
+              {
+                "value": "1 week",
+                "name": {
+                  "de": "1 Woche",
+                  "en": "1 week"
+                }
+              },
+              {
+                "value": "10 years",
+                "name": {
+                  "de": "Für immer",
+                  "en": "Forever"
+                }
+              }
+            ]
+          },
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "ban add {{ row.id }} {{ input.duration }} \"{{ input.reason }}\""
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "bans.list"
+      ],
+      "fields": {
+        "id": "id"
+      },
+      "columns": [
+        {
+          "id": "userName",
+          "name": {
+            "de": "Name",
+            "en": "Name"
+          },
+          "path": "name",
+          "texts": {
+            "-unknown-": {
+              "de": "Unbekannt",
+              "en": "Unknown"
+            }
+          }
+        },
+        {
+          "id": "reason",
+          "name": {
+            "de": "Grund",
+            "en": "Reason"
+          },
+          "path": "reason"
+        },
+        {
+          "id": "until",
+          "name": {
+            "de": "Bis",
+            "en": "Until"
+          },
+          "path": "until",
+          "type": "date"
+        }
+      ],
+      "add": {
+        "name": {
+          "de": "Spieler bannen",
+          "en": "Ban a player"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          },
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "ban add Steam_{{ input.id }} 10 years \"{{ input.reason }}\""
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Bann aufheben",
+            "en": "Lift the ban"
+          },
+          "icon": "unban",
+          "run": [
+            {
+              "console": "ban remove {{ row.id }}"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "time",
+      "name": {
+        "de": "Uhrzeit im Spiel",
+        "en": "Time in the game"
+      },
+      "icon": "clock",
+      "from": [
+        "time.time"
+      ]
+    },
+    {
+      "id": "day",
+      "name": {
+        "de": "Tag",
+        "en": "Day"
+      },
+      "icon": "day",
+      "type": "number",
+      "from": [
+        "time.day"
+      ]
+    },
+    {
+      "id": "fps",
+      "name": {
+        "de": "Server-FPS",
+        "en": "Server FPS"
+      },
+      "icon": "speed",
+      "type": "number",
+      "from": [
+        "stats.fps"
+      ]
+    },
+    {
+      "id": "zombies",
+      "name": {
+        "de": "Zombies",
+        "en": "Zombies"
+      },
+      "icon": "skull",
+      "type": "number",
+      "from": [
+        "stats.zombies"
+      ]
+    },
+    {
+      "id": "entities",
+      "name": {
+        "de": "Objekte",
+        "en": "Entities"
+      },
+      "icon": "box",
+      "type": "number",
+      "from": [
+        "stats.entities"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Nachricht an alle",
+        "en": "Message to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "console": "say \"{{ input.text }}\""
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "save",
+      "name": {
+        "de": "Welt speichern",
+        "en": "Save the world"
+      },
+      "icon": "save",
+      "run": [
+        {
+          "console": "saveworld"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "airdrop",
+      "name": {
+        "de": "Versorgungsflug rufen",
+        "en": "Call a supply drop"
+      },
+      "icon": "gift",
+      "run": [
+        {
+          "console": "spawnairdrop"
+        }
+      ],
+      "live": true
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "GMSG: Player '(?P<name>.+)' joined the game",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "GMSG: Player '(?P<name>.+)' left the game",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen",
+        "en": "{{ name }} left"
+      }
+    },
+    {
+      "id": "death",
+      "kind": "death",
+      "pattern": "GMSG: Player '(?P<name>.+)' died",
+      "text": {
+        "de": "{{ name }} ist gestorben",
+        "en": "{{ name }} died"
+      }
+    },
+    {
+      "id": "kill",
+      "kind": "kill",
+      "pattern": "GMSG: Player '(?P<killer>.+)' killed '(?P<name>.+)'",
+      "text": {
+        "de": "{{ killer }} hat {{ name }} getötet",
+        "en": "{{ killer }} killed {{ name }}"
+      }
+    },
+    {
+      "id": "chat",
+      "kind": "chat",
+      "pattern": "INF Chat \\(from '[^']*', entity id '\\d+', to 'Global'\\): '(?P<name>[^']+)': (?P<text>.+)$",
+      "text": {
+        "de": "{{ name }}: {{ text }}",
+        "en": "{{ name }}: {{ text }}"
+      }
+    },
+    {
+      "id": "saved",
+      "kind": "world",
+      "pattern": "INF World\\.SaveWorld|World saved",
+      "text": {
+        "de": "Welt gespeichert",
+        "en": "World saved"
+      }
+    }
+  ]
+}

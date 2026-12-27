@@ -1,0 +1,450 @@
+{
+  "apiVersion": 1,
+  "names": {
+    "tables": {
+      "de": "Karten und Runden",
+      "en": "Maps and rounds"
+    }
+  },
+  "overview": [
+    "facts.map"
+  ],
+  "reads": {
+    "maps": {
+      "dir": {
+        "path": "game/csgo/maps/*.vpk",
+        "type": "file",
+        "name": "^([a-z]{2,3}_[^.]+)\\.vpk$"
+      },
+      "every": 300
+    },
+    "rounds": {
+      "dir": {
+        "path": "game/csgo/backup_round*.txt",
+        "type": "file",
+        "name": "^(?P<name>backup_round\\d+[A-Za-z0-9_-]*\\.txt)$"
+      },
+      "every": 30
+    },
+    "status": {
+      "console": {
+        "command": "status",
+        "output": "^(?:Server:|Client:|-{3,}|@ Current|(?:source|hostname|spawn|version|steamid|udp/ip|os/type|players|map|type|sourcetv\\S*)\\s*:|loaded spawngroup|\\s+id\\s+time ping|\\s*\\d+\\s+(?:\\[NoChan\\]|[0-9:]+|BOT)\\s+\\d+\\s+\\d+\\s+\\w+|#end)",
+        "end": "^#end"
+      },
+      "parse": {
+        "format": "source-status"
+      },
+      "onDemand": true
+    }
+  },
+  "players": {
+    "from": [
+      "status.players"
+    ],
+    "fields": {
+      "id": "id",
+      "name": "name"
+    },
+    "columns": [
+      {
+        "id": "ping",
+        "name": {
+          "de": "Ping",
+          "en": "Ping"
+        },
+        "path": "ping",
+        "type": "number",
+        "unit": {
+          "de": "ms",
+          "en": "ms"
+        }
+      },
+      {
+        "id": "loss",
+        "name": {
+          "de": "Paketverlust",
+          "en": "Packet loss"
+        },
+        "path": "loss",
+        "type": "percent"
+      },
+      {
+        "id": "connected",
+        "name": {
+          "de": "Verbunden seit",
+          "en": "Connected for"
+        },
+        "path": "connected",
+        "type": "duration"
+      }
+    ],
+    "actions": [
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "kickid {{ row.id }} {{ input.reason }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "minutes",
+            "name": {
+              "de": "Dauer",
+              "en": "Duration"
+            },
+            "type": "select",
+            "default": "0",
+            "options": [
+              {
+                "value": "0",
+                "name": {
+                  "de": "Für immer",
+                  "en": "Forever"
+                }
+              },
+              {
+                "value": "60",
+                "name": {
+                  "de": "1 Stunde",
+                  "en": "1 hour"
+                }
+              },
+              {
+                "value": "1440",
+                "name": {
+                  "de": "1 Tag",
+                  "en": "1 day"
+                }
+              },
+              {
+                "value": "10080",
+                "name": {
+                  "de": "1 Woche",
+                  "en": "1 week"
+                }
+              }
+            ]
+          }
+        ],
+        "run": [
+          {
+            "console": "banid {{ input.minutes }} {{ row.id }} kick"
+          },
+          {
+            "console": "writeid"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "tables": [
+    {
+      "id": "maps",
+      "name": {
+        "de": "Karten",
+        "en": "Maps"
+      },
+      "description": {
+        "de": "Die installierten Karten. Karten aus dem Workshop stehen hier nicht.",
+        "en": "The installed maps. Workshop maps are not listed."
+      },
+      "icon": "map",
+      "from": [
+        "maps.entries"
+      ],
+      "fields": {
+        "id": "name"
+      },
+      "active": {
+        "setting": "map"
+      },
+      "actions": [
+        {
+          "id": "change",
+          "name": {
+            "de": "Jetzt wechseln",
+            "en": "Change now"
+          },
+          "icon": "play",
+          "confirm": {
+            "de": "Die laufende Karte wird für alle Spieler beendet.",
+            "en": "The running map ends for all players."
+          },
+          "run": [
+            {
+              "console": "changelevel {{ row.id }}"
+            }
+          ],
+          "live": true
+        },
+        {
+          "id": "start",
+          "name": {
+            "de": "Als Startkarte setzen",
+            "en": "Set as start map"
+          },
+          "icon": "flag",
+          "permission": "world",
+          "settings": {
+            "map": "{{ row.id }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rounds",
+      "name": {
+        "de": "Gesicherte Runden",
+        "en": "Saved rounds"
+      },
+      "description": {
+        "de": "Das Spiel sichert im Wettkampf jede Runde. Hier kehrst du zum Anfang einer Runde zurück.",
+        "en": "The game saves every round in competitive matches. Here you go back to the start of a round."
+      },
+      "icon": "undo",
+      "from": [
+        "rounds.entries"
+      ],
+      "fields": {
+        "id": "name"
+      },
+      "columns": [
+        {
+          "id": "modified",
+          "name": {
+            "de": "Gespeichert",
+            "en": "Saved"
+          },
+          "path": "modified",
+          "type": "date"
+        }
+      ],
+      "actions": [
+        {
+          "id": "load",
+          "name": {
+            "de": "Runde laden",
+            "en": "Load the round"
+          },
+          "icon": "load",
+          "confirm": {
+            "de": "Der Spielstand springt für alle Spieler zu dieser Runde.",
+            "en": "The match goes back to this round for all players."
+          },
+          "run": [
+            {
+              "console": "mp_backup_restore_load_file {{ row.id }}"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keine gesicherten Runden.",
+        "en": "There are no saved rounds yet."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "map",
+      "name": {
+        "de": "Karte",
+        "en": "Map"
+      },
+      "icon": "map",
+      "from": [
+        "status.map"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Nachricht an alle",
+        "en": "Message to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 120
+        }
+      ],
+      "run": [
+        {
+          "console": "say {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "restartRound",
+      "name": {
+        "de": "Match neu starten",
+        "en": "Restart the match"
+      },
+      "icon": "restart",
+      "confirm": {
+        "de": "Der Punktestand wird zurückgesetzt.",
+        "en": "The score is reset."
+      },
+      "run": [
+        {
+          "console": "mp_restartgame 5"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "pause",
+      "name": {
+        "de": "Match pausieren",
+        "en": "Pause the match"
+      },
+      "description": {
+        "de": "Die Pause beginnt nach der laufenden Runde.",
+        "en": "The pause starts after the running round."
+      },
+      "icon": "stop",
+      "run": [
+        {
+          "console": "mp_pause_match"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "resume",
+      "name": {
+        "de": "Match fortsetzen",
+        "en": "Resume the match"
+      },
+      "icon": "play",
+      "run": [
+        {
+          "console": "mp_unpause_match"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "endWarmup",
+      "name": {
+        "de": "Aufwärmphase beenden",
+        "en": "End the warm-up"
+      },
+      "icon": "bolt",
+      "run": [
+        {
+          "console": "mp_warmup_end"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "scramble",
+      "name": {
+        "de": "Teams mischen",
+        "en": "Scramble the teams"
+      },
+      "icon": "players",
+      "run": [
+        {
+          "console": "mp_scrambleteams"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "workshopMap",
+      "name": {
+        "de": "Workshop-Karte laden",
+        "en": "Load a Workshop map"
+      },
+      "icon": "map",
+      "inputs": [
+        {
+          "id": "id",
+          "name": {
+            "de": "Workshop-ID",
+            "en": "Workshop-ID"
+          },
+          "placeholder": "3070284539",
+          "pattern": "^\\d{6,12}$"
+        }
+      ],
+      "run": [
+        {
+          "console": "host_workshop_map {{ input.id }}"
+        }
+      ],
+      "live": true
+    }
+  ],
+  "setup": [
+    {
+      "id": "gslt",
+      "name": {
+        "de": "Server-Token eintragen",
+        "en": "Enter a server token"
+      },
+      "description": {
+        "de": "Ohne Token von Steam können nur Spieler im selben Netzwerk beitreten.",
+        "en": "Without a token from Steam, only players in the same network can join."
+      },
+      "done": {
+        "setting": "gslt",
+        "notEquals": ""
+      },
+      "link": "https://steamcommunity.com/dev/managegameservers",
+      "setting": "gslt"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "demos",
+      "name": {
+        "de": "Demos",
+        "en": "Demos"
+      },
+      "icon": "video",
+      "path": [
+        "game/csgo/*.dem"
+      ]
+    }
+  ]
+}

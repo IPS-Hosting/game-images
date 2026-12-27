@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -21,7 +23,10 @@ var adapters = map[string]func(text string) (any, error){
 	"csv":              parseCSV,
 }
 
-var errNoAnswer = errors.New("the game gave no answer")
+var (
+	errNoAnswer    = errors.New("the game gave no answer")
+	errMissingFile = errors.New("the file does not exist")
+)
 
 // parse turns the answer of a read into a document.
 func (p *Parser) parse(data []byte) (any, error) {
@@ -32,8 +37,8 @@ func (p *Parser) parse(data []byte) (any, error) {
 	text := strings.ReplaceAll(strings.ToValidUTF8(string(data), ""), "\r\n", "\n")
 	switch format {
 	case FormatJSON:
-		var document any
-		if err := json.Unmarshal(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")), &document); err != nil {
+		document, err := parseJSON(data)
+		if err != nil {
 			return nil, fmt.Errorf("invalid JSON: %w", err)
 		}
 		return document, nil
@@ -41,8 +46,10 @@ func (p *Parser) parse(data []byte) (any, error) {
 		return map[string]any{"text": strings.TrimSpace(text)}, nil
 	case FormatLines:
 		list := []any{}
-		for _, line := range strings.Split(strings.TrimPrefix(text, "\ufeff"), "\n") {
-			if entry := lineEntry(line, p.Comment); entry != "" {
+		lines := strings.Split(strings.TrimPrefix(text, "\ufeff"), "\n")
+		from, to := sectionLines(lines, p.Section)
+		for _, line := range lines[from:to] {
+			if entry := lineEntry(line, p.Comment, p.Prefix); entry != "" {
 				list = append(list, entry)
 			}
 		}
@@ -74,12 +81,74 @@ func (p *Parser) parse(data []byte) (any, error) {
 	return adapter(text)
 }
 
-// lineEntry returns the entry of a line of a list file without its comment, "" when it has none.
-func lineEntry(line string, comment string) string {
+// parseJSON is json.Unmarshal without the loss of long integers: ids such as a Steam ID do not fit into a float64 and
+// become text.
+func parseJSON(data []byte) (any, error) {
+	decoder := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))))
+	decoder.UseNumber()
+	var document any
+	if err := decoder.Decode(&document); err != nil {
+		return nil, err
+	}
+	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
+		return nil, errors.New("unexpected data after the document")
+	}
+	return plainNumbers(document), nil
+}
+
+func plainNumbers(document any) any {
+	switch node := document.(type) {
+	case map[string]any:
+		for key, value := range node {
+			node[key] = plainNumbers(value)
+		}
+	case []any:
+		for n, value := range node {
+			node[n] = plainNumbers(value)
+		}
+	case json.Number:
+		if n, err := node.Int64(); err == nil && (n > 1<<53 || n < -1<<53) {
+			return node.String()
+		}
+		if _, err := strconv.ParseUint(node.String(), 10, 64); err == nil && len(node) > 18 {
+			return node.String()
+		}
+		n, err := node.Float64()
+		if err != nil {
+			return node.String()
+		}
+		return n
+	}
+	return document
+}
+
+// sectionLines returns the range of the lines after the header of the section, all lines without a section. The range
+// is empty at the end of the file when the section is missing.
+func sectionLines(lines []string, section string) (from int, to int) {
+	if section == "" {
+		return 0, len(lines)
+	}
+	header := func(line string) bool { return strings.HasPrefix(strings.TrimSpace(line), "[") }
+	at := slices.IndexFunc(lines, func(line string) bool { return strings.TrimSpace(line) == "["+section+"]" })
+	if at < 0 {
+		return len(lines), len(lines)
+	}
+	if next := slices.IndexFunc(lines[at+1:], header); next >= 0 {
+		return at + 1, at + 1 + next
+	}
+	return at + 1, len(lines)
+}
+
+// lineEntry returns the entry of a line of a list file without its prefix and comment, "" when it has none.
+func lineEntry(line string, comment string, prefix string) string {
 	if comment != "" {
 		if at := strings.Index(line, comment); at >= 0 {
 			line = line[:at]
 		}
+	}
+	line, ok := strings.CutPrefix(strings.TrimSpace(line), prefix)
+	if !ok {
+		return ""
 	}
 	return strings.TrimSpace(line)
 }

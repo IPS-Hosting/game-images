@@ -1,0 +1,119 @@
+# What the panel shows of a Project Zomboid server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Everything works over the normal console; RCON is not needed. The server reports only the names of the players.
+apiVersion: 1
+
+reads:
+  online:
+    console: { command: players, output: '(?:> Players connected \(\d+\):|^-.+$)' }
+    parse: { format: regex, each: true, pattern: '(?m)^-(?P<name>.+)$' }
+    onDemand: true
+
+players:
+  from: online.list
+  fields: { id: name, name: name }
+  actions:
+    - id: role
+      name: { de: Rolle ändern, en: Change the role }
+      icon: shield
+      inputs:
+        - id: role
+          name: { de: Rolle, en: Role }
+          type: select
+          default: moderator
+          options:
+            - { value: admin, name: Admin }
+            - { value: moderator, name: Moderator }
+            - { value: gm, name: Game Master }
+            - { value: observer, name: { de: Beobachter, en: Observer } }
+            - { value: user, name: { de: Normaler Spieler, en: Normal player } }
+      run: [{ console: 'setaccesslevel "{{ row.id }}" "{{ input.role }}"' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, maxLength: 120 }]
+      run: [{ console: 'kick "{{ row.id }}" -r "{{ input.reason }}"' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, maxLength: 120 }]
+      run: [{ console: 'banuser "{{ row.id }}" -r "{{ input.reason }}"' }]
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'servermsg "{{ input.text }}"' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: save }]
+  - id: account
+    name: { de: Spielerkonto anlegen, en: Create a player account }
+    description:
+      de: Nur nötig, wenn dein Server keine neuen Spieler von allein aufnimmt.
+      en: Only needed when your server does not accept new players by itself.
+    icon: allow
+    inputs:
+      - { id: name, name: { de: Benutzername, en: Username }, pattern: '^[^" ]{2,40}$' }
+      - { id: password, name: { de: Passwort, en: Password }, pattern: '^[^" ]{4,60}$' }
+    run: [{ consoleCheck: { command: 'adduser "{{ input.name }}" "{{ input.password }}"', success: 'User .+ created', failure: '> .*(?:exist|can.t|cannot).*' } }]
+  - id: unban
+    name: { de: Bann aufheben, en: Lift a ban }
+    icon: unban
+    inputs: [{ id: name, name: { de: Benutzername, en: Username }, pattern: '^[^" ]{2,40}$' }]
+    run: [{ console: 'unbanuser "{{ input.name }}"' }]
+  - id: weather
+    name: { de: Wetter ändern, en: Change the weather }
+    icon: weather
+    inputs:
+      - id: weather
+        name: { de: Wetter, en: Weather }
+        type: select
+        default: stopweather
+        options:
+          - { value: stopweather, name: { de: Klar, en: Clear } }
+          - { value: startrain, name: { de: Regen, en: Rain } }
+          - { value: startstorm, name: { de: Sturm, en: Storm } }
+    run: [{ console: '{{ input.weather }}' }]
+  - id: helicopter
+    name: { de: Hubschrauber schicken, en: Send the helicopter }
+    description:
+      de: Der Hubschrauber lockt bei einem zufälligen Spieler viele Zombies an.
+      en: The helicopter attracts many zombies at a random player.
+    icon: danger
+    run: [{ console: chopper }]
+  - id: mods
+    name: { de: Mod-Updates prüfen, en: Check for mod updates }
+    icon: plugin
+    description:
+      de: Das Ergebnis steht in der Konsole. Neue Versionen werden beim nächsten Start geladen.
+      en: The console shows the result. New versions are loaded on the next start.
+    run: [{ console: checkModsNeedUpdate }]
+  - id: newWorld
+    name: { de: Neue Welt beginnen, en: Start a new world }
+    description:
+      de: Löscht die Welt und alle Figuren. Einstellungen, Konten und Banns bleiben.
+      en: Deletes the world and all characters. Settings, accounts and bans stay.
+    icon: delete
+    permission: world
+    offline: true
+    confirm:
+      de: Die Welt und alle Figuren werden gelöscht. Wirklich fortfahren?
+      en: The world and all characters are deleted. Really continue?
+    run: [{ delete: 'Zomboid/Saves/Multiplayer/{{ setting.serverName }}' }]
+
+events:
+  - { id: join, kind: join, pattern: 'Connected new client (?P<name>.+?) ID', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: saved, kind: world, pattern: '> World saved', text: { de: Welt gespeichert, en: World saved } }
+  - { id: mods, kind: warning, pattern: 'CheckModsNeedUpdate: Mods need update', text: { de: 'Für Mods gibt es Updates. Starte den Server neu, um sie zu laden.', en: 'There are mod updates. Restart the server to load them.' } }
+
+artifacts:
+  - id: logs
+    name: Logs
+    icon: file
+    path: Zomboid/Logs/*.txt
+  - id: backups
+    name: { de: Sicherungen des Spiels, en: Backups of the game }
+    icon: download
+    path: Zomboid/backups/*/*.zip

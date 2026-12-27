@@ -30,7 +30,10 @@ func changeJSONList(content string, at string, change func([]any) ([]any, error)
 		if !existing.IsArray() {
 			return nil, fmt.Errorf("the file has no list at %q", at)
 		}
-		if err := json.Unmarshal([]byte(existing.Raw), &list); err != nil {
+		// The numbers stay as they are written: a Steam ID does not fit into a float64.
+		decoder := json.NewDecoder(strings.NewReader(existing.Raw))
+		decoder.UseNumber()
+		if err := decoder.Decode(&list); err != nil {
 			return nil, err
 		}
 	}

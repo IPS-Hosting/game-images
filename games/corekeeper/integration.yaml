@@ -1,0 +1,29 @@
+# What the panel shows of a Core Keeper server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console and no API; players join with the ID that it writes to GameID.txt.
+apiVersion: 1
+
+overview: [facts.version]
+
+reads:
+  id:
+    file: { path: GameID.txt }
+    parse: { format: regex, pattern: '^(?P<id>[A-Za-z0-9]{10,40})' }
+  version:
+    log: { pattern: 'World creation version is (?P<version>\S+)' }
+
+facts:
+  - { id: version, name: { de: Version der Welt, en: World version }, icon: version, from: version.version }
+
+join:
+  - id: gameId
+    name: Game-ID
+    description:
+      de: Spieler wählen im Spiel „Spiel beitreten“ und geben diese ID ein. Über IP und Port geht es nicht.
+      en: Players choose “Join game” in the game and enter this ID. IP and port do not work.
+    icon: key
+    type: code
+    from: id.id
+
+events:
+  - { id: join, kind: join, pattern: 'Connected to userid:(?P<id>\d{17})', text: { de: '{{ id }} ist beigetreten', en: '{{ id }} joined' } }
+  - { id: leave, kind: leave, pattern: 'Disconnected from userid:(?P<id>\d{17})', text: { de: '{{ id }} hat den Server verlassen', en: '{{ id }} left' } }

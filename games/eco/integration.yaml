@@ -1,0 +1,118 @@
+# What the panel shows of an Eco server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Everything comes from the web server of the game, which every Eco server has.
+apiVersion: 1
+
+names:
+  tables: { de: Welt, en: World }
+
+overview: [facts.day, facts.meteor, facts.plants, facts.laws]
+
+sources:
+  web: { kind: http, port: web }
+
+reads:
+  info: { http: { source: web, path: /info }, every: 30 }
+  users: { file: { path: Configs/Users.eco }, parse: { format: json }, every: 60 }
+
+players:
+  from: info.OnlinePlayersNames
+
+lists:
+  - id: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: Admins dürfen im Spiel alle Befehle benutzen. Der Server startet neu, damit eine Änderung gilt.
+      en: Admins may use every command in the game. The server restarts to apply a change.
+    icon: owner
+    from: users.UserPermission.Admins.Collection.System\.String.$values
+    empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
+    add:
+      name: { de: Admin hinzufügen, en: Add an admin }
+      icon: add
+      permission: world
+      offline: true
+      inputs: [&user { id: name, name: { de: Spielername oder ID, en: Player name or ID }, description: { de: 'Name im Spiel, Steam-ID oder Strange-ID', en: 'Name in the game, Steam ID or Strange ID' }, maxLength: 80 }]
+      run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.Admins.Collection.System\.String.$values', add: '{{ input.name }}' } }]
+    actions:
+      - id: remove
+        name: { de: Entfernen, en: Remove }
+        icon: remove
+        permission: world
+        offline: true
+        run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.Admins.Collection.System\.String.$values', remove: '{{ row.id }}' } }]
+  - id: whitelist
+    name: Whitelist
+    description:
+      de: Mit mindestens einem Eintrag kommen nur noch diese Spieler auf den Server. Er startet für eine Änderung neu.
+      en: With at least one entry, only these players can join the server. It restarts for a change.
+    icon: allow
+    from: users.UserPermission.WhiteList.Collection.System\.String.$values
+    empty: { de: Die Whitelist ist leer. Alle können beitreten., en: The whitelist is empty. Everyone can join. }
+    notEmpty: { de: Nur diese Spieler können beitreten., en: Only these players can join. }
+    add:
+      name: { de: Spieler hinzufügen, en: Add a player }
+      icon: add
+      permission: world
+      offline: true
+      inputs: [*user]
+      run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.WhiteList.Collection.System\.String.$values', add: '{{ input.name }}' } }]
+    actions:
+      - id: remove
+        name: { de: Entfernen, en: Remove }
+        icon: remove
+        permission: world
+        offline: true
+        run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.WhiteList.Collection.System\.String.$values', remove: '{{ row.id }}' } }]
+
+facts:
+  - { id: day, name: { de: Tag der Welt, en: Day of the world }, icon: day, type: number, from: info.DaysRunning }
+  - id: meteor
+    name: { de: Einschlag des Meteors, en: Meteor impact }
+    icon: meteor
+    type: countdown
+    from: info.TimeLeft
+  - { id: active, name: { de: Aktive Spieler, en: Active players }, icon: players, type: number, from: info.ActiveAndOnlinePlayers }
+  - { id: known, name: { de: Spieler insgesamt, en: Players in total }, icon: players, type: number, from: info.TotalPlayers }
+  - { id: plants, name: { de: Pflanzen, en: Plants }, icon: plant, type: number, from: info.Plants }
+  - { id: animals, name: { de: Tiere, en: Animals }, icon: animal, type: number, from: info.Animals }
+  - { id: laws, name: { de: Gesetze, en: Laws }, icon: law, type: number, from: info.Laws }
+  - { id: economy, name: { de: Wirtschaft, en: Economy }, icon: money, from: info.EconomyDesc }
+  - { id: culture, name: { de: Kultur, en: Culture }, icon: star, type: number, from: info.TotalCulture }
+  - { id: size, name: { de: Größe der Welt, en: World size }, icon: map, from: info.WorldSize }
+  - { id: version, name: Version, icon: version, from: info.Version }
+
+metrics:
+  - { id: plants, name: { de: Pflanzen, en: Plants }, icon: plant, from: info.Plants }
+  - { id: animals, name: { de: Tiere, en: Animals }, icon: animal, from: info.Animals }
+
+web:
+  - id: web
+    name: { de: Weboberfläche von Eco, en: Eco web interface }
+    description:
+      de: Karte im Zeitverlauf, Statistiken, Gesetze und Wahlen. Alle mit der Adresse können sie öffnen.
+      en: Map over time, statistics, laws and elections. Everyone with the address can open it.
+    icon: globe
+    port: web
+
+join:
+  - id: link
+    name: { de: Beitrittslink, en: Join link }
+    description:
+      de: Öffnet Eco und tritt deinem Server bei.
+      en: Opens Eco and joins your server.
+    icon: link
+    type: link
+    from: info.JoinUrl
+
+setup:
+  - id: token
+    name: { de: Server-Token eintragen, en: Enter the server token }
+    description:
+      de: Ohne Token läuft der Server im Offline-Modus. Den Token findest du in deinem Konto auf play.eco.
+      en: Without a token the server runs in offline mode. You find the token in your account on play.eco.
+    done: { setting: userToken, notEquals: '' }
+    link: https://play.eco/account
+    setting: userToken
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: Logs/*.log }

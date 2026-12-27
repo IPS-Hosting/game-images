@@ -1,0 +1,79 @@
+# What the panel shows of a Necesse server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Checked with the server of December 2026. Never send time, weather or other cheats: they disable the achievements of
+# the world for good.
+apiVersion: 1
+
+reads:
+  online:
+    console: { command: players, output: '(?:Players online: \d+/\d+|Slot \d+.*latency: )' }
+    parse: { format: regex, each: true, pattern: 'Slot (?P<slot>\d+):? (?P<id>\d+) "(?P<name>.*)", latency: (?P<ping>\d+), level: (?P<level>[^,\n]*)' }
+    onDemand: true
+  worlds: { dir: { path: saves/worlds/*, name: '^(.+?)(?:\.zip)?$' }, every: 60 }
+  banned: { file: { path: cfg/banned.cfg }, parse: { format: lines }, every: 15 }
+
+players:
+  from: online.list
+  fields: { id: id, name: name }
+  columns:
+    - { id: ping, name: Ping, path: ping, type: number, unit: ms }
+    - { id: level, name: { de: Ort, en: Place }, path: level }
+  actions:
+    - id: permission
+      name: { de: Rechte ändern, en: Change permissions }
+      icon: owner
+      inputs:
+        - id: level
+          name: { de: Rolle, en: Role }
+          type: select
+          default: user
+          options:
+            - { value: user, name: { de: Spieler, en: Player } }
+            - { value: moderator, name: Moderator }
+            - { value: admin, name: Admin }
+            - { value: owner, name: { de: Besitzer, en: Owner } }
+      run: [{ console: 'permissions set {{ row.id }} {{ input.level }}' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ console: 'kick {{ row.id }} {{ input.reason }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      confirm: { de: Der Spieler kann nicht mehr beitreten., en: The player can no longer join. }
+      run: [{ console: 'ban {{ row.id }}' }]
+
+lists:
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    from: banned.list
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs: [{ id: name, name: { de: Name oder ID, en: Name or ID }, pattern: '^\S{1,64}$' }]
+      run: [{ console: 'ban {{ input.name }}' }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ console: 'unban {{ row.id }}' }]
+
+worlds:
+  from: worlds.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+  active: { setting: worldName, select: true }
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'say {{ input.text }}' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: save }]

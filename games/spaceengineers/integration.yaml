@@ -1,0 +1,149 @@
+# What the panel shows of a Space Engineers server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Everything comes from the remote API of the game (settings remoteApi and remoteApiKey), which nobody reaches from
+# outside. The path names of the API are the ones of the game.
+apiVersion: 1
+
+overview: [facts.speed, facts.pcu, facts.load]
+
+sources:
+  api:
+    kind: http
+    containerPort: 8081
+    basePath: /vrageremote/v1
+    signing: vrage
+    passwordSetting: remoteApiKey
+    when: { all: [{ setting: remoteApi, truthy: true }, { setting: remoteApiKey, notEquals: '' }] }
+    unavailable:
+      de: Schalte dafür in den Einstellungen die Remote API ein und lege einen Schlüssel fest.
+      en: Enable the remote API in the settings and set a key for this.
+
+reads:
+  server: { http: { source: api, path: /server }, every: 30 }
+  online: { http: { source: api, path: /session/players }, every: 15 }
+  banned: { http: { source: api, path: /admin/bannedPlayers }, every: 60 }
+  grids: { http: { source: api, path: /session/grids }, every: 60 }
+
+players:
+  from: online.data.Players
+  fields: { id: SteamID, name: DisplayName }
+  columns:
+    - { id: ping, name: Ping, path: Ping, type: number, unit: ms }
+    - { id: faction, name: { de: Fraktion, en: Faction }, path: FactionName }
+    - id: rank
+      name: { de: Rang, en: Rank }
+      path: PromoteLevel
+      texts:
+        '0': { de: Spieler, en: Player }
+        '1': Scripter
+        '2': Moderator
+        '3': Space Master
+        '4': Admin
+        '5': { de: Besitzer, en: Owner }
+  actions:
+    - id: promote
+      name: { de: Höherer Rang, en: Promote }
+      icon: shield
+      run: [{ http: { source: api, method: POST, path: '/admin/promotedPlayers/{{ row.id }}' } }]
+    - id: demote
+      name: { de: Niedrigerer Rang, en: Demote }
+      icon: remove
+      run: [{ http: { source: api, method: DELETE, path: '/admin/promotedPlayers/{{ row.id }}' } }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      run: [{ http: { source: api, method: POST, path: '/admin/kickedPlayers/{{ row.id }}' } }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      run: [{ http: { source: api, method: POST, path: '/admin/bannedPlayers/{{ row.id }}' } }]
+
+lists:
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    from: banned.data.BannedPlayers
+    fields: { id: SteamID, name: DisplayName }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs: [{ id: id, name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }]
+      run: [{ http: { source: api, method: POST, path: '/admin/bannedPlayers/{{ input.id }}' } }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ http: { source: api, method: DELETE, path: '/admin/bannedPlayers/{{ row.id }}' } }]
+
+tables:
+  - id: grids
+    name: { de: Schiffe und Stationen, en: Ships and stations }
+    description:
+      de: Viele Blöcke und PCU machen den Server langsam. Hier findest du die größten Brocken und kannst sie abschalten.
+      en: Many blocks and PCU slow down the server. Here you find the largest ones and can power them down.
+    icon: vehicle
+    from: grids.data.Grids
+    fields: { id: EntityId, name: DisplayName }
+    columns:
+      - { id: owner, name: { de: Besitzer, en: Owner }, path: OwnerDisplayName }
+      - { id: size, name: { de: Größe, en: Size }, path: GridSize, texts: { Large: { de: Groß, en: Large }, Small: { de: Klein, en: Small } } }
+      - { id: blocks, name: { de: Blöcke, en: Blocks }, path: BlocksCount, type: number }
+      - { id: pcu, name: PCU, path: PCU, type: number }
+      - { id: powered, name: { de: Eingeschaltet, en: Powered }, path: IsPowered, type: boolean }
+    empty: { de: Es gibt noch keine Schiffe und Stationen., en: There are no ships and stations yet. }
+    actions:
+      - id: powerDown
+        name: { de: Abschalten, en: Power down }
+        icon: bolt
+        run: [{ http: { source: api, method: DELETE, path: '/session/poweredGrids/{{ row.id }}' } }]
+      - id: stop
+        name: { de: Anhalten, en: Stop }
+        icon: stop
+        run: [{ http: { source: api, method: PATCH, path: '/session/grids/{{ row.id }}' } }]
+      - id: delete
+        name: { de: Löschen, en: Delete }
+        icon: delete
+        permission: world
+        confirm: { de: Das Objekt wird aus der Welt gelöscht. Wirklich fortfahren?, en: The object is deleted from the world. Really continue? }
+        run: [{ http: { source: api, method: DELETE, path: '/session/grids/{{ row.id }}' } }]
+
+facts:
+  - id: speed
+    name: { de: Simulationsgeschwindigkeit, en: Simulation speed }
+    description:
+      de: Bei 1 läuft das Spiel in voller Geschwindigkeit.
+      en: At 1 the game runs at full speed.
+    icon: speed
+    type: number
+    from: server.data.SimSpeed
+  - { id: load, name: { de: Auslastung der Simulation, en: Simulation load }, icon: cpu, type: percent, from: server.data.SimulationCpuLoad }
+  - { id: pcu, name: { de: Verbrauchte PCU, en: Used PCU }, icon: machine, type: number, from: server.data.UsedPCU }
+  - { id: version, name: Version, icon: version, from: server.data.Version }
+
+metrics:
+  - { id: speed, name: { de: Simulationsgeschwindigkeit, en: Simulation speed }, icon: speed, from: server.data.SimSpeed, worse: lower, good: 1 }
+  - { id: pcu, name: { de: Verbrauchte PCU, en: Used PCU }, icon: machine, from: server.data.UsedPCU }
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ http: { source: api, method: POST, path: /session/chat, body: '{{ input.text }}' } }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ http: { source: api, method: PATCH, path: /session } }]
+
+setup:
+  - id: remoteApi
+    name: { de: Remote API einschalten, en: Enable the remote API }
+    description:
+      de: Damit siehst du hier Spieler, Schiffe und die Simulationsgeschwindigkeit. Die Schnittstelle ist nicht aus dem Internet erreichbar.
+      en: With it you see players, ships and the simulation speed here. The interface cannot be reached from the internet.
+    done: { all: [{ setting: remoteApi, truthy: true }, { setting: remoteApiKey, notEquals: '' }] }
+    setting: remoteApiKey
+    optional: true
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: config/*.log }

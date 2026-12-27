@@ -30,7 +30,7 @@ const (
 var (
 	idPattern   = regexp.MustCompile(`^[a-z][A-Za-z0-9]{0,31}$`)
 	iconPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	pathPattern = regexp.MustCompile(`^[A-Za-z0-9_$-]+(\.[A-Za-z0-9_$ -]+)*$`)
+	pathPattern = regexp.MustCompile(`^[A-Za-z0-9_$-]+((\.|\\.)[A-Za-z0-9_$ -]+)*$`)
 )
 
 // Blocks are the names of the blocks that Integration.Names may rename.

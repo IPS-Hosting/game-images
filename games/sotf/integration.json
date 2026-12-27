@@ -1,0 +1,133 @@
+{
+  "apiVersion": 1,
+  "reads": {
+    "fileOwners": {
+      "file": {
+        "path": "serverconfig/ownerswhitelist.txt"
+      },
+      "parse": {
+        "format": "lines",
+        "comment": "#"
+      }
+    }
+  },
+  "lists": [
+    {
+      "id": "owners",
+      "name": {
+        "de": "Besitzer",
+        "en": "Owners"
+      },
+      "description": {
+        "de": "Besitzer verwalten den Server im Spiel und können kicken und bannen. Änderungen gelten nach einem Neustart.",
+        "en": "Owners manage the server in the game and can kick and ban. Changes apply after a restart."
+      },
+      "icon": "owner",
+      "from": [
+        "fileOwners.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "serverconfig/ownerswhitelist.txt",
+              "comment": "#",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "serverconfig/ownerswhitelist.txt",
+                "comment": "#",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keinen Besitzer.",
+        "en": "There is no owner yet."
+      }
+    }
+  ],
+  "setup": [
+    {
+      "id": "owner",
+      "name": {
+        "de": "Besitzer festlegen",
+        "en": "Choose an owner"
+      },
+      "description": {
+        "de": "Ohne Besitzer kann niemand den Server im Spiel verwalten. Trage deine Steam-ID in die Liste ein.",
+        "en": "Without an owner nobody can manage the server in the game. Add your Steam ID to the list."
+      },
+      "doneFrom": [
+        "fileOwners.list"
+      ],
+      "optional": true
+    }
+  ],
+  "events": [
+    {
+      "id": "ready",
+      "kind": "world",
+      "file": "serverconfig/logs/*.txt",
+      "pattern": "Dedicated server loaded",
+      "text": {
+        "de": "Die Welt ist geladen",
+        "en": "The world is loaded"
+      }
+    },
+    {
+      "id": "saved",
+      "kind": "world",
+      "file": "serverconfig/logs/*.txt",
+      "pattern": "Autosave complete",
+      "text": {
+        "de": "Welt gespeichert",
+        "en": "World saved"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "logs",
+      "name": {
+        "de": "Logs",
+        "en": "Logs"
+      },
+      "icon": "file",
+      "path": [
+        "serverconfig/logs/*.txt"
+      ]
+    }
+  ]
+}

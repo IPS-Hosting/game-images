@@ -23,13 +23,12 @@ const (
 // ErrInvalidInput is returned for an input that its declaration does not allow.
 var ErrInvalidInput = errors.New("invalid input")
 
-// lookup resolves a dot path in a document: keys of objects and indexes of lists. A key may contain dots when no
-// shorter one exists, which is rare enough to be left out: such a document needs a regex.
+// lookup resolves a dot path in a document: keys of objects and indexes of lists. A dot of a key is written as \. .
 func lookup(document any, path string) any {
 	if path == "" {
 		return document
 	}
-	for _, key := range strings.Split(path, ".") {
+	for _, key := range splitPath(path) {
 		switch node := document.(type) {
 		case map[string]any:
 			document = node[key]
@@ -44,6 +43,17 @@ func lookup(document any, path string) any {
 		}
 	}
 	return document
+}
+
+func splitPath(path string) []string {
+	if !strings.Contains(path, `\.`) {
+		return strings.Split(path, ".")
+	}
+	keys := strings.Split(strings.ReplaceAll(path, `\.`, "\x00"), ".")
+	for n := range keys {
+		keys[n] = strings.ReplaceAll(keys[n], "\x00", ".")
+	}
+	return keys
 }
 
 // documents are the documents of the reads by name.
@@ -132,6 +142,8 @@ func asText(value any) string {
 		return clamp(v)
 	case float64:
 		return strconv.FormatFloat(v, 'f', -1, 64)
+	case json.Number:
+		return v.String()
 	case bool:
 		return strconv.FormatBool(v)
 	}

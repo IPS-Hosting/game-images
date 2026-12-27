@@ -1,0 +1,232 @@
+{
+  "apiVersion": 1,
+  "reads": {
+    "fileAdmins": {
+      "file": {
+        "path": "data/Settings/adminlist.txt"
+      },
+      "parse": {
+        "format": "lines"
+      }
+    },
+    "fileBans": {
+      "file": {
+        "path": "data/Settings/banlist.txt"
+      },
+      "parse": {
+        "format": "lines"
+      }
+    },
+    "saves": {
+      "dir": {
+        "path": "data/Saves/v4/*",
+        "type": "dir",
+        "name": "^(?P<name>[^/]{1,100})$"
+      },
+      "every": 60
+    }
+  },
+  "lists": [
+    {
+      "id": "admins",
+      "name": {
+        "de": "Admins",
+        "en": "Admins"
+      },
+      "description": {
+        "de": "Admins öffnen im Spiel die Konsole und melden sich mit adminauth an.",
+        "en": "Admins open the console in the game and log in with adminauth."
+      },
+      "icon": "owner",
+      "from": [
+        "fileAdmins.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "data/Settings/adminlist.txt",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "data/Settings/adminlist.txt",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keinen Admin.",
+        "en": "There is no admin yet."
+      }
+    },
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "fileBans.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^7656119\\d{10}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "data/Settings/banlist.txt",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "data/Settings/banlist.txt",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    }
+  ],
+  "worlds": {
+    "name": {
+      "de": "Spielstände",
+      "en": "Saves"
+    },
+    "description": {
+      "de": "Der Spielstand mit der Markierung wird beim nächsten Start geladen.",
+      "en": "The marked save is loaded on the next start."
+    },
+    "from": [
+      "saves.entries"
+    ],
+    "fields": {
+      "id": "name",
+      "name": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Gespeichert",
+          "en": "Saved"
+        },
+        "path": "modified",
+        "type": "date"
+      }
+    ],
+    "active": {
+      "setting": "saveName"
+    },
+    "actions": [
+      {
+        "id": "select",
+        "name": {
+          "de": "Verwenden",
+          "en": "Use"
+        },
+        "icon": "play",
+        "confirm": {
+          "de": "Der Server startet mit dieser Auswahl neu.",
+          "en": "The server restarts with this selection."
+        },
+        "permission": "world",
+        "settings": {
+          "saveName": "{{ row.id }}"
+        },
+        "restart": true
+      },
+      {
+        "id": "wipe",
+        "name": {
+          "de": "Zurücksetzen",
+          "en": "Wipe"
+        },
+        "description": {
+          "de": "Löscht den Spielstand. Der Server beginnt mit einer neuen Welt.",
+          "en": "Deletes the save. The server starts with a new world."
+        },
+        "icon": "delete",
+        "confirm": {
+          "de": "Alle Burgen und Figuren dieses Spielstands werden gelöscht. Wirklich fortfahren?",
+          "en": "All castles and characters of this save are deleted. Really continue?"
+        },
+        "permission": "world",
+        "offline": true,
+        "run": [
+          {
+            "delete": [
+              "data/Saves/v4/{{ row.id }}"
+            ]
+          }
+        ]
+      }
+    ],
+    "empty": {
+      "de": "Es gibt noch keinen Spielstand.",
+      "en": "There is no save yet."
+    }
+  }
+}
