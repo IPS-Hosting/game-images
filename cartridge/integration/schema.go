@@ -66,6 +66,9 @@ func (b schemaBuilder) object(t reflect.Type) map[string]any {
 			if values, ok := enums[t.Name()+"."+name]; ok {
 				property = map[string]any{"enum": values}
 			}
+			if name == "icon" {
+				property = map[string]any{"enum": Icons}
+			}
 			if name == "id" && ids[t.Name()] {
 				property = map[string]any{"type": "string", "pattern": idPattern.String()}
 			}

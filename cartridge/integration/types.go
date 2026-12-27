@@ -200,7 +200,9 @@ type DirRead struct {
 	Path string `json:"path"`
 	// Type is file or dir; empty lists both.
 	Type string `json:"type,omitempty"`
-	// Name takes the name of an entry from the first group of this pattern on its file name; others are left out.
+	// Name takes the name of an entry from the first group of this pattern on its file name, or on its whole path when
+	// the pattern has a slash (worlds that are directories: path */level.dat, name ^(.+)/level\.dat$). Named
+	// groups are further fields of the entry. Others are left out.
 	Name string `json:"name,omitempty"`
 }
 
@@ -233,6 +235,15 @@ type Parser struct {
 
 // Types of a value, which decide how the panel shows it.
 var ValueTypes = []string{"text", "number", "percent", "duration", "bytes", "date", "countdown", "boolean"}
+
+// Icons are the names for the field icon. They say what is meant; the panel chooses the picture.
+var Icons = []string{
+	"player", "players", "kick", "ban", "unban", "message", "announce", "owner", "key", "shield", "allow", "remove", "add", "edit",
+	"map", "world", "save", "load", "restart", "stop", "play", "undo", "delete", "copy", "download", "file", "video", "bug",
+	"clock", "calendar", "day", "night", "weather", "skull", "heart", "danger", "speed", "memory", "cpu", "network",
+	"box", "animal", "plant", "law", "money", "meteor", "science", "building", "vehicle", "machine", "guild", "gift", "teleport",
+	"link", "globe", "lock", "unlock", "plugin", "game", "star", "flag", "bolt", "list", "info", "version",
+}
 
 // Value takes a value out of the reads.
 type Value struct {
@@ -493,9 +504,11 @@ type Setup struct {
 	ID          string `json:"id"`
 	Name        Text   `json:"name"`
 	Description Text   `json:"description"`
-	// Done is the condition on the settings, DoneFrom the value of the game that says that the step is done.
+	// Done is the condition on the settings, DoneFrom the value of the game that says that the step is done. OpenFrom
+	// is a value that the game has only while the step is open. False, 0 and empty are no value.
 	Done     *cartridge.Condition `json:"done,omitempty"`
 	DoneFrom Strings              `json:"doneFrom,omitempty"`
+	OpenFrom Strings              `json:"openFrom,omitempty"`
 	Optional bool                 `json:"optional,omitempty"`
 	// Link is a page the customer needs, Setting the setting to fill in, Action the action that does it, Code a
 	// value of the game to enter on the page.

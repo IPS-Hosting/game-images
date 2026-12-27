@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/ips-hosting/game-images/cartridge"
 )
@@ -209,9 +210,11 @@ func (e *Engine) ConsoleLine(line string, at time.Time) (hide bool) {
 	return false
 }
 
-// isEcho reports whether the line is the command itself, as the terminal or the game repeats it.
+// isEcho reports whether the line is the command itself, as the terminal or the game repeats it, maybe
+// after a prompt or a time: [2026-12-27 22:23:06] > players.
 func isEcho(line string, command string) bool {
-	return strings.TrimSpace(strings.TrimLeft(line, "> ")) == command
+	prompt, ok := strings.CutSuffix(strings.TrimSpace(line), command)
+	return ok && !strings.ContainsFunc(prompt, unicode.IsLetter)
 }
 
 // Event is one event of a server.
@@ -458,8 +461,11 @@ func (e *Engine) readDir(dir DirRead, settings map[string]string) (any, error) {
 		if dir.Type == "file" && entry.Dir || dir.Type == "dir" && !entry.Dir || len(list) >= maxRows {
 			continue
 		}
-		label := path.Base(entry.Path)
+		label, document := path.Base(entry.Path), map[string]any{}
 		if name != nil {
+			if strings.Contains(dir.Name, "/") {
+				label = entry.Path
+			}
 			match := name.FindStringSubmatch(label)
 			if match == nil {
 				continue
@@ -467,10 +473,13 @@ func (e *Engine) readDir(dir DirRead, settings map[string]string) (any, error) {
 			if len(match) > 1 {
 				label = match[1]
 			}
+			document = groups(name, match)
 		}
-		list = append(list, map[string]any{
-			"name": label, "path": entry.Path, "size": float64(entry.Size), "modified": float64(entry.Modified.UnixMilli()),
-		})
+		maps.Copy(document, map[string]any{"path": entry.Path, "size": float64(entry.Size), "modified": float64(entry.Modified.UnixMilli())})
+		if _, ok := document["name"]; !ok {
+			document["name"] = label
+		}
+		list = append(list, document)
 	}
 	return map[string]any{"entries": list}, nil
 }
@@ -521,6 +530,17 @@ type State struct {
 type TableState struct {
 	Rows   []Row  `json:"rows"`
 	Reason string `json:"reason,omitempty"`
+}
+
+// isSet reports whether the game has a value that is not false, 0 or empty.
+func isSet(value any) bool {
+	switch typed(scalar(value), "boolean") {
+	case true:
+		return true
+	case false:
+		return false
+	}
+	return asText(value) != ""
 }
 
 // SetupState is the state of a setup step.
@@ -669,8 +689,11 @@ func (e *Engine) State(ctx context.Context, running bool) *State {
 		}
 		done := setup.Done != nil && cartridge.EvalCondition(*setup.Done, values.Settings)
 		if !done && len(setup.DoneFrom) > 0 {
-			value, _ := typed(scalar(docs.resolve(setup.DoneFrom)), "boolean").(bool)
-			done = value
+			done = isSet(docs.resolve(setup.DoneFrom))
+		}
+		if !done && len(setup.OpenFrom) > 0 {
+			// Without an answer, e.g. of a stopped server, nobody is sent through the step again.
+			done = !isSet(docs.resolve(setup.OpenFrom))
 		}
 		state.Setup[setup.ID] = SetupState{Done: done, Code: asText(docs.resolve(setup.Code))}
 	}
@@ -730,7 +753,7 @@ func (e *Engine) readState(ctx context.Context, values Values, running bool) (do
 		refs = append(refs, join.From)
 	}
 	for _, setup := range e.integration.Setup {
-		refs = append(refs, setup.DoneFrom, setup.Code)
+		refs = append(refs, setup.DoneFrom, setup.OpenFrom, setup.Code)
 	}
 	first, second := map[string]bool{}, map[string]bool{}
 	for _, alternatives := range refs {

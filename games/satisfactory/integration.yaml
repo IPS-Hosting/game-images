@@ -1,0 +1,115 @@
+# What the panel shows of a Satisfactory server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# HTTPS API: https://satisfactory.wiki.gg/wiki/Dedicated_servers/HTTPS_API. A server without a player password gives a
+# token with the rights of a player without a password; it is enough to read the state. Everything else needs the
+# admin password, which only the customer knows.
+apiVersion: 1
+
+names:
+  worlds: { de: Spielstände, en: Saves }
+
+overview: [metrics.tickRate, facts.techTier, facts.played]
+
+sources:
+  player:
+    kind: http
+    port: api
+    scheme: https
+    insecure: true
+    headers: { Authorization: 'Bearer {{ token }}' }
+    login:
+      path: /api/v1
+      body: { function: PasswordlessLogin, data: { minimumPrivilegeLevel: Client } }
+      token: data.authenticationToken
+  # Only a server that nobody has claimed yet gives this token.
+  unclaimed:
+    kind: http
+    port: api
+    scheme: https
+    insecure: true
+    headers: { Authorization: 'Bearer {{ token }}' }
+    login:
+      path: /api/v1
+      body: { function: PasswordlessLogin, data: { minimumPrivilegeLevel: InitialAdmin } }
+      token: data.authenticationToken
+
+reads:
+  state: { http: { source: player, method: POST, path: /api/v1, body: { function: QueryServerState } }, every: 15 }
+  unclaimed: { http: { source: unclaimed, method: POST, path: /api/v1, body: { function: QueryServerState } }, every: 15, onDemand: true }
+  saves: { dir: { path: .config/Epic/FactoryGame/Saved/SaveGames/server/*.sav, type: file, name: '^(.+)\.sav$' }, every: 30 }
+
+facts:
+  - id: session
+    name: { de: Spielstand, en: Session }
+    icon: save
+    from: state.data.serverGameState.activeSessionName
+  - id: techTier
+    name: { de: Technologiestufe, en: Tech tier }
+    icon: science
+    type: number
+    from: state.data.serverGameState.techTier
+  - id: played
+    name: { de: Spielzeit, en: Time played }
+    icon: clock
+    type: duration
+    from: state.data.serverGameState.totalGameDuration
+  - id: paused
+    name: { de: Pausiert, en: Paused }
+    icon: stop
+    type: boolean
+    from: state.data.serverGameState.isGamePaused
+
+metrics:
+  - id: tickRate
+    name: { de: Tickrate, en: Tick rate }
+    description:
+      de: So oft pro Sekunde rechnet der Server. Große Fabriken senken die Tickrate.
+      en: How often per second the server calculates. Large factories lower the tick rate.
+    icon: speed
+    unit: Ticks/s
+    from: state.data.serverGameState.averageTickRate
+    worse: lower
+    good: 30
+
+worlds:
+  description:
+    de: Einen Spielstand lädst du im Spiel über den Server-Manager.
+    en: You load a save in the server manager of the game.
+  from: saves.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+    - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+  empty: { de: Es gibt noch keinen Spielstand., en: There is no save yet. }
+  actions:
+    - id: delete
+      name: { de: Löschen, en: Delete }
+      icon: delete
+      permission: world
+      confirm: { de: Dieser Spielstand wird gelöscht., en: This save is deleted. }
+      run: [{ delete: '.config/Epic/FactoryGame/Saved/SaveGames/server/{{ row.id }}.sav' }]
+
+setup:
+  - id: claim
+    name: { de: Server beanspruchen, en: Claim the server }
+    description:
+      de: Ein neuer Server gehört noch niemandem. Lege den Namen und das Admin-Passwort fest, bevor es jemand anderes tut. Das Passwort brauchst du im Server-Manager des Spiels.
+      en: A new server belongs to nobody yet. Set its name and the admin password before somebody else does. You need the password in the server manager of the game.
+    openFrom: unclaimed.data.serverGameState.playerLimit
+    action:
+      name: { de: Server beanspruchen, en: Claim the server }
+      icon: key
+      inputs:
+        - { id: name, name: { de: Servername, en: Server name }, maxLength: 60 }
+        - { id: password, name: { de: Admin-Passwort, en: Admin password }, pattern: '^\S{6,64}$' }
+      run:
+        - http:
+            source: unclaimed
+            method: POST
+            path: /api/v1
+            body: { function: ClaimServer, data: { serverName: '{{ input.name }}', adminPassword: '{{ input.password }}' } }
+  - id: game
+    name: { de: Spiel erstellen, en: Create a game }
+    description:
+      de: Öffne im Spiel den Server-Manager, füge deinen Server hinzu und erstelle dort ein neues Spiel.
+      en: Open the server manager in the game, add your server and create a new game there.
+    doneFrom: saves.entries.0.name

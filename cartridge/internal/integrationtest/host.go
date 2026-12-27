@@ -183,6 +183,9 @@ func (h *Host) Glob(pattern string) ([]integration.Entry, error) {
 		base = path.Dir(base)
 	}
 	depth := strings.Count(strings.TrimPrefix(pattern, base), "/")
+	if base == "." {
+		depth++
+	}
 	out, err := h.shell(nil, `[ -e "$1" ] || exit 0; find "$1" -mindepth "$2" -maxdepth "$2" -printf '%y|%s|%T@|%p\n'`, base, strconv.Itoa(depth))
 	if err != nil {
 		return nil, err

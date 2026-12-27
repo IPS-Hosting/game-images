@@ -47,6 +47,7 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `SLOTS` | `32` | Max players (1–32) |
 | `ENABLE_COMMUNITY_SERVER` | `0` | Community server: `1` or `0` |
 | `ADMIN_PASSWORD` | *generated* | Admin password (RCON) |
+| `REST_API` | `1` | REST API: `1` or `0` |
 | `BETA_BRANCH` | `public` | Beta branch |
 | `BETA_PASSWORD` |  | Beta password |
 

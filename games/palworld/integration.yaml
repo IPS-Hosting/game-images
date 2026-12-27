@@ -1,0 +1,108 @@
+# What the panel shows of a Palworld server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Uses the REST API (setting restApi), which nobody reaches from outside: https://docs.palworldgame.com/category/rest-api
+# The address of a player in /players is not read.
+apiVersion: 1
+
+overview: [metrics.fps, facts.day, facts.bases]
+
+sources:
+  api:
+    kind: http
+    containerPort: 8212
+    basePath: /v1/api
+    user: admin
+    passwordSetting: adminPassword
+    when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+    unavailable:
+      de: Dafür müssen in den Einstellungen ein Admin-Passwort gesetzt und die REST-Schnittstelle eingeschaltet sein. Danach den Server neu starten.
+      en: This needs an admin password and the REST API in the settings. Restart the server afterwards.
+
+reads:
+  info: { http: { source: api, path: /info }, every: 300 }
+  metrics: { http: { source: api, path: /metrics }, every: 10 }
+  players: { http: { source: api, path: /players }, every: 5 }
+
+players:
+  from: players.players
+  fields: { id: userId, name: name }
+  columns:
+    - { id: level, name: Level, path: level, type: number }
+    - { id: ping, name: Ping, path: ping, type: number, unit: ms }
+    - { id: buildings, name: { de: Gebäude, en: Buildings }, path: building_count, type: number }
+    - { id: x, name: X, path: location_x, type: number, sensitive: true }
+    - { id: y, name: Y, path: location_y, type: number, sensitive: true }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ http: { source: api, method: POST, path: /kick, body: { userid: '{{ row.id }}', message: '{{ input.reason }}' } } }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ http: { source: api, method: POST, path: /ban, body: { userid: '{{ row.id }}', message: '{{ input.reason }}' } } }]
+
+# The world map of the game shows y to the right and x upwards.
+map: { table: players, x: y, y: x, bounds: [-738920, -1000000, 724400, 349400] }
+
+lists:
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    file:
+      path: Pal/Saved/SaveGames/banlist.txt
+      entry: { name: { de: Spieler-ID, en: Player ID }, placeholder: steam_76561198000000000, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+    description:
+      de: Änderungen gelten nach einem Neustart des Servers.
+      en: Changes apply after a restart of the server.
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+facts:
+  - { id: day, name: { de: Tag im Spiel, en: Day in the game }, icon: day, type: number, from: metrics.days }
+  - { id: bases, name: { de: Lager, en: Bases }, icon: building, type: number, from: metrics.basecampnum }
+  - { id: uptime, name: { de: Laufzeit, en: Uptime }, icon: clock, type: duration, from: metrics.uptime }
+  - { id: version, name: Version, icon: version, from: info.version }
+
+metrics:
+  - id: fps
+    name: { de: Server-FPS, en: Server FPS }
+    description:
+      de: So oft pro Sekunde rechnet der Server. Unter 30 ruckelt das Spiel spürbar.
+      en: How often per second the server calculates. Below 30, the game stutters noticeably.
+    icon: speed
+    unit: FPS
+    from: metrics.serverfps
+    worse: lower
+    good: 60
+  - id: frameTime
+    name: { de: Zeit pro Frame, en: Frame time }
+    icon: speed
+    unit: ms
+    from: metrics.serverframetime
+    worse: higher
+
+actions:
+  - id: announce
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ http: { source: api, method: POST, path: /announce, body: { message: '{{ input.text }}' } } }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ http: { source: api, method: POST, path: /save } }]
+  - id: unban
+    name: { de: Bann aufheben, en: Lift a ban }
+    icon: unban
+    inputs: [{ id: id, name: { de: Spieler-ID, en: Player ID }, placeholder: steam_76561198000000000, pattern: '^[A-Za-z0-9_-]{1,64}$' }]
+    run: [{ http: { source: api, method: POST, path: /unban, body: { userid: '{{ input.id }}' } } }]
+
+setup:
+  - id: password
+    name: { de: Admin-Passwort setzen, en: Set an admin password }
+    description:
+      de: Ohne Admin-Passwort gibt es weder Konsole noch Spielerverwaltung.
+      en: Without an admin password, there is neither a console nor a player list.
+    done: { setting: adminPassword, notEquals: '' }
+    setting: adminPassword

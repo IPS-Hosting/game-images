@@ -181,11 +181,12 @@ func (c *checker) walk() {
 		c.unique(seen, at, setup.ID)
 		c.text(at+"/name", setup.Name, 80)
 		c.text(at+"/description", setup.Description, 800)
-		if setup.Done == nil && len(setup.DoneFrom) == 0 {
+		if setup.Done == nil && len(setup.DoneFrom) == 0 && len(setup.OpenFrom) == 0 {
 			c.add(at, "needs done or doneFrom")
 		}
 		c.condition(at+"/done", setup.Done)
 		c.refs(at+"/doneFrom", setup.DoneFrom)
+		c.refs(at+"/openFrom", setup.OpenFrom)
 		c.refs(at+"/code", setup.Code)
 		c.condition(at+"/when", setup.When)
 		c.setting(at+"/setting", setup.Setting)

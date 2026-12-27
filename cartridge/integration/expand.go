@@ -24,7 +24,7 @@ func (i *Integration) expand() {
 			table.Actions = append([]Action{{
 				ID:         ActionSelect,
 				Name:       Text{De: "Verwenden", En: "Use"},
-				Icon:       "check",
+				Icon:       "play",
 				Confirm:    &Text{De: "Der Server startet mit dieser Auswahl neu.", En: "The server restarts with this selection."},
 				Permission: PermissionWorld,
 				Settings:   map[string]string{table.Active.Setting: "{{ row.id }}"},
@@ -56,14 +56,14 @@ func (i *Integration) expandFile(ref string, table *Table) {
 	entry.ID = "entry"
 	table.Add = &Action{
 		Name:   Text{De: "Hinzufügen", En: "Add"},
-		Icon:   "plus",
+		Icon:   "add",
 		Inputs: []Input{entry},
 		Run:    append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Add: "{{ input.entry }}"}}}, reload...),
 	}
 	table.Actions = append(table.Actions, Action{
 		ID:   ActionRemove,
 		Name: Text{De: "Entfernen", En: "Remove"},
-		Icon: "trash-2",
+		Icon: "remove",
 		Run:  append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Remove: "{{ row.id }}"}}}, reload...),
 	})
 	table.File = nil
