@@ -1203,6 +1203,13 @@ metrics:
   - { id: fps, name: Server-FPS, from: metrics.serverfps, worse: lower }
 ```
 
+Details that the formats of games need:
+
+- A dot path goes through objects and lists (`players.0.name`). `\.` is a dot inside a key.
+- Whole numbers that a float cannot hold, such as a Steam ID, stay exact and become text.
+- `lines` and list files know `comment`, `section` (only the lines below this `[heading]`) and `prefix` (only the
+  lines that start with it, for example `steamId=`).
+
 **RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
 integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the
 customer set it up) and `unavailable` (what is missing otherwise). Prefer the console, files and local HTTP APIs.
