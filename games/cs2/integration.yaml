@@ -1,6 +1,6 @@
 # What the panel shows of a Counter-Strike 2 server and what it can do in it (cartridge/SPEC.md, section 14.4).
-# Everything works over the normal console; RCON is not needed. status names no Steam IDs, so a row is the number of
-# the player on the server.
+# Everything works over the normal console; RCON is not needed. status names no Steam IDs, so the actions use
+# the number of the player on the server.
 apiVersion: 1
 
 names:
@@ -23,6 +23,7 @@ players:
   from: status.players
   fields: { id: id, name: name }
   columns:
+    - { id: session, name: { de: Nummer, en: Number }, path: session }
     - { id: ping, name: Ping, path: ping, type: number, unit: ms }
     - { id: loss, name: { de: Paketverlust, en: Packet loss }, path: loss, type: percent }
     - { id: connected, name: { de: Verbunden seit, en: Connected for }, path: connected, type: duration }
@@ -31,7 +32,7 @@ players:
       name: { de: Kicken, en: Kick }
       icon: kick
       inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
-      run: [{ console: 'kickid {{ row.id }} {{ input.reason }}' }]
+      run: [{ console: 'kickid {{ row.session }} {{ input.reason }}' }]
     - id: ban
       name: { de: Bannen, en: Ban }
       icon: ban
@@ -46,7 +47,7 @@ players:
             - { value: '1440', name: { de: 1 Tag, en: 1 day } }
             - { value: '10080', name: { de: 1 Woche, en: 1 week } }
       # writeid keeps only the bans without an end.
-      run: [{ console: 'banid {{ input.minutes }} {{ row.id }} kick' }, { console: writeid }]
+      run: [{ console: 'banid {{ input.minutes }} {{ row.session }} kick' }, { console: writeid }]
 
 tables:
   - id: maps
@@ -64,11 +65,6 @@ tables:
         icon: play
         confirm: { de: Die laufende Karte wird für alle Spieler beendet., en: The running map ends for all players. }
         run: [{ console: 'changelevel {{ row.id }}' }]
-      - id: start
-        name: { de: Als Startkarte setzen, en: Set as start map }
-        icon: flag
-        permission: world
-        settings: { map: '{{ row.id }}' }
   - id: rounds
     name: { de: Gesicherte Runden, en: Saved rounds }
     description:

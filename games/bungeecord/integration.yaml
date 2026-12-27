@@ -46,7 +46,7 @@ tables:
     from: [velocity.list, bungee.list]
     fields: { id: name, name: name }
     columns:
-      - { id: address, name: { de: Adresse, en: Address }, path: address }
+      - { id: address, name: { de: Adresse, en: Address }, path: address, sensitive: true }
     empty: { de: Es ist noch kein Server eingetragen., en: There is no server yet. }
 
 facts:

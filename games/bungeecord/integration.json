@@ -127,7 +127,8 @@
             "de": "Adresse",
             "en": "Address"
           },
-          "path": "address"
+          "path": "address",
+          "sensitive": true
         }
       ],
       "empty": {

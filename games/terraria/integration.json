@@ -7,7 +7,7 @@
     "online": {
       "console": {
         "command": "playing",
-        "output": "^(?:.+ \\([0-9a-fA-F.:\\[\\]]+\\)|No players connected\\.|\\d+ players? connected\\.)$",
+        "output": "^(?:: )?(?:.+ \\([0-9a-fA-F.:\\[\\]]+\\)|No players connected\\.|\\d+ players? connected\\.)$",
         "end": "connected\\.$"
       },
       "parse": {
@@ -20,7 +20,7 @@
     "time": {
       "console": {
         "command": "time",
-        "output": "^Time: "
+        "output": "^(?:: )?Time: "
       },
       "parse": {
         "format": "regex",

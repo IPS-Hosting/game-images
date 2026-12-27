@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"path"
@@ -481,5 +482,75 @@ func TestParseRejects(t *testing.T) {
 		if _, err := Parse([]byte("apiVersion: 1\n" + text)); err == nil {
 			t.Errorf("%s was accepted", name)
 		}
+	}
+}
+
+// rconServer answers one connection: the login, then every command with the texts of answer.
+func rconServer(t *testing.T, password string, answer func(command string, write func(text string), conn net.Conn)) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		id, _, got, err := readSourceRcon(conn)
+		if err != nil {
+			return
+		}
+		_ = writeSourceRcon(conn, id, sourceRconAnswer, "")
+		if got != password {
+			id = -1
+		}
+		_ = writeSourceRcon(conn, id, sourceRconCommand, "")
+		for {
+			id, _, command, err := readSourceRcon(conn)
+			if err != nil {
+				return
+			}
+			answer(command, func(text string) { _ = writeSourceRcon(conn, id, sourceRconAnswer, text) }, conn)
+		}
+	}()
+	return listener.Addr().String()
+}
+
+func TestSourceRcon(t *testing.T) {
+	long := strings.Repeat("a", 4096)
+	address := rconServer(t, "secret", func(command string, write func(string), _ net.Conn) {
+		write(long)
+		write(command)
+	})
+	if got, err := sourceRcon(t.Context(), address, "secret", "status"); err != nil || got != long+"status" {
+		t.Fatalf("got %d bytes, %v", len(got), err)
+	}
+	address = rconServer(t, "secret", nil)
+	if _, err := sourceRcon(t.Context(), address, "wrong", "status"); err == nil || !strings.Contains(err.Error(), "refused") {
+		t.Fatalf("wrong password: %v", err)
+	}
+	// A server that announces 2 GB must not make ipsd reserve them.
+	address = rconServer(t, "secret", func(_ string, _ func(string), conn net.Conn) {
+		_, _ = conn.Write([]byte{0xff, 0xff, 0xff, 0x7f, 2, 0, 0, 0})
+	})
+	if _, err := sourceRcon(t.Context(), address, "secret", "status"); err == nil || !strings.Contains(err.Error(), "invalid RCON packet") {
+		t.Fatalf("huge packet: %v", err)
+	}
+}
+
+func TestScaledNumberStaysFinite(t *testing.T) {
+	factor := 1000.0
+	if got := scaled(1e308, &factor); got != nil {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestViewersGetNoSetupCode(t *testing.T) {
+	state := &State{Setup: map[string]SetupState{"login": {Code: "ABCD"}}}
+	if viewer := state.ForViewer(&Integration{}); viewer.Setup["login"].Code != "" || state.Setup["login"].Code != "ABCD" {
+		t.Fatalf("viewer %+v, state %+v", viewer.Setup, state.Setup)
 	}
 }

@@ -265,7 +265,8 @@ func parseSourceStatus(text string) (any, error) {
 				continue
 			}
 			players = append(players, map[string]any{
-				"session": match[1], "name": match[8], "id": match[1], "connected": clockSeconds(match[2]),
+				// The game gives a number to the next player when its owner left: the name is part of the id.
+				"session": match[1], "name": match[8], "id": match[1] + ":" + match[8], "connected": clockSeconds(match[2]),
 				"ping": number(match[3]), "loss": number(match[4]), "state": match[5],
 			})
 		}

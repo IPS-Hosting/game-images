@@ -549,6 +549,12 @@ type SetupState struct {
 func (s *State) ForViewer(i *Integration) *State {
 	viewer := *s
 	viewer.Tables = maps.Clone(s.Tables)
+	// With the code of a login somebody could connect the server to an account of their own.
+	viewer.Setup = maps.Clone(s.Setup)
+	for id, state := range viewer.Setup {
+		state.Code = ""
+		viewer.Setup[id] = state
+	}
 	i.eachTable(func(ref string, table *Table) {
 		state, ok := viewer.Tables[ref]
 		if !ok || !slices.ContainsFunc(table.Columns, func(c Column) bool { return c.Sensitive }) {

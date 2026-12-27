@@ -109,7 +109,7 @@ func scaled(value any, scale *float64) any {
 		return value
 	}
 	if n, ok := asNumber(value); ok {
-		return n * *scale
+		return scalar(n * *scale)
 	}
 	return nil
 }

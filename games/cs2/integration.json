@@ -48,6 +48,14 @@
     },
     "columns": [
       {
+        "id": "session",
+        "name": {
+          "de": "Nummer",
+          "en": "Number"
+        },
+        "path": "session"
+      },
+      {
         "id": "ping",
         "name": {
           "de": "Ping",
@@ -100,7 +108,7 @@
         ],
         "run": [
           {
-            "console": "kickid {{ row.id }} {{ input.reason }}"
+            "console": "kickid {{ row.session }} {{ input.reason }}"
           }
         ],
         "live": true
@@ -155,7 +163,7 @@
         ],
         "run": [
           {
-            "console": "banid {{ input.minutes }} {{ row.id }} kick"
+            "console": "banid {{ input.minutes }} {{ row.session }} kick"
           },
           {
             "console": "writeid"
@@ -204,18 +212,6 @@
             }
           ],
           "live": true
-        },
-        {
-          "id": "start",
-          "name": {
-            "de": "Als Startkarte setzen",
-            "en": "Set as start map"
-          },
-          "icon": "flag",
-          "permission": "world",
-          "settings": {
-            "map": "{{ row.id }}"
-          }
         }
       ]
     },

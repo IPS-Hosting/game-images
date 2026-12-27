@@ -76,13 +76,13 @@ func (e *Engine) Prepare(ctx context.Context, call Call, running bool) (*Prepare
 }
 
 // prepareRow takes the values of the row from the game and never from the caller: a user can only act on a row that
-// exists.
+// exists. The rows are read again: a number of a player who left can already belong to somebody else.
 func (e *Engine) prepareRow(ctx context.Context, prepared *Prepared, ref string, id string, values Values, running bool) error {
 	table := e.integration.table(ref)
 	docs := documents{}
 	for _, from := range table.From {
 		read, _, _ := strings.Cut(from, ".")
-		if document, err := e.read(ctx, read, values, running, false); err == nil {
+		if document, err := e.read(ctx, read, values, running, true); err == nil {
 			docs[read] = document
 			if docs.resolve(Strings{from}) != nil {
 				break

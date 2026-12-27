@@ -6,11 +6,11 @@ overview: [facts.time]
 
 reads:
   online:
-    console: { command: playing, output: '^(?:.+ \([0-9a-fA-F.:\[\]]+\)|No players connected\.|\d+ players? connected\.)$', end: 'connected\.$' }
+    console: { command: playing, output: '^(?:: )?(?:.+ \([0-9a-fA-F.:\[\]]+\)|No players connected\.|\d+ players? connected\.)$', end: 'connected\.$' }
     parse: { format: regex, each: true, pattern: '(?m)^(?:: )?(?P<name>.+) \([0-9a-fA-F.:\[\]]+\)$' }
     onDemand: true
   time:
-    console: { command: time, output: '^Time: ' }
+    console: { command: time, output: '^(?:: )?Time: ' }
     parse: { format: regex, pattern: 'Time: (?P<time>[0-9:]+ [AP]M)' }
     every: 30
     onDemand: true

@@ -6,10 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"hash/crc32"
+	"io"
 	"net"
+	"os"
+	"strings"
 	"time"
-
-	"github.com/gorcon/rcon"
 )
 
 // rcon runs one command over an RCON source and returns the answer.
@@ -30,12 +31,118 @@ func (e *Engine) rcon(ctx context.Context, id string, command string, values Val
 	if source.Dialect == DialectBattlEye {
 		return battlEye(ctx, address, password, command)
 	}
-	conn, err := rcon.Dial(address, password, rcon.SetDialTimeout(readTimeout), rcon.SetDeadline(readTimeout))
+	return sourceRcon(ctx, address, password, command)
+}
+
+// deadline is the end of a request: readTimeout or the end of the context.
+func deadline(ctx context.Context) time.Time {
+	end := time.Now().Add(readTimeout)
+	if d, ok := ctx.Deadline(); ok && d.Before(end) {
+		return d
+	}
+	return end
+}
+
+// Source RCON (https://developer.valvesoftware.com/wiki/Source_RCON_Protocol): TCP packets of a size, an id, a type and
+// a text that ends with two zero bytes. The customer controls the server, so no size it sends is trusted.
+const (
+	sourceRconAnswer  = 0
+	sourceRconCommand = 2 // also the type of the answer to a login
+	sourceRconLogin   = 3
+
+	sourceRconMaxPacket = 64 << 10
+	// sourceRconFullPacket is the length of a text from which another packet may follow: servers split at 4096 bytes.
+	sourceRconFullPacket = 3700
+	sourceRconMoreWait   = 300 * time.Millisecond
+)
+
+func sourceRcon(ctx context.Context, address string, password string, command string) (string, error) {
+	var dialer net.Dialer
+	conn, err := dialer.DialContext(ctx, "tcp", address)
 	if err != nil {
 		return "", err
 	}
 	defer conn.Close()
-	return conn.Execute(command)
+	end := deadline(ctx)
+	if err := conn.SetDeadline(end); err != nil {
+		return "", err
+	}
+	const login, request = 1, 2
+	if err := writeSourceRcon(conn, login, sourceRconLogin, password); err != nil {
+		return "", err
+	}
+	for {
+		id, kind, _, err := readSourceRcon(conn)
+		if err != nil {
+			return "", err
+		}
+		// Some servers send an empty answer before the result of the login.
+		if kind != sourceRconCommand {
+			continue
+		}
+		if id != login {
+			return "", errors.New("the RCON password was refused")
+		}
+		break
+	}
+	if err := writeSourceRcon(conn, request, sourceRconCommand, command); err != nil {
+		return "", err
+	}
+	var answer strings.Builder
+	answered := false
+	for {
+		id, kind, text, err := readSourceRcon(conn)
+		if err != nil {
+			if answered && errors.Is(err, os.ErrDeadlineExceeded) {
+				return answer.String(), nil
+			}
+			return "", err
+		}
+		if id != request || kind != sourceRconAnswer {
+			continue
+		}
+		answered = true
+		if answer.Len()+len(text) > maxReadSize {
+			return "", errors.New("the RCON answer is too large")
+		}
+		answer.WriteString(text)
+		if len(text) < sourceRconFullPacket {
+			return answer.String(), nil
+		}
+		more := time.Now().Add(sourceRconMoreWait)
+		if more.After(end) {
+			more = end
+		}
+		if err := conn.SetReadDeadline(more); err != nil {
+			return "", err
+		}
+	}
+}
+
+func writeSourceRcon(w io.Writer, id int32, kind int32, text string) error {
+	packet := binary.LittleEndian.AppendUint32(nil, uint32(len(text)+10))
+	packet = binary.LittleEndian.AppendUint32(packet, uint32(id))
+	packet = binary.LittleEndian.AppendUint32(packet, uint32(kind))
+	packet = append(packet, text...)
+	_, err := w.Write(append(packet, 0, 0))
+	return err
+}
+
+func readSourceRcon(r io.Reader) (id int32, kind int32, text string, err error) {
+	var head [4]byte
+	if _, err := io.ReadFull(r, head[:]); err != nil {
+		return 0, 0, "", err
+	}
+	size := binary.LittleEndian.Uint32(head[:])
+	if size < 10 || size > sourceRconMaxPacket {
+		return 0, 0, "", errors.New("invalid RCON packet")
+	}
+	body := make([]byte, size)
+	if _, err := io.ReadFull(r, body); err != nil {
+		return 0, 0, "", err
+	}
+	id, kind = int32(binary.LittleEndian.Uint32(body)), int32(binary.LittleEndian.Uint32(body[4:]))
+	return id, kind, strings.TrimRight(string(body[8:]), "\x00"), nil
 }
 
 // BattlEye RCon (https://www.battleye.com/downloads/BERConProtocol.txt): UDP packets "BE", the CRC32 of the rest and
@@ -59,11 +166,7 @@ func battlEye(ctx context.Context, address string, password string, command stri
 		return "", err
 	}
 	defer conn.Close()
-	deadline := time.Now().Add(readTimeout)
-	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
-		deadline = d
-	}
-	if err := conn.SetDeadline(deadline); err != nil {
+	if err := conn.SetDeadline(deadline(ctx)); err != nil {
 		return "", err
 	}
 	if _, err := conn.Write(battlEyePacket(battlEyeLogin, []byte(password))); err != nil {
