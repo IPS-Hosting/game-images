@@ -94,6 +94,9 @@ func checkFile(root string, file string) error {
 	if err := catalog.CheckConsoleCommands(filepath.Dir(abs), d, catalogs); err != nil {
 		return err
 	}
+	if err := catalog.CheckIntegration(filepath.Dir(abs), d); err != nil {
+		return err
+	}
 	existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))
 	if !bytes.Equal(existing, readme.Game(d)) {
 		return errors.New("README.md is not current, run: cartridge catalog generate")

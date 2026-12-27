@@ -31,6 +31,9 @@ func runCatalog(args []string) error {
 		return errUsage
 	}
 	command, args := args[0], args[1:]
+	if command == "integration" {
+		return runIntegration(args)
+	}
 	// catalog images check: a subcommand of images, like catalog check.
 	if command == "images" && len(args) > 0 && args[0] == "check" {
 		command, args = "images check", args[1:]
@@ -152,8 +155,8 @@ func catalogCheck(root string) error {
 }
 
 // catalogGenerate writes games/<short>/README.md of every definition (also the Docker Hub description of
-// ipshosting/<short>), games/<short>/console-commands.json of every game with console commands and the game list of
-// the repository README.
+// ipshosting/<short>), games/<short>/console-commands.json and integration.json of every game that has their source,
+// and the game list of the repository README.
 func catalogGenerate(root string) error {
 	files, err := catalog.Files(root)
 	if err != nil {
@@ -188,15 +191,21 @@ func catalogGenerate(root string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", displayPath(root, filepath.Dir(file)), err)
 		}
-		target := filepath.Join(filepath.Dir(file), catalog.ConsoleCommandsJSONFile)
-		if commands != nil {
-			if err := write(target, commands); err != nil {
+		integration, err := catalog.Integration(filepath.Dir(file), d)
+		if err != nil {
+			return fmt.Errorf("%s: %w", displayPath(root, filepath.Dir(file)), err)
+		}
+		for name, content := range map[string][]byte{catalog.ConsoleCommandsJSONFile: commands, catalog.IntegrationJSONFile: integration} {
+			target := filepath.Join(filepath.Dir(file), name)
+			if content != nil {
+				if err := write(target, content); err != nil {
+					return err
+				}
+			} else if err := os.Remove(target); err == nil {
+				fmt.Printf("removed %s\n", displayPath(root, target))
+			} else if !errors.Is(err, fs.ErrNotExist) {
 				return err
 			}
-		} else if err := os.Remove(target); err == nil {
-			fmt.Printf("removed %s\n", displayPath(root, target))
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			return err
 		}
 	}
 	rootReadme := filepath.Join(root, "README.md")

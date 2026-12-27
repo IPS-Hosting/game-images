@@ -1,0 +1,1279 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "$ref": "#/$defs/Text"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/Input"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "permission": {
+          "enum": [
+            "moderate",
+            "world"
+          ]
+        },
+        "restart": {
+          "type": "boolean"
+        },
+        "run": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "settings": {
+          "additionalProperties": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/Text"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ActiveRow": {
+      "additionalProperties": false,
+      "properties": {
+        "select": {
+          "type": "boolean"
+        },
+        "setting": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "setting"
+      ],
+      "type": "object"
+    },
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "path": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "path"
+      ],
+      "type": "object"
+    },
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "sensitive": {
+          "type": "boolean"
+        },
+        "texts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "percent",
+            "duration",
+            "bytes",
+            "date",
+            "countdown",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "path"
+      ],
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "any": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "equals": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "in": {
+          "items": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "matches": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "minLength": {
+          "type": "integer"
+        },
+        "not": {
+          "$ref": "#/$defs/Condition"
+        },
+        "notContains": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "notEquals": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "setting": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "truthy": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ConsoleCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "failure": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "success": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "type": "object"
+    },
+    "ConsoleRead": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "end": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "output": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "output"
+      ],
+      "type": "object"
+    },
+    "CopyStep": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "to": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "DirRead": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "type": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "join",
+            "leave",
+            "chat",
+            "kill",
+            "death",
+            "world",
+            "warning",
+            "info"
+          ]
+        },
+        "pattern": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "text": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "pattern",
+        "text"
+      ],
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "boolean"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "texts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "percent",
+            "duration",
+            "bytes",
+            "date",
+            "countdown",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "from"
+      ],
+      "type": "object"
+    },
+    "FileRead": {
+      "additionalProperties": false,
+      "properties": {
+        "maxAge": {
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "HTTPRead": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {},
+        "method": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ],
+      "type": "object"
+    },
+    "Input": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "number"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/InputOption"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "pattern": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "placeholder": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "select"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "InputOption": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "value": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "name"
+      ],
+      "type": "object"
+    },
+    "JSONListStep": {
+      "additionalProperties": false,
+      "properties": {
+        "add": {},
+        "at": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "key": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "remove": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "Join": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "text": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "address",
+            "code",
+            "link",
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ListFile": {
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "entry": {
+          "$ref": "#/$defs/Input"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "reload": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "entry"
+      ],
+      "type": "object"
+    },
+    "ListFileStep": {
+      "additionalProperties": false,
+      "properties": {
+        "add": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "comment": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "remove": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "LogRead": {
+      "additionalProperties": false,
+      "properties": {
+        "clear": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "pattern": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "type": "object"
+    },
+    "Login": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {},
+        "method": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "token": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "token"
+      ],
+      "type": "object"
+    },
+    "Map": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "flipY": {
+          "type": "boolean"
+        },
+        "table": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "x": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "y": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "x",
+        "y",
+        "bounds"
+      ],
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "boolean"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "good": {
+          "type": "number"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        },
+        "worse": {
+          "enum": [
+            "lower",
+            "higher"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "from"
+      ],
+      "type": "object"
+    },
+    "Parser": {
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "each": {
+          "type": "boolean"
+        },
+        "format": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "pattern": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "type": "object"
+    },
+    "RconRead": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "command"
+      ],
+      "type": "object"
+    },
+    "Read": {
+      "additionalProperties": false,
+      "properties": {
+        "console": {
+          "$ref": "#/$defs/ConsoleRead"
+        },
+        "dir": {
+          "$ref": "#/$defs/DirRead"
+        },
+        "every": {
+          "type": "integer"
+        },
+        "file": {
+          "$ref": "#/$defs/FileRead"
+        },
+        "http": {
+          "$ref": "#/$defs/HTTPRead"
+        },
+        "log": {
+          "$ref": "#/$defs/LogRead"
+        },
+        "onDemand": {
+          "type": "boolean"
+        },
+        "parse": {
+          "$ref": "#/$defs/Parser"
+        },
+        "rcon": {
+          "$ref": "#/$defs/RconRead"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "type": "object"
+    },
+    "RowFields": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 4096,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Setup": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "code": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "done": {
+          "$ref": "#/$defs/Condition"
+        },
+        "doneFrom": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "link": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "setting": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "basePath": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "containerPort": {
+          "type": "integer"
+        },
+        "dialect": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxProperties": 64,
+          "type": "object"
+        },
+        "insecure": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "http",
+            "rcon"
+          ]
+        },
+        "login": {
+          "$ref": "#/$defs/Login"
+        },
+        "passwordSetting": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "port": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "scheme": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "signing": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/Text"
+        },
+        "user": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "console": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "consoleCheck": {
+          "$ref": "#/$defs/ConsoleCheck"
+        },
+        "copy": {
+          "$ref": "#/$defs/CopyStep"
+        },
+        "delete": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "http": {
+          "$ref": "#/$defs/HTTPRead"
+        },
+        "jsonList": {
+          "$ref": "#/$defs/JSONListStep"
+        },
+        "listFile": {
+          "$ref": "#/$defs/ListFileStep"
+        },
+        "onlyRunning": {
+          "type": "boolean"
+        },
+        "rcon": {
+          "$ref": "#/$defs/RconRead"
+        },
+        "wait": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "active": {
+          "$ref": "#/$defs/ActiveRow"
+        },
+        "add": {
+          "$ref": "#/$defs/Action"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "empty": {
+          "$ref": "#/$defs/Text"
+        },
+        "fields": {
+          "$ref": "#/$defs/RowFields"
+        },
+        "file": {
+          "$ref": "#/$defs/ListFile"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "notEmpty": {
+          "$ref": "#/$defs/Text"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/Text"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "properties": {
+        "de": {
+          "maxLength": 800,
+          "minLength": 1,
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 800,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "de",
+        "en"
+      ],
+      "type": "object"
+    },
+    "Web": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "icon": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][A-Za-z0-9]{0,31}$",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "path": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "port": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/Text"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "port"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/IPS-Hosting/game-images/cartridge/integration/schema/integration.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "apiVersion": {
+      "const": 1
+    },
+    "artifacts": {
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "join": {
+      "items": {
+        "$ref": "#/$defs/Join"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "lists": {
+      "items": {
+        "$ref": "#/$defs/Table"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "map": {
+      "$ref": "#/$defs/Map"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "names": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "maxProperties": 64,
+      "type": "object"
+    },
+    "overview": {
+      "items": {
+        "maxLength": 4096,
+        "type": "string"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "players": {
+      "$ref": "#/$defs/Table"
+    },
+    "reads": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Read"
+      },
+      "maxProperties": 32,
+      "type": "object"
+    },
+    "setup": {
+      "items": {
+        "$ref": "#/$defs/Setup"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "sources": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Source"
+      },
+      "maxProperties": 4,
+      "type": "object"
+    },
+    "tables": {
+      "items": {
+        "$ref": "#/$defs/Table"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "web": {
+      "items": {
+        "$ref": "#/$defs/Web"
+      },
+      "maxItems": 24,
+      "type": "array"
+    },
+    "worlds": {
+      "$ref": "#/$defs/Table"
+    }
+  },
+  "required": [
+    "apiVersion"
+  ],
+  "title": "Game integration",
+  "type": "object"
+}

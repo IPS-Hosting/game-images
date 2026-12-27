@@ -1156,6 +1156,70 @@ The panel writes these settings also when they are not `userEditable`: they are 
 does not show them in its settings form. Removing the installed project clears the project, version and game version
 settings, so that a later setup by hand never inherits a pinned version, and then writes `uninstall.settings`.
 
+### 14.4 Integrations
+
+An integration says what the panel shows of a running game and what the customer can do in it: players, access lists,
+facts, metrics, worlds, actions, ways to join, setup steps, events and files. With it, a new game needs no code in
+ipsd, the API or the panel.
+
+- File: `games/<short>/integration.yaml`, package `integration`. `cartridge catalog generate` writes
+  `games/<short>/integration.json`: the same document with its short forms expanded and every text in both languages.
+  The platform reads only the generated file (JSON schema `integration/schema/integration.v1.json`, generated from the
+  Go types, which document every field).
+- It is for the panel only: the runner ignores it, it is not part of the game image, and a change of it rebuilds no
+  image and restarts no server. `game.yaml` never refers to it.
+- What has to run in the game itself (an API that must be enabled, a helper addon) is a setting of `game.yaml`. It must
+  make sense without the panel, and the customer can switch it off.
+- ipsd runs the same engine (`integration.Engine`) as the test tool:
+  `cartridge catalog integration -container <running container> [-action players.kick -row <id>] games/<short>`.
+
+An integration has three layers:
+
+| Layer | Meaning |
+|---|---|
+| `sources` | Connections to the game: `http` and `rcon` (dialects `source` and `battleye`). The console and the files need none. ipsd connects to the address of the container, so `containerPort` can be a port that the definition does not list and that nobody reaches from outside. |
+| `reads` | Named documents: an HTTP response, the answer of a console or RCON command, a file, a directory listing or the last matching log line. `parse` turns text into a document (`json`, `lines`, `regex`, `ini`, `text`, or an adapter such as `source-status`). |
+| Blocks | What the panel shows. They take values with `from: <read>.<dot path>`; a list of alternatives takes the first with a value. |
+
+```yaml
+apiVersion: 1
+sources:
+  api: { kind: http, containerPort: 8212, basePath: /v1/api, user: admin, passwordSetting: adminPassword }
+reads:
+  players: { http: { source: api, path: /players } }
+  metrics: { http: { source: api, path: /metrics } }
+players:
+  from: players.players
+  fields: { id: userId, name: name }
+  columns:
+    - { id: level, name: Level, path: level, type: number }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: user-x
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true }]
+      run: [{ http: { source: api, method: POST, path: /kick, body: { userid: '{{ row.id }}', message: '{{ input.reason }}' } } }]
+metrics:
+  - { id: fps, name: Server-FPS, from: metrics.serverfps, worse: lower }
+```
+
+**RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
+integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the
+customer set it up) and `unavailable` (what is missing otherwise). Prefer the console, files and local HTTP APIs.
+
+**The console belongs to the customer.** Console reads are `onDemand`: they run only while somebody looks at the
+server. `output` matches the lines of the answer, which ipsd keeps out of the console of the customer. When another
+alternative has a value, for example the status file of a helper addon, no command is sent.
+
+**Safety**
+
+- Templates only insert values: `{{ row.<column> }}`, `{{ input.<id> }}`, `{{ setting.<key> }}`. Rows come from the
+  game, never from the caller. Values cannot end a command, add a second one, leave a directory or break JSON.
+- The value of a `HIDDENSTRING` setting is only allowed in a source.
+- Actions have the permission `moderate` or `world`. `world` is required for everything that deletes, copies or
+  replaces files or changes settings; the platform makes a backup first. `offline` actions run on a stopped server.
+- Addresses of players are never read. `sensitive` columns (positions) are only sent to users who may moderate.
+
 ## 15. Validation
 
 A definition is valid when it passes three levels.
