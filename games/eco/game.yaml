@@ -57,14 +57,14 @@ config:
       GameServerPort: '{{ (.Port "game").Container }}'
       WebServerPort: '{{ (.Port "web").Container }}'
 
-# The web server answers /info with OnlinePlayers and TotalPlayers.
+# The web server answers /info with OnlinePlayers. It has no player limit: TotalPlayers counts all players that ever
+# joined the world.
 query:
   protocol: http
   port: web
   path: /info
   paths:
     players: OnlinePlayers
-    maxPlayers: TotalPlayers
 
 ports:
   - { identifier: game, protocol: UDP, default: 3000, group: 0 }
