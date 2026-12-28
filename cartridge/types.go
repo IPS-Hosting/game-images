@@ -485,8 +485,10 @@ type ConfigFile struct {
 	Template     string            `yaml:"template,omitempty" json:"template,omitempty"`
 	Delimiter    string            `yaml:"delimiter,omitempty" json:"delimiter,omitempty"`
 	OnlyIfExists bool              `yaml:"onlyIfExists,omitempty" json:"onlyIfExists,omitempty"`
-	CreateFrom   string            `yaml:"createFrom,omitempty" json:"createFrom,omitempty"`
-	When         *Condition        `yaml:"when,omitempty" json:"when,omitempty"`
+	// Optional: a file that cannot be edited gives a warning instead of a failed start.
+	Optional   bool       `yaml:"optional,omitempty" json:"optional,omitempty"`
+	CreateFrom string     `yaml:"createFrom,omitempty" json:"createFrom,omitempty"`
+	When       *Condition `yaml:"when,omitempty" json:"when,omitempty"`
 }
 
 // Hooks are declarative file operations.

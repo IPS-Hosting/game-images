@@ -7,12 +7,12 @@
   # Only this file is ours. A plugin that the customer installed is never touched.
   jar=plugins/ips-vyhub-$version.jar
 
-  for old in plugins/ips-vyhub-*.jar plugins/.ips-vyhub.part; do
-    if [ "${VYHUB:-}" != 1 ] || [ "$old" != "$jar" ]; then
-      rm -f "$old"
-    fi
-  done
-  if [ "${VYHUB:-}" != 1 ] || [ -e "$jar" ]; then
+  rm -f plugins/.ips-vyhub.part
+  if [ "${VYHUB:-}" != 1 ]; then
+    rm -f plugins/ips-vyhub-*.jar
+    exit 0
+  fi
+  if [ -e "$jar" ]; then
     exit 0
   fi
   for own in plugins/[Vv]y[Hh]ub*.jar; do
@@ -22,12 +22,14 @@
     fi
   done
   mkdir -p plugins &&
-    curl -fsSL --retry 3 --max-time 120 -o plugins/.ips-vyhub.part \
+    curl -fsSL --connect-timeout 10 --max-time 60 --retry 1 -o plugins/.ips-vyhub.part \
       "https://github.com/matbyte-com/vyhub-minecraft/releases/download/$version/VyHub-Bukkit-$version.jar" &&
     echo "$sha256  plugins/.ips-vyhub.part" | sha256sum -c - >/dev/null &&
+    rm -f plugins/ips-vyhub-*.jar &&
     mv -f plugins/.ips-vyhub.part "$jar" &&
     echo "[vyhub] Installed the VyHub plugin $version." && exit 0
   rm -f plugins/.ips-vyhub.part
-  echo "[vyhub] Warning: the VyHub plugin could not be installed."
+  # A plugin of an older version stays until the new one is there.
+  echo "[vyhub] Warning: the VyHub plugin $version could not be installed."
 ) || true
 unset VYHUB

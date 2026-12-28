@@ -475,6 +475,7 @@
         "template": { "$ref": "#/$defs/template" },
         "delimiter": { "type": "string", "minLength": 1, "maxLength": 4, "description": "kv only, default '='." },
         "onlyIfExists": { "type": "boolean", "default": false, "description": "Skip the file when it does not exist (e.g. created by the game on first start)." },
+        "optional": { "type": "boolean", "default": false, "description": "Only write a warning when the file cannot be edited (e.g. it is no valid JSON any more), instead of failing the start. For files that the game can run without." },
         "createFrom": { "$ref": "#/$defs/relativePath", "description": "Copy this file to path when path does not exist, then apply the values." },
         "when": { "$ref": "#/$defs/condition" }
       },

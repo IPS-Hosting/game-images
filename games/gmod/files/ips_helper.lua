@@ -210,13 +210,16 @@ local ulxMod = {
 local samMod = {
     name = "SAM",
     kick = function(id, reason)
-        sam.player.kick_id(id, reason)
+        player.GetBySteamID(id):Kick(reason)
     end,
     ban = function(id, minutes, reason)
         sam.player.ban_id(id, minutes, reason)
     end,
     unban = function(id)
         sam.player.unban(id)
+        -- The panel lists the bans of the game, which SAM does not lift.
+        RunConsoleCommand("removeid", id)
+        RunConsoleCommand("writeid")
     end,
     rank = function(id, rank)
         local ply = player.GetBySteamID(id)
@@ -257,38 +260,58 @@ local function adminMod()
     return gameMod
 end
 
--- VyHub replaces the ban functions of the admin mods and keeps the bans for all servers of a community.
+-- VyHub keeps the bans for all servers of a community.
 local function vyHub()
-    if istable(VyHub) and VyHub.ready and istable(VyHub.Ban) and not VyHub.Config.ban_disable_sync then return VyHub end
+    if istable(VyHub) and VyHub.ready and istable(VyHub.Ban) then return VyHub end
+end
+
+-- Whether the bans of this server count for the community. VyHub then replaces the ban functions of the admin mods.
+local function sharesBans(vyhub)
+    return vyhub ~= nil and not VyHub.Config.ban_disable_sync and vyhub.Server:get_extra("sync_bans") == true
 end
 
 local function ban(id, minutes, reason)
     local vyhub = vyHub()
-    if vyhub then return vyhub.Ban:create(util.SteamIDTo64(id), minutes, reason or "Banned") end
+    if sharesBans(vyhub) then return vyhub.Ban:create(util.SteamIDTo64(id), minutes, reason or "Banned") end
     return adminMod().ban(id, minutes, reason)
 end
 
 local function unban(id)
     local vyhub, mod = vyHub(), adminMod()
-    -- The functions of ULX and SAM tell VyHub.
-    if vyhub and mod == gameMod then vyhub.Ban:unban(util.SteamIDTo64(id)) end
+    -- VyHub also keeps out the players of its list when this server does not share its bans.
+    if vyhub and (mod == gameMod or not sharesBans(vyhub)) then vyhub.Ban:unban(util.SteamIDTo64(id)) end
     return mod.unban(id)
 end
 
+local function newest(list, by)
+    table.sort(list, by)
+    for i = #list, MAX_WRITTEN + 1, -1 do list[i] = nil end
+    return list
+end
+
 local function vyHubBans(vyhub)
+    local function time(iso)
+        local ok, unix = pcall(function() return vyhub.Util:iso_to_unix_timestamp(iso) end)
+        return iso and ok and tonumber(unix) and unix * 1000 or nil
+    end
+    local function name(user) return istable(user) and user.username and plain(user.username) or nil end
+
+    -- A community can have thousands of bans: only the newest are converted. The times are texts that can be sorted.
+    local found = {}
+    for id64, list in pairs(istable(vyhub.bans) and vyhub.bans or {}) do
+        for _, ban in pairs(list) do found[#found + 1] = { id64 = id64, created = tostring(ban.created_on), ban = ban } end
+    end
+    newest(found, function(a, b)
+        if a.created ~= b.created then return a.created > b.created end
+        return a.id64 < b.id64
+    end)
     local bans = {}
-    for id64, list in pairs(vyhub.bans or {}) do
-        for _, ban in pairs(list) do
-            local function time(iso)
-                local ok, unix = pcall(function() return vyhub.Util:iso_to_unix_timestamp(iso) end)
-                return iso and ok and tonumber(unix) and unix * 1000 or nil
-            end
-            local function name(user) return istable(user) and user.username and plain(user.username) or nil end
-            bans[#bans + 1] = {
-                id = util.SteamIDFrom64(id64), name = name(ban.user), reason = ban.reason and plain(ban.reason),
-                admin = name(ban.creator), since = time(ban.created_on) or 0, ends = time(ban.ends_on),
-            }
-        end
+    for i, entry in ipairs(found) do
+        local ban = entry.ban
+        bans[i] = {
+            id = util.SteamIDFrom64(entry.id64), name = name(ban.user), reason = ban.reason and plain(ban.reason),
+            admin = name(ban.creator), since = time(ban.created_on) or 0, ends = time(ban.ends_on),
+        }
     end
     return bans
 end
@@ -302,12 +325,6 @@ local function allBans(mod)
         if not known[ban.id] then bans[#bans + 1] = ban end
     end
     return bans
-end
-
-local function newest(list, by)
-    table.sort(list, by)
-    for i = #list, MAX_WRITTEN + 1, -1 do list[i] = nil end
-    return list
 end
 
 writeModeration = function()
@@ -385,30 +402,39 @@ concommand.Add("ips_status", function(ply)
     printWorkshopAddons()
 end, nil, "Shows the measured tick rate and the mounted Workshop addons.")
 
+-- The panel looks for lines with this text. It is longer than the name of a player can be, so that no chat message looks
+-- like one ("name: message").
+local ANSWER = "[IPS Hosting helper addon, ips_helper.lua] "
+
 -- Adds a command that only the server console and RCON can use: players can call server commands from their own console.
 -- The panel reads its last line. run gets the Steam ID and what follows it, and returns an error text. The game cuts
 -- arguments at colons, so the Steam ID is taken from the whole line.
 local function addModeration(name, usage, run)
     concommand.Add(name, function(ply, _, _, line)
         if IsValid(ply) then return end
-        local id, rest = string.match(line or "", '^%s*"?(STEAM_%d:%d:%d+)"?%s*(.-)%s*$')
-        if not id then
+        -- Newer games write the first number as 1, this one always as 0.
+        local id
+        local odd, half, rest = string.match(line or "", '^%s*"?STEAM_%d:([01]):(%d+)"?%s*(.-)%s*$')
+        if not odd then
             -- The same ID in the format of newer games, as the game writes it to its ban list.
             local account
             account, rest = string.match(line or "", '^%s*"?%[U:1:(%d+)%]"?%s*(.-)%s*$')
-            id = account and string.format("STEAM_0:%d:%d", account % 2, math.floor(account / 2))
+            account = tonumber(account)
+            if account then odd, half = account % 2, math.floor(account / 2) end
         end
+        if odd and tonumber(half) < 2 ^ 31 then id = string.format("STEAM_0:%d:%d", tonumber(odd), tonumber(half)) end
         if not id then
-            print("ips_helper: failed: Usage: " .. name .. " <Steam ID> " .. usage)
+            print(ANSWER .. "failed: Usage: " .. name .. " <Steam ID> " .. usage)
             return
         end
         rest = string.gsub(rest, '^"(.*)"$', "%1")
         local ok, err = pcall(run, adminMod(), id, rest)
         if ok and err == nil then
-            writeModeration()
-            print("ips_helper: done")
+            local wrote, problem = pcall(writeModeration)
+            if not wrote then print("ips_helper: the bans and ranks could not be written: " .. plain(problem)) end
+            print(ANSWER .. "done")
         else
-            print("ips_helper: failed: " .. plain(err))
+            print(ANSWER .. "failed: " .. plain(err))
         end
     end, nil, "Moderation through the admin mod of the server: " .. name .. " <Steam ID> " .. usage)
 end

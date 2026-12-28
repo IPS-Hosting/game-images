@@ -177,8 +177,8 @@
           {
             "consoleCheck": {
               "command": "ips_kick {{ row.id }} {{ input.reason }}",
-              "success": "^ips_helper: done$",
-              "failure": "^ips_helper: failed: (?P<message>.+)$"
+              "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+              "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
           }
         ],
@@ -249,8 +249,8 @@
           {
             "consoleCheck": {
               "command": "ips_ban {{ row.id }} {{ input.minutes }} {{ input.reason }}",
-              "success": "^ips_helper: done$",
-              "failure": "^ips_helper: failed: (?P<message>.+)$"
+              "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+              "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
           }
         ],
@@ -287,8 +287,8 @@
           {
             "consoleCheck": {
               "command": "ips_rank {{ row.id }} {{ input.rank }}",
-              "success": "^ips_helper: done$",
-              "failure": "^ips_helper: failed: (?P<message>.+)$"
+              "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+              "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
           }
         ],
@@ -456,7 +456,7 @@
               "en": "Steam-ID"
             },
             "placeholder": "STEAM_0:1:23456789",
-            "pattern": "^STEAM_[0-5]:[01]:\\d{1,12}$"
+            "pattern": "^STEAM_[0-5]:[01]:\\d{1,10}$"
           },
           {
             "id": "reason",
@@ -472,8 +472,8 @@
           {
             "consoleCheck": {
               "command": "ips_ban {{ input.id }} 0 {{ input.reason }}",
-              "success": "^ips_helper: done$",
-              "failure": "^ips_helper: failed: (?P<message>.+)$"
+              "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+              "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
           }
         ],
@@ -491,8 +491,8 @@
             {
               "consoleCheck": {
                 "command": "ips_unban {{ row.id }}",
-                "success": "^ips_helper: done$",
-                "failure": "^ips_helper: failed: (?P<message>.+)$"
+                "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+                "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
               }
             }
           ],
@@ -539,7 +539,7 @@
               "en": "Steam-ID"
             },
             "placeholder": "STEAM_0:1:23456789",
-            "pattern": "^STEAM_[0-5]:[01]:\\d{1,12}$"
+            "pattern": "^STEAM_[0-5]:[01]:\\d{1,10}$"
           }
         ],
         "run": [
@@ -624,7 +624,7 @@
               "en": "Steam-ID"
             },
             "placeholder": "STEAM_0:1:23456789",
-            "pattern": "^STEAM_[0-5]:[01]:\\d{1,12}$"
+            "pattern": "^STEAM_[0-5]:[01]:\\d{1,10}$"
           },
           {
             "id": "rank",
@@ -641,8 +641,8 @@
           {
             "consoleCheck": {
               "command": "ips_rank {{ input.id }} {{ input.rank }}",
-              "success": "^ips_helper: done$",
-              "failure": "^ips_helper: failed: (?P<message>.+)$"
+              "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+              "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
           }
         ],
@@ -660,8 +660,8 @@
             {
               "consoleCheck": {
                 "command": "ips_rank {{ row.id }} user",
-                "success": "^ips_helper: done$",
-                "failure": "^ips_helper: failed: (?P<message>.+)$"
+                "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
+                "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
               }
             }
           ],

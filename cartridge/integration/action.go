@@ -231,7 +231,7 @@ func (e *Engine) consoleCheck(ctx context.Context, check ConsoleCheck, values ma
 		} else if success != nil && success.MatchString(l) {
 			line = l
 		}
-		return line != ""
+		return line != "" || refused
 	}, checkTimeout)
 	if err != nil {
 		return "", err

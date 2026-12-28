@@ -655,8 +655,9 @@ atomically. `path` and `createFrom` are literals.
 - Applying the same values twice gives the same file.
 - A file is written only when its content changes. An existing file keeps its mode, a new file gets `0644`.
 - Missing parent directories are created.
-- Options: `onlyIfExists` skips a file that does not exist yet (the game creates it on the first start). `createFrom`
-  copies a template file first, only when the file is missing. `when` is a condition.
+- Options: `onlyIfExists` skips a file that does not exist yet (the game creates it on the first start). `optional`
+  only writes a warning when the file cannot be edited (e.g. it is no valid JSON any more), instead of failing the
+  start: for files of addons that the game can run without. `createFrom` copies a template file first, only when the file is missing. `when` is a condition.
 
 **Types in JSON and YAML.** `PlanConfigFile.types` gives each key the type `string`, `number` or `bool`. The type comes
 from the value template:
