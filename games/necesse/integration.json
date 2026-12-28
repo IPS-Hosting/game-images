@@ -248,8 +248,8 @@
         },
         "icon": "play",
         "confirm": {
-          "de": "Der Server startet mit dieser Auswahl neu.",
-          "en": "The server restarts with this selection."
+          "de": "Der Server lädt danach diese Auswahl.",
+          "en": "The server loads this selection then."
         },
         "permission": "world",
         "settings": {

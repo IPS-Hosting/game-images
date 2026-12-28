@@ -25,7 +25,7 @@ func (i *Integration) expand() {
 				ID:         ActionSelect,
 				Name:       Text{De: "Verwenden", En: "Use"},
 				Icon:       "play",
-				Confirm:    &Text{De: "Der Server startet mit dieser Auswahl neu.", En: "The server restarts with this selection."},
+				Confirm:    &Text{De: "Der Server lädt danach diese Auswahl.", En: "The server loads this selection then."},
 				Permission: PermissionWorld,
 				Settings:   map[string]string{table.Active.Setting: "{{ row.id }}"},
 				Restart:    true,
