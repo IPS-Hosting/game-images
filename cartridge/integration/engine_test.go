@@ -169,6 +169,9 @@ func TestActionInsertsOnlyExistingRowsAndSafeValues(t *testing.T) {
 	if err := run("1", "a\nquit"); !errors.Is(err, ErrInvalidInput) {
 		t.Fatalf("line break: %v", err)
 	}
+	if err := run("1", `a\nquit`); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("backslash: %v", err)
+	}
 	if err := run("2", ""); !errors.Is(err, ErrUnknownRow) {
 		t.Fatalf("unknown row: %v", err)
 	}
@@ -433,6 +436,7 @@ func TestMinecraftList(t *testing.T) {
 		"There are 2 of a max of 20 players online: Alice (069a79f4-44e9-4726-a5be-fca90e38aaf5), Bob (069a79f4-44e9-4726-a5be-fca90e38aaf6)": "Alice,Bob",
 		"[12:00:00] [Server thread/INFO]: There are 1/20 players online:\n[12:00:00] [Server thread/INFO]: Alice":                             "Alice",
 		"There are 2 out of maximum 20 players online.\ndefault: Alice, Bob":                                                                  "Alice,Bob",
+		"There are 3/10 players online:\nCool Guy, Steve, xX Jürgen Xx":                                                                       "Cool Guy,Steve,xX Jürgen Xx",
 		"There are 0 of a max of 20 players online: ":                                                                                         "",
 	} {
 		document, err := parseMinecraftList(text)
@@ -446,6 +450,55 @@ func TestMinecraftList(t *testing.T) {
 		if strings.Join(names, ",") != want {
 			t.Errorf("%q: %v", text, names)
 		}
+	}
+}
+
+func TestPatternSeesTheValueWithoutBlanks(t *testing.T) {
+	input := Input{ID: "text", Type: "text", Pattern: `^[^/].*$`}
+	for _, value := range []string{"/op Eve", " /op Eve", "\u00a0/op Eve", "\u3000/op Eve"} {
+		if _, err := checkInput(input, value); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("%q: %v", value, err)
+		}
+	}
+	if got, err := checkInput(input, " hello / world "); err != nil || got != " hello / world " {
+		t.Fatalf("%q %v", got, err)
+	}
+}
+
+func TestDocumentsAreLimited(t *testing.T) {
+	for format, content := range map[string]string{
+		FormatLines: strings.Repeat("a\n", maxValues+1),
+		FormatJSON:  "[" + strings.Repeat("[],", maxValues) + "[]]",
+	} {
+		if _, err := (&Parser{Format: format}).parse([]byte(content)); err == nil {
+			t.Errorf("%s: no error", format)
+		}
+	}
+	if _, err := (&Parser{Format: FormatLines}).parse([]byte(strings.Repeat("a\n", 1000))); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestConsoleCheckIgnoresItsOwnCommand(t *testing.T) {
+	const game = `
+actions:
+  - id: add
+    name: { de: x, en: x }
+    run: [{ consoleCheck: { command: /whitelist add Bob, success: whitelist, failure: No player } }]
+`
+	host := &fakeHost{}
+	e := New(mustParse(t, game), host)
+	prepared, err := e.Prepare(t.Context(), Call{Action: "actions.add"}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host.answer = func(string) {
+		e.ConsoleLine("Handling Console Command /whitelist add Bob", time.Now())
+		e.ConsoleLine("No player with name or uid Bob exists", time.Now())
+	}
+	var refused *ActionError
+	if _, err := e.Run(t.Context(), prepared, true); !errors.As(err, &refused) {
+		t.Fatalf("%v", err)
 	}
 }
 

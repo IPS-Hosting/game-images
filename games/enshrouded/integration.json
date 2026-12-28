@@ -8,7 +8,7 @@
       "dir": {
         "path": "savegame/backup/*",
         "type": "file",
-        "name": "^(?P<name>world\\d+\\.ksd\\.backup-\\d+)$"
+        "name": "^(?P<name>world0\\.ksd\\.backup-\\d+)$"
       },
       "every": 60
     },

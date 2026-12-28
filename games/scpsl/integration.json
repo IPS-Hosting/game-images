@@ -29,7 +29,7 @@
       },
       "parse": {
         "format": "regex",
-        "pattern": "(?m)(?:^|\\] )\\s*- (?P<name>.+?): (?P<id>\\S+@\\w+)",
+        "pattern": "(?m)(?:^|\\] )\\s*- (?P<name>.+): (?P<id>\\S+@\\w+)",
         "each": true
       },
       "onDemand": true

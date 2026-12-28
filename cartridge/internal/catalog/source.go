@@ -32,8 +32,8 @@ const maxEmbeddedFile = 64 << 10
 var (
 	embedLine = regexp.MustCompile(`^([ ]*)@embed(?:[ \t](.*))?$`)
 	embedPath = regexp.MustCompile(`^` + FilesDir + `(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$`)
-	// A line that ends a heredoc: the word alone.
-	heredocEnd = regexp.MustCompile(`^[ \t]*([A-Za-z_][A-Za-z0-9_]*)$`)
+	// The start of a heredoc of a shell: its quote and its delimiter. <<< is something else.
+	heredocStart = regexp.MustCompile(`(?:^|[^<])<<-?[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)`)
 )
 
 // Source returns the game.yaml generated from the source of a game directory, nil when the game has none.
@@ -150,9 +150,18 @@ func embeddedFiles(gameDir string) (map[string]string, error) {
 func embed(text string, files map[string]string, used map[string]bool, indent bool) (string, error) {
 	lines := strings.Split(text, "\n")
 	var out strings.Builder
+	// The heredoc around the line, empty outside of one.
+	quote, delimiter := "", ""
 	for i, line := range lines {
 		match := embedLine.FindStringSubmatch(line)
 		if match == nil {
+			if delimiter != "" {
+				if strings.TrimSpace(line) == delimiter {
+					delimiter = ""
+				}
+			} else if start := heredocStart.FindStringSubmatch(line); start != nil {
+				quote, delimiter = start[1], start[2]
+			}
 			out.WriteString(line)
 			if i < len(lines)-1 {
 				out.WriteByte('\n')
@@ -165,13 +174,15 @@ func embed(text string, files map[string]string, used map[string]bool, indent bo
 			return "", fmt.Errorf("line %d: @embed needs a file below %s/, got %q", i+1, FilesDir, name)
 		}
 		used[name] = true
-		// In a heredoc, a line of the file that equals the delimiter would end it early.
-		if i+1 < len(lines) {
-			if end := heredocEnd.FindStringSubmatch(lines[i+1]); end != nil {
-				for _, contentLine := range strings.Split(content, "\n") {
-					if strings.TrimSpace(contentLine) == end[1] {
-						return "", fmt.Errorf("line %d: %s has the line %q, which ends the heredoc", i+1, name, end[1])
-					}
+		if delimiter != "" {
+			// The shell would change the file.
+			if quote == "" {
+				return "", fmt.Errorf("line %d: quote the delimiter of the heredoc: <<'%s'", i+1, delimiter)
+			}
+			// A line of the file that equals the delimiter would end the heredoc early.
+			for _, contentLine := range strings.Split(content, "\n") {
+				if strings.TrimSpace(contentLine) == delimiter {
+					return "", fmt.Errorf("line %d: %s has the line %q, which ends the heredoc", i+1, name, delimiter)
 				}
 			}
 		}

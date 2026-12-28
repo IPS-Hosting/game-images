@@ -21,7 +21,7 @@ setup:
     description:
       de: Ohne Besitzer kann niemand den Server im Spiel verwalten. Trage deine Steam-ID in die Liste ein.
       en: Without an owner nobody can manage the server in the game. Add your Steam ID to the list.
-    doneFrom: fileOwners.list
+    doneFrom: fileOwners.list.0
     optional: true
 
 events:

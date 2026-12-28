@@ -327,7 +327,8 @@ func checkInput(input Input, value string) (string, error) {
 	}
 	if input.Pattern != "" {
 		re, err := regexp.Compile(`^(?:` + input.Pattern + `)$`)
-		if err != nil || !re.MatchString(value) {
+		// Also without the blanks around it: a command loses them, and " /op" must not pass a pattern against "/op".
+		if err != nil || !re.MatchString(value) || !re.MatchString(strings.TrimSpace(value)) {
 			return fail("has the wrong format")
 		}
 	}

@@ -691,8 +691,8 @@ func (c *checker) action(at string, action Action, row map[string]bool) {
 		c.setting(at+"/settings/"+key, key)
 		c.template(at+"/settings/"+key, value, allowed)
 	}
-	if (action.Offline || len(action.Settings) > 0) && !world {
-		c.add(at+"/permission", "an action with offline or settings needs permission: world")
+	if (action.Offline || action.Restart || len(action.Settings) > 0) && !world {
+		c.add(at+"/permission", "an action with offline, restart or settings needs permission: world")
 	}
 	if len(action.Run) == 0 && len(action.Settings) == 0 && !action.Restart {
 		c.add(at+"/run", "is required")

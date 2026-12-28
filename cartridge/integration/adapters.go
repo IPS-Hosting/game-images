@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // adapters parse the text formats that a regular expression in YAML cannot read well. A format belongs here when
@@ -28,8 +29,38 @@ var (
 	errMissingFile = errors.New("the file does not exist")
 )
 
+// maxValues limits the values of a document. A document stays in memory, and one of many small values needs far more of
+// it than its text, which the customer can write.
+const maxValues = 100_000
+
 // parse turns the answer of a read into a document.
 func (p *Parser) parse(data []byte) (any, error) {
+	document, err := p.parseFormat(data)
+	if err != nil {
+		return nil, err
+	}
+	if countValues(document) > maxValues {
+		return nil, fmt.Errorf("more than %d values", maxValues)
+	}
+	return document, nil
+}
+
+func countValues(document any) int {
+	count := 1
+	switch node := document.(type) {
+	case map[string]any:
+		for _, value := range node {
+			count += countValues(value)
+		}
+	case []any:
+		for _, value := range node {
+			count += countValues(value)
+		}
+	}
+	return count
+}
+
+func (p *Parser) parseFormat(data []byte) (any, error) {
 	format := FormatJSON
 	if p != nil {
 		format = p.Format
@@ -348,7 +379,8 @@ func parseBattlEyePlayers(text string) (any, error) {
 
 var (
 	minecraftCounts = regexp.MustCompile(`There are (\d+)(?: of a max(?: of)? |/| out of maximum )(\d+) players online[.:]?`)
-	minecraftPlayer = regexp.MustCompile(`([A-Za-z0-9_.*-]{1,32})(?: \(([0-9a-fA-F-]{36})\))?`)
+	// Names on Bedrock can have blanks and letters of every language.
+	minecraftPlayer = regexp.MustCompile(`([\p{L}\p{N}_.*-]+(?: [\p{L}\p{N}_.*-]+)*)(?: \(([0-9a-fA-F-]{36})\))?`)
 )
 
 // parseMinecraftList reads the command list or "list uuids" of Minecraft servers. Older versions and some forks write
@@ -371,7 +403,7 @@ func parseMinecraftList(text string) (any, error) {
 		for _, entry := range strings.Split(line, ",") {
 			entry = strings.TrimSpace(entry)
 			match := minecraftPlayer.FindStringSubmatch(entry)
-			if match == nil || match[0] != entry {
+			if match == nil || match[0] != entry || utf8.RuneCountInString(match[1]) > 32 {
 				continue
 			}
 			player := map[string]any{"name": match[1]}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -188,6 +189,9 @@ func (e *Engine) step(ctx context.Context, step Step, prepared *Prepared, runnin
 		if err != nil {
 			return "", err
 		}
+		if path.Clean(from) == path.Clean(to) {
+			return "", ErrInvalidInput
+		}
 		return "", e.host.Copy(from, to)
 	case step.Wait > 0:
 		select {
@@ -213,7 +217,12 @@ func (e *Engine) consoleCheck(ctx context.Context, check ConsoleCheck, values ma
 	}
 	success, failure := compile(check.Success), compile(check.Failure)
 	line, refused := "", false
-	_, err = e.command(ctx, strings.TrimSpace(command), nil, nil, func(l string) bool {
+	command = strings.TrimSpace(command)
+	_, err = e.command(ctx, command, nil, nil, func(l string) bool {
+		// Games repeat the command, some with a text around it. It is no answer.
+		if strings.Contains(l, command) {
+			return false
+		}
 		if failure != nil && failure.MatchString(l) {
 			line, refused = l, true
 		} else if success != nil && success.MatchString(l) {

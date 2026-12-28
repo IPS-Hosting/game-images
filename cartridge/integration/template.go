@@ -47,15 +47,16 @@ func expand(template string, values map[string]string, escape func(string) (stri
 }
 
 // escapeCommand makes a value safe inside a console or RCON command: a customer who may kick a player must not be able
-// to run another command with the reason. Quotes and separators of commands become harmless characters, control
-// characters (a line break ends a command) are refused.
+// to run another command with the reason. Quotes and separators of commands become harmless characters. Control
+// characters (a line break ends a command) and backslashes are refused: games read a backslash as an escape, and
+// without it a name could become the one of another player.
 func escapeCommand(value string) (string, error) {
 	for _, r := range value {
-		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
+		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' || r == '\\' {
 			return "", ErrInvalidInput
 		}
 	}
-	return strings.NewReplacer(`"`, "'", ";", ",", `\`, "/", "`", "'", "$", "").Replace(value), nil
+	return strings.NewReplacer(`"`, "'", ";", ",", "`", "'", "$", "").Replace(value), nil
 }
 
 // escapeLine refuses what would add a second line to a text file.

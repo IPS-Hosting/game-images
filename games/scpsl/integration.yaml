@@ -5,9 +5,10 @@ apiVersion: 1
 overview: [facts.rounds]
 
 reads:
+  # The last id of a line is the one of the player: a name can look like an id.
   online:
     console: { command: players, output: '(?:List of players \(\d+\):|^\s*- .+: \S+@\w+)' }
-    parse: { format: regex, each: true, pattern: '(?m)(?:^|\] )\s*- (?P<name>.+?): (?P<id>\S+@\w+)' }
+    parse: { format: regex, each: true, pattern: '(?m)(?:^|\] )\s*- (?P<name>.+): (?P<id>\S+@\w+)' }
     onDemand: true
   uptime:
     console: { command: uptime, output: 'Server uptime: [0-9.]+ seconds, \d+ rounds' }

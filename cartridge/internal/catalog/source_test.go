@@ -78,6 +78,8 @@ func TestSourceErrors(t *testing.T) {
 		"path outside":             {"a: |\n  @embed files/../game.yaml\n", map[string]string{"a": "x\n"}, "needs a file"},
 		"unused file":              {heredoc, map[string]string{"a": "x\n", "b": "x\n"}, "files/b: not embedded"},
 		"end of the heredoc":       {heredoc, map[string]string{"a": "x\nEOF\ny\n"}, "ends the heredoc"},
+		"end of a longer heredoc":  {"shell: |\n  cat <<-'EOF'\n  first\n  @embed files/a\n  last\n  EOF\n", map[string]string{"a": "x\nEOF\ny\n"}, "ends the heredoc"},
+		"heredoc without quotes":   {"shell: |\n  cat <<EOF\n  @embed files/a\n  EOF\n", map[string]string{"a": "$x\n"}, "quote the delimiter"},
 		"no line break at the end": {heredoc, map[string]string{"a": "x"}, "exactly one line break"},
 		"CRLF":                     {heredoc, map[string]string{"a": "x\r\n"}, "LF line ends"},
 		"not UTF-8":                {heredoc, map[string]string{"a": "\xff\n"}, "UTF-8"},

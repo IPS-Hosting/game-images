@@ -90,7 +90,7 @@
         "en": "Without an owner nobody can manage the server in the game. Add your Steam ID to the list."
       },
       "doneFrom": [
-        "fileOwners.list"
+        "fileOwners.list.0"
       ],
       "optional": true
     }

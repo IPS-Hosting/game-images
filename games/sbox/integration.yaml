@@ -8,7 +8,8 @@ reads:
     parse:
       format: regex
       each: true
-      pattern: '(?m)^\s{10,}(?P<name>\S.*?)\s+(?P<id>7656119\d{10})\s+(?P<state>\S+)\s+(?P<connected>\S+)'
+      # The last id of a line is the one of the player: a name can look like an id.
+      pattern: '(?m)^[ \t]{10,}(?P<name>\S(?:.*\S)?)[ \t]+(?P<id>7656119\d{10})[ \t]+(?P<state>\S+)[ \t]+(?P<connected>\S+)'
     onDemand: true
 
 players:

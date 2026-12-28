@@ -8,7 +8,7 @@ reads:
   tick:
     log: { pattern: '\[ecss\] Stats:.*\((?P<interval>[0-9.]+)ms\).*Avg:(?P<average>[0-9.]+)ms' }
   saves:
-    dir: { path: savegame/backup/*, type: file, name: '^(?P<name>world\d+\.ksd\.backup-\d+)$' }
+    dir: { path: savegame/backup/*, type: file, name: '^(?P<name>world0\.ksd\.backup-\d+)$' }
     every: 60
 
 worlds:

@@ -91,7 +91,7 @@ actions:
   - id: say
     name: { de: Nachricht an alle, en: Message to everyone }
     icon: announce
-    inputs: [{ id: text, name: { de: Text, en: Text }, pattern: '^[^/].*$', maxLength: 200 }]
+    inputs: [{ id: text, name: { de: Text, en: Text }, pattern: '^[^/\\\s].*$', maxLength: 200 }]
     run: [{ console: '{{ input.text }}' }]
   - id: save
     name: { de: Spiel speichern, en: Save the game }
