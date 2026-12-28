@@ -66,6 +66,7 @@
           "en": "Make admin"
         },
         "icon": "owner",
+        "permission": "console",
         "run": [
           {
             "console": "Admin {{ row.id }}"

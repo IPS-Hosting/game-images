@@ -33,7 +33,7 @@ func LoadIntegration(gameDir string, d *cartridge.Definition) (*integration.Inte
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", IntegrationFile, err)
 	}
-	if errs := integration.Check(i, d); len(errs) > 0 {
+	if errs := append(integration.Check(i, d), integration.CheckRanks(i)...); len(errs) > 0 {
 		return nil, fmt.Errorf("%s: %w", IntegrationFile, &cartridge.ValidationError{Errors: errs})
 	}
 	return i, nil

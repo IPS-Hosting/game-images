@@ -65,6 +65,7 @@ players:
     - id: op
       name: { de: Zum Operator machen, en: Make operator }
       icon: owner
+      permission: console
       confirm:
         de: Operatoren dürfen alle Befehle benutzen. Willst du das wirklich erlauben?
         en: Operators may use every command. Do you really want to allow that?
@@ -118,6 +119,7 @@ lists:
     add:
       name: { de: Operator hinzufügen, en: Add an operator }
       icon: add
+      permission: console
       inputs: [{ id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_.*-]{1,32}$' }]
       run:
         - consoleCheck:
@@ -128,6 +130,7 @@ lists:
       - id: remove
         name: { de: Entfernen, en: Remove }
         icon: remove
+        permission: console
         run: [{ console: 'deop {{ row.name }}' }]
   - id: bans
     name: { de: Bannliste, en: Ban list }

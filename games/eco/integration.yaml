@@ -29,7 +29,7 @@ lists:
     add:
       name: { de: Admin hinzufügen, en: Add an admin }
       icon: add
-      permission: world
+      permission: console
       offline: true
       inputs: [&user { id: name, name: { de: Spielername oder ID, en: Player name or ID }, description: { de: 'Name im Spiel, Steam-ID oder Strange-ID', en: 'Name in the game, Steam ID or Strange ID' }, maxLength: 80 }]
       run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.Admins.Collection.System\.String.$values', add: '{{ input.name }}' } }]
@@ -37,7 +37,7 @@ lists:
       - id: remove
         name: { de: Entfernen, en: Remove }
         icon: remove
-        permission: world
+        permission: console
         offline: true
         run: [{ jsonList: { path: Configs/Users.eco, at: 'UserPermission.Admins.Collection.System\.String.$values', remove: '{{ row.id }}' } }]
   - id: whitelist

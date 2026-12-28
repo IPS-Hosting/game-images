@@ -42,6 +42,7 @@ lists:
     icon: owner
     file:
       path: DoNotStarveTogether/config/server/adminlist.txt
+      permission: console
       entry: &klei { name: Klei-ID, description: { de: Die ID steht in deinem Konto auf accounts.klei.com., en: The ID is in your account on accounts.klei.com. }, placeholder: KU_AbCd1234, pattern: '^KU_[A-Za-z0-9_-]{4,32}$' }
     empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
   - id: whitelist

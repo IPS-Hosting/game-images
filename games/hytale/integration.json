@@ -59,6 +59,7 @@
           "en": "Make operator"
         },
         "icon": "owner",
+        "permission": "console",
         "run": [
           {
             "console": "op add {{ row.id }}"

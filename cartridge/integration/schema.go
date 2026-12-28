@@ -40,11 +40,13 @@ func SchemaJSON() []byte {
 
 type schemaBuilder struct{ definitions map[string]any }
 
+var permissions = []string{PermissionModerate, PermissionWorld, PermissionConsole}
+
 // enums are the allowed values of the fields <type>.<json name>.
 var enums = map[string][]string{
 	"Source.kind": {SourceHTTP, SourceRcon}, "Fact.type": ValueTypes, "Column.type": ValueTypes, "Input.type": InputTypes,
 	"Join.type": JoinTypes, "Event.kind": EventKinds, "Metric.worse": {"lower", "higher"},
-	"Action.permission": {PermissionModerate, PermissionWorld},
+	"Action.permission": permissions, "ListFile.permission": permissions,
 }
 
 // ids are the types whose id is part of a reference.

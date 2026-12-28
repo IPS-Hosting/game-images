@@ -58,6 +58,7 @@
             "pattern": "^7656119\\d{10}$"
           }
         ],
+        "permission": "console",
         "run": [
           {
             "listFile": {
@@ -75,6 +76,7 @@
             "en": "Remove"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "listFile": {

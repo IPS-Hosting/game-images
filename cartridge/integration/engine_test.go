@@ -611,6 +611,10 @@ func TestParseRejects(t *testing.T) {
 		"console read in metrics":    "reads: { s: { console: { command: status, output: x }, parse: { format: text } } }",
 		"path outside":               "reads: { f: { file: { path: ../x }, parse: { format: text } } }",
 		"delete without world":       "actions: [{ id: a, name: A, run: [{ delete: x }] }]",
+		"settings with console":      "actions: [{ id: a, name: A, permission: console, settings: { map: x } }]",
+		"delete with console":        "actions: [{ id: a, name: A, permission: console, run: [{ delete: x }] }]",
+		"offline without permission": "actions: [{ id: a, name: A, offline: true, run: [{ listFile: { path: x, add: y } }] }]",
+		"unknown permission":         "actions: [{ id: a, name: A, permission: owner, run: [{ console: save }] }]",
 		"offline console":            "actions: [{ id: a, name: A, permission: world, offline: true, run: [{ console: save }] }]",
 		"unknown input":              "actions: [{ id: a, name: A, run: [{ console: 'say {{ input.x }}' }] }]",
 		"template logic":             "actions: [{ id: a, name: A, run: [{ console: 'say {{ if x }}' }] }]",
@@ -621,6 +625,38 @@ func TestParseRejects(t *testing.T) {
 	} {
 		if _, err := Parse([]byte("apiVersion: 1\n" + text)); err == nil {
 			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
+// Somebody who may only moderate must not be able to become admin: an action that gives or takes a rank needs console.
+func TestCheckRanks(t *testing.T) {
+	const actions = `
+players:
+  from: p
+  fields: { id: id }
+  actions:
+    - { id: kick, name: Kick, run: [{ console: 'kick {{ row.id }}' }] }
+    - { id: promote, name: Up, PERMISSION run: [{ console: 'promote {{ row.id }}' }] }
+lists:
+  - { id: admins, name: Admins, file: { path: a.txt, PERMISSION entry: { name: ID } } }
+  - { id: bans, name: Bans, file: { path: b.txt, entry: { name: ID } } }
+actions:
+  - { id: claim, name: Claim, PERMISSION inputs: [{ id: password, name: Admin password }], run: [{ console: 'claim {{ input.password }}' }] }
+  - { id: edit, name: Edit admins, PERMISSION offline: true, run: [{ listFile: { path: c.txt, add: x } }] }
+reads: { p: { file: { path: p.json }, parse: { format: json } } }
+`
+	for permission, want := range map[string]int{"": 5, "permission: moderate,": 5, "permission: console,": 0} {
+		text := "apiVersion: 1\n" + strings.ReplaceAll(actions, "PERMISSION", permission)
+		if permission != "permission: console," {
+			text = strings.Replace(text, "offline: true, ", "", 1)
+		}
+		i, err := Parse([]byte(text))
+		if err != nil {
+			t.Fatalf("%q: %v", permission, err)
+		}
+		if errs := CheckRanks(i); len(errs) != want {
+			t.Errorf("%q: got %d problems, want %d: %v", permission, len(errs), want, errs)
 		}
 	}
 }

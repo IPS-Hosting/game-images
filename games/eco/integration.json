@@ -76,7 +76,7 @@
             "maxLength": 80
           }
         ],
-        "permission": "world",
+        "permission": "console",
         "offline": true,
         "run": [
           {
@@ -96,7 +96,7 @@
             "en": "Remove"
           },
           "icon": "remove",
-          "permission": "world",
+          "permission": "console",
           "offline": true,
           "run": [
             {

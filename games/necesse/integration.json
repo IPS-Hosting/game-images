@@ -110,6 +110,7 @@
             ]
           }
         ],
+        "permission": "console",
         "run": [
           {
             "console": "permissions set {{ row.id }} {{ input.level }}"

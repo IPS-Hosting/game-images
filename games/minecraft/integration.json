@@ -200,6 +200,7 @@
           "de": "Operatoren dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
           "en": "Operators may use every command. Do you really want to allow that?"
         },
+        "permission": "console",
         "run": [
           {
             "console": "op {{ row.name }}"
@@ -371,6 +372,7 @@
             "pattern": "^[A-Za-z0-9_.*-]{1,32}$"
           }
         ],
+        "permission": "console",
         "run": [
           {
             "consoleCheck": {
@@ -390,6 +392,7 @@
             "en": "Remove"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "console": "deop {{ row.name }}"

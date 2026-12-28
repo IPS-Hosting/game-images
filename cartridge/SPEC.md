@@ -1239,8 +1239,15 @@ alternative has a value, for example the status file of a helper addon, no comma
 - Templates only insert values: `{{ row.<column> }}`, `{{ input.<id> }}`, `{{ setting.<key> }}`. Rows come from the
   game, never from the caller. Values cannot end a command, add a second one, leave a directory or break JSON.
 - The value of a `HIDDENSTRING` setting is only allowed in a source.
-- Actions have the permission `moderate` or `world`. `world` is required for everything that deletes, copies or
-  replaces files or changes settings; the platform makes a backup first. `offline` actions run on a stopped server.
+- Actions have the permission `moderate` (default), `world` or `console`.
+  - `world` is required for everything that deletes, copies or replaces files or changes settings; the platform makes a
+    backup first.
+  - `console` is for every action that gives or takes a rank in the game (admin, operator, owner, moderator, …) or sets
+    the admin password: add, remove, promote, demote. It needs the right to send console commands, in all games alike,
+    because a rank can allow as much as the console. Kicks, bans, whitelists and messages stay `moderate`. A list with
+    `file` has the field `file.permission` for it. `catalog check` refuses an action whose id or name has a word for a
+    rank and another permission.
+  - `offline` (runs on a stopped server, with a backup) and `restart` need `world` or `console`.
 - Addresses of players are never read. `sensitive` columns (positions) are only sent to users who may moderate.
 
 ## 15. Validation
