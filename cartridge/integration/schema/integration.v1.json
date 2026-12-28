@@ -300,6 +300,22 @@
       ],
       "type": "object"
     },
+    "Commands": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "type": "object"
+    },
     "Condition": {
       "additionalProperties": false,
       "properties": {
@@ -1671,6 +1687,9 @@
     },
     "backups": {
       "$ref": "#/$defs/Table"
+    },
+    "commands": {
+      "$ref": "#/$defs/Commands"
     },
     "events": {
       "items": {

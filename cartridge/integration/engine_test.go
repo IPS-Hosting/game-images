@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ips-hosting/game-images/cartridge"
 )
@@ -402,6 +404,49 @@ backups: { from: saves.entries, fields: { id: name }, add: { name: Add, permissi
 `))
 	if err == nil || !strings.Contains(err.Error(), "the game makes its backups itself") {
 		t.Errorf("err = %v", err)
+	}
+}
+
+func TestCommandsOfTheServer(t *testing.T) {
+	i := mustParse(t, `
+reads: { commands: { file: { path: commands.json }, parse: { format: json }, every: 60 } }
+commands: { from: commands.list }
+`)
+	list := []string{
+		`"zeta"`, `{ "name": "ulx kick", "args": "<player>", "help": "Kicks\na player" }`, `{ "name": "ulx kick", "help": "again" }`,
+		`"say hi; quit"`, `"a \"b\""`, `"` + strings.Repeat("x", 65) + `"`, `""`, `7`, `{ "help": "no name" }`,
+		`{ "name": "long", "help": "` + strings.Repeat("ä", 300) + `" }`,
+	}
+	host := &fakeHost{files: map[string]string{"commands.json": `{ "list": [` + strings.Join(list, ",") + `] }`}}
+	e := New(i, host)
+	commands := e.Commands(t.Context(), true)
+	var names []string
+	for _, command := range commands {
+		names = append(names, command.Name)
+	}
+	if !slices.Equal(names, []string{"7", "long", "ulx kick", "zeta"}) {
+		t.Fatalf("names %q", names)
+	}
+	if got := commands[2]; got.Args != "<player>" || strings.ContainsAny(got.Help, "\r\n") || got.Help == "again" {
+		t.Errorf("command %+v", got)
+	}
+	if n := utf8.RuneCountInString(commands[1].Help); n > maxCommandText {
+		t.Errorf("help has %d characters", n)
+	}
+	if commands := e.Commands(t.Context(), false); commands != nil {
+		t.Errorf("a stopped server has commands: %v", commands)
+	}
+}
+
+func TestCommandsAreLimited(t *testing.T) {
+	i := mustParse(t, "reads: { c: { file: { path: c.json }, parse: { format: json } } }\ncommands: { from: c.list }\n")
+	var list []string
+	for n := range maxCommands + 50 {
+		list = append(list, fmt.Sprintf(`"c%d"`, n))
+	}
+	host := &fakeHost{files: map[string]string{"c.json": `{ "list": [` + strings.Join(list, ",") + `] }`}}
+	if n := len(New(i, host).Commands(t.Context(), true)); n != maxCommands {
+		t.Errorf("%d commands", n)
 	}
 }
 

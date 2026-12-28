@@ -53,6 +53,16 @@ type Integration struct {
 	Setup     []Setup    `json:"setup,omitempty"`
 	Events    []Event    `json:"events,omitempty"`
 	Artifacts []Artifact `json:"artifacts,omitempty"`
+
+	// Commands are the console commands that the running server knows, e.g. those of its addons.
+	Commands *Commands `json:"commands,omitempty"`
+}
+
+// Commands lists the console commands of a running server. The panel suggests them while the customer types, next to
+// those of console-commands.yaml, which win. Nothing runs them by itself.
+type Commands struct {
+	// From is a list of objects with name and, optionally, args and help, or a list of names.
+	From Strings `json:"from"`
 }
 
 // Text is a text in German and English. A plain string is the same in both languages.

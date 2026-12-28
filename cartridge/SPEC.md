@@ -1220,6 +1220,11 @@ or replaces files.
   `backup: true`.
 - The panel shows both kinds on one page, and says which is which.
 
+**Commands.** `commands.from` refers to a list of the console commands that the running server knows, e.g. those of its
+addons: names, or objects with `name`, `args` and `help`. The panel only suggests them while the customer types; the
+commands of `console-commands.yaml` win. The names come from the server of a customer and are not trusted: at most 1500,
+up to three words of letters, digits and `_.:+-`. The file or answer should change rarely, so read it with a long `every`.
+
 **RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
 integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the
 customer set it up) and `unavailable` (what is missing otherwise). Prefer the console, files and local HTTP APIs.
