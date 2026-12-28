@@ -201,7 +201,7 @@ settings:
       en: File in saves/. A new name creates a new map at start.
     type: STRING
     default: gamesave
-    validation: { required: true, minLength: 1, maxLength: 64, pattern: '[A-Za-z0-9_-]+' }
+    validation: { required: true, minLength: 1, maxLength: 64, pattern: '[A-Za-z0-9_-][A-Za-z0-9_. -]*' }
     category: world
   - key: autosaveInterval
     name: { de: Autosave-Intervall (Minuten), en: Autosave interval (minutes) }

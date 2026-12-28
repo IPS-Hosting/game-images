@@ -70,7 +70,7 @@ worlds:
       name: { de: Kopieren, en: Copy }
       icon: copy
       permission: world
-      inputs: [{ id: name, name: { de: Neuer Name, en: New name }, pattern: '^[A-Za-z0-9_. -]{1,60}$' }]
+      inputs: [{ id: name, name: { de: Neuer Name, en: New name }, pattern: '^[A-Za-z0-9_-][A-Za-z0-9_. -]{0,59}$' }]
       run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip' } }]
     - id: delete
       name: { de: Löschen, en: Delete }
