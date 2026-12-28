@@ -120,11 +120,14 @@ run:
     FTB_MODPACK_VERSION_ID: '{{ if eq (.Setting "type") "Feed the Beast" }}{{ .Setting "ftbModpackVersionId" }}{{ end }}'
     MODRINTH_MODPACK: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpack" }}{{ end }}'
     MODRINTH_VERSION: '{{ if eq (.Setting "type") "Modrinth" }}{{ .Setting "modrinthModpackVersion" }}{{ end }}'
+    # The plugin of VyHub, installed by the start shell.
+    VYHUB: '{{ $t := .Setting "type" }}{{ if and (.SettingBool "vyhub") (or (eq $t "Paper") (eq $t "Purpur") (eq $t "Leaf")) }}1{{ end }}'
     CUSTOM_SERVER: '{{ if eq (.Setting "type") "Custom" }}{{ .Setting "customServer" }}{{ end }}'
   # Constant variables and the type specific ones are exported here (run.env is limited to 128
   # entries). Empty variables are unset so that the image keeps its own defaults. Then the image
   # entrypoint runs.
   shell: |
+    {% embed "files/install-vyhub.sh" %}
     {% embed "files/start.sh" %}
   console:
     via: stdin
@@ -153,6 +156,41 @@ config:
     onlyIfExists: true
     values:
       IGNORE_OFFLINE: '1'
+  - path: plugins/VyHub/config.json
+    format: json
+    when:
+      all:
+        - { setting: type, in: [Paper, Purpur, Leaf] }
+        - { setting: vyhub, truthy: true }
+        - { setting: vyhubApiUrl, notEquals: '' }
+        - { setting: vyhubApiKey, notEquals: '' }
+        - { setting: vyhubServerId, notEquals: '' }
+    values:
+      api_url: '{{ .Setting "vyhubApiUrl" }}'
+      api_key: '{{ .Setting "vyhubApiKey" }}'
+      server_id: '{{ .Setting "vyhubServerId" }}'
+
+# VyHub fails to start when one of these values is missing. What the customer changes with /vh_config stays.
+hooks:
+  preStart:
+    - when:
+        all:
+          - { setting: type, in: [Paper, Purpur, Leaf] }
+          - { setting: vyhub, truthy: true }
+      writeFile:
+        path: plugins/VyHub/config.json
+        ifMissing: true
+        content: |
+          {
+            "api_url": "",
+            "api_key": "",
+            "server_id": "",
+            "is_backend_server": "false",
+            "advert_prefix": "[★] ",
+            "advert_interval": "180",
+            "locale": "en",
+            "group_changed_notifications": "true"
+          }
 
 players:
   joinPattern: ': (?P<name>[A-Za-z0-9_]{1,16}) joined the game$'
@@ -386,6 +424,39 @@ settings:
       - { value: '11', label: Java 11 }
       - { value: '8', label: Java 8 }
     validation: { required: true }
+  - key: vyhub
+    name: { de: VyHub, en: VyHub }
+    description:
+      de: Verbindet deinen Server mit VyHub, einem Shop und einer Verwaltung für Communitys mit gemeinsamer Bannliste, Verwarnungen und Rängen. Das Plugin wird beim nächsten Start installiert und entfernt, wenn du VyHub ausschaltest. Hast du es selbst installiert, bleibt deine Version. Für Ränge braucht VyHub das Plugin LuckPerms.
+      en: Connects your server to VyHub, a shop and community management with a shared ban list, warnings and ranks. The plugin is installed on the next start, and removed when you turn VyHub off. If you installed it yourself, your version stays. For ranks, VyHub needs the plugin LuckPerms.
+    type: BOOLEAN
+    default: '0'
+    category: mods
+    visibleWhen: { setting: type, in: [Paper, Purpur, Leaf] }
+  - key: vyhubApiUrl
+    name: { de: VyHub-API-Adresse, en: VyHub API address }
+    description:
+      de: 'Lege den Server in VyHub an und klicke dort auf „Setup“. Der angezeigte Befehl vh_setup enthält der Reihe nach den Schlüssel, die Adresse und die Server-ID.'
+      en: 'Add the server in VyHub and click "Setup" there. The command vh_setup that it shows contains the key, the address and the server ID, in this order.'
+    type: STRING
+    default: ''
+    category: mods
+    visibleWhen: { all: [{ setting: type, in: [Paper, Purpur, Leaf] }, { setting: vyhub, truthy: true }] }
+    validation: { maxLength: 200, pattern: '(https://[A-Za-z0-9.:/_-]+)?' }
+  - key: vyhubApiKey
+    name: { de: VyHub-API-Schlüssel, en: VyHub API key }
+    type: HIDDENSTRING
+    default: ''
+    category: mods
+    visibleWhen: { all: [{ setting: type, in: [Paper, Purpur, Leaf] }, { setting: vyhub, truthy: true }] }
+    validation: { maxLength: 500 }
+  - key: vyhubServerId
+    name: { de: VyHub-Server-ID, en: VyHub server ID }
+    type: STRING
+    default: ''
+    category: mods
+    visibleWhen: { all: [{ setting: type, in: [Paper, Purpur, Leaf] }, { setting: vyhub, truthy: true }] }
+    validation: { maxLength: 64, pattern: '[A-Za-z0-9-]*' }
   - key: eula
     name: { de: EULA akzeptieren, en: Accept EULA }
     description:
@@ -797,6 +868,18 @@ settings:
     validation: { maxLength: 255 }
 
 preconditions:
+  - check:
+      any:
+        - { not: { setting: vyhub, truthy: true } }
+        - { not: { setting: type, in: [Paper, Purpur, Leaf] } }
+        - all:
+            - { setting: vyhubApiUrl, notEquals: '' }
+            - { setting: vyhubApiKey, notEquals: '' }
+            - { setting: vyhubServerId, notEquals: '' }
+    severity: warning
+    message:
+      de: 'VyHub ist eingeschaltet, aber die Adresse, der Schlüssel oder die Server-ID fehlt. Du findest sie in VyHub beim Server unter „Setup“.'
+      en: 'VyHub is on, but the address, the key or the server ID is missing. You find them in VyHub, at the server under "Setup".'
   - check: { setting: eula, truthy: true }
     message:
       de: Der Server startet erst, wenn du die Minecraft-EULA in den Einstellungen akzeptiert hast.

@@ -86,6 +86,10 @@ Every build also gets a date tag (`YYYY.MM.DD`, `<tag>-YYYY.MM.DD`) that never c
 | `MODRINTH_MODPACK` |  | Modrinth modpack |
 | `MODRINTH_MODPACK_VERSION` |  | Modrinth modpack version |
 | `MODPACK_MINECRAFT_VERSION` |  | Minecraft version of the modpack |
+| `VYHUB` | `0` | VyHub: `1` or `0` |
+| `VYHUB_API_URL` |  | VyHub API address |
+| `VYHUB_API_KEY` |  | VyHub API key |
+| `VYHUB_SERVER_ID` |  | VyHub server ID |
 | `EULA` | `0` | Accept EULA: `1` or `0` |
 | `INIT_HEAP_MEMORY_PERCENTAGE` |  | Initial heap (%) (0–100) |
 | `USE_AIKAR_FLAG` |  | Use Aikar flags: `1` or `0` |
