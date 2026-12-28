@@ -45,6 +45,7 @@ players:
     - id: op
       name: { de: Zum Admin machen, en: Make admin }
       icon: owner
+      permission: console
       confirm:
         de: Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?
         en: Admins may use every command. Do you really want to allow that?

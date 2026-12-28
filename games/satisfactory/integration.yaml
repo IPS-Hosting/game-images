@@ -98,6 +98,7 @@ setup:
     action:
       name: { de: Server beanspruchen, en: Claim the server }
       icon: key
+      permission: console
       inputs:
         - { id: name, name: { de: Servername, en: Server name }, maxLength: 60 }
         - { id: password, name: { de: Admin-Passwort, en: Admin password }, pattern: '^\S{6,64}$' }

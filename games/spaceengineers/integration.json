@@ -133,6 +133,7 @@
           "en": "Promote"
         },
         "icon": "shield",
+        "permission": "console",
         "run": [
           {
             "http": {
@@ -151,6 +152,7 @@
           "en": "Demote"
         },
         "icon": "remove",
+        "permission": "console",
         "run": [
           {
             "http": {

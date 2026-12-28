@@ -249,6 +249,7 @@
             "pattern": "^\\S{6,64}$"
           }
         ],
+        "permission": "console",
         "run": [
           {
             "http": {

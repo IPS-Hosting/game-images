@@ -335,6 +335,8 @@ type ListFile struct {
 	Prefix  string `json:"prefix,omitempty"`
 	// Reload is a console command that makes a running server read the file again.
 	Reload string `json:"reload,omitempty"`
+	// Permission is the permission to add and remove entries, see Action.Permission: console for a list of admins.
+	Permission string `json:"permission,omitempty"`
 }
 
 // ActiveRow is the setting that holds the id of the row in use. Select lets the customer choose another row; the
@@ -362,6 +364,7 @@ type Column struct {
 const (
 	PermissionModerate = "moderate"
 	PermissionWorld    = "world"
+	PermissionConsole  = "console"
 )
 
 // Action is something the customer can do in the game.
@@ -373,8 +376,9 @@ type Action struct {
 	// Confirm is the question before the action runs.
 	Confirm *Text   `json:"confirm,omitempty"`
 	Inputs  []Input `json:"inputs,omitempty"`
-	// Permission is moderate (default) or world. An action with world changes or deletes the world: the platform
-	// makes a backup first.
+	// Permission is moderate (default), world or console. An action with world changes or deletes the world: the
+	// platform makes a backup first. An action with console gives or takes a rank in the game (admin, operator,
+	// moderator, …): it needs the right to send console commands, because a rank can allow as much.
 	Permission string `json:"permission,omitempty"`
 	// Offline actions run while the server is stopped: a running server is stopped before and started again.
 	Offline bool `json:"offline,omitempty"`

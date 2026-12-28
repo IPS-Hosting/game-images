@@ -32,6 +32,7 @@ players:
     - id: promote
       name: { de: Zum Admin machen, en: Make admin }
       icon: owner
+      permission: console
       confirm:
         de: Admins dürfen andere Spieler kicken und bannen. Willst du das wirklich erlauben?
         en: Admins may kick and ban other players. Do you really want to allow that?
@@ -39,6 +40,7 @@ players:
     - id: demote
       name: { de: Adminrechte entziehen, en: Remove admin rights }
       icon: shield
+      permission: console
       run: [{ console: '/demote {{ row.name }}' }]
     - id: mute
       name: { de: Stummschalten, en: Mute }

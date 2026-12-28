@@ -15,6 +15,7 @@ players:
     - id: role
       name: { de: Rolle ändern, en: Change the role }
       icon: shield
+      permission: console
       inputs:
         - id: role
           name: { de: Rolle, en: Role }

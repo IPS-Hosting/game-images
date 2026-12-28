@@ -78,6 +78,7 @@
             "pattern": "^[A-Za-z0-9_]{5,64}$"
           }
         ],
+        "permission": "console",
         "run": [
           {
             "listFile": {
@@ -96,6 +97,7 @@
             "en": "Remove"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "listFile": {

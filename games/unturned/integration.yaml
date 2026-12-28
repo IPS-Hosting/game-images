@@ -24,6 +24,7 @@ players:
     - id: admin
       name: { de: Zum Admin machen, en: Make admin }
       icon: owner
+      permission: console
       run: [{ console: 'Admin {{ row.id }}' }]
     - id: kick
       name: { de: Kicken, en: Kick }

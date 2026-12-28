@@ -14,6 +14,7 @@ lists:
     icon: owner
     file:
       path: data/Settings/adminlist.txt
+      permission: console
       entry: &steam { name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
     empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
   - id: bans

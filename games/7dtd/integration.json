@@ -155,6 +155,7 @@
           "de": "Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
           "en": "Admins may use every command. Do you really want to allow that?"
         },
+        "permission": "console",
         "run": [
           {
             "console": "admin add {{ row.id }} 0"
