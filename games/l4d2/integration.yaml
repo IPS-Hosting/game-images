@@ -122,7 +122,13 @@ actions:
   - id: say
     name: { de: Nachricht an alle, en: Message to everyone }
     icon: announce
-    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 120 }]
+    # The console cuts a text off at //, and in quotes the quotes are shown.
+    inputs:
+      - id: text
+        name: { de: Text, en: Text }
+        description: { de: 'Schreib Links ohne https:// – das Spiel versteht // nicht.', en: 'Write links without https://, the game does not understand //.' }
+        maxLength: 120
+        pattern: '/?(?:[^/]+/)*[^/]*'
     run: [{ console: 'say {{ input.text }}' }]
   - id: difficulty
     name: { de: Schwierigkeit ändern, en: Change the difficulty }

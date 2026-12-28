@@ -37,7 +37,7 @@ players:
       icon: kick
       when: { setting: helperAddon, truthy: true }
       inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
-      run: [{ consoleCheck: { command: 'ips_kick {{ row.id }} {{ input.reason }}', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
+      run: [{ consoleCheck: { command: 'ips_kick {{ row.id }} "{{ input.reason }}"', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
     - id: ban
       name: { de: Bannen, en: Ban }
       icon: ban
@@ -53,7 +53,7 @@ players:
             - { value: '1440', name: { de: 1 Tag, en: 1 day } }
             - { value: '10080', name: { de: 1 Woche, en: 1 week } }
         - { id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }
-      run: [{ consoleCheck: { command: 'ips_ban {{ row.id }} {{ input.minutes }} {{ input.reason }}', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
+      run: [{ consoleCheck: { command: 'ips_ban {{ row.id }} {{ input.minutes }} "{{ input.reason }}"', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
     - id: rank
       name: { de: Rang geben, en: Give a rank }
       description:
@@ -68,7 +68,7 @@ players:
       icon: kick
       when: { not: { setting: helperAddon, truthy: true } }
       inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
-      run: [{ console: 'kickid {{ row.session }} {{ input.reason }}' }]
+      run: [{ console: 'kickid {{ row.session }} "{{ input.reason }}"' }]
     - id: banPlain
       name: { de: Bannen, en: Ban }
       icon: ban
@@ -105,7 +105,7 @@ lists:
       name: { de: Spieler bannen, en: Ban a player }
       icon: ban
       inputs: [{ id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^STEAM_[0-5]:[01]:\d{1,10}$' }, { id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
-      run: [{ consoleCheck: { command: 'ips_ban {{ input.id }} 0 {{ input.reason }}', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
+      run: [{ consoleCheck: { command: 'ips_ban {{ input.id }} 0 "{{ input.reason }}"', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
     actions:
       - id: remove
         name: { de: Bann aufheben, en: Lift the ban }
@@ -226,7 +226,13 @@ actions:
   - id: say
     name: { de: Nachricht an alle, en: Message to everyone }
     icon: announce
-    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 120 }]
+    # The console cuts a text off at //, and in quotes the quotes are shown.
+    inputs:
+      - id: text
+        name: { de: Text, en: Text }
+        description: { de: 'Schreib Links ohne https:// – das Spiel versteht // nicht.', en: 'Write links without https://, the game does not understand //.' }
+        maxLength: 120
+        pattern: '/?(?:[^/]+/)*[^/]*'
     run: [{ console: 'say {{ input.text }}' }]
   - id: cleanup
     name: { de: Karte aufräumen, en: Clean up the map }

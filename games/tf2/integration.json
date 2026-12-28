@@ -390,6 +390,11 @@
             "de": "Text",
             "en": "Text"
           },
+          "description": {
+            "de": "Schreib Links ohne https:// – das Spiel versteht // nicht.",
+            "en": "Write links without https://, the game does not understand //."
+          },
+          "pattern": "/?(?:[^/]+/)*[^/]*",
           "maxLength": 120
         }
       ],

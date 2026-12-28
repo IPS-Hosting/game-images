@@ -176,7 +176,7 @@
         "run": [
           {
             "consoleCheck": {
-              "command": "ips_kick {{ row.id }} {{ input.reason }}",
+              "command": "ips_kick {{ row.id }} \"{{ input.reason }}\"",
               "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
               "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
@@ -248,7 +248,7 @@
         "run": [
           {
             "consoleCheck": {
-              "command": "ips_ban {{ row.id }} {{ input.minutes }} {{ input.reason }}",
+              "command": "ips_ban {{ row.id }} {{ input.minutes }} \"{{ input.reason }}\"",
               "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
               "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
@@ -318,7 +318,7 @@
         ],
         "run": [
           {
-            "console": "kickid {{ row.session }} {{ input.reason }}"
+            "console": "kickid {{ row.session }} \"{{ input.reason }}\""
           }
         ],
         "live": true,
@@ -471,7 +471,7 @@
         "run": [
           {
             "consoleCheck": {
-              "command": "ips_ban {{ input.id }} 0 {{ input.reason }}",
+              "command": "ips_ban {{ input.id }} 0 \"{{ input.reason }}\"",
               "success": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] done$",
               "failure": "^\\[IPS Hosting helper addon, ips_helper\\.lua\\] failed: (?P<message>.+)$"
             }
@@ -890,6 +890,11 @@
             "de": "Text",
             "en": "Text"
           },
+          "description": {
+            "de": "Schreib Links ohne https:// – das Spiel versteht // nicht.",
+            "en": "Write links without https://, the game does not understand //."
+          },
+          "pattern": "/?(?:[^/]+/)*[^/]*",
           "maxLength": 120
         }
       ],

@@ -240,9 +240,8 @@ local gameMod = {
     end,
     ban = function(id, minutes, reason)
         local ply = player.GetBySteamID(id)
-        RunConsoleCommand("banid", tostring(minutes), id)
-        -- writeid keeps only the bans without an end.
-        RunConsoleCommand("writeid")
+        -- RunConsoleCommand quotes the Steam ID, and banid refuses a quoted one. writeid keeps only bans without an end.
+        game.ConsoleCommand(string.format("banid %d %s\nwriteid\n", minutes, id))
         if ply then ply:Kick(reason or "Banned") end
     end,
     unban = function(id)
@@ -406,6 +405,11 @@ end, nil, "Shows the measured tick rate and the mounted Workshop addons.")
 -- like one ("name: message").
 local ANSWER = "[IPS Hosting helper addon, ips_helper.lua] "
 
+-- A text comes in quotes when it can contain //: the console reads that as the start of a comment.
+local function unquoted(text)
+    return (string.gsub(text, '^"(.*)"$', "%1"))
+end
+
 -- Adds a command that only the server console and RCON can use: players can call server commands from their own console.
 -- The panel reads its last line. run gets the Steam ID and what follows it, and returns an error text. The game cuts
 -- arguments at colons, so the Steam ID is taken from the whole line.
@@ -427,8 +431,7 @@ local function addModeration(name, usage, run)
             print(ANSWER .. "failed: Usage: " .. name .. " <Steam ID> " .. usage)
             return
         end
-        rest = string.gsub(rest, '^"(.*)"$', "%1")
-        local ok, err = pcall(run, adminMod(), id, rest)
+        local ok, err = pcall(run, adminMod(), id, unquoted(rest))
         if ok and err == nil then
             local wrote, problem = pcall(writeModeration)
             if not wrote then print("ips_helper: the bans and ranks could not be written: " .. plain(problem)) end
@@ -451,7 +454,7 @@ end)
 addModeration("ips_ban", "<minutes, 0 = forever> [reason]", function(_, id, rest)
     local minutes, reason = string.match(rest, "^(%d+)%s*(.*)$")
     if not minutes then return "The minutes are missing." end
-    return ban(id, tonumber(minutes), orNil(reason))
+    return ban(id, tonumber(minutes), orNil(unquoted(reason)))
 end)
 
 addModeration("ips_unban", "", function(_, id)
