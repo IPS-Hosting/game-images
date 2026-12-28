@@ -1159,7 +1159,7 @@ settings, so that a later setup by hand never inherits a pinned version, and the
 ### 14.4 Integrations
 
 An integration says what the panel shows of a running game and what the customer can do in it: players, access lists,
-facts, metrics, worlds, actions, ways to join, setup steps, events and files. With it, a new game needs no code in
+facts, metrics, worlds, backups of the game, actions, ways to join, setup steps, events and files. With it, a new game needs no code in
 ipsd, the API or the panel.
 
 - File: `games/<short>/integration.yaml`, package `integration`. `cartridge catalog generate` writes
@@ -1209,6 +1209,16 @@ Details that the formats of games need:
 - Whole numbers that a float cannot hold, such as a Steam ID, stay exact and become text.
 - `lines` and list files know `comment`, `section` (only the lines below this `[heading]`) and `prefix` (only the
   lines that start with it, for example `steamId=`).
+
+**Worlds and backups.** The platform backs up the whole server, and makes such a backup before every action that deletes
+or replaces files.
+
+- `worlds` are the saves that the game can load. `worlds.active.setting` is the setting with the name of the loaded one:
+  the platform stores its value with every backup of the server, because settings are no part of a backup.
+- `backups` are copies of the world that the game itself made, with an action of the row that goes back to one. They are
+  never among the `worlds` (`dir.exclude`). Copies that can only be downloaded are an entry of `artifacts` with
+  `backup: true`.
+- The panel shows both kinds on one page, and says which is which.
 
 **RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
 integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the

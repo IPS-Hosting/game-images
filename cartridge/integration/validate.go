@@ -34,7 +34,7 @@ var (
 )
 
 // Blocks are the names of the blocks that Integration.Names may rename.
-var Blocks = []string{"players", "lists", "worlds", "tables", "facts", "metrics", "actions", "web", "map", "join", "setup", "events", "artifacts"}
+var Blocks = []string{"players", "lists", "worlds", "backups", "tables", "facts", "metrics", "actions", "web", "map", "join", "setup", "events", "artifacts"}
 
 type checker struct {
 	i    *Integration
@@ -88,6 +88,12 @@ func (c *checker) walk() {
 	}
 	if i.Worlds != nil {
 		c.table("/worlds", *i.Worlds, false)
+	}
+	if i.Backups != nil {
+		c.table("/backups", *i.Backups, false)
+		if i.Backups.Add != nil {
+			c.add("/backups/add", "not allowed: the game makes its backups itself")
+		}
 	}
 	c.items("/lists", len(i.Lists))
 	seen := map[string]bool{}
@@ -458,6 +464,7 @@ func (c *checker) read(at string, id string, read Read) {
 		kinds++
 		c.dataPath(at+"/dir/path", read.Dir.Path)
 		c.pattern(at+"/dir/name", read.Dir.Name, false)
+		c.pattern(at+"/dir/exclude", read.Dir.Exclude, false)
 		if !slices.Contains([]string{"", "file", "dir"}, read.Dir.Type) {
 			c.add(at+"/dir/type", "must be file or dir")
 		}
@@ -790,7 +797,7 @@ func (c *checker) gameMap() {
 	}
 	table := c.i.table(m.Table)
 	if table == nil {
-		c.add("/map/table", "there is no table %q (players, worlds, lists.<id>, tables.<id>)", m.Table)
+		c.add("/map/table", "there is no table %q (players, worlds, backups, lists.<id>, tables.<id>)", m.Table)
 		return
 	}
 	for _, id := range []string{m.X, m.Y} {

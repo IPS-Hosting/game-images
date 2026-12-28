@@ -363,6 +363,48 @@ actions: [{ id: say, name: Say, inputs: [{ id: text, name: Text }], run: [{ rcon
 	}
 }
 
+func TestBackupsOfTheGameAreNotAmongTheWorlds(t *testing.T) {
+	i := mustParse(t, `
+reads:
+  worlds: { dir: { path: 'worlds/*', name: '^([^.]+)\.db$', exclude: '_backup_' } }
+  backups: { dir: { path: 'worlds/*', name: '^(?P<name>(?P<world>[^.]+)_backup_[^.]+)\.db$' } }
+worlds: { from: worlds.entries, fields: { id: name }, active: { setting: world, select: true } }
+backups:
+  from: backups.entries
+  fields: { id: name }
+  columns: [{ id: world, name: World, path: world }]
+  actions:
+    - { id: restore, name: Restore, permission: world, offline: true, run: [{ copy: { from: 'worlds/{{ row.id }}.db', to: 'worlds/{{ row.world }}.db' } }] }
+`)
+	host := &fakeHost{files: map[string]string{"worlds/a.db": "now", "worlds/a_backup_auto-1.db": "old"}, settings: map[string]string{"world": "a"}}
+	e := New(i, host)
+	state := e.State(t.Context(), false)
+	if rows := state.Tables["worlds"].Rows; len(rows) != 1 || rows[0].ID != "a" || !rows[0].Active {
+		t.Errorf("worlds %+v", rows)
+	}
+	if rows := state.Tables["backups"].Rows; len(rows) != 1 || rows[0].ID != "a_backup_auto-1" || rows[0].Cells["world"] != "a" {
+		t.Errorf("backups %+v", rows)
+	}
+	prepared, err := e.Prepare(t.Context(), Call{Action: "backups.restore", Row: "a_backup_auto-1"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Run(t.Context(), prepared, false); err != nil || !slices.Equal(host.copied, []string{"worlds/a_backup_auto-1.db>worlds/a.db"}) {
+		t.Errorf("%v, %v", err, host.copied)
+	}
+}
+
+func TestBackupsAreNotAdded(t *testing.T) {
+	_, err := Parse([]byte(`
+apiVersion: 1
+reads: { saves: { dir: { path: 'saves/*' } } }
+backups: { from: saves.entries, fields: { id: name }, add: { name: Add, permission: world, run: [{ console: save }] } }
+`))
+	if err == nil || !strings.Contains(err.Error(), "the game makes its backups itself") {
+		t.Errorf("err = %v", err)
+	}
+}
+
 func TestWorldPathsStayInTheirDirectory(t *testing.T) {
 	i := mustParse(t, `
 reads:

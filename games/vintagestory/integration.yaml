@@ -2,9 +2,6 @@
 # Checked with Vintage Story 1.22.8. Its whitelist is on by default for servers of the public list only.
 apiVersion: 1
 
-names:
-  worlds: { de: Sicherungen des Spiels, en: Backups of the game }
-
 overview: [facts.tickRate, facts.date, facts.storm]
 
 reads:
@@ -100,7 +97,7 @@ lists:
         icon: unban
         run: [{ console: '/unban {{ row.name }}' }]
 
-worlds:
+backups:
   description:
     de: Kopien der Welt, die das Spiel selbst angelegt hat.
     en: Copies of the world that the game itself made.

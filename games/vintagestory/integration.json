@@ -1,11 +1,5 @@
 {
   "apiVersion": 1,
-  "names": {
-    "worlds": {
-      "de": "Sicherungen des Spiels",
-      "en": "Backups of the game"
-    }
-  },
   "overview": [
     "facts.tickRate",
     "facts.date",
@@ -325,7 +319,7 @@
       }
     }
   ],
-  "worlds": {
+  "backups": {
     "description": {
       "de": "Kopien der Welt, die das Spiel selbst angelegt hat.",
       "en": "Copies of the world that the game itself made."

@@ -153,6 +153,9 @@
     "Artifact": {
       "additionalProperties": false,
       "properties": {
+        "backup": {
+          "type": "boolean"
+        },
         "description": {
           "$ref": "#/$defs/Text"
         },
@@ -421,6 +424,10 @@
     "DirRead": {
       "additionalProperties": false,
       "properties": {
+        "exclude": {
+          "maxLength": 4096,
+          "type": "string"
+        },
         "name": {
           "maxLength": 4096,
           "type": "string"
@@ -1661,6 +1668,9 @@
       },
       "maxItems": 24,
       "type": "array"
+    },
+    "backups": {
+      "$ref": "#/$defs/Table"
     },
     "events": {
       "items": {

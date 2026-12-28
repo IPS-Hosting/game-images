@@ -18,11 +18,7 @@
       }
     }
   },
-  "worlds": {
-    "name": {
-      "de": "Spielstände",
-      "en": "Saves"
-    },
+  "backups": {
     "description": {
       "de": "Das Spiel hebt ältere Stände der Welt auf. Du kannst zu einem davon zurückkehren.",
       "en": "The game keeps older states of the world. You can go back to one of them."

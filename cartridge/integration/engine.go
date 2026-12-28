@@ -447,9 +447,12 @@ func (e *Engine) readDir(dir DirRead, settings map[string]string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	var name *regexp.Regexp
+	var name, exclude *regexp.Regexp
 	if dir.Name != "" {
 		name = regexp.MustCompile(dir.Name)
+	}
+	if dir.Exclude != "" {
+		exclude = regexp.MustCompile(dir.Exclude)
 	}
 	slices.SortStableFunc(entries, func(a, b Entry) int { return b.Modified.Compare(a.Modified) })
 	list := []any{}
@@ -457,11 +460,12 @@ func (e *Engine) readDir(dir DirRead, settings map[string]string) (any, error) {
 		if dir.Type == "file" && entry.Dir || dir.Type == "dir" && !entry.Dir || len(list) >= maxRows {
 			continue
 		}
+		if exclude != nil && exclude.MatchString(entryLabel(entry, dir.Exclude)) {
+			continue
+		}
 		label, document := path.Base(entry.Path), map[string]any{}
 		if name != nil {
-			if strings.Contains(dir.Name, "/") {
-				label = entry.Path
-			}
+			label = entryLabel(entry, dir.Name)
 			match := name.FindStringSubmatch(label)
 			if match == nil {
 				continue
@@ -478,6 +482,14 @@ func (e *Engine) readDir(dir DirRead, settings map[string]string) (any, error) {
 		list = append(list, document)
 	}
 	return map[string]any{"entries": list}, nil
+}
+
+// entryLabel returns what a pattern of a DirRead is matched with: the file name, or the path when it has a slash.
+func entryLabel(entry Entry, pattern string) string {
+	if strings.Contains(pattern, "/") {
+		return entry.Path
+	}
+	return path.Base(entry.Path)
 }
 
 // escapePath makes a value safe as a part of a path: it cannot add a segment or a pattern.
@@ -507,7 +519,7 @@ const (
 type State struct {
 	Time    int64 `json:"time"`
 	Running bool  `json:"running"`
-	// Tables are the tables by reference: players, worlds, lists.<id>, tables.<id>.
+	// Tables are the tables by reference: players, worlds, backups, lists.<id>, tables.<id>.
 	Tables  map[string]TableState `json:"tables,omitempty"`
 	Facts   map[string]any        `json:"facts,omitempty"`
 	Metrics map[string]float64    `json:"metrics,omitempty"`

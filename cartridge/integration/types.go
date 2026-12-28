@@ -38,6 +38,9 @@ type Integration struct {
 	Lists []Table `json:"lists,omitempty"`
 	// Worlds are the saves of the game.
 	Worlds *Table `json:"worlds,omitempty"`
+	// Backups are copies of the world that the game itself made. The panel shows them next to its own backups of the
+	// whole server, so they are never among the worlds.
+	Backups *Table `json:"backups,omitempty"`
 	// Tables are further tables of the game, e.g. guilds.
 	Tables []Table `json:"tables,omitempty"`
 
@@ -204,6 +207,8 @@ type DirRead struct {
 	// the pattern has a slash (worlds that are directories: path */level.dat, name ^(.+)/level\.dat$). Named
 	// groups are further fields of the entry. Others are left out.
 	Name string `json:"name,omitempty"`
+	// Exclude leaves out the entries whose file name (or path, like Name) matches, e.g. the backups among the worlds.
+	Exclude string `json:"exclude,omitempty"`
 }
 
 // LogRead keeps the last console line since the start of the server that matches Pattern. The document has its groups.
@@ -547,4 +552,7 @@ type Artifact struct {
 	Description *Text   `json:"description,omitempty"`
 	Icon        string  `json:"icon,omitempty"`
 	Path        Strings `json:"path"`
+	// Backup marks copies of the world that the game made and that can only be downloaded. The panel shows them with
+	// the backups.
+	Backup bool `json:"backup,omitempty"`
 }
