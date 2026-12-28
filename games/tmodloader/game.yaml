@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # tModLoader is the Terraria mod loader (MIT). steamcmd app 1281930 is not available to anonymous logins (the install
 # finishes without files), so the install stage takes the newest stable release from GitHub. The version is no setting:
 # Steam keeps the clients on this release too.

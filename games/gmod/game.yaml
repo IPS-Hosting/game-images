@@ -1,4 +1,4 @@
-# Generated from game.src.yaml and files/ by `cartridge catalog generate`. Do not edit.
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # server.cfg is not managed: hostname, passwords and rcon_password stay in garrysmod/cfg/server.cfg, which belongs
 # to the server owner.
 apiVersion: 1

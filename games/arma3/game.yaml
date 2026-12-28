@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The dedicated server (app 233780) is only downloadable with a Steam account that owns ARMA 3, so the
 # install and the workshop use the host login. Host-login definitions cannot have script stages, which
 # is why the mod preparation (lowercase file names, key extraction) runs in the start shell.

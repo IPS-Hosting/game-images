@@ -1,0 +1,117 @@
+# Windows-only dedicated server, run under Wine in an image with wine and xvfb. The Wine prefix is ~/.wine
+# inside the data directory; saves and settings are in data/.
+apiVersion: 1
+
+short: vrising
+name: V Rising
+steamAppId: 1604030
+tags: [survival, open-world, co-op, pvp, crafting, building]
+
+sources:
+  - kind: manual
+
+run:
+  image: ipshosting/vrising:2026.12.19@sha256:9f0cd8d74d7c10d30709bd6ee02bebf18adf5689a94071da7fcd96c17d96a203
+  dataPath: /home/ips-hosting
+  env:
+    WINEPREFIX: /home/ips-hosting/.wine
+    WINEDEBUG: -all
+    GAME_PORT: '{{ (.Port "game").Container }}'
+    QUERY_PORT: '{{ (.Port "query").Container }}'
+    SAVE_NAME: '{{ .Setting "saveName" }}'
+    SERVER_NAME: '{{ .Setting "serverName" }}'
+    MAX_CONNECTED_USERS: '{{ .Setting "maxConnectedUsers" }}'
+    MAX_CONNECTED_ADMINS: '{{ .Setting "maxConnectedAdmins" }}'
+  # Empty settings are left out, so ServerHostSettings.json keeps the value.
+  # The stop signal reaches this shell, not the server: xvfb-run and wine (start.exe) do not forward it. The shell
+  # sends SIGINT to the Windows process of the server itself (its command line starts with the Z: path), which then
+  # saves the world (SaveOnExit) and quits; a stop before that process exists waits for it. Sending the signal to
+  # xvfb-run would stop Xvfb while the server still saves.
+  shell: |
+    {% embed "files/start.sh" %}
+  console:
+    via: none
+  stop:
+    via: signal
+    signal: SIGINT
+    timeoutSeconds: 60
+  ready:
+    pattern: 'Startup Completed'
+  # xvfb-run and Wine need a writable /tmp (root filesystem is read-only).
+  tmpfs: [/tmp]
+
+install:
+  - kind: steamcmd
+    appId: 1829350
+    platform: windows
+    beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
+
+query:
+  protocol: a2s
+  port: query
+
+ports:
+  - { identifier: game,  protocol: UDP, default: 27015, group: 0 }
+  - { identifier: query, protocol: UDP, default: 27016, group: 0 }
+
+settings:
+  - key: serverName
+    name: { de: Servername, en: Server name }
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
+    type: STRING
+    validation: { maxLength: 128 }
+  - key: saveName
+    name: { de: Spielstand, en: Save name }
+    description:
+      de: Name des Spielstands (Ordner unter data/Saves). Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Name of the save (folder under data/Saves). Leave empty to use the value from ServerHostSettings.json.
+    type: STRING
+    category: world
+    validation: { pattern: '^[^/\\]*$', maxLength: 64 }
+  - key: maxConnectedUsers
+    name: { de: Maximale Spieler, en: Max players }
+    description:
+      de: Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Leave empty to use the value from ServerHostSettings.json.
+    type: NUMBER
+    validation: { integer: true, min: 1, max: 128 }
+  - key: maxConnectedAdmins
+    name: { de: Zusätzliche Admin-Plätze, en: Admin slots }
+    description:
+      de: Admins, die auch bei vollem Server beitreten dürfen. Leer lassen, um den Wert aus ServerHostSettings.json zu verwenden.
+      en: Admins that can join even when the server is full. Leave empty to use the value from ServerHostSettings.json.
+    type: NUMBER
+    category: admin
+    validation: { integer: true, min: 0, max: 32 }
+  - key: betaBranch
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll. Beim Wechsel können Server-Dateien überschrieben werden.
+      en: Name of the beta branch the server runs on. Switching branches can overwrite server files.
+    type: STRING
+    default: public
+    category: steamBeta
+  - key: betaPassword
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
+    type: HIDDENSTRING
+    category: steamBeta
+
+# Re-created on install or by Wine; saves and settings are in data/.
+backupIgnore:
+  - /.wine/**
+  - /steamapps/**
+  - /GameAssembly.dll
+  - /UnityPlayer.dll
+
+requirements:
+  minCpuThreads: 2
+  minRam: 4096
+  minDiskspace: 8
+
+build:
+  context: .

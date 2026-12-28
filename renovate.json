@@ -8,7 +8,7 @@
     {
       "customType": "regex",
       "description": "Images of game definitions, pinned by tag and digest (cartridge SPEC §9.1)",
-      "managerFilePatterns": ["/^games/[^/]+/game(\\.src)?\\.yaml$/"],
+      "managerFilePatterns": ["/^games/[^/]+/game\\.yaml(\\.tmpl)?$/"],
       "matchStrings": [
         "(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>[A-Za-z0-9_][A-Za-z0-9._-]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
@@ -55,7 +55,7 @@
     {
       "description": "Pins of the own game images in the definitions (ipshosting/<game>, not the steam base some definitions pin): they only roll out what main already built, and merging them rebuilds nothing (the fingerprint leaves out references to the image itself). A pull request of their own, apart from the updates that trigger rebuilds (base images, build stages, the installer, Go).",
       "matchDatasources": ["docker"],
-      "matchFileNames": ["games/*/game.yaml", "games/*/game.src.yaml"],
+      "matchFileNames": ["games/*/game.yaml", "games/*/game.yaml.tmpl"],
       "matchPackageNames": ["ipshosting/**", "!ipshosting/steam", "!docker.io/ipshosting/steam"],
       "groupName": "game images",
       "groupSlug": "game-images"

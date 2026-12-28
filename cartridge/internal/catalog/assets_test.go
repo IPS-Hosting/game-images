@@ -93,7 +93,7 @@ func TestCheckCoverCredit(t *testing.T) {
 
 func TestInImage(t *testing.T) {
 	for rel, want := range map[string]bool{
-		"game.yaml": false, "game.src.yaml": false, "files/x.lua": false, "files/a/x.json": false, "README.md": false, "cover.webp": false, "config-schemas/server.properties.schema.yaml": false,
+		"game.yaml": false, "game.yaml.tmpl": false, "files/x.lua": false, "files/a/x.json": false, "README.md": false, "cover.webp": false, "config-schemas/server.properties.schema.yaml": false,
 		"console-commands.yaml": false, "console-commands.json": false,
 		"Dockerfile": true, "entrypoint.sh": true, "docker/files/x": true,
 	} {

@@ -154,8 +154,8 @@ func catalogCheck(root string) error {
 	return nil
 }
 
-// catalogGenerate writes games/<short>/game.yaml of every game with a game.src.yaml, games/<short>/README.md of every definition (also the Docker Hub description of
-// ipshosting/<short>), games/<short>/console-commands.json and integration.json of every game that has their source,
+// catalogGenerate writes games/<short>/game.yaml of every game with a game.yaml.tmpl, games/<short>/README.md of every
+// definition (also the Docker Hub description of ipshosting/<short>), games/<short>/console-commands.json and integration.json of every game that has their source,
 // and the game list of the repository README.
 func catalogGenerate(root string) error {
 	files, err := catalog.Files(root)

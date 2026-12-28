@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # Windows-only dedicated server, run under Wine in an image with wine and xvfb. The Wine prefix is ~/.wine
 # inside the data directory; saves and settings are in data/.
 apiVersion: 1

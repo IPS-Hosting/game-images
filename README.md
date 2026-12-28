@@ -63,9 +63,9 @@ provider. Feel free to use them for your own servers. PRs are welcome!
 ## How it works
 
 Every game is one file, `games/<short>/game.yaml`, in the **Cartridge** format: image, install stages, start command,
-config files, ports, settings, query and requirements. A game that brings files of its own, such as the helper addon of
-Garry's Mod, keeps them in `files/`; its `game.yaml` is then generated from `game.src.yaml`. Adding a game means adding one definition, without changes to
-the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
+config files, ports, settings, query and requirements. A game with longer scripts or files of its own, such as the
+helper addon of Garry's Mod, keeps them in `files/`; its `game.yaml` is then generated from the Go template `game.yaml.tmpl`. Adding a game means adding one definition, without changes
+to the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
 platform), `config-schemas/<file>.schema.yaml` (the known keys of a config file, for the form editor of the panel),
 `console-commands.yaml` (suggestions for the console of the panel, which can include shared catalogs from
 `catalogs/console-commands/`; `cartridge catalog generate` writes the resolved `console-commands.json`) and

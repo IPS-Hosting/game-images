@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The server needs an X display; it runs under Xvfb (started directly instead of xvfb-run, so the
 # stop signal reaches the server) and logs to a file that is mirrored to stdout.
 # Players join via the Game ID from GameID.txt or, with the game port, directly via IP.

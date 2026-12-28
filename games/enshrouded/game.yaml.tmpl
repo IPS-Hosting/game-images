@@ -26,33 +26,7 @@ run:
   # signal, so SIGINT/SIGTERM are translated into SIGINT for the server process itself (Wine turns it
   # into CTRL_C_EVENT, the server saves and exits), and the shell waits until it is gone.
   shell: |
-    Xvfb :99 -screen 0 1024x768x16 -nolisten tcp >/dev/null 2>&1 &
-    i=0
-    while [ ! -e /tmp/.X11-unix/X99 ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
-
-    game_pids() {
-      for p in /proc/[0-9]*; do
-        argv0=$(tr '\0' '\n' 2>/dev/null < "$p/cmdline" | head -n 1)
-        case "$argv0" in
-          *steam.exe*) ;;
-          *enshrouded_server.exe*) echo "${p#/proc/}" ;;
-        esac
-      done
-    }
-    trap 'for pid in $(game_pids); do kill -INT "$pid" 2>/dev/null; done' INT TERM
-
-    mkdir -p logs
-    proton run ./enshrouded_server.exe &
-    launcher=$!
-    tail -c0 -F logs/enshrouded_server.log --pid="$launcher" 2>/dev/null &
-
-    status=0
-    while :; do
-      wait "$launcher"; status=$?
-      kill -0 "$launcher" 2>/dev/null || break
-    done
-    while [ -n "$(game_pids)" ]; do sleep 1; done
-    exit "$status"
+    {% embed "files/start.sh" %}
   console:
     via: none
   stop:
@@ -171,7 +145,7 @@ hooks:
     - writeFile:
         path: .ips-defaults/enshrouded_server.json
         content: |
-          @embed files/enshrouded_server.json
+          {% embed "files/enshrouded_server.json" %}
   preStart:
     - ensureDir: { path: .steam/steam/steamapps/compatdata/2278520 }
 

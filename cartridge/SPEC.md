@@ -1377,37 +1377,38 @@ exits with 143. It works in four steps:
 
 | File | Meaning |
 |---|---|
-| `game.yaml` | The definition. Generated when the game has a `game.src.yaml`. |
-| `game.src.yaml`, `files/` | The source of a definition with embedded files, optional (below). |
+| `game.yaml` | The definition. Generated when the game has a `game.yaml.tmpl`. |
+| `game.yaml.tmpl`, `files/` | The source of a definition with embedded files, optional (below). |
 | `README.md` | Generated (§16). |
 | `cover.webp` | The cover (§4.3). |
 | `Dockerfile` and other files | The build context, optional (§16). |
 | `config-schemas/` | Config schemas, optional (§14.1). |
 | `console-commands.yaml`, `console-commands.json` | Console commands and the generated, resolved file, optional (§14.2). |
 
-**Embedded files.** The platform, the drivers and the images read only `game.yaml`, so a file that the definition writes
-into the data directory (an addon, a default config) has to be inside it. To keep such a file readable, with its own
-file extension, it lives in `games/<short>/files/`, and `game.src.yaml` embeds it with a line of its own in a block
-scalar:
+**Embedded files.** The platform, the drivers and the images read only `game.yaml`, so a script or a file that the
+definition writes into the data directory (an addon, a default config) has to be inside it. To keep it readable, with its
+own file extension, it lives in `games/<short>/files/`, and the Go template `game.yaml.tmpl` embeds it with a line of its
+own in a block scalar:
 
 ```yaml
-hooks:
-  postInstall:
-    - writeFile:
-        path: .ips/config.default.json
-        content: |
-          @embed files/config.default.json
+run:
+  shell: |
+    {% embed "files/start.sh" %}
 ```
 
-- `cartridge catalog generate` writes `game.yaml` from it. Edit only `game.src.yaml` and `files/`; `catalog check` fails
+- `cartridge catalog generate` writes `game.yaml` from it. Edit only `game.yaml.tmpl` and `files/`; `catalog check` fails
   when `game.yaml` is not current.
-- `game.src.yaml` is a definition like every other; `@embed files/<path>` works in every `|` block, also in a heredoc of
-  a script. The lines get the indentation of the `@embed` line. There is no other replacement.
+- It is a template of Go's `text/template` with the delimiters `{%` and `%}`, the function `embed "files/<path>"` and no
+  data. The expressions of the definition itself (`{{ … }}`, §7) are not touched.
+- `embed` works in every `|` block, also in a heredoc of a script. The lines get the indentation of its line. The files
+  are not templates of their own: their content stays as it is.
 - A file is UTF-8 text with LF line ends, one line break at the end and at most 64 KiB. Every file below `files/` is
   embedded. A file that would change the YAML or end its heredoc early, and a heredoc without quotes around its
   delimiter, are errors.
-- `writeFile.content` stays a template (§7.1). A file with template expressions is named `<name>.tmpl`.
-- Without files to embed there is no `game.src.yaml`.
+- Scripts from about eight lines on belong into a file: `files/start.sh` for `run.shell`, `files/install.sh` for an install
+  stage. They run with `sh` (§9.2), without the execute bit and a shebang.
+- `writeFile.content` stays a template of the definition (§7.1). A file with such expressions is named `<name>.tmpl`.
+- Without files to embed there is no `game.yaml.tmpl`.
 
 `games/` holds only games. Files for several games live outside it: the shared catalogs of console commands are in
 `catalogs/console-commands/` (§14.2).

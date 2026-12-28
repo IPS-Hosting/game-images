@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"encoding/json"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,14 +15,14 @@ install:
   - kind: script
     shell: |
       cat > a.lua <<'EOF'
-      @embed files/a.lua
+      {% embed "files/a.lua" %}
       EOF
 hooks:
   - writeFile:
       content: |
-        @embed files/sub/b.json
+        {% embed "files/sub/b.json" %}
 `
-	const lua = "-- first\n\nif x then\n    print(\"@embed is only a word here\")\nend\n"
+	const lua = "-- first\n\nif x then\n    print(\"{% embed %} is only text here\")\nend\n"
 	const want = sourceHeader + `# A comment stays.
 short: example
 install:
@@ -31,7 +32,7 @@ install:
       -- first
 
       if x then
-          print("@embed is only a word here")
+          print("{% embed %} is only text here")
       end
       EOF
 hooks:
@@ -65,7 +66,7 @@ hooks:
 }
 
 func TestSourceErrors(t *testing.T) {
-	const heredoc = "shell: |\n  cat <<'EOF'\n  @embed files/a\n  EOF\n"
+	const heredoc = "shell: |\n  cat <<'EOF'\n  {% embed \"files/a\" %}\n  EOF\n"
 	for name, test := range map[string]struct {
 		source string
 		files  map[string]string
@@ -74,21 +75,23 @@ func TestSourceErrors(t *testing.T) {
 		"files without a source":   {"", map[string]string{"a": "x\n"}, "only for a definition with"},
 		"nothing embedded":         {"a: 1\n", nil, "embeds no file"},
 		"missing file":             {heredoc, nil, `needs a file below files/, got "files/a"`},
-		"no path":                  {"a: |\n  @embed\n", map[string]string{"a": "x\n"}, "needs a file"},
-		"path outside":             {"a: |\n  @embed files/../game.yaml\n", map[string]string{"a": "x\n"}, "needs a file"},
+		"no path":                  {"a: |\n  {% embed %}\n", map[string]string{"a": "x\n"}, "wrong number of args"},
+		"unknown value":            {"a: {% .Setting %}\n", nil, "Setting"},
+		"not alone on its line":    {"a: |\n  x {% embed \"files/a\" %}\n", map[string]string{"a": "x\n"}, "line of its own"},
+		"path outside":             {"a: |\n  {% embed \"files/../game.yaml\" %}\n", map[string]string{"a": "x\n"}, "needs a file"},
 		"unused file":              {heredoc, map[string]string{"a": "x\n", "b": "x\n"}, "files/b: not embedded"},
 		"end of the heredoc":       {heredoc, map[string]string{"a": "x\nEOF\ny\n"}, "ends the heredoc"},
-		"end of a longer heredoc":  {"shell: |\n  cat <<-'EOF'\n  first\n  @embed files/a\n  last\n  EOF\n", map[string]string{"a": "x\nEOF\ny\n"}, "ends the heredoc"},
-		"heredoc without quotes":   {"shell: |\n  cat <<EOF\n  @embed files/a\n  EOF\n", map[string]string{"a": "$x\n"}, "quote the delimiter"},
+		"end of a longer heredoc":  {"shell: |\n  cat <<-'EOF'\n  first\n  {% embed \"files/a\" %}\n  last\n  EOF\n", map[string]string{"a": "x\nEOF\ny\n"}, "ends the heredoc"},
+		"heredoc without quotes":   {"shell: |\n  cat <<EOF\n  {% embed \"files/a\" %}\n  EOF\n", map[string]string{"a": "$x\n"}, "quote the delimiter"},
 		"no line break at the end": {heredoc, map[string]string{"a": "x"}, "exactly one line break"},
 		"CRLF":                     {heredoc, map[string]string{"a": "x\r\n"}, "LF line ends"},
 		"not UTF-8":                {heredoc, map[string]string{"a": "\xff\n"}, "UTF-8"},
 		"empty":                    {heredoc, map[string]string{"a": "\n"}, "must have content"},
 		"file name":                {heredoc, map[string]string{"a": "x\n", "b c": "x\n"}, "only regular files"},
 		// The indentation of the first line decides the indentation of the block.
-		"first line with a blank": {"a: |\n  @embed files/a\n", map[string]string{"a": "  x\ny\n"}, "files"},
-		"folded block":            {"a: >\n  @embed files/a\n", map[string]string{"a": "x\ny\n"}, "changes the YAML"},
-		"not in a block":          {"a:\n@embed files/a\n", map[string]string{"a": "b: 1\n"}, "game.src.yaml"},
+		"first line with a blank": {"a: |\n  {% embed \"files/a\" %}\n", map[string]string{"a": "  x\ny\n"}, "files"},
+		"folded block":            {"a: >\n  {% embed \"files/a\" %}\n", map[string]string{"a": "x\ny\n"}, "changes the YAML"},
+		"not in a block":          {"a:\n{% embed \"files/a\" %}\n", map[string]string{"a": "b: 1\n"}, SourceFile},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -105,7 +108,8 @@ func TestSourceErrors(t *testing.T) {
 	}
 }
 
-// The embedded files of the catalog are current, and a file named .json is JSON (a file with templates is named .tmpl).
+// The embedded files of the catalog are current, and a file named .json is JSON (a file with templates is named .tmpl)
+// and a file named .sh is a shell script.
 func TestCatalogSources(t *testing.T) {
 	root, err := Root(".")
 	if err != nil {
@@ -126,6 +130,13 @@ func TestCatalogSources(t *testing.T) {
 		for name, content := range embedded {
 			if filepath.Ext(name) == ".json" && !json.Valid([]byte(content)) {
 				t.Errorf("%s of %s is no JSON", name, file)
+			}
+			if filepath.Ext(name) == ".sh" {
+				cmd := exec.Command("sh", "-n")
+				cmd.Stdin = strings.NewReader(content)
+				if out, err := cmd.CombinedOutput(); err != nil {
+					t.Errorf("%s of %s is no shell script: %v\n%s", name, file, err, out)
+				}
 			}
 		}
 	}

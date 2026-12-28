@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
+	"text/template"
 	"unicode/utf8"
 
 	"go.yaml.in/yaml/v4"
@@ -17,8 +17,9 @@ import (
 
 // Source of a definition with embedded files (SPEC §17.1).
 const (
-	// SourceFile is the source of a game.yaml that embeds files. A game without embedded files has only the game.yaml.
-	SourceFile = "game.src.yaml"
+	// SourceFile is the source of a game.yaml that embeds files, a Go template. A game without embedded files has only
+	// the game.yaml.
+	SourceFile = "game.yaml.tmpl"
 	// FilesDir holds the embedded files of a game.
 	FilesDir = "files"
 )
@@ -29,8 +30,22 @@ const sourceHeader = "# Generated from " + SourceFile + " and " + FilesDir + "/ 
 // maxEmbeddedFile limits one embedded file: the definition carries its content.
 const maxEmbeddedFile = 64 << 10
 
+// The delimiters of the templates of a source: {{ }} are the expressions of the definition itself (SPEC §7), which stay
+// as they are.
+const (
+	templateOpen  = "{%"
+	templateClose = "%}"
+)
+
+// embed "files/<path>" renders as the path between two characters for private use, which no source and no file needs.
+// The line is replaced by the content afterwards, because only then its indentation is known.
+const (
+	embedOpen  = "\ue000"
+	embedClose = "\ue001"
+)
+
 var (
-	embedLine = regexp.MustCompile(`^([ ]*)@embed(?:[ \t](.*))?$`)
+	embedLine = regexp.MustCompile(`^([ ]*)` + embedOpen + `([^` + embedClose + `]*)` + embedClose + `$`)
 	embedPath = regexp.MustCompile(`^` + FilesDir + `(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$`)
 	// The start of a heredoc of a shell: its quote and its delimiter. <<< is something else.
 	heredocStart = regexp.MustCompile(`(?:^|[^<])<<-?[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)`)
@@ -38,9 +53,9 @@ var (
 
 // Source returns the game.yaml generated from the source of a game directory, nil when the game has none.
 //
-// A line `@embed files/<path>` in a block scalar of the source stands for the content of that file. The lines are
-// replaced in the text, so that comments and layout stay. The result is parsed again and compared with the source, so a
-// file whose content would change the meaning of the YAML is an error.
+// A line `{% embed "files/<path>" %}` in a block scalar of the source stands for the content of that file, with the
+// indentation of the line. The lines are replaced in the text, so that comments and layout stay. The result is parsed
+// again and compared with the source, so a file whose content would change the meaning of the YAML is an error.
 func Source(gameDir string) ([]byte, error) {
 	source, err := os.ReadFile(filepath.Join(gameDir, SourceFile))
 	if errors.Is(err, fs.ErrNotExist) {
@@ -58,7 +73,11 @@ func Source(gameDir string) ([]byte, error) {
 	}
 
 	used := map[string]bool{}
-	text, err := embed(string(source), files, used, true)
+	rendered, err := renderSource(string(source), files, used)
+	if err != nil {
+		return nil, err
+	}
+	text, err := embed(rendered, files, true)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", SourceFile, err)
 	}
@@ -72,7 +91,7 @@ func Source(gameDir string) ([]byte, error) {
 	}
 
 	var want, got yaml.Node
-	if err := yaml.Unmarshal(source, &want); err != nil {
+	if err := yaml.Unmarshal([]byte(rendered), &want); err != nil {
 		return nil, fmt.Errorf("%s: %w", SourceFile, err)
 	}
 	if err := yaml.Unmarshal([]byte(text), &got); err != nil {
@@ -145,9 +164,36 @@ func embeddedFiles(gameDir string) (map[string]string, error) {
 	return files, err
 }
 
-// embed replaces the @embed lines of a text with the content of the files. With indent every line of a file gets the
-// indentation of its @embed line (the text of a YAML file), without it the content stays as it is (a parsed scalar).
-func embed(text string, files map[string]string, used map[string]bool, indent bool) (string, error) {
+// renderSource executes the template of a source. The files are still marked in the result (embedOpen); used gets their
+// names.
+func renderSource(source string, files map[string]string, used map[string]bool) (string, error) {
+	if strings.ContainsAny(source, embedOpen+embedClose) {
+		return "", fmt.Errorf("%s: characters for private use are not allowed", SourceFile)
+	}
+	tmpl, err := template.New(SourceFile).Delims(templateOpen, templateClose).Funcs(template.FuncMap{
+		"embed": func(name string) (string, error) {
+			if _, ok := files[name]; !ok {
+				return "", fmt.Errorf("needs a file below %s/, got %q", FilesDir, name)
+			}
+			used[name] = true
+			return embedOpen + name + embedClose, nil
+		},
+	}).Parse(source)
+	if err != nil {
+		return "", err
+	}
+	var out strings.Builder
+	// Without data: a definition does not depend on where it is generated.
+	if err := tmpl.Execute(&out, struct{}{}); err != nil {
+		return "", err
+	}
+	return out.String(), nil
+}
+
+// embed replaces the marked lines of a rendered source (renderSource) with the content of the files. With indent every
+// line of a file gets the indentation of its marked line (the text of a YAML file), without it the content stays as it
+// is (a parsed scalar).
+func embed(text string, files map[string]string, indent bool) (string, error) {
 	lines := strings.Split(text, "\n")
 	var out strings.Builder
 	// The heredoc around the line, empty outside of one.
@@ -155,6 +201,9 @@ func embed(text string, files map[string]string, used map[string]bool, indent bo
 	for i, line := range lines {
 		match := embedLine.FindStringSubmatch(line)
 		if match == nil {
+			if strings.Contains(line, embedOpen) {
+				return "", fmt.Errorf("line %d: %s embed … %s needs a line of its own", i+1, templateOpen, templateClose)
+			}
 			if delimiter != "" {
 				if strings.TrimSpace(line) == delimiter {
 					delimiter = ""
@@ -169,11 +218,7 @@ func embed(text string, files map[string]string, used map[string]bool, indent bo
 			continue
 		}
 		name := match[2]
-		content, ok := files[name]
-		if !ok || path.Clean(name) != name {
-			return "", fmt.Errorf("line %d: @embed needs a file below %s/, got %q", i+1, FilesDir, name)
-		}
-		used[name] = true
+		content := files[name]
 		if delimiter != "" {
 			// The shell would change the file.
 			if quote == "" {
@@ -201,12 +246,12 @@ func sameWithFiles(want *yaml.Node, got *yaml.Node, files map[string]string) err
 	value := want.Value
 	if want.Kind == yaml.ScalarNode {
 		var err error
-		if value, err = embed(want.Value, files, map[string]bool{}, false); err != nil {
+		if value, err = embed(want.Value, files, false); err != nil {
 			return err
 		}
 	}
 	if want.Kind != got.Kind || want.Tag != got.Tag || want.Anchor != got.Anchor || value != got.Value || len(want.Content) != len(got.Content) {
-		return fmt.Errorf("line %d: an embedded file changes the YAML; @embed belongs on a line of its own in a block scalar (|), and the first line of a value must not start with a blank", want.Line)
+		return fmt.Errorf("line %d: an embedded file changes the YAML; it belongs on a line of its own in a block scalar (|), and the first line of a value must not start with a blank", want.Line)
 	}
 	for i := range want.Content {
 		if err := sameWithFiles(want.Content[i], got.Content[i], files); err != nil {

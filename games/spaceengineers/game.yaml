@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The dedicated server is Windows-only and runs under Wine. The starter world and config template are
 # copied into place only when missing, so updates never touch a running world.
 # Wine runtime (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.

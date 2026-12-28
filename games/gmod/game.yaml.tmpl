@@ -68,32 +68,10 @@ install:
     env:
       HELPER_ADDON: '{{ if .SettingBool "helperAddon" }}1{{ else }}0{{ end }}'
     shell: |
-      set -u
-      dir=garrysmod/addons/ips_helper/lua/autorun/server
-      file=$dir/ips_helper.lua
-
-      if [ "$HELPER_ADDON" != 1 ]; then
-        if [ -e "$file" ] || [ -L "$file" ]; then
-          rm -f "$file" || echo "Warning: the helper addon could not be removed: $file"
-        fi
-        # Removes only empty directories.
-        if [ -d "$dir" ]; then
-          (cd garrysmod/addons && rmdir -p ips_helper/lua/autorun/server 2>/dev/null) || true
-        fi
-        exit 0
-      fi
-
-      write_addon() {
-        mkdir -p "$dir" && cat > "$file.tmp" || return 1
-        if cmp -s "$file.tmp" "$file"; then
-          rm -f "$file.tmp"
-        else
-          mv -f "$file.tmp" "$file"
-        fi
-      }
+      {% embed "files/install-helper.sh" %}
 
       write_addon <<'EOF' || { rm -f "$file.tmp"; echo "Warning: the helper addon could not be written: $file"; }
-      @embed files/ips_helper.lua
+      {% embed "files/ips_helper.lua" %}
       EOF
   - kind: steamcmd
     appId: 4020
@@ -106,33 +84,12 @@ install:
   # - mount.cfg is written only when it is missing.
   - kind: script
     shell: |
-      set -eu
-      cd "$IPS_DATA_PATH"
-
-      for bits in 32 64; do
-        if [ ! -f ".steam/sdk$bits/steamclient.so" ]; then
-          mkdir -p ".steam/sdk$bits"
-          cp "$STEAMCMD_DIR/linux$bits/steamclient.so" ".steam/sdk$bits/steamclient.so"
-        fi
-      done
-
-      content=.ips-hosting/content
-      if [ ! -d "$content/cstrike" ]; then
-        rm -rf "$content/raw" "$content/cstrike.tmp"
-        mkdir -p "$content/raw" "$content/cstrike.tmp"
-        steamcmd +force_install_dir "$IPS_DATA_PATH/$content/raw" +login anonymous +app_update 232330 validate +quit
-        (cd "$content/raw/cstrike" && find . -type f -name '*.vpk*') | while IFS= read -r file; do
-          mkdir -p "$content/cstrike.tmp/$(dirname "$file")"
-          mv "$content/raw/cstrike/$file" "$content/cstrike.tmp/$file"
-        done
-        mv "$content/cstrike.tmp" "$content/cstrike"
-        rm -rf "$content/raw"
-      fi
+      {% embed "files/install-content.sh" %}
 
       if [ ! -f garrysmod/cfg/mount.cfg ]; then
         mkdir -p garrysmod/cfg
         cat > garrysmod/cfg/mount.cfg <<'EOF'
-      @embed files/mount.cfg
+      {% embed "files/mount.cfg" %}
       EOF
       fi
 

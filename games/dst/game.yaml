@@ -1,4 +1,4 @@
-# Generated from game.src.yaml and files/ by `cartridge catalog generate`. Do not edit.
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # One cluster with the Master shard and an optional Caves shard, both in this container (a FIFO on /tmp feeds the
 # Caves console). The panel console talks to the Master shard; on stop, Master shuts down first and then Caves.
 # Customers need a cluster token from their Klei account.

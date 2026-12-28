@@ -1,0 +1,182 @@
+# The dedicated server (app 233780) is only downloadable with a Steam account that owns ARMA 3, so the
+# install and the workshop use the host login. Host-login definitions cannot have script stages, which
+# is why the mod preparation (lowercase file names, key extraction) runs in the start shell.
+apiVersion: 1
+
+short: arma3
+name: ARMA 3
+steamAppId: 107410
+tags: [fps, tactical, simulation, multiplayer, moddable, pvp]
+
+sources:
+  - kind: manual
+
+run:
+  # The image provides the 32/64-bit runtime libraries and perl rename; only the server binary is executed.
+  image: ipshosting/arma3:2026.12.19@sha256:870de03de740ff80e16a7bcbfffbeb24e43e618e966ed0848308b02cd4a3591d
+  dataPath: /home/ips-hosting
+  env:
+    USE_X64: '{{ .SettingBool "useX64" | boolInt }}'
+    GAME_PORT: '{{ (.Port "game").Container }}'
+    PROFILE: '{{ .Setting "profileName" }}'
+    BASIC_CFG: '{{ .Setting "basicConfig" }}'
+    SERVER_CFG: '{{ .Setting "config" }}'
+    AUTO_INIT: '{{ .SettingBool "autoInit" | boolInt }}'
+    LOAD_MISSION_TO_MEMORY: '{{ .SettingBool "loadMissionToMemory" | boolInt }}'
+    EXTRACT_MOD_KEYS: '{{ .SettingBool "extractModKeys" | boolInt }}'
+    LIMIT_FPS: '{{ .Setting "limitFPS" }}'
+    # Creator DLCs are passed as they are, every other entry (folder name or workshop id) becomes
+    # mods/<lowercase name with underscores>.
+    MODS: >-
+      {{ range $i, $m := .SettingList "mods" }}{{ if $i }};{{ end }}{{ if or (eq $m "ws") (eq $m "csla") (eq $m "vn") (eq $m "gm") (eq $m "spe") (eq $m "rf") (eq $m "ef") }}{{ $m }}{{ else }}mods/{{ $m | replace " " "_" | lower }}{{ end }}{{ end }}
+    SERVER_MODS: >-
+      {{ range $i, $m := .SettingList "serverMods" }}{{ if $i }};{{ end }}{{ if or (eq $m "ws") (eq $m "csla") (eq $m "vn") (eq $m "gm") (eq $m "spe") (eq $m "rf") (eq $m "ef") }}{{ $m }}{{ else }}mods/{{ $m | replace " " "_" | lower }}{{ end }}{{ end }}
+  shell: |
+    {% embed "files/start.sh" %}
+  # The server does not read stdin.
+  console:
+    via: none
+  stop:
+    via: signal
+    signal: SIGINT
+    timeoutSeconds: 20
+  ready:
+    pattern: 'Host identity created'
+
+install:
+  - kind: steamcmd
+    appId: 233780
+    login: host
+    beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
+  # Steamworks SDK redistributable: provides steamclient.so for ~/.steam/sdk64 and sdk32.
+  - kind: steamcmd
+    appId: 1007
+    dir: steamworks
+    steamSdk: true
+
+# Numeric entries of mods/serverMods are Steam Workshop items of ARMA 3 (107410): the driver downloads them with the
+# host login and links them as mods/<id>, exactly the path the -mod argument above references. Other entries are
+# folders of the server owner (or creator DLCs) and are left alone.
+mods:
+  - provider: steamworkshop
+    settings: [mods, serverMods]
+    dir: mods
+    steamworkshop: { appId: 107410, login: host }
+
+query:
+  protocol: a2s
+  port: query
+
+ports:
+  - { identifier: game,     protocol: UDP, default: 2302, group: 0 }
+  - { identifier: query,    protocol: UDP, default: 2303, group: 0 }
+  - { identifier: steam,    protocol: UDP, default: 2304, group: 0 }
+  - { identifier: von,      protocol: UDP, default: 2305, group: 0 }
+  - { identifier: battleye, protocol: UDP, default: 2306, group: 0 }
+
+settings:
+  - key: basicConfig
+    name: { de: Basic-Config-Datei, en: Basic config file }
+    description:
+      de: Der Name der Basic Config Datei.
+      en: The name of the basic config file.
+    type: STRING
+    default: basic.cfg
+    validation: { required: true, minLength: 1, maxLength: 255 }
+  - key: config
+    name: { de: Config-Datei, en: Server config file }
+    description: { de: Der Name der Config Datei., en: The name of the config file. }
+    type: STRING
+    default: server.cfg
+    validation: { required: true, minLength: 1, maxLength: 255 }
+  - key: profileName
+    name: { de: Profilname, en: Profile name }
+    description:
+      de: Der Name des Profils, das vom Server geladen wird.
+      en: The name of the profile the server loads.
+    type: STRING
+    default: server
+    validation: { required: true, minLength: 1, maxLength: 255 }
+  - key: limitFPS
+    name: { de: FPS limitieren, en: FPS limit }
+    description:
+      de: Limitiert die FPS des Servers. Muss zwischen 5 und 1000 FPS liegen.
+      en: Limits the FPS of the server. Must be between 5 and 1000 FPS.
+    type: NUMBER
+    default: '50'
+    category: performance
+    validation: { required: true, integer: true, min: 5, max: 1000 }
+  - key: autoInit
+    name: Auto Init
+    description:
+      de: Dadurch wird die Mission direkt nach dem Starten des Servers initialisiert. In der server.cfg muss der Parameter Persistent=1 gesetzt sein und es dürfen keine Missionsparameter verwendet werden.
+      en: Initializes the mission right after the server starts. server.cfg must set Persistent=1 and must not use mission parameters.
+    type: BOOLEAN
+    default: '0'
+  - key: loadMissionToMemory
+    name: { de: Mission in Arbeitsspeicher laden, en: Load mission to memory }
+    description:
+      de: Lädt die Mission in den Arbeitsspeicher, sobald der erste Client sie herunterlädt. Weitere Clients bekommen sie dann ohne zusätzliche CPU-Last, der Arbeitsspeicherbedarf steigt etwas.
+      en: 'Loads the mission into memory as soon as the first client downloads it. Further clients then get it without extra CPU load, at the cost of slightly more memory.'
+    type: BOOLEAN
+    default: '0'
+    category: performance
+  - key: useX64
+    name: { de: 64-Bit-Version nutzen, en: Use 64-bit server }
+    description:
+      de: Wenn aktiviert, wird die 64 Bit Version des ARMA 3 Servers genutzt, welche in Version 2.0 hinzugefügt wurde.
+      en: 'Uses the 64-bit version of the ARMA 3 server, added in version 2.0.'
+    type: BOOLEAN
+    default: '1'
+  - key: mods
+    name: Mods
+    description:
+      de: Die Mods, welche vom Server und von allen Clients geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @ace) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+      en: 'The mods loaded by the server and all clients. Own mods go into the /mods folder; enter the name of the mod folder here (e.g. @ace). Numbers are treated as Steam Workshop IDs, downloaded and kept up to date automatically.'
+    type: STRINGLIST
+    category: mods
+  - key: serverMods
+    name: { de: Server-Mods, en: Server mods }
+    description:
+      de: Die Mods, welche nur vom Server geladen werden sollen. Eigene Mods liegen im Ordner /mods, hier wird der Name des Mod-Ordners (z. B. @myservermod) eingetragen. Zahlen werden als Steam-Workshop-IDs interpretiert und automatisch heruntergeladen und aktuell gehalten.
+      en: 'The mods loaded only by the server. Own mods go into the /mods folder; enter the name of the mod folder here (e.g. @myservermod). Numbers are treated as Steam Workshop IDs, downloaded and kept up to date automatically.'
+    type: STRINGLIST
+    category: mods
+  - key: extractModKeys
+    name: { de: Mod-Keys extrahieren, en: Extract mod keys }
+    description:
+      de: Ob die Keys (.bikey) von Mods automatisch extrahiert und im keys Ordner abgelegt werden sollen.
+      en: Whether the keys (.bikey) of mods are extracted into the keys folder automatically.
+    type: BOOLEAN
+    default: '1'
+    category: mods
+  - key: betaBranch
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Name der Beta Branch, auf der der Server laufen soll (Liste unter https://steamdb.info/app/233780/depots/). Beim Wechsel können Server-Dateien überschrieben werden und eventuell können nur Spieler derselben Branch beitreten.
+      en: 'Name of the beta branch the server runs on (list at https://steamdb.info/app/233780/depots/). Switching branches can overwrite server files, and only players on the same branch may be able to join.'
+    type: STRING
+    default: public
+    category: steamBeta
+  - key: betaPassword
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
+    type: HIDDENSTRING
+    category: steamBeta
+
+# Base game content and workshop downloads are restored by steamcmd.
+backupIgnore:
+  - /addons/**
+  - /Steam/steamapps/workshop/**
+  - /.cartridge/mods/**
+  - /steamworks/**
+
+requirements:
+  minCpuThreads: 2
+  minRam: 4096
+  minDiskspace: 20
+
+build:
+  context: .
