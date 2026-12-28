@@ -47,6 +47,7 @@ lists:
     icon: owner
     file:
       path: ShooterGame/Saved/AllowedCheaterSteamIDs.txt
+      permission: console
       entry: &steam { name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
     empty: { de: Admins brauchen das Admin-Passwort., en: Admins need the admin password. }
   - id: whitelist

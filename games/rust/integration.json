@@ -110,6 +110,7 @@
           "en": "Make moderator"
         },
         "icon": "shield",
+        "permission": "console",
         "run": [
           {
             "console": "moderatorid {{ row.id }} \"{{ row.name }}\""
@@ -131,6 +132,7 @@
           "de": "Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
           "en": "Admins may use every command. Do you really want to allow that?"
         },
+        "permission": "console",
         "run": [
           {
             "console": "ownerid {{ row.id }} \"{{ row.name }}\""
@@ -276,6 +278,7 @@
             ]
           }
         ],
+        "permission": "console",
         "run": [
           {
             "console": "{{ input.role }} {{ input.id }}"
@@ -294,6 +297,7 @@
             "en": "Remove"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "console": "removeowner {{ row.id }}"

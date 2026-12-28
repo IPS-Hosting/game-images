@@ -669,8 +669,8 @@ func (c *checker) action(at string, action Action, row map[string]bool) {
 	c.head(at, action.Name, action.Description, action.Icon)
 	c.optionalText(at+"/confirm", action.Confirm)
 	c.available(at, action.When, action.Unavailable)
-	if !slices.Contains([]string{"", PermissionModerate, PermissionWorld}, action.Permission) {
-		c.add(at+"/permission", "must be moderate or world")
+	if action.Permission != "" && !slices.Contains(permissions, action.Permission) {
+		c.add(at+"/permission", "must be moderate, world or console")
 	}
 	if len(action.Inputs) > MaxInputs {
 		c.add(at+"/inputs", "at most %d", MaxInputs)
@@ -698,8 +698,11 @@ func (c *checker) action(at string, action Action, row map[string]bool) {
 		c.setting(at+"/settings/"+key, key)
 		c.template(at+"/settings/"+key, value, allowed)
 	}
-	if (action.Offline || action.Restart || len(action.Settings) > 0) && !world {
-		c.add(at+"/permission", "an action with offline, restart or settings needs permission: world")
+	if len(action.Settings) > 0 && !world {
+		c.add(at+"/permission", "an action with settings needs permission: world")
+	}
+	if (action.Offline || action.Restart) && !world && action.Permission != PermissionConsole {
+		c.add(at+"/permission", "an action with offline or restart needs permission: world, or console for a rank")
 	}
 	if len(action.Run) == 0 && len(action.Settings) == 0 && !action.Restart {
 		c.add(at+"/run", "is required")

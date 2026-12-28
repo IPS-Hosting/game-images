@@ -101,7 +101,8 @@
         "permission": {
           "enum": [
             "moderate",
-            "world"
+            "world",
+            "console"
           ]
         },
         "restart": {
@@ -878,6 +879,13 @@
         "path": {
           "maxLength": 4096,
           "type": "string"
+        },
+        "permission": {
+          "enum": [
+            "moderate",
+            "world",
+            "console"
+          ]
         },
         "prefix": {
           "maxLength": 4096,

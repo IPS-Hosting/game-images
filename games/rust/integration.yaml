@@ -36,10 +36,12 @@ players:
     - id: moderator
       name: { de: Zum Moderator machen, en: Make moderator }
       icon: shield
+      permission: console
       run: [{ console: 'moderatorid {{ row.id }} "{{ row.name }}"' }, { console: server.writecfg }]
     - id: owner
       name: { de: Zum Admin machen, en: Make admin }
       icon: owner
+      permission: console
       confirm:
         de: Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?
         en: Admins may use every command. Do you really want to allow that?
@@ -70,6 +72,7 @@ lists:
     add:
       name: { de: Admin oder Moderator hinzufügen, en: Add an admin or moderator }
       icon: add
+      permission: console
       inputs:
         - { id: id, name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
         - id: role
@@ -82,6 +85,7 @@ lists:
       - id: remove
         name: { de: Entfernen, en: Remove }
         icon: remove
+        permission: console
         run: [{ console: 'removeowner {{ row.id }}' }, { console: 'removemoderator {{ row.id }}' }, { console: server.writecfg }]
   - id: bans
     name: { de: Bannliste, en: Ban list }

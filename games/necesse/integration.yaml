@@ -21,6 +21,7 @@ players:
     - id: permission
       name: { de: Rechte ändern, en: Change permissions }
       icon: owner
+      permission: console
       inputs:
         - id: level
           name: { de: Rolle, en: Role }

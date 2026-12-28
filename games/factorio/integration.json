@@ -86,6 +86,7 @@
           "de": "Admins dürfen andere Spieler kicken und bannen. Willst du das wirklich erlauben?",
           "en": "Admins may kick and ban other players. Do you really want to allow that?"
         },
+        "permission": "console",
         "run": [
           {
             "console": "/promote {{ row.name }}"
@@ -100,6 +101,7 @@
           "en": "Remove admin rights"
         },
         "icon": "shield",
+        "permission": "console",
         "run": [
           {
             "console": "/demote {{ row.name }}"

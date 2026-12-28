@@ -24,6 +24,7 @@ lists:
     icon: owner
     file:
       path: data/adminlist.txt
+      permission: console
       comment: //
       entry: &player { name: { de: Spieler-ID, en: Player ID }, description: { de: Steam-ID oder die ID aus dem F2-Menü im Spiel, en: Steam ID or the ID of the F2 menu in the game }, placeholder: '76561198000000000', pattern: '^[A-Za-z0-9_]{5,64}$' }
     empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }

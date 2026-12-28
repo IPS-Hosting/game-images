@@ -140,6 +140,7 @@
             "pattern": "^KU_[A-Za-z0-9_-]{4,32}$"
           }
         ],
+        "permission": "console",
         "run": [
           {
             "listFile": {
@@ -157,6 +158,7 @@
             "en": "Remove"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "listFile": {

@@ -55,16 +55,18 @@ func (i *Integration) expandFile(ref string, table *Table) {
 	entry := file.Entry
 	entry.ID = "entry"
 	table.Add = &Action{
-		Name:   Text{De: "Hinzufügen", En: "Add"},
-		Icon:   "add",
-		Inputs: []Input{entry},
-		Run:    append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Add: "{{ input.entry }}"}}}, reload...),
+		Name:       Text{De: "Hinzufügen", En: "Add"},
+		Icon:       "add",
+		Inputs:     []Input{entry},
+		Permission: file.Permission,
+		Run:        append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Add: "{{ input.entry }}"}}}, reload...),
 	}
 	table.Actions = append(table.Actions, Action{
-		ID:   ActionRemove,
-		Name: Text{De: "Entfernen", En: "Remove"},
-		Icon: "remove",
-		Run:  append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Remove: "{{ row.id }}"}}}, reload...),
+		ID:         ActionRemove,
+		Name:       Text{De: "Entfernen", En: "Remove"},
+		Icon:       "remove",
+		Permission: file.Permission,
+		Run:        append([]Step{{ListFile: &ListFileStep{Path: file.Path, Comment: file.Comment, Section: file.Section, Prefix: file.Prefix, Remove: "{{ row.id }}"}}}, reload...),
 	})
 	table.File = nil
 }

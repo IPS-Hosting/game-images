@@ -21,7 +21,7 @@ lists:
     add:
       name: { de: Admin hinzufügen, en: Add an admin }
       icon: add
-      permission: world
+      permission: console
       offline: true
       inputs:
         - id: id
@@ -33,7 +33,7 @@ lists:
       - id: remove
         name: { de: Entfernen, en: Remove }
         icon: remove
-        permission: world
+        permission: console
         offline: true
         run: [{ jsonList: { path: config.json, at: game.admins, remove: '{{ row.id }}' } }]
 

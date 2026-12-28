@@ -78,6 +78,7 @@
             ]
           }
         ],
+        "permission": "console",
         "run": [
           {
             "console": "setaccesslevel \"{{ row.id }}\" \"{{ input.role }}\""

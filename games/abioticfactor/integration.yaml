@@ -18,6 +18,7 @@ lists:
     icon: shield
     file:
       path: AbioticFactor/Saved/SaveGames/Server/Admin.ini
+      permission: console
       section: Moderators
       prefix: Moderator=
       entry: &player { name: { de: Spieler-ID, en: Player ID }, description: { de: Bei Steam-Spielern die Steam-ID, en: The Steam ID for Steam players }, placeholder: '76561198000000000', pattern: '^[A-Za-z0-9_|-]{5,64}$' }

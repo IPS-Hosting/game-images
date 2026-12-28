@@ -11,6 +11,7 @@ lists:
     icon: owner
     file:
       path: serverconfig/ownerswhitelist.txt
+      permission: console
       comment: '#'
       entry: { name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
     empty: { de: Es gibt noch keinen Besitzer., en: There is no owner yet. }

@@ -29,6 +29,7 @@ players:
     - id: op
       name: { de: Zum Operator machen, en: Make operator }
       icon: owner
+      permission: console
       run: [{ console: 'op add {{ row.id }}' }]
     - id: kick
       name: { de: Kicken, en: Kick }

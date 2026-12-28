@@ -49,7 +49,7 @@
             "pattern": "^(?:7656119\\d{10}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
           }
         ],
-        "permission": "world",
+        "permission": "console",
         "offline": true,
         "run": [
           {
@@ -69,7 +69,7 @@
             "en": "Remove"
           },
           "icon": "remove",
-          "permission": "world",
+          "permission": "console",
           "offline": true,
           "run": [
             {

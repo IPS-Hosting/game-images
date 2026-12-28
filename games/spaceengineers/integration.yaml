@@ -43,10 +43,12 @@ players:
     - id: promote
       name: { de: Höherer Rang, en: Promote }
       icon: shield
+      permission: console
       run: [{ http: { source: api, method: POST, path: '/admin/promotedPlayers/{{ row.id }}' } }]
     - id: demote
       name: { de: Niedrigerer Rang, en: Demote }
       icon: remove
+      permission: console
       run: [{ http: { source: api, method: DELETE, path: '/admin/promotedPlayers/{{ row.id }}' } }]
     - id: kick
       name: { de: Kicken, en: Kick }
