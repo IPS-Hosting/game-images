@@ -1377,12 +1377,36 @@ exits with 143. It works in four steps:
 
 | File | Meaning |
 |---|---|
-| `game.yaml` | The definition. |
+| `game.yaml` | The definition. Generated when the game has a `game.src.yaml`. |
+| `game.src.yaml`, `files/` | The source of a definition with embedded files, optional (below). |
 | `README.md` | Generated (§16). |
 | `cover.webp` | The cover (§4.3). |
 | `Dockerfile` and other files | The build context, optional (§16). |
 | `config-schemas/` | Config schemas, optional (§14.1). |
 | `console-commands.yaml`, `console-commands.json` | Console commands and the generated, resolved file, optional (§14.2). |
+
+**Embedded files.** The platform, the drivers and the images read only `game.yaml`, so a file that the definition writes
+into the data directory (an addon, a default config) has to be inside it. To keep such a file readable, with its own
+file extension, it lives in `games/<short>/files/`, and `game.src.yaml` embeds it with a line of its own in a block
+scalar:
+
+```yaml
+hooks:
+  postInstall:
+    - writeFile:
+        path: .ips/config.default.json
+        content: |
+          @embed files/config.default.json
+```
+
+- `cartridge catalog generate` writes `game.yaml` from it. Edit only `game.src.yaml` and `files/`; `catalog check` fails
+  when `game.yaml` is not current.
+- `game.src.yaml` is a definition like every other; `@embed files/<path>` works in every `|` block, also in a heredoc of
+  a script. The lines get the indentation of the `@embed` line. There is no other replacement.
+- A file is UTF-8 text with LF line ends, one line break at the end and at most 64 KiB. Every file below `files/` is
+  embedded. A file that would change the YAML or end its heredoc early is an error.
+- `writeFile.content` stays a template (§7.1). A file with template expressions is named `<name>.tmpl`.
+- Without files to embed there is no `game.src.yaml`.
 
 `games/` holds only games. Files for several games live outside it: the shared catalogs of console commands are in
 `catalogs/console-commands/` (§14.2).

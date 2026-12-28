@@ -72,6 +72,9 @@ func checkFile(root string, file string) error {
 	if dir := filepath.Base(filepath.Dir(abs)); d.Short != dir {
 		return fmt.Errorf("short %q must equal the directory name %q", d.Short, dir)
 	}
+	if err := catalog.CheckSource(filepath.Dir(abs)); err != nil {
+		return err
+	}
 	if err := checkBuildContexts(root, d); err != nil {
 		return err
 	}

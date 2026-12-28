@@ -1,3 +1,4 @@
+# Generated from game.src.yaml and files/ by `cartridge catalog generate`. Do not edit.
 # server.cfg is not managed: hostname, passwords and rcon_password stay in garrysmod/cfg/server.cfg, which belongs
 # to the server owner.
 apiVersion: 1
@@ -94,7 +95,7 @@ install:
 
       write_addon <<'EOF' || { rm -f "$file.tmp"; echo "Warning: the helper addon could not be written: $file"; }
       -- Helper addon of IPS Hosting (MIT license)
-      -- Source: https://github.com/IPS-Hosting/game-images/blob/main/games/gmod/game.yaml
+      -- Source: https://github.com/IPS-Hosting/game-images/blob/main/games/gmod/files/ips_helper.lua
       --
       -- Adds the server console command "ips_status": the measured tick rate and the mounted Workshop addons.
       -- Writes two small files: garrysmod/data/ips_helper/status.json (tick rate and players, every 10 seconds while

@@ -154,7 +154,7 @@ func catalogCheck(root string) error {
 	return nil
 }
 
-// catalogGenerate writes games/<short>/README.md of every definition (also the Docker Hub description of
+// catalogGenerate writes games/<short>/game.yaml of every game with a game.src.yaml, games/<short>/README.md of every definition (also the Docker Hub description of
 // ipshosting/<short>), games/<short>/console-commands.json and integration.json of every game that has their source,
 // and the game list of the repository README.
 func catalogGenerate(root string) error {
@@ -175,6 +175,15 @@ func catalogGenerate(root string) error {
 	}
 	var definitions []*cartridge.Definition
 	for _, file := range files {
+		source, err := catalog.Source(filepath.Dir(file))
+		if err != nil {
+			return fmt.Errorf("%s: %w", displayPath(root, filepath.Dir(file)), err)
+		}
+		if source != nil {
+			if err := write(file, source); err != nil {
+				return err
+			}
+		}
 		data, err := os.ReadFile(file)
 		if err != nil {
 			return err
