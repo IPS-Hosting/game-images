@@ -283,6 +283,7 @@
             "maxLength": 40
           }
         ],
+        "permission": "console",
         "run": [
           {
             "consoleCheck": {
@@ -637,6 +638,7 @@
             "maxLength": 40
           }
         ],
+        "permission": "console",
         "run": [
           {
             "consoleCheck": {
@@ -656,6 +658,7 @@
             "en": "Remove the rank"
           },
           "icon": "remove",
+          "permission": "console",
           "run": [
             {
               "consoleCheck": {

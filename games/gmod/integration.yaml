@@ -56,6 +56,7 @@ players:
       run: [{ consoleCheck: { command: 'ips_ban {{ row.id }} {{ input.minutes }} "{{ input.reason }}"', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
     - id: rank
       name: { de: Rang geben, en: Give a rank }
+      permission: console
       description:
         de: Geht mit den Admin-Addons ULX und SAM. Mit dem Rang user verliert der Spieler seinen bisherigen Rang.
         en: Works with the admin addons ULX and SAM. With the rank user, the player loses the current rank.
@@ -145,6 +146,7 @@ lists:
     empty: { de: Noch niemand hat einen Rang., en: Nobody has a rank yet. }
     add:
       name: { de: Rang geben, en: Give a rank }
+      permission: console
       icon: shield
       inputs:
         - { id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^STEAM_[0-5]:[01]:\d{1,10}$' }
@@ -153,6 +155,7 @@ lists:
     actions:
       - id: remove
         name: { de: Rang entfernen, en: Remove the rank }
+        permission: console
         icon: remove
         run: [{ consoleCheck: { command: 'ips_rank {{ row.id }} user', success: '^\[IPS Hosting helper addon, ips_helper\.lua\] done$', failure: '^\[IPS Hosting helper addon, ips_helper\.lua\] failed: (?P<message>.+)$' } }]
 
