@@ -1,0 +1,212 @@
+# Mods: the CurseForge mods of the setting cfMods are installed before every start
+#   (newest release plus required dependencies; `<modId>:<fileId>` pins a file). The defaults
+#   are the Nitrado WebServer and Query plugins, which the query needs.
+# Query: the Nitrado Query plugin over HTTPS (self-signed) with HTTP basic auth.
+#   preStart writes the service account with a bcrypt hash of the generated setting queryPassword.
+# The web port is the game port + 3, the default of the WebServer plugin.
+apiVersion: 1
+
+short: hytale
+name: Hytale
+tags: [survival, adventure, sandbox, building, crafting, moddable]
+
+sources:
+  - kind: manual
+
+run:
+  image: ipshosting/hytale:2026.12.19@sha256:366df5d6521e274e06b98efa0171e4c3f483495dcaf27fb9f071839cab7c3ffa
+  dataPath: /home/ips-hosting
+  # Hytale derives its hardware UUID from the machine id; the encrypted auth persistence needs it
+  # to stay stable.
+  tmpfs: [/tmp]
+  machineId: true
+  exec:
+    - /opt/java/openjdk/bin/java
+    - -XX:AOTCache=./Server/HytaleServer.aot
+    # Memory: 30 % of the RAM (20 % from 10 GB) stays with the system and the JVM, the rest is
+    # heap; the initial heap is a third of it.
+    - >-
+      -Xms{{ $max := sub .Server.RamMB (int (mul (intf .Server.RamMB) (ternary 0.2 0.3 (ge .Server.RamMB 10240)))) }}{{ min $max (int (mul (intf $max) 0.3333)) }}M
+    - >-
+      -Xmx{{ sub .Server.RamMB (int (mul (intf .Server.RamMB) (ternary 0.2 0.3 (ge .Server.RamMB 10240)))) }}M
+    - -jar
+    - ./Server/HytaleServer.jar
+    - --bind
+    - '0.0.0.0:{{ (.Port "game").Container }}'
+    - --assets
+    - ./Assets.zip
+    - arg: --backup
+      when: { setting: backup, truthy: true }
+    - arg: --backup-dir
+      value: '{{ .Setting "backupDir" }}'
+    - arg: --backup-frequency
+      value: '{{ .Setting "backupFrequency" }}'
+    - arg: --backup-max-count
+      value: '{{ .Setting "backupMaxCount" }}'
+    - arg: --owner-name
+      value: '{{ .Setting "ownerName" }}'
+    - arg: --owner-uuid
+      value: '{{ .Setting "ownerUuid" }}'
+    - arg: --allow-op
+      when: { setting: allowOp, truthy: true }
+    - --disable-sentry
+  console:
+    via: stdin
+  stop:
+    via: command
+    commands: [/stop]
+    timeoutSeconds: 10
+  ready:
+    pattern: 'Hytale Server Booted!'
+
+# The install stage installs or updates the Hytale downloader and the server files of the
+# selected patchline. On the first install the downloader asks for a device login with a Hytale
+# account (link in the install log). Default plugins are not installed; plugins come from
+# CurseForge mods.
+install:
+  - kind: script
+    image: ipshosting/hytale:2026.12.19@sha256:366df5d6521e274e06b98efa0171e4c3f483495dcaf27fb9f071839cab7c3ffa
+    env:
+      PATCHLINE: '{{ .Setting "patchline" }}'
+    shell: |
+      {% embed "files/install.sh" %}
+
+query:
+  protocol: http
+  port: web
+  scheme: https
+  insecure: true
+  path: /Nitrado/Query
+  user: serviceaccount.ipsd
+  passwordSetting: queryPassword
+  paths:
+    name: Server.Name
+    version: Server.Version
+    map: Universe.DefaultWorld
+    players: Universe.CurrentPlayers
+    maxPlayers: Server.MaxPlayers
+    playerList: Players
+    playerName: Name
+    playerId: UUID
+
+mods:
+  - provider: curseforge
+    settings: [cfMods]
+    dir: mods
+    curseforge: { gameId: 70216 }
+
+hooks:
+  preStart:
+    - ensureDir: { path: mods/Nitrado_WebServer/provisioning }
+    - writeFile:
+        path: mods/Nitrado_WebServer/provisioning/ipsd-query.serviceaccount.json
+        content: |
+          {% embed "files/ipsd-query.serviceaccount.json.tmpl" %}
+
+ports:
+  - { identifier: game, protocol: UDP, default: 5520, group: 0 }
+  - { identifier: web,  protocol: TCP, default: 5523, group: 0 }
+
+settings:
+  - key: patchline
+    name: Patchline
+    description:
+      de: >-
+        Die Patchline der Server-Dateien. Wird bei der nächsten Installation oder Aktualisierung
+        übernommen.
+      en: The patchline of the server files. Applied on the next install or update.
+    type: STRINGENUM
+    default: release
+    values:
+      - { value: release, label: Release }
+      - { value: pre-release, label: Pre-Release }
+  - key: ownerName
+    name: { de: Besitzername, en: Owner name }
+    description: { de: Der Name des Server-Besitzers., en: The name of the server owner. }
+    type: STRING
+    category: admin
+    validation: { maxLength: 64 }
+  - key: ownerUuid
+    name: { de: Besitzer-UUID, en: Owner UUID }
+    description:
+      de: Die UUID des Hytale Accounts des Server-Besitzers.
+      en: The UUID of the server owner's Hytale account.
+    type: STRING
+    category: admin
+    validation: { pattern: '[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}' }
+  - key: allowOp
+    name: { de: OP erlauben, en: Allow OP }
+    description:
+      de: Erlaubt es Spielern, sich selbst zum Operator zu machen.
+      en: Allows players to make themselves operator.
+    type: BOOLEAN
+    default: '0'
+    category: admin
+  - key: backup
+    name: { de: Automatische Backups, en: Automatic backups }
+    description:
+      de: Ob der Server selbst regelmäßig Backups der Welt erstellt.
+      en: Whether the server creates regular backups of the world itself.
+    type: BOOLEAN
+    default: '0'
+    category: world
+  - key: backupDir
+    name: { de: Backup-Verzeichnis, en: Backup directory }
+    description:
+      de: Das Verzeichnis für die Backups, relativ zum Server-Verzeichnis.
+      en: 'The backup directory, relative to the server directory.'
+    type: STRING
+    category: world
+    visibleWhen: { setting: backup, truthy: true }
+    validation: { maxLength: 255, pattern: '[A-Za-z0-9._/-]+' }
+  - key: backupFrequency
+    name: { de: Backup-Intervall (Minuten), en: Backup interval (minutes) }
+    type: NUMBER
+    category: world
+    visibleWhen: { setting: backup, truthy: true }
+    validation: { integer: true, min: 1 }
+  - key: backupMaxCount
+    name: { de: Maximale Anzahl Backups, en: Maximum number of backups }
+    type: NUMBER
+    category: world
+    visibleWhen: { setting: backup, truthy: true }
+    validation: { integer: true, min: 1 }
+  # Edited on the panel's mods page.
+  - key: cfMods
+    name: { de: CurseForge-Mods, en: CurseForge mods }
+    description:
+      de: >-
+        Mod-IDs von CurseForge, optional mit fester Datei als `<modId>:<fileId>`. Ohne feste Datei
+        installiert jeder Start die neueste Version; benötigte Abhängigkeiten kommen automatisch dazu.
+      en: >-
+        CurseForge mod ids, optionally pinned to a file as `<modId>:<fileId>`. Without a pin, every
+        start installs the newest version; required dependencies are added automatically.
+    type: STRINGLIST
+    # Nitrado Query and Nitrado WebServer: needed for the server status.
+    default: '["1430881","1430875"]'
+    category: mods
+    userEditable: false
+  - key: queryPassword
+    name: { de: Abfrage-Passwort, en: Query password }
+    description:
+      de: Internes Passwort für die Statusabfrage über das Nitrado-Query-Plugin.
+      en: Internal password for the status query through the Nitrado Query plugin.
+    type: HIDDENSTRING
+    category: advanced
+    generate: { length: 24 }
+    userEditable: false
+
+# Downloaded by the Hytale downloader on install/update.
+backupIgnore:
+  - /Server/HytaleServer.jar
+  - /Server/HytaleServer.aot
+  - /Assets.zip
+  - /hytale-launcher/**
+
+requirements:
+  minCpuThreads: 2
+  minRam: 4096
+  minDiskspace: 10
+
+build:
+  context: .

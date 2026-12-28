@@ -1,0 +1,111 @@
+# What the panel shows of a Factorio server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Checked with Factorio 2.1.28. Never use /command, /silent-command or /measured-command: they disable the achievements
+# of the save for good.
+apiVersion: 1
+
+names:
+  worlds: { de: Spielstände, en: Saves }
+
+overview: [facts.evolution]
+
+reads:
+  online:
+    console: { command: /players online, output: '^(?:Online players \(\d+\):|  .+ \(online\))$' }
+    parse: { format: regex, each: true, pattern: '(?m)^  (?P<name>.+) \(online\)$' }
+    onDemand: true
+  evolution:
+    console: { command: /evolution, output: 'Evolution factor: [0-9.]+' }
+    parse: { format: regex, pattern: 'Evolution factor: (?P<factor>\d+(?:\.\d+)?)' }
+    every: 60
+    onDemand: true
+  saves: { dir: { path: saves/*.zip, type: file, name: '^(.+)\.zip$' }, every: 30 }
+
+players:
+  from: online.list
+  fields: { name: name }
+  actions:
+    - id: message
+      name: { de: Nachricht senden, en: Send a message }
+      icon: message
+      inputs: [{ id: text, name: { de: Nachricht, en: Message }, maxLength: 200 }]
+      run: [{ console: '/whisper {{ row.name }} {{ input.text }}' }]
+    - id: promote
+      name: { de: Zum Admin machen, en: Make admin }
+      icon: owner
+      permission: console
+      confirm:
+        de: Admins dürfen andere Spieler kicken und bannen. Willst du das wirklich erlauben?
+        en: Admins may kick and ban other players. Do you really want to allow that?
+      run: [{ console: '/promote {{ row.name }}' }]
+    - id: demote
+      name: { de: Adminrechte entziehen, en: Remove admin rights }
+      icon: shield
+      permission: console
+      run: [{ console: '/demote {{ row.name }}' }]
+    - id: mute
+      name: { de: Stummschalten, en: Mute }
+      icon: message
+      run: [{ console: '/mute {{ row.name }}' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ console: '/kick {{ row.name }} {{ input.reason }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ console: '/ban {{ row.name }} {{ input.reason }}' }]
+
+worlds:
+  description:
+    de: Der Spielstand mit der Markierung wird beim nächsten Start geladen.
+    en: The marked save is loaded on the next start.
+  from: saves.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+    - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+  active: { setting: saveName, select: true }
+  actions:
+    - id: copy
+      name: { de: Kopieren, en: Copy }
+      icon: copy
+      permission: world
+      inputs: [{ id: name, name: { de: Neuer Name, en: New name }, pattern: '^[A-Za-z0-9_-][A-Za-z0-9_. -]{0,59}$' }]
+      run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip' } }]
+    - id: delete
+      name: { de: Löschen, en: Delete }
+      icon: delete
+      permission: world
+      confirm: { de: Dieser Spielstand wird gelöscht., en: This save is deleted. }
+      run: [{ delete: 'saves/{{ row.id }}.zip' }]
+
+facts:
+  - id: evolution
+    name: { de: Evolution der Gegner, en: Enemy evolution }
+    icon: danger
+    type: percent
+    from: evolution.factor
+    scale: 100
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, pattern: '^[^/\\\s].*$', maxLength: 200 }]
+    run: [{ console: '{{ input.text }}' }]
+  - id: save
+    name: { de: Spiel speichern, en: Save the game }
+    icon: save
+    run: [{ console: /server-save }]
+  - id: unban
+    name: { de: Bann aufheben, en: Lift a ban }
+    icon: unban
+    inputs: [{ id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_.-]{1,60}$' }]
+    run: [{ console: '/unban {{ input.name }}' }]
+
+events:
+  - { id: join, kind: join, pattern: '^\d{4}-\d\d-\d\d [0-9:]+ \[JOIN\] (?P<name>.+) joined the game$', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '^\d{4}-\d\d-\d\d [0-9:]+ \[LEAVE\] (?P<name>.+) left the game$', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }
+  - { id: chat, kind: chat, pattern: '^\d{4}-\d\d-\d\d [0-9:]+ \[CHAT\] (?P<name>[^:]+): (?P<text>.+)$', text: '{{ name }}: {{ text }}' }

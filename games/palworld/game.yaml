@@ -1,5 +1,5 @@
 # Customer settings stay in Pal/Saved/Config/LinuxServer/PalWorldSettings.ini; the definition only
-# touches AdminPassword and the RCON keys inside its OptionSettings tuple: an admin password enables RCON
+# touches AdminPassword, the RCON keys and the REST API keys inside its OptionSettings tuple: an admin password enables RCON
 # with it (and adds the keys when the file lacks them), an empty admin password clears AdminPassword and
 # disables RCON, so a cleared password never keeps working.
 apiVersion: 1
@@ -61,6 +61,33 @@ hooks:
   preStart:
     - ensureDir: { path: Pal/Saved/Config/LinuxServer }
     - copyIfMissing: { from: DefaultPalWorldSettings.ini, to: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini }
+    # The REST API (setting restApi): its keys are removed and inserted again like the RCON keys below. Its port is not
+    # a port of the server, so nobody reaches it from outside.
+    - when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: '\(RESTAPIEnabled=[A-Za-z]*,?'
+        replacement: '('
+    - when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: ',RESTAPIEnabled=[A-Za-z]*'
+        replacement: ''
+    - when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: '\(RESTAPIPort=[0-9]*,?'
+        replacement: '('
+    - when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: ',RESTAPIPort=[0-9]*'
+        replacement: ''
+    - when: { any: [{ setting: adminPassword, equals: '' }, { setting: restApi, truthy: false }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'RESTAPIEnabled=(?i:true)'
+        replacement: RESTAPIEnabled=False
     # An admin password enables RCON. The file can lack some of the three keys (a tuple with only the changed
     # options), and replace cannot add a missing key: the keys are removed wherever they are and inserted again at the
     # start of OptionSettings. Applied twice, this gives the same file.
@@ -105,6 +132,11 @@ hooks:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
         pattern: 'RCONPort=[0-9]+,\)'
         replacement: 'RCONPort={{ (.Port "rcon").Container }})'
+    - when: { all: [{ setting: adminPassword, notEquals: '' }, { setting: restApi, truthy: true }] }
+      replace:
+        path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+        pattern: 'OptionSettings=\(AdminPassword='
+        replacement: 'OptionSettings=(RESTAPIEnabled=True,RESTAPIPort=8212,AdminPassword='
     - when: { setting: adminPassword, equals: '' }
       replace:
         path: Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
@@ -151,6 +183,15 @@ settings:
     generate: { length: 20 }
     category: admin
     validation: { pattern: '^[A-Za-z0-9_.!#%&*+=?@-]*$', maxLength: 64 }
+  # Off removes nothing but the switch: RESTAPIEnabled=False (hooks above).
+  - key: restApi
+    name: { de: REST-Schnittstelle, en: REST API }
+    description:
+      de: Schaltet die REST-Schnittstelle von Palworld auf Port 8212 im Container ein. Sie ist nicht aus dem Internet erreichbar und braucht das Admin-Passwort.
+      en: Enables the REST API of Palworld on port 8212 in the container. It cannot be reached from the internet and needs the admin password.
+    type: BOOLEAN
+    default: '1'
+    category: admin
   - key: betaBranch
     name: { de: Beta-Branch, en: Beta branch }
     description:

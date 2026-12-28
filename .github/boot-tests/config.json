@@ -21,5 +21,10 @@
       "reason": "Internet servers do not start without a Game Server Login Token."
     }
   },
-  "knownFailures": {}
+  "knownFailures": {
+    "7dtd": {
+      "phase": "ready",
+      "reason": "Epic refuses the login of the server (EOS lockout) from the GitHub runners, and the server quits."
+    }
+  }
 }

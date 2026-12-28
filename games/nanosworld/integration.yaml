@@ -1,0 +1,34 @@
+# What the panel shows of a nanos world server and what it can do in it (cartridge/SPEC.md, section 14.4).
+apiVersion: 1
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'chat {{ input.text }}' }]
+  - id: map
+    name: { de: Karte wechseln, en: Change the map }
+    icon: map
+    description:
+      de: Startet alle Pakete neu und verbindet alle Spieler neu.
+      en: Restarts all packages and reconnects all players.
+    inputs: [{ id: map, name: { de: Karte, en: Map }, placeholder: 'default-blank-map', pattern: '^[A-Za-z0-9_:/.-]{1,120}$' }]
+    run: [{ console: 'map {{ input.map }}' }]
+  - id: kick
+    name: { de: Spieler kicken, en: Kick a player }
+    icon: kick
+    inputs: &player
+      - { id: id, name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
+      - { id: reason, name: { de: Grund, en: Reason }, maxLength: 200 }
+    run:
+      - consoleCheck: { command: 'kick {{ input.id }} {{ input.reason }}', failure: 'ERROR.*' }
+  - id: ban
+    name: { de: Spieler bannen, en: Ban a player }
+    icon: ban
+    inputs: *player
+    run:
+      - consoleCheck: { command: 'ban {{ input.id }} {{ input.reason }}', failure: 'ERROR.*' }
+
+events:
+  - { id: overload, kind: warning, pattern: 'Server Tick time too high!.*Tick Duration: (?P<ms>[0-9.]+)ms', text: { de: 'Der Server ist überlastet: Ein Tick dauerte {{ ms }} ms', en: 'The server is overloaded: a tick took {{ ms }} ms' } }

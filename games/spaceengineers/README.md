@@ -53,6 +53,8 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `AUTOSAVE_INTERVAL` | `5` | Autosave interval (minutes) (1–999) |
 | `EXPERIMENTAL_MODE` | `0` | Experimental mode: `1` or `0` |
 | `INGAME_SCRIPTS` | `0` | In-game scripts: `1` or `0` |
+| `REMOTE_API` | `1` | Remote API: `1` or `0` |
+| `REMOTE_API_KEY` | *generated* | Remote API key |
 
 ## Ports
 
@@ -66,6 +68,7 @@ To use another port, set its variable and publish the same port (`-e CARTRIDGE_P
 ## Good to know
 
 - Every start updates the game with steamcmd. `CARTRIDGE_UPDATE=false` skips the update, `CARTRIDGE_VALIDATE=true` verifies all game files.
+- Empty passwords and tokens marked *generated* get a random value on the first start, stored in `/home/container/.cartridge/generated-settings.json`.
 - The server runs as uid/gid 1000 (`PUID`, `PGID`); on the first start the image hands the volume to this user.
 - Needs at least 6144 MB RAM, 2 CPU thread(s), 12 GB disk space.
 

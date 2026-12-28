@@ -1,0 +1,82 @@
+# What the panel shows of a Soulmask server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The admin console of the game is behind the console of the panel. The positions in lp are not read.
+apiVersion: 1
+
+overview: [facts.fps]
+
+reads:
+  fps:
+    console: { command: fps, output: 'logServerSupervise: |^Average FPS: |^Performance level: |^Total ', end: '^Average FPS: |RESPONSE: Average FPS' }
+    parse: { format: regex, pattern: 'Average FPS: (?P<fps>[0-9.]+)' }
+    every: 60
+    onDemand: true
+  online:
+    console: { command: lp, output: 'logServerSupervise: |^\|.*\|\s*$' }
+    parse: { format: regex, each: true, pattern: '(?m)^\|\s*(?P<id>\d{5,})\s*\|\s*(?P<name>.+?)\s*\|\s*\d+\s*\|' }
+    onDemand: true
+  known:
+    console: { command: lap, output: 'logServerSupervise: |^\|.*\|\s*$' }
+    parse: { format: regex, each: true, pattern: '(?m)^\|\s*(?P<id>\d{5,})\s*\|\s*(?P<name>.+?)\s*\|\s*(?P<guild>.*?)\s*\|\s*(?P<level>\d+)\s*\|\s*(?P<online>.*?)\s*\|' }
+    every: 300
+    onDemand: true
+  code:
+    console: { command: qi, output: 'logServerSupervise: |^[A-Z0-9]{20,40}\s*$', end: '^[A-Z0-9]{20,40}\s*$' }
+    parse: { format: regex, pattern: '(?m)^(?P<code>[A-Z0-9]{20,40})\s*$' }
+    every: 600
+    onDemand: true
+
+players:
+  from: online.list
+  fields: { id: id, name: name }
+
+tables:
+  - id: known
+    name: { de: Alle Spieler, en: All players }
+    description: { de: 'Alle, die schon einmal auf dem Server waren.', en: Everyone who has ever been on the server. }
+    icon: players
+    from: known.list
+    fields: { id: id, name: name }
+    columns:
+      - { id: guild, name: { de: Stamm, en: Tribe }, path: guild }
+      - { id: level, name: Level, path: level, type: number }
+      - { id: online, name: { de: Spielzeit, en: Time played }, path: online }
+    empty: { de: Noch niemand war auf dem Server., en: Nobody has been on the server yet. }
+
+facts:
+  - { id: fps, name: { de: Server-FPS, en: Server FPS }, icon: speed, type: number, from: fps.fps }
+
+join:
+  - id: code
+    name: { de: Einladungscode, en: Invitation code }
+    description:
+      de: Mit dem Code finden Mitspieler deinen Server im Spiel.
+      en: Players find your server in the game with this code.
+    icon: key
+    type: code
+    from: code.code
+
+actions:
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: 'save 1' }]
+  - id: backup
+    name: { de: Sicherung im Spiel anlegen, en: Make a backup in the game }
+    description:
+      de: Legt eine Kopie des Spielstands neben dem Original ab. Je Stunde gibt es eine.
+      en: Puts a copy of the save next to the original. There is one per hour.
+    icon: copy
+    run: [{ console: bkh }]
+  - id: lock
+    name: { de: Beitritt sperren oder erlauben, en: Allow or stop joining }
+    description:
+      de: Neue Spieler kommen nicht mehr auf den Server. Nach einem Neustart ist der Beitritt wieder erlaubt.
+      en: New players cannot join any more. Joining is allowed again after a restart.
+    icon: lock
+    inputs:
+      - id: allowed
+        name: { de: Beitritt, en: Joining }
+        type: select
+        default: '0'
+        options: [{ value: '0', name: { de: Sperren, en: Stop } }, { value: '1', name: { de: Erlauben, en: Allow } }]
+    run: [{ console: 'sl {{ input.allowed }}' }]

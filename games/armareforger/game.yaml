@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # A default config file is placed at install and copied to config.json only if it is missing, so values the
 # customer edits (mods, admins, game properties) survive updates. Mods are downloaded by the server itself from the
 # Bohemia workshop.

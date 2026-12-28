@@ -1,0 +1,113 @@
+# What the panel shows of a Don't Starve Together server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The console takes Lua. Values are only inserted in double quotes, which the panel removes from what customers enter.
+apiVersion: 1
+
+overview: [facts.day, facts.season]
+
+reads:
+  online:
+    console: { command: c_listallplayers(), output: 'RemoteCommandInput: "c_listallplayers|\[\d+\] \(KU_[A-Za-z0-9_-]+\) .+ <.*>\s*$' }
+    parse: { format: regex, each: true, pattern: '(?m)\[\d+\] \((?P<id>KU_[A-Za-z0-9_-]+)\) (?P<name>.+) <(?P<character>[^>]*)>\s*$' }
+    onDemand: true
+  world:
+    console:
+      command: 'print("IPS_WORLD", TheWorld.state.cycles + 1, TheWorld.state.season, TheWorld.state.remainingdaysinseason, TheWorld.state.phase)'
+      output: 'IPS_WORLD'
+      end: ':\s*IPS_WORLD\s+\d+'
+    parse: { format: regex, pattern: '(?m):\s*IPS_WORLD\s+(?P<day>\d+)\s+(?P<season>\w+)\s+(?P<left>\d+)\s+(?P<phase>\w+)' }
+    every: 60
+    onDemand: true
+
+players:
+  from: online.list
+  fields: { id: id, name: name }
+  columns:
+    - { id: character, name: { de: Figur, en: Character }, path: character }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      run: [{ console: 'TheNet:Kick("{{ row.id }}")' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      run: [{ console: 'TheNet:Ban("{{ row.id }}")' }]
+
+lists:
+  - id: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: Admins dürfen im Spiel kicken, bannen und zurückrollen. Änderungen gelten nach einem Neustart.
+      en: Admins may kick, ban and roll back in the game. Changes apply after a restart.
+    icon: owner
+    file:
+      path: DoNotStarveTogether/config/server/adminlist.txt
+      permission: console
+      entry: &klei { name: Klei-ID, description: { de: Die ID steht in deinem Konto auf accounts.klei.com., en: The ID is in your account on accounts.klei.com. }, placeholder: KU_AbCd1234, pattern: '^KU_[A-Za-z0-9_-]{4,32}$' }
+    empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
+  - id: whitelist
+    name: { de: Reservierte Plätze, en: Reserved slots }
+    icon: star
+    file: { path: DoNotStarveTogether/config/server/whitelist.txt, entry: *klei }
+    empty: { de: Es gibt keine reservierten Plätze., en: There are no reserved slots. }
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    file: { path: DoNotStarveTogether/config/server/blocklist.txt, entry: *klei }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+facts:
+  - { id: day, name: { de: Tag, en: Day }, icon: day, type: number, from: world.day }
+  - id: season
+    name: { de: Jahreszeit, en: Season }
+    icon: weather
+    from: world.season
+    texts:
+      autumn: { de: Herbst, en: Autumn }
+      winter: Winter
+      spring: { de: Frühling, en: Spring }
+      summer: { de: Sommer, en: Summer }
+  - { id: left, name: { de: Tage bis zur nächsten Jahreszeit, en: Days until the next season }, icon: calendar, type: number, from: world.left }
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'c_announce("{{ input.text }}")' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: c_save() }]
+  - id: rollback
+    name: { de: Tage zurückgehen, en: Go back some days }
+    description:
+      de: Lädt einen älteren Speicherstand. Das Spiel speichert am Anfang jedes Tages.
+      en: Loads an older save. The game saves at the start of every day.
+    icon: undo
+    permission: world
+    confirm: { de: Alles seit diesem Stand geht verloren. Wirklich fortfahren?, en: Everything since then is lost. Really continue? }
+    inputs: [{ id: saves, name: { de: Speicherstände zurück, en: Saves to go back }, type: number, default: '1', min: 1, max: 5 }]
+    run: [{ console: 'c_rollback({{ input.saves }})' }]
+  - id: regenerate
+    name: { de: Neue Welt erzeugen, en: Create a new world }
+    icon: delete
+    permission: world
+    confirm: { de: Die Welt und alle Figuren werden gelöscht. Wirklich fortfahren?, en: The world and all characters are deleted. Really continue? }
+    run: [{ console: c_regenerateworld() }]
+
+setup:
+  - id: token
+    name: { de: Cluster-Token eintragen, en: Enter the cluster token }
+    description:
+      de: Ohne Token von Klei startet der Server nicht. Du erstellst ihn kostenlos in deinem Klei-Konto.
+      en: The server does not start without a token from Klei. You create it for free in your Klei account.
+    done: { setting: clusterToken, matches: '\S' }
+    link: https://accounts.klei.com/account/game/servers?game=DontStarveTogether
+    setting: clusterToken
+
+events:
+  - { id: join, kind: join, pattern: '\[Join Announcement\] (?P<name>.+)$', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '\[Leave Announcement\] (?P<name>.+)$', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }
+  - { id: death, kind: death, pattern: '\[Death Announcement\] (?P<text>.+)$', text: '{{ text }}' }
+  - { id: chat, kind: chat, pattern: '\[Say\] \(KU_[^)]+\) (?P<name>[^:]+): (?P<text>.+)$', text: '{{ name }}: {{ text }}' }

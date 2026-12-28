@@ -1,0 +1,425 @@
+{
+  "apiVersion": 1,
+  "overview": [
+    "facts.rounds"
+  ],
+  "reads": {
+    "fileReserved": {
+      "file": {
+        "path": ".config/SCP Secret Laboratory/config/7777/UserIDReservedSlots.txt"
+      },
+      "parse": {
+        "format": "lines",
+        "comment": "#"
+      }
+    },
+    "fileWhitelist": {
+      "file": {
+        "path": ".config/SCP Secret Laboratory/config/7777/UserIDWhitelist.txt"
+      },
+      "parse": {
+        "format": "lines",
+        "comment": "#"
+      }
+    },
+    "online": {
+      "console": {
+        "command": "players",
+        "output": "(?:List of players \\(\\d+\\):|^\\s*- .+: \\S+@\\w+)"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)(?:^|\\] )\\s*- (?P<name>.+): (?P<id>\\S+@\\w+)",
+        "each": true
+      },
+      "onDemand": true
+    },
+    "uptime": {
+      "console": {
+        "command": "uptime",
+        "output": "Server uptime: [0-9.]+ seconds, \\d+ rounds"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "Server uptime: (?P<seconds>[0-9.]+) seconds, (?P<rounds>\\d+) rounds"
+      },
+      "every": 60,
+      "onDemand": true
+    },
+    "verify": {
+      "log": {
+        "pattern": "MESSAGE FROM CENTRAL SERVER\\].*(?P<link>https://staff\\.scpslgame\\.com/forms/registerserver\\.php\\?\\S+)"
+      }
+    }
+  },
+  "players": {
+    "from": [
+      "online.list"
+    ],
+    "fields": {
+      "id": "id",
+      "name": "name"
+    },
+    "actions": [
+      {
+        "id": "ban",
+        "name": {
+          "de": "Kicken oder bannen",
+          "en": "Kick or ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "duration",
+            "name": {
+              "de": "Dauer",
+              "en": "Duration"
+            },
+            "type": "select",
+            "default": "1h",
+            "options": [
+              {
+                "value": "1m",
+                "name": {
+                  "de": "Nur kicken (1 Minute)",
+                  "en": "Only kick (1 minute)"
+                }
+              },
+              {
+                "value": "1h",
+                "name": {
+                  "de": "1 Stunde",
+                  "en": "1 hour"
+                }
+              },
+              {
+                "value": "1d",
+                "name": {
+                  "de": "1 Tag",
+                  "en": "1 day"
+                }
+              },
+              {
+                "value": "7d",
+                "name": {
+                  "de": "1 Woche",
+                  "en": "1 week"
+                }
+              },
+              {
+                "value": "50y",
+                "name": {
+                  "de": "Für immer",
+                  "en": "Forever"
+                }
+              }
+            ]
+          },
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "/oban {{ row.id }} {{ input.duration }} {{ input.reason }}"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "whitelist",
+      "name": {
+        "de": "Whitelist",
+        "en": "Whitelist"
+      },
+      "description": {
+        "de": "Gilt nur, wenn die Whitelist in config_gameplay.txt eingeschaltet ist.",
+        "en": "Only applies when the whitelist is enabled in config_gameplay.txt."
+      },
+      "icon": "allow",
+      "from": [
+        "fileWhitelist.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Benutzer-ID",
+              "en": "User ID"
+            },
+            "placeholder": "76561198000000000@steam",
+            "pattern": "^\\S+@\\w+$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": ".config/SCP Secret Laboratory/config/7777/UserIDWhitelist.txt",
+              "comment": "#",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": ".config/SCP Secret Laboratory/config/7777/UserIDWhitelist.txt",
+                "comment": "#",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Noch niemand steht auf der Whitelist.",
+        "en": "Nobody is on the whitelist yet."
+      }
+    },
+    {
+      "id": "reserved",
+      "name": {
+        "de": "Reservierte Plätze",
+        "en": "Reserved slots"
+      },
+      "description": {
+        "de": "Diese Spieler kommen auch auf den vollen Server. Änderungen gelten ab der nächsten Runde.",
+        "en": "These players can join even when the server is full. Changes apply from the next round."
+      },
+      "icon": "star",
+      "from": [
+        "fileReserved.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Benutzer-ID",
+              "en": "User ID"
+            },
+            "placeholder": "76561198000000000@steam",
+            "pattern": "^\\S+@\\w+$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": ".config/SCP Secret Laboratory/config/7777/UserIDReservedSlots.txt",
+              "comment": "#",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": ".config/SCP Secret Laboratory/config/7777/UserIDReservedSlots.txt",
+                "comment": "#",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Es gibt keine reservierten Plätze.",
+        "en": "There are no reserved slots."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "rounds",
+      "name": {
+        "de": "Gespielte Runden",
+        "en": "Rounds played"
+      },
+      "icon": "game",
+      "type": "number",
+      "from": [
+        "uptime.rounds"
+      ]
+    },
+    {
+      "id": "uptime",
+      "name": {
+        "de": "Laufzeit",
+        "en": "Uptime"
+      },
+      "icon": "clock",
+      "type": "duration",
+      "from": [
+        "uptime.seconds"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "broadcast",
+      "name": {
+        "de": "Ansage an alle",
+        "en": "Announce to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        },
+        {
+          "id": "seconds",
+          "name": {
+            "de": "Sekunden sichtbar",
+            "en": "Seconds visible"
+          },
+          "type": "number",
+          "default": "10",
+          "min": 1,
+          "max": 60
+        }
+      ],
+      "run": [
+        {
+          "console": "/bc {{ input.seconds }} {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "start",
+      "name": {
+        "de": "Runde starten",
+        "en": "Start the round"
+      },
+      "icon": "play",
+      "run": [
+        {
+          "console": "forcestart"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "restart",
+      "name": {
+        "de": "Runde neu starten",
+        "en": "Restart the round"
+      },
+      "icon": "restart",
+      "confirm": {
+        "de": "Die laufende Runde wird beendet.",
+        "en": "The running round ends."
+      },
+      "run": [
+        {
+          "console": "/roundrestart"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "restartNext",
+      "name": {
+        "de": "Server nach der Runde neu starten",
+        "en": "Restart the server after the round"
+      },
+      "icon": "restart",
+      "run": [
+        {
+          "console": "restartnextround"
+        }
+      ],
+      "live": true
+    }
+  ],
+  "setup": [
+    {
+      "id": "eula",
+      "name": {
+        "de": "EULA akzeptieren",
+        "en": "Accept the EULA"
+      },
+      "description": {
+        "de": "Ohne deine Zustimmung zur EULA startet der Server nicht.",
+        "en": "The server does not start without your consent to the EULA."
+      },
+      "done": {
+        "setting": "eula",
+        "truthy": true
+      },
+      "link": "https://scpslgame.com/eula",
+      "setting": "eula"
+    },
+    {
+      "id": "verify",
+      "name": {
+        "de": "In der Serverliste erscheinen",
+        "en": "Appear in the server list"
+      },
+      "description": {
+        "de": "Northwood zeigt nur verifizierte Server in der Liste. Setze zuerst in config_gameplay.txt einen eigenen Namen, eine Kontaktadresse und eine Pastebin-ID und folge dann der Anleitung.",
+        "en": "Northwood only lists verified servers. First set your own name, a contact address and a Pastebin ID in config_gameplay.txt and then follow the guide."
+      },
+      "openFrom": [
+        "verify.link"
+      ],
+      "optional": true,
+      "link": "https://techwiki.scpslgame.com/books/server-guides/page/3-server-verification"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "logs",
+      "name": {
+        "de": "Logs",
+        "en": "Logs"
+      },
+      "icon": "file",
+      "path": [
+        ".config/SCP Secret Laboratory/ServerLogs/*/*.txt"
+      ]
+    }
+  ]
+}

@@ -72,6 +72,9 @@ func checkFile(root string, file string) error {
 	if dir := filepath.Base(filepath.Dir(abs)); d.Short != dir {
 		return fmt.Errorf("short %q must equal the directory name %q", d.Short, dir)
 	}
+	if err := catalog.CheckSource(filepath.Dir(abs)); err != nil {
+		return err
+	}
 	if err := checkBuildContexts(root, d); err != nil {
 		return err
 	}
@@ -92,6 +95,9 @@ func checkFile(root string, file string) error {
 		return err
 	}
 	if err := catalog.CheckConsoleCommands(filepath.Dir(abs), d, catalogs); err != nil {
+		return err
+	}
+	if err := catalog.CheckIntegration(filepath.Dir(abs), d); err != nil {
 		return err
 	}
 	existing, _ := os.ReadFile(filepath.Join(filepath.Dir(file), "README.md"))

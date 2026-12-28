@@ -1,0 +1,188 @@
+{
+  "apiVersion": 1,
+  "names": {
+    "tables": {
+      "de": "Mods",
+      "en": "Mods"
+    }
+  },
+  "reads": {
+    "config": {
+      "file": {
+        "path": "config.json"
+      },
+      "parse": {
+        "format": "json"
+      },
+      "every": 60
+    }
+  },
+  "lists": [
+    {
+      "id": "admins",
+      "name": {
+        "de": "Admins",
+        "en": "Admins"
+      },
+      "description": {
+        "de": "Admins melden sich im Spiel ohne Passwort an. Der Server startet neu, damit eine Änderung gilt.",
+        "en": "Admins log in to the game without a password. The server restarts to apply a change."
+      },
+      "icon": "owner",
+      "from": [
+        "config.game.admins"
+      ],
+      "add": {
+        "name": {
+          "de": "Admin hinzufügen",
+          "en": "Add an admin"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID oder Identity-ID",
+              "en": "Steam ID or identity ID"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^(?:7656119\\d{10}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+          }
+        ],
+        "permission": "console",
+        "offline": true,
+        "run": [
+          {
+            "jsonList": {
+              "path": "config.json",
+              "at": "game.admins",
+              "add": "{{ input.id }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "permission": "console",
+          "offline": true,
+          "run": [
+            {
+              "jsonList": {
+                "path": "config.json",
+                "at": "game.admins",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keinen Admin.",
+        "en": "There is no admin yet."
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "mods",
+      "name": {
+        "de": "Mods",
+        "en": "Mods"
+      },
+      "description": {
+        "de": "Diese Mods lädt der Server beim Start aus dem Workshop. Du trägst sie in config.json ein.",
+        "en": "The server downloads these mods from the workshop at its start. You enter them in config.json."
+      },
+      "icon": "box",
+      "from": [
+        "config.game.mods"
+      ],
+      "fields": {
+        "id": "modId",
+        "name": "name"
+      },
+      "columns": [
+        {
+          "id": "modId",
+          "name": {
+            "de": "ID",
+            "en": "ID"
+          },
+          "path": "modId"
+        },
+        {
+          "id": "version",
+          "name": {
+            "de": "Version",
+            "en": "Version"
+          },
+          "path": "version"
+        }
+      ],
+      "empty": {
+        "de": "Es sind keine Mods eingetragen.",
+        "en": "No mods are entered."
+      }
+    }
+  ],
+  "setup": [
+    {
+      "id": "adminPassword",
+      "name": {
+        "de": "Admin-Passwort setzen",
+        "en": "Set an admin password"
+      },
+      "description": {
+        "de": "Damit meldest du dich im Spiel mit „#login Passwort“ als Admin an.",
+        "en": "With it you log in as admin in the game with “#login password”."
+      },
+      "done": {
+        "setting": "adminPassword",
+        "notEquals": ""
+      },
+      "setting": "adminPassword"
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "### Updating player: PlayerId=\\d+, Name=(?P<name>.+?), rplIdentity=",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "crash",
+      "name": {
+        "de": "Absturzberichte",
+        "en": "Crash reports"
+      },
+      "icon": "bug",
+      "path": [
+        "profile/logs/logs_*/crash.log",
+        "profile/*.mdmp"
+      ]
+    },
+    {
+      "id": "logs",
+      "name": {
+        "de": "Logs",
+        "en": "Logs"
+      },
+      "icon": "file",
+      "path": [
+        "profile/logs/logs_*/console.log"
+      ]
+    }
+  ]
+}

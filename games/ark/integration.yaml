@@ -1,0 +1,98 @@
+# What the panel shows of an ARK: Survival Evolved server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console of its own: like the console of the panel, players and actions need RCON, which is off by
+# default. The panel never turns it on. The lists are files and always work.
+apiVersion: 1
+
+sources:
+  rcon:
+    kind: rcon
+    port: rcon
+    passwordSetting: serverAdminPassword
+    when: { all: [{ setting: rconEnabled, truthy: true }, { setting: serverAdminPassword, notEquals: '' }] }
+    unavailable:
+      de: Bei ARK geht das nur über RCON. Schalte RCON in den Einstellungen ein, wenn du es nutzen möchtest.
+      en: In ARK this only works over RCON. Enable RCON in the settings if you want to use it.
+
+reads:
+  online:
+    rcon: { source: rcon, command: ListPlayers }
+    parse: { format: regex, each: true, pattern: '(?m)^\s*\d+\. (?P<name>.+), (?P<id>[0-9a-f]{17,32})\s*$' }
+    every: 30
+    onDemand: true
+
+players:
+  from: online.list
+  fields: { id: id, name: name }
+  actions:
+    - id: message
+      name: { de: Nachricht senden, en: Send a message }
+      icon: message
+      inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+      run: [{ rcon: { source: rcon, command: 'ServerChatTo "{{ row.id }}" {{ input.text }}' } }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      run: [{ rcon: { source: rcon, command: 'KickPlayer {{ row.id }}' } }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      run: [{ rcon: { source: rcon, command: 'BanPlayer {{ row.id }}' } }]
+
+lists:
+  - id: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: Diese Spieler dürfen Admin-Befehle ohne das Admin-Passwort benutzen. Änderungen gelten nach einem Neustart.
+      en: These players may use admin commands without the admin password. Changes apply after a restart.
+    icon: owner
+    file:
+      path: ShooterGame/Saved/AllowedCheaterSteamIDs.txt
+      permission: console
+      entry: &steam { name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
+    empty: { de: Admins brauchen das Admin-Passwort., en: Admins need the admin password. }
+  - id: whitelist
+    name: Whitelist
+    description:
+      de: Gilt nur, wenn die Whitelist in den Einstellungen eingeschaltet ist. Änderungen gelten nach einem Neustart.
+      en: Only applies when the whitelist is enabled in the settings. Changes apply after a restart.
+    icon: allow
+    file: { path: ShooterGame/Binaries/Linux/PlayersExclusiveJoinList.txt, entry: *steam }
+    empty: { de: Die Whitelist ist leer., en: The whitelist is empty. }
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ rcon: { source: rcon, command: 'Broadcast {{ input.text }}' } }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ rcon: { source: rcon, command: SaveWorld } }]
+  - id: time
+    name: { de: Tageszeit setzen, en: Set the time of day }
+    icon: day
+    inputs: [{ id: time, name: { de: Uhrzeit, en: Time }, default: '08:00', pattern: '^([01]\d|2[0-3]):[0-5]\d$' }]
+    run: [{ rcon: { source: rcon, command: 'SetTimeOfDay {{ input.time }}' } }]
+  - id: dinos
+    name: { de: Wilde Dinos neu verteilen, en: Respawn wild dinos }
+    description:
+      de: Entfernt alle wilden Dinos. Das Spiel setzt nach und nach neue ein. Gezähmte bleiben.
+      en: Removes all wild dinos. The game gradually spawns new ones. Tamed ones stay.
+    icon: animal
+    permission: world
+    confirm: { de: Alle wilden Dinos verschwinden. Wirklich fortfahren?, en: All wild dinos disappear. Really continue? }
+    run: [{ rcon: { source: rcon, command: DestroyWildDinos } }]
+
+setup:
+  - id: password
+    name: { de: Admin-Passwort setzen, en: Set an admin password }
+    description:
+      de: Mit dem Admin-Passwort verwaltest du den Server im Spiel.
+      en: With the admin password you manage the server in the game.
+    done: { setting: serverAdminPassword, notEquals: '' }
+    setting: serverAdminPassword
+    optional: true
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: ShooterGame/Saved/Logs/*.log }

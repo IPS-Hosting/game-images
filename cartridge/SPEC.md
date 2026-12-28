@@ -1156,6 +1156,84 @@ The panel writes these settings also when they are not `userEditable`: they are 
 does not show them in its settings form. Removing the installed project clears the project, version and game version
 settings, so that a later setup by hand never inherits a pinned version, and then writes `uninstall.settings`.
 
+### 14.4 Integrations
+
+An integration says what the panel shows of a running game and what the customer can do in it: players, access lists,
+facts, metrics, worlds, actions, ways to join, setup steps, events and files. With it, a new game needs no code in
+ipsd, the API or the panel.
+
+- File: `games/<short>/integration.yaml`, package `integration`. `cartridge catalog generate` writes
+  `games/<short>/integration.json`: the same document with its short forms expanded and every text in both languages.
+  The platform reads only the generated file (JSON schema `integration/schema/integration.v1.json`, generated from the
+  Go types, which document every field).
+- It is for the panel only: the runner ignores it, it is not part of the game image, and a change of it rebuilds no
+  image and restarts no server. `game.yaml` never refers to it.
+- What has to run in the game itself (an API that must be enabled, a helper addon) is a setting of `game.yaml`. It must
+  make sense without the panel, and the customer can switch it off.
+- ipsd runs the same engine (`integration.Engine`) as the test tool:
+  `cartridge catalog integration -container <running container> [-action players.kick -row <id>] games/<short>`.
+
+An integration has three layers:
+
+| Layer | Meaning |
+|---|---|
+| `sources` | Connections to the game: `http` and `rcon` (dialects `source` and `battleye`). The console and the files need none. ipsd connects to the address of the container, so `containerPort` can be a port that the definition does not list and that nobody reaches from outside. |
+| `reads` | Named documents: an HTTP response, the answer of a console or RCON command, a file, a directory listing or the last matching log line. `parse` turns text into a document (`json`, `lines`, `regex`, `ini`, `text`, or an adapter such as `source-status`). |
+| Blocks | What the panel shows. They take values with `from: <read>.<dot path>`; a list of alternatives takes the first with a value. |
+
+```yaml
+apiVersion: 1
+sources:
+  api: { kind: http, containerPort: 8212, basePath: /v1/api, user: admin, passwordSetting: adminPassword }
+reads:
+  players: { http: { source: api, path: /players } }
+  metrics: { http: { source: api, path: /metrics } }
+players:
+  from: players.players
+  fields: { id: userId, name: name }
+  columns:
+    - { id: level, name: Level, path: level, type: number }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: user-x
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true }]
+      run: [{ http: { source: api, method: POST, path: /kick, body: { userid: '{{ row.id }}', message: '{{ input.reason }}' } } }]
+metrics:
+  - { id: fps, name: Server-FPS, from: metrics.serverfps, worse: lower }
+```
+
+Details that the formats of games need:
+
+- A dot path goes through objects and lists (`players.0.name`). `\.` is a dot inside a key.
+- Whole numbers that a float cannot hold, such as a Steam ID, stay exact and become text.
+- `lines` and list files know `comment`, `section` (only the lines below this `[heading]`) and `prefix` (only the
+  lines that start with it, for example `steamId=`).
+
+**RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
+integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the
+customer set it up) and `unavailable` (what is missing otherwise). Prefer the console, files and local HTTP APIs.
+
+**The console belongs to the customer.** Console reads are `onDemand`: they run only while somebody looks at the
+server. `output` matches the lines of the answer, which ipsd keeps out of the console of the customer. When another
+alternative has a value, for example the status file of a helper addon, no command is sent.
+
+**Safety**
+
+- Templates only insert values: `{{ row.<column> }}`, `{{ input.<id> }}`, `{{ setting.<key> }}`. Rows come from the
+  game, never from the caller. Values cannot end a command, add a second one, leave a directory or break JSON.
+- The value of a `HIDDENSTRING` setting is only allowed in a source.
+- Actions have the permission `moderate` (default), `world` or `console`.
+  - `world` is required for everything that deletes, copies or replaces files or changes settings; the platform makes a
+    backup first.
+  - `console` is for every action that gives or takes a rank in the game (admin, operator, owner, moderator, …) or sets
+    the admin password: add, remove, promote, demote. It needs the right to send console commands, in all games alike,
+    because a rank can allow as much as the console. Kicks, bans, whitelists and messages stay `moderate`. A list with
+    `file` has the field `file.permission` for it. `catalog check` refuses an action whose id or name has a word for a
+    rank and another permission.
+  - `offline` (runs on a stopped server, with a backup) and `restart` need `world` or `console`.
+- Addresses of players are never read. `sensitive` columns (positions) are only sent to users who may moderate.
+
 ## 15. Validation
 
 A definition is valid when it passes three levels.
@@ -1306,12 +1384,38 @@ exits with 143. It works in four steps:
 
 | File | Meaning |
 |---|---|
-| `game.yaml` | The definition. |
+| `game.yaml` | The definition. Generated when the game has a `game.yaml.tmpl`. |
+| `game.yaml.tmpl`, `files/` | The source of a definition with embedded files, optional (below). |
 | `README.md` | Generated (§16). |
 | `cover.webp` | The cover (§4.3). |
 | `Dockerfile` and other files | The build context, optional (§16). |
 | `config-schemas/` | Config schemas, optional (§14.1). |
 | `console-commands.yaml`, `console-commands.json` | Console commands and the generated, resolved file, optional (§14.2). |
+
+**Embedded files.** The platform, the drivers and the images read only `game.yaml`, so a script or a file that the
+definition writes into the data directory (an addon, a default config) has to be inside it. To keep it readable, with its
+own file extension, it lives in `games/<short>/files/`, and the Go template `game.yaml.tmpl` embeds it with a line of its
+own in a block scalar:
+
+```yaml
+run:
+  shell: |
+    {% embed "files/start.sh" %}
+```
+
+- `cartridge catalog generate` writes `game.yaml` from it. Edit only `game.yaml.tmpl` and `files/`; `catalog check` fails
+  when `game.yaml` is not current.
+- It is a template of Go's `text/template` with the delimiters `{%` and `%}`, the function `embed "files/<path>"` and no
+  data. The expressions of the definition itself (`{{ … }}`, §7) are not touched.
+- `embed` works in every `|` block, also in a heredoc of a script. The lines get the indentation of its line. The files
+  are not templates of their own: their content stays as it is.
+- A file is UTF-8 text with LF line ends, one line break at the end and at most 64 KiB. Every file below `files/` is
+  embedded. A file that would change the YAML or end its heredoc early, and a heredoc without quotes around its
+  delimiter, are errors.
+- Scripts from about eight lines on belong into a file: `files/start.sh` for `run.shell`, `files/install.sh` for an install
+  stage. They run with `sh` (§9.2), without the execute bit and a shebang.
+- `writeFile.content` stays a template of the definition (§7.1). A file with such expressions is named `<name>.tmpl`.
+- Without files to embed there is no `game.yaml.tmpl`.
 
 `games/` holds only games. Files for several games live outside it: the shared catalogs of console commands are in
 `catalogs/console-commands/` (§14.2).

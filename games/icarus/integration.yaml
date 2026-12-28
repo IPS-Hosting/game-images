@@ -1,0 +1,43 @@
+# What the panel shows of an Icarus server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console and no API; everything comes from its files. Prospects are opened and started in the game.
+apiVersion: 1
+
+names:
+  worlds: Prospects
+
+reads:
+  prospects:
+    dir: { path: Icarus/Saved/PlayerData/DedicatedServer/Prospects/*.json, type: file, name: '^(?P<name>.+)\.json$' }
+    every: 60
+
+worlds:
+  name: Prospects
+  description:
+    de: Prospects startest du im Spiel. Mit der Einstellung „Letzten Prospect fortsetzen“ lädt der Server den letzten von allein.
+    en: You start prospects in the game. With the setting “Resume last prospect” the server loads the last one by itself.
+  from: prospects.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+    - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+  empty: { de: 'Es gibt noch keinen Prospect. Tritt dem Server bei und starte einen.', en: There is no prospect yet. Join the server and start one. }
+  actions:
+    - id: delete
+      name: { de: Löschen, en: Delete }
+      icon: delete
+      permission: world
+      offline: true
+      confirm: { de: Der Prospect wird mit allen Gebäuden gelöscht. Wirklich fortfahren?, en: The prospect is deleted with all buildings. Really continue? }
+      run: [{ delete: 'Icarus/Saved/PlayerData/DedicatedServer/Prospects/{{ row.id }}.json' }]
+
+setup:
+  - id: adminPassword
+    name: { de: Admin-Passwort setzen, en: Set an admin password }
+    description:
+      de: Ohne Admin-Passwort kann jeder Mitspieler mit /AdminLogin Admin werden.
+      en: Without an admin password every player can become admin with /AdminLogin.
+    done: { setting: adminPassword, notEquals: '' }
+    setting: adminPassword
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: Icarus/Saved/Logs/*.log }

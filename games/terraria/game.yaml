@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # Vanilla dedicated server. The install stage takes the newest server from terraria.org. The version is no setting:
 # Steam keeps the clients on the newest version, and only clients of the same version can join.
 # The zip stores no executable bits, so the start script sets them before exec.

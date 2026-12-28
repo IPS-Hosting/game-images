@@ -1,0 +1,379 @@
+{
+  "apiVersion": 1,
+  "sources": {
+    "rcon": {
+      "kind": "rcon",
+      "port": "rcon",
+      "passwordSetting": "rconPassword",
+      "when": {
+        "setting": "rconPassword",
+        "notEquals": ""
+      },
+      "unavailable": {
+        "de": "Dafür braucht der Server ein RCON-Passwort in den Einstellungen.",
+        "en": "This needs an RCON password in the settings."
+      }
+    }
+  },
+  "reads": {
+    "backups": {
+      "dir": {
+        "path": "ConanSandbox/Saved/game_0_backup_*.db",
+        "type": "file",
+        "name": "^(?P<name>game_0_backup_\\d+\\.db)$"
+      },
+      "every": 60
+    },
+    "bans": {
+      "file": {
+        "path": "ConanSandbox/Saved/blacklist.txt"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^(?P<id>[A-Za-z0-9_-]{3,64})",
+        "each": true
+      }
+    },
+    "online": {
+      "rcon": {
+        "source": "rcon",
+        "command": "listplayers"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^\\s*(?P<index>\\d+)\\s*\\|\\s*(?P<character>.*?)\\s*\\|\\s*(?P<name>.*?)\\s*\\|\\s*(?P<id>[^|\\s]+)\\s*\\|\\s*(?P<platform>[^|]*?)\\s*\\|\\s*(?P<platformName>[^|]*?)\\s*$",
+        "each": true
+      },
+      "every": 30,
+      "onDemand": true
+    },
+    "whitelist": {
+      "file": {
+        "path": "ConanSandbox/Saved/whitelist.txt"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^(?P<id>[^:\\s]+)(?::(?P<name>.*))?",
+        "each": true
+      }
+    }
+  },
+  "players": {
+    "from": [
+      "online.list"
+    ],
+    "fields": {
+      "id": "id",
+      "name": "name"
+    },
+    "columns": [
+      {
+        "id": "character",
+        "name": {
+          "de": "Figur",
+          "en": "Character"
+        },
+        "path": "character"
+      },
+      {
+        "id": "platform",
+        "name": {
+          "de": "Plattform",
+          "en": "Platform"
+        },
+        "path": "platformName"
+      }
+    ],
+    "actions": [
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "rcon": {
+              "source": "rcon",
+              "command": "kickplayer userid {{ row.id }} {{ input.reason }}"
+            }
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "rcon": {
+              "source": "rcon",
+              "command": "banplayer userid {{ row.id }} {{ input.reason }}"
+            }
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "whitelist",
+        "name": {
+          "de": "Auf die Whitelist setzen",
+          "en": "Add to the whitelist"
+        },
+        "icon": "allow",
+        "run": [
+          {
+            "rcon": {
+              "source": "rcon",
+              "command": "whitelistplayer {{ row.id }}"
+            }
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "bans.list"
+      ],
+      "fields": {
+        "id": "id"
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Bann aufheben",
+            "en": "Lift the ban"
+          },
+          "icon": "unban",
+          "run": [
+            {
+              "rcon": {
+                "source": "rcon",
+                "command": "unbanplayer {{ row.id }}"
+              }
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    },
+    {
+      "id": "whitelist",
+      "name": {
+        "de": "Whitelist",
+        "en": "Whitelist"
+      },
+      "description": {
+        "de": "Gilt nur, wenn EnableWhitelist in ServerSettings.ini eingeschaltet ist.",
+        "en": "Only applies when EnableWhitelist is on in ServerSettings.ini."
+      },
+      "icon": "allow",
+      "from": [
+        "whitelist.list"
+      ],
+      "fields": {
+        "id": "id"
+      },
+      "add": {
+        "name": {
+          "de": "Spieler hinzufügen",
+          "en": "Add a player"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID oder Funcom-ID",
+              "en": "Steam ID or Funcom ID"
+            },
+            "pattern": "^[A-Za-z0-9#_-]{3,64}$"
+          }
+        ],
+        "run": [
+          {
+            "rcon": {
+              "source": "rcon",
+              "command": "whitelistplayer {{ input.id }}"
+            }
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "rcon": {
+                "source": "rcon",
+                "command": "unwhitelistplayer {{ row.id }}"
+              }
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Die Whitelist ist leer.",
+        "en": "The whitelist is empty."
+      }
+    }
+  ],
+  "worlds": {
+    "name": {
+      "de": "Sicherungen",
+      "en": "Backups"
+    },
+    "description": {
+      "de": "Das Spiel sichert die Welt regelmäßig selbst. Du kannst zu einem dieser Stände zurückkehren.",
+      "en": "The game regularly backs up the world itself. You can go back to one of these states."
+    },
+    "from": [
+      "backups.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Gesichert",
+          "en": "Saved"
+        },
+        "path": "modified",
+        "type": "date"
+      },
+      {
+        "id": "size",
+        "name": {
+          "de": "Größe",
+          "en": "Size"
+        },
+        "path": "size",
+        "type": "bytes"
+      }
+    ],
+    "actions": [
+      {
+        "id": "load",
+        "name": {
+          "de": "Zu diesem Stand zurück",
+          "en": "Go back to this state"
+        },
+        "icon": "undo",
+        "confirm": {
+          "de": "Alles, was danach passiert ist, geht verloren. Wirklich fortfahren?",
+          "en": "Everything that happened afterwards is lost. Really continue?"
+        },
+        "permission": "world",
+        "offline": true,
+        "run": [
+          {
+            "delete": [
+              "ConanSandbox/Saved/game_0.db-wal",
+              "ConanSandbox/Saved/game_0.db-shm"
+            ]
+          },
+          {
+            "copy": {
+              "from": "ConanSandbox/Saved/{{ row.id }}",
+              "to": "ConanSandbox/Saved/game_0.db"
+            }
+          }
+        ]
+      }
+    ],
+    "empty": {
+      "de": "Das Spiel hat noch keine Sicherung angelegt.",
+      "en": "The game has not made a backup yet."
+    }
+  },
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Ansage an alle",
+        "en": "Announce to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "rcon": {
+            "source": "rcon",
+            "command": "broadcast {{ input.text }}"
+          }
+        }
+      ],
+      "live": true
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "logs",
+      "name": {
+        "de": "Logs",
+        "en": "Logs"
+      },
+      "icon": "file",
+      "path": [
+        "ConanSandbox/Saved/Logs/*.log"
+      ]
+    }
+  ]
+}

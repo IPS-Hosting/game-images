@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The admin console is the unauthenticated "echo" (telnet) port; it stays inside the container
 # (never published) and the start shell forwards the panel console to it.
 apiVersion: 1
@@ -38,8 +39,8 @@ run:
       kill -0 "$server" 2>/dev/null || break
       sleep 2
     done
-    # The answers of the echo port go to the server log.
-    nc 127.0.0.1 18888 <&3 2>/dev/null &
+    # The echo port only takes lines that end with CR LF. Its answers go to the server log.
+    sed -u 's/$/\r/' <&3 | nc 127.0.0.1 18888 2>/dev/null &
     status=0
     wait "$server" || status=$?
     while kill -0 "$server" 2>/dev/null; do wait "$server" || status=$?; done

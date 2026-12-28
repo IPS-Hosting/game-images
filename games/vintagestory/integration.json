@@ -1,0 +1,611 @@
+{
+  "apiVersion": 1,
+  "names": {
+    "worlds": {
+      "de": "Sicherungen des Spiels",
+      "en": "Backups of the game"
+    }
+  },
+  "overview": [
+    "facts.tickRate",
+    "facts.date",
+    "facts.storm"
+  ],
+  "reads": {
+    "backups": {
+      "dir": {
+        "path": "data/Backups/*.vcdbs",
+        "type": "file",
+        "name": "^(.+)\\.vcdbs$"
+      },
+      "every": 30
+    },
+    "banned": {
+      "file": {
+        "path": "data/Playerdata/playersbanned.json"
+      },
+      "parse": {
+        "format": "json"
+      },
+      "every": 30
+    },
+    "online": {
+      "console": {
+        "command": "/list clients",
+        "output": "(?:Handling Console Command /list clients|List of online Players|^\\[\\d+\\] \\S+)"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^\\[(?P<number>\\d+)\\] (?P<name>\\S+)",
+        "each": true
+      },
+      "onDemand": true
+    },
+    "stats": {
+      "console": {
+        "command": "/stats",
+        "output": "(?:Handling Console Command /stats|\\] Version: |^Uptime: |^Players (?:last )?online: |^Memory usage |^Last \\d+(?:s| ticks) |^Loaded (?:chunks|entities): |^Network (?:TCP|UDP): )",
+        "end": "^Network UDP: "
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?s)Version: (?P<version>\\S+).*Average Tick Time: (?P<tickTime>[0-9.]+) ms.*Ticks/s: (?P<tickRate>[0-9.]+).*Loaded chunks: (?P<chunks>\\d+).*Loaded entities: (?P<entities>\\d+)"
+      },
+      "every": 30,
+      "onDemand": true
+    },
+    "storm": {
+      "console": {
+        "command": "/nexttempstorm",
+        "output": "(?:Handling Console Command /nexttempstorm|temporal storm)",
+        "end": "temporal storm"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "next temporal storm is in (?P<days>[0-9.]+) days"
+      },
+      "every": 120,
+      "onDemand": true
+    },
+    "time": {
+      "console": {
+        "command": "/time",
+        "output": "(?:Handling Console Command /time|Server time: |^Game Speed: )",
+        "end": "^Game Speed: "
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "Server time: (?P<date>.+)"
+      },
+      "every": 60,
+      "onDemand": true
+    },
+    "whitelist": {
+      "file": {
+        "path": "data/Playerdata/playerswhitelisted.json"
+      },
+      "parse": {
+        "format": "json"
+      },
+      "every": 30
+    }
+  },
+  "players": {
+    "from": [
+      "online.list"
+    ],
+    "fields": {
+      "name": "name"
+    },
+    "actions": [
+      {
+        "id": "whitelist",
+        "name": {
+          "de": "Auf die Whitelist setzen",
+          "en": "Add to the whitelist"
+        },
+        "icon": "allow",
+        "run": [
+          {
+            "console": "/whitelist add {{ row.name }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "op",
+        "name": {
+          "de": "Zum Admin machen",
+          "en": "Make admin"
+        },
+        "icon": "owner",
+        "confirm": {
+          "de": "Admins dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
+          "en": "Admins may use every command. Do you really want to allow that?"
+        },
+        "permission": "console",
+        "run": [
+          {
+            "console": "/op {{ row.name }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "/kick {{ row.name }} {{ input.reason }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "days",
+            "name": {
+              "de": "Tage",
+              "en": "Days"
+            },
+            "type": "number",
+            "default": "7",
+            "min": 1,
+            "max": 36500
+          },
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "/ban {{ row.name }} {{ input.days }} day {{ input.reason }}"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "whitelist",
+      "name": {
+        "de": "Whitelist",
+        "en": "Whitelist"
+      },
+      "description": {
+        "de": "Bei aktivierter Whitelist kommen nur diese Spieler auf den Server.",
+        "en": "With the whitelist enabled, only these players can join the server."
+      },
+      "icon": "allow",
+      "from": [
+        "whitelist"
+      ],
+      "fields": {
+        "id": "PlayerName",
+        "name": "PlayerName"
+      },
+      "columns": [
+        {
+          "id": "until",
+          "name": {
+            "de": "Gültig bis",
+            "en": "Valid until"
+          },
+          "path": "UntilDate",
+          "type": "date"
+        }
+      ],
+      "add": {
+        "name": {
+          "de": "Spieler hinzufügen",
+          "en": "Add a player"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "name",
+            "name": {
+              "de": "Spielername",
+              "en": "Player name"
+            },
+            "pattern": "^\\S{1,40}$"
+          }
+        ],
+        "run": [
+          {
+            "consoleCheck": {
+              "command": "/whitelist add {{ input.name }}",
+              "success": "whitelist",
+              "failure": "No player with name or uid .* exists"
+            }
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "console": "/whitelist remove {{ row.name }}"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Noch niemand steht auf der Whitelist.",
+        "en": "Nobody is on the whitelist yet."
+      }
+    },
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "banned"
+      ],
+      "fields": {
+        "id": "PlayerName",
+        "name": "PlayerName"
+      },
+      "columns": [
+        {
+          "id": "reason",
+          "name": {
+            "de": "Grund",
+            "en": "Reason"
+          },
+          "path": "Reason"
+        },
+        {
+          "id": "until",
+          "name": {
+            "de": "Endet",
+            "en": "Ends"
+          },
+          "path": "UntilDate",
+          "type": "date"
+        }
+      ],
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Bann aufheben",
+            "en": "Lift the ban"
+          },
+          "icon": "unban",
+          "run": [
+            {
+              "console": "/unban {{ row.name }}"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    }
+  ],
+  "worlds": {
+    "description": {
+      "de": "Kopien der Welt, die das Spiel selbst angelegt hat.",
+      "en": "Copies of the world that the game itself made."
+    },
+    "from": [
+      "backups.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Erstellt",
+          "en": "Created"
+        },
+        "path": "modified",
+        "type": "date"
+      },
+      {
+        "id": "size",
+        "name": {
+          "de": "Größe",
+          "en": "Size"
+        },
+        "path": "size",
+        "type": "bytes"
+      }
+    ],
+    "actions": [
+      {
+        "id": "restore",
+        "name": {
+          "de": "Wiederherstellen",
+          "en": "Restore"
+        },
+        "icon": "undo",
+        "confirm": {
+          "de": "Die aktuelle Welt wird durch diese Sicherung ersetzt.",
+          "en": "The current world is replaced by this backup."
+        },
+        "permission": "world",
+        "offline": true,
+        "run": [
+          {
+            "delete": [
+              "data/Saves/default.vcdbs-wal",
+              "data/Saves/default.vcdbs-shm"
+            ]
+          },
+          {
+            "copy": {
+              "from": "data/Backups/{{ row.id }}.vcdbs",
+              "to": "data/Saves/default.vcdbs"
+            }
+          }
+        ]
+      },
+      {
+        "id": "delete",
+        "name": {
+          "de": "Löschen",
+          "en": "Delete"
+        },
+        "icon": "delete",
+        "confirm": {
+          "de": "Diese Sicherung wird gelöscht.",
+          "en": "This backup is deleted."
+        },
+        "permission": "world",
+        "run": [
+          {
+            "delete": [
+              "data/Backups/{{ row.id }}.vcdbs"
+            ]
+          }
+        ]
+      }
+    ],
+    "empty": {
+      "de": "Das Spiel hat noch keine Sicherung angelegt.",
+      "en": "The game has not made a backup yet."
+    }
+  },
+  "facts": [
+    {
+      "id": "tickRate",
+      "name": {
+        "de": "Ticks pro Sekunde",
+        "en": "Ticks per second"
+      },
+      "icon": "speed",
+      "type": "number",
+      "from": [
+        "stats.tickRate"
+      ]
+    },
+    {
+      "id": "tickTime",
+      "name": {
+        "de": "Zeit pro Tick",
+        "en": "Time per tick"
+      },
+      "icon": "speed",
+      "type": "number",
+      "unit": {
+        "de": "ms",
+        "en": "ms"
+      },
+      "from": [
+        "stats.tickTime"
+      ]
+    },
+    {
+      "id": "date",
+      "name": {
+        "de": "Datum im Spiel",
+        "en": "Date in the game"
+      },
+      "icon": "calendar",
+      "from": [
+        "time.date"
+      ]
+    },
+    {
+      "id": "storm",
+      "name": {
+        "de": "Tage bis zum Zeitsturm",
+        "en": "Days until the temporal storm"
+      },
+      "icon": "weather",
+      "type": "number",
+      "from": [
+        "storm.days"
+      ]
+    },
+    {
+      "id": "chunks",
+      "name": {
+        "de": "Geladene Chunks",
+        "en": "Loaded chunks"
+      },
+      "icon": "map",
+      "type": "number",
+      "from": [
+        "stats.chunks"
+      ]
+    },
+    {
+      "id": "entities",
+      "name": {
+        "de": "Objekte in der Welt",
+        "en": "Entities"
+      },
+      "icon": "animal",
+      "type": "number",
+      "from": [
+        "stats.entities"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Ansage an alle",
+        "en": "Announce to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "console": "/announce {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "save",
+      "name": {
+        "de": "Welt speichern",
+        "en": "Save the world"
+      },
+      "icon": "save",
+      "run": [
+        {
+          "console": "/autosavenow"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "backup",
+      "name": {
+        "de": "Sicherung im Spiel anlegen",
+        "en": "Make a backup in the game"
+      },
+      "icon": "copy",
+      "run": [
+        {
+          "console": "/genbackup"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "time",
+      "name": {
+        "de": "Uhrzeit setzen",
+        "en": "Set the time of day"
+      },
+      "icon": "day",
+      "inputs": [
+        {
+          "id": "hour",
+          "name": {
+            "de": "Stunde",
+            "en": "Hour"
+          },
+          "type": "number",
+          "default": "8",
+          "min": 0,
+          "max": 23
+        }
+      ],
+      "run": [
+        {
+          "console": "/time set {{ input.hour }}"
+        }
+      ],
+      "live": true
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "\\[Server Event\\] (?P<name>\\S+) .*joins\\.?$",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "\\[Server Event\\] Player (?P<name>\\S+) (?:left|got removed)",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen",
+        "en": "{{ name }} left"
+      }
+    },
+    {
+      "id": "chat",
+      "kind": "chat",
+      "pattern": "\\[Server Chat\\] \\d+ \\| (?P<name>[^:]+): (?P<text>.+)$",
+      "text": {
+        "de": "{{ name }}: {{ text }}",
+        "en": "{{ name }}: {{ text }}"
+      }
+    },
+    {
+      "id": "overload",
+      "kind": "warning",
+      "pattern": "Server overloaded\\. A tick took (?P<ms>\\d+)ms",
+      "text": {
+        "de": "Ein Tick dauerte {{ ms }} ms",
+        "en": "A tick took {{ ms }} ms"
+      }
+    }
+  ]
+}

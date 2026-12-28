@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # Windows-only dedicated server, run under GE-Proton. Launch parameters: official server documentation
 # (wiki of DFJacob/AbioticFactorDedicatedServer on GitHub). Sandbox settings stay per world (game default).
 # Wine/Proton runtime contract (prefix, tmpfs, display, stop): games/enshrouded/WINE.md.

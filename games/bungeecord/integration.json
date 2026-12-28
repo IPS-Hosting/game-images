@@ -1,0 +1,268 @@
+{
+  "apiVersion": 1,
+  "names": {
+    "tables": {
+      "de": "Server",
+      "en": "Servers"
+    }
+  },
+  "overview": [
+    "facts.online"
+  ],
+  "reads": {
+    "bungee": {
+      "file": {
+        "path": "config.yml"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^  (?P<name>[A-Za-z0-9_-]+):\\n(?:    (?:motd|restricted):.*\\n)*    address: (?P<address>\\S+:\\d+)",
+        "each": true
+      },
+      "every": 60
+    },
+    "list": {
+      "console": {
+        "command": "glist all",
+        "output": "(?:^|: )\\[[^\\]]+\\] \\(\\d+\\):.*|players are currently connected|Total players online|player is currently connected"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)(?:^|: )\\[(?P<name>[^\\]]+)\\] \\((?P<count>\\d+)\\): ?(?P<players>.*)$",
+        "each": true
+      },
+      "onDemand": true
+    },
+    "total": {
+      "console": {
+        "command": "glist",
+        "output": "currently connected to the proxy|Total players online: \\d+|^.*\\[[^\\]]+\\] \\(\\d+\\):.*$",
+        "end": "connected to the proxy|Total players online"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?P<online>\\d+) players? (?:are|is) currently connected|Total players online: (?P<total>\\d+)"
+      },
+      "every": 30,
+      "onDemand": true
+    },
+    "velocity": {
+      "file": {
+        "path": "velocity.toml"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^\\s*\"?(?P<name>[A-Za-z0-9_-]+)\"? = \"(?P<address>[1-9A-Za-z][^\"]*:\\d+)\"\\s*$",
+        "each": true
+      },
+      "every": 60,
+      "when": {
+        "setting": "type",
+        "equals": "VELOCITY"
+      }
+    }
+  },
+  "tables": [
+    {
+      "id": "online",
+      "name": {
+        "de": "Spieler nach Server",
+        "en": "Players by server"
+      },
+      "icon": "players",
+      "from": [
+        "list.list"
+      ],
+      "fields": {
+        "id": "name",
+        "name": "name"
+      },
+      "columns": [
+        {
+          "id": "count",
+          "name": {
+            "de": "Spieler",
+            "en": "Players"
+          },
+          "path": "count",
+          "type": "number"
+        },
+        {
+          "id": "players",
+          "name": {
+            "de": "Namen",
+            "en": "Names"
+          },
+          "path": "players"
+        }
+      ],
+      "empty": {
+        "de": "Gerade ist niemand verbunden.",
+        "en": "Nobody is connected right now."
+      }
+    },
+    {
+      "id": "servers",
+      "name": {
+        "de": "Verbundene Server",
+        "en": "Connected servers"
+      },
+      "description": {
+        "de": "Diese Server stehen in velocity.toml oder config.yml. Dort trägst du auch neue ein.",
+        "en": "These servers are in velocity.toml or config.yml, where you also add new ones."
+      },
+      "icon": "network",
+      "from": [
+        "velocity.list",
+        "bungee.list"
+      ],
+      "fields": {
+        "id": "name",
+        "name": "name"
+      },
+      "columns": [
+        {
+          "id": "address",
+          "name": {
+            "de": "Adresse",
+            "en": "Address"
+          },
+          "path": "address",
+          "sensitive": true
+        }
+      ],
+      "empty": {
+        "de": "Es ist noch kein Server eingetragen.",
+        "en": "There is no server yet."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "online",
+      "name": {
+        "de": "Spieler im Netzwerk",
+        "en": "Players in the network"
+      },
+      "icon": "players",
+      "type": "number",
+      "from": [
+        "total.online",
+        "total.total"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "alert",
+      "name": {
+        "de": "Nachricht an alle",
+        "en": "Message to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "console": "alert {{ input.text }}"
+        }
+      ],
+      "live": true,
+      "when": {
+        "setting": "type",
+        "notEquals": "VELOCITY"
+      }
+    },
+    {
+      "id": "move",
+      "name": {
+        "de": "Spieler verschieben",
+        "en": "Move players"
+      },
+      "description": {
+        "de": "Schickt einen oder alle Spieler auf einen anderen Server.",
+        "en": "Sends one or all players to another server."
+      },
+      "icon": "teleport",
+      "inputs": [
+        {
+          "id": "player",
+          "name": {
+            "de": "Spieler",
+            "en": "Player"
+          },
+          "description": {
+            "de": "Spielername oder all für alle",
+            "en": "Player name or all for everyone"
+          },
+          "default": "all",
+          "pattern": "^[A-Za-z0-9_.+]{1,32}$"
+        },
+        {
+          "id": "server",
+          "name": {
+            "de": "Server",
+            "en": "Server"
+          },
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      ],
+      "run": [
+        {
+          "console": "send {{ input.player }} {{ input.server }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "reload",
+      "name": {
+        "de": "Einstellungen neu laden",
+        "en": "Reload the configuration"
+      },
+      "icon": "restart",
+      "run": [
+        {
+          "consoleCheck": {
+            "command": "velocity reload",
+            "success": "successfully reloaded",
+            "failure": "(?i).*(?:unable|error).*"
+          }
+        }
+      ],
+      "live": true,
+      "when": {
+        "setting": "type",
+        "equals": "VELOCITY"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "\\[connected player\\] (?P<name>\\S+) \\(.*\\) has connected",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "\\[connected player\\] (?P<name>\\S+) \\(.*\\) has disconnected",
+      "text": {
+        "de": "{{ name }} hat das Netzwerk verlassen",
+        "en": "{{ name }} left the network"
+      }
+    }
+  ]
+}
