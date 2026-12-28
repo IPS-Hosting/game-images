@@ -55,6 +55,10 @@ Every build also gets a date tag (`YYYY.MM.DD`) that never changes; pin it to up
 | `NOWORKSHOP` | `0` | Disable Workshop: `1` or `0` |
 | `NOADDONS` | `0` | Disable addons: `1` or `0` |
 | `HELPER_ADDON` | `1` | IPS Hosting helper addon: `1` or `0` |
+| `VYHUB` | `0` | VyHub: `1` or `0` |
+| `VYHUB_API_URL` |  | VyHub API address |
+| `VYHUB_API_KEY` |  | VyHub API key |
+| `VYHUB_SERVER_ID` |  | VyHub server ID |
 | `INSECURE` | `0` | Disable Valve Anti-Cheat: `1` or `0` |
 | `DISABLELUAREFRESH` | `1` | Disable Lua refresh: `1` or `0` |
 | `NOBOTS` | `0` | Disable bots: `1` or `0` |

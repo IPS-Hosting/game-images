@@ -452,7 +452,8 @@ type Step struct {
 // ConsoleCheck is a console command with an expected answer.
 type ConsoleCheck struct {
 	Command string `json:"command"`
-	// Success and Failure match the line that tells how the command ended. The failure line is shown to the customer.
+	// Success and Failure match the line that tells how the command ended. The failure line is shown to the customer,
+	// or only its group message.
 	Success string `json:"success,omitempty"`
 	Failure string `json:"failure,omitempty"`
 }

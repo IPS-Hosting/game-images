@@ -5,9 +5,14 @@ apiVersion: 1
 
 overview: [facts.map, metrics.tickRate]
 
+commands: { from: commands.commands }
+
 reads:
   helper: { file: { path: garrysmod/data/ips_helper/status.json, maxAge: 45 }, parse: { format: json }, every: 10, when: { setting: helperAddon, truthy: true } }
   workshop: { file: { path: garrysmod/data/ips_helper/workshop.json }, parse: { format: json }, every: 60, when: { setting: helperAddon, truthy: true } }
+  commands: { file: { path: garrysmod/data/ips_helper/commands.json }, parse: { format: json }, every: 60, when: { setting: helperAddon, truthy: true } }
+  # The bans and ranks of ULX, the bans of VyHub.
+  moderation: { file: { path: garrysmod/data/ips_helper/moderation.json }, parse: { format: json }, every: 10, when: { setting: helperAddon, truthy: true } }
   status:
     console: { command: status, output: '^(?:(?:hostname|version|udp/ip|steamid|account|map|uptime|tags|players|edicts|sourcetv|os|type|gotv\S*)\s*:|#\s*(?:userid|\d+|end))' }
     parse: { format: source-status }
@@ -26,14 +31,48 @@ players:
     - { id: group, name: { de: Gruppe, en: Group }, path: group }
     - { id: kills, name: Kills, path: kills, type: number }
   actions:
+    # With the helper addon, the admin mod of the server (ULX or SAM) kicks and bans.
     - id: kick
       name: { de: Kicken, en: Kick }
       icon: kick
+      when: { setting: helperAddon, truthy: true }
       inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
-      run: [{ console: 'kickid {{ row.session }} {{ input.reason }}' }]
+      run: [{ consoleCheck: { command: 'ips_kick {{ row.id }} {{ input.reason }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
     - id: ban
       name: { de: Bannen, en: Ban }
       icon: ban
+      when: { setting: helperAddon, truthy: true }
+      inputs:
+        - id: minutes
+          name: { de: Dauer, en: Duration }
+          type: select
+          default: '0'
+          options:
+            - { value: '0', name: { de: Für immer, en: Forever } }
+            - { value: '60', name: { de: 1 Stunde, en: 1 hour } }
+            - { value: '1440', name: { de: 1 Tag, en: 1 day } }
+            - { value: '10080', name: { de: 1 Woche, en: 1 week } }
+        - { id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }
+      run: [{ consoleCheck: { command: 'ips_ban {{ row.id }} {{ input.minutes }} {{ input.reason }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
+    - id: rank
+      name: { de: Rang geben, en: Give a rank }
+      description:
+        de: Geht mit den Admin-Addons ULX und SAM. Mit dem Rang user verliert der Spieler seinen bisherigen Rang.
+        en: Works with the admin addons ULX and SAM. With the rank user, the player loses the current rank.
+      icon: shield
+      when: { setting: helperAddon, truthy: true }
+      inputs: [{ id: rank, name: { de: Rang, en: Rank }, placeholder: admin, maxLength: 40, pattern: '^[A-Za-z0-9_ -]+$' }]
+      run: [{ consoleCheck: { command: 'ips_rank {{ row.id }} {{ input.rank }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
+    - id: kickPlain
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      when: { not: { setting: helperAddon, truthy: true } }
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
+      run: [{ console: 'kickid {{ row.session }} {{ input.reason }}' }]
+    - id: banPlain
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      when: { not: { setting: helperAddon, truthy: true } }
       inputs:
         - id: minutes
           name: { de: Dauer, en: Duration }
@@ -51,22 +90,71 @@ lists:
   - id: bans
     name: { de: Bannliste, en: Ban list }
     description:
+      de: Die Banns von ULX und VyHub, sonst die dauerhaften Banns des Spiels. Banns von SAM siehst du nur im Menü von SAM.
+      en: The bans of ULX and VyHub, otherwise the permanent bans of the game. Bans of SAM are only in the menu of SAM.
+    icon: ban
+    when: { setting: helperAddon, truthy: true }
+    from: [moderation.bans, bans.list]
+    fields: { id: id, name: name }
+    columns:
+      - { id: reason, name: { de: Grund, en: Reason }, path: reason }
+      - { id: ends, name: { de: Endet, en: Ends }, path: ends, type: date }
+      - { id: admin, name: { de: Gebannt von, en: Banned by }, path: admin }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs: [{ id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^STEAM_[0-5]:[01]:\d{1,12}$' }, { id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
+      run: [{ consoleCheck: { command: 'ips_ban {{ input.id }} 0 {{ input.reason }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ consoleCheck: { command: 'ips_unban {{ row.id }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
+  - id: bansPlain
+    name: { de: Bannliste, en: Ban list }
+    description:
       de: Dauerhafte Banns aus cfg/banned_user.cfg.
       en: Permanent bans of cfg/banned_user.cfg.
     icon: ban
+    when: { not: { setting: helperAddon, truthy: true } }
     from: bans.list
     fields: { id: id }
     empty: { de: Niemand ist dauerhaft gebannt., en: Nobody is banned permanently. }
     add:
       name: { de: Spieler bannen, en: Ban a player }
       icon: ban
-      inputs: [{ id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^(?:STEAM_[0-5]:[01]:\d{1,12}|\[U:1:\d{1,12}\])$' }]
+      inputs: [{ id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^STEAM_[0-5]:[01]:\d{1,12}$' }]
       run: [{ console: 'banid 0 {{ input.id }} kick' }, { console: writeid }]
     actions:
       - id: remove
         name: { de: Bann aufheben, en: Lift the ban }
         icon: unban
         run: [{ console: 'removeid {{ row.id }}' }, { console: writeid }]
+  - id: ranks
+    name: { de: Ränge, en: Ranks }
+    description:
+      de: Die Spieler mit einem Rang in ULX.
+      en: The players with a rank in ULX.
+    icon: shield
+    from: moderation.ranks
+    fields: { id: id, name: name }
+    columns:
+      - { id: rank, name: { de: Rang, en: Rank }, path: rank }
+    when: { setting: helperAddon, truthy: true }
+    empty: { de: Noch niemand hat einen Rang., en: Nobody has a rank yet. }
+    add:
+      name: { de: Rang geben, en: Give a rank }
+      icon: shield
+      inputs:
+        - { id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^STEAM_[0-5]:[01]:\d{1,12}$' }
+        - { id: rank, name: { de: Rang, en: Rank }, placeholder: admin, maxLength: 40, pattern: '^[A-Za-z0-9_ -]+$' }
+      run: [{ consoleCheck: { command: 'ips_rank {{ input.id }} {{ input.rank }}', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
+    actions:
+      - id: remove
+        name: { de: Rang entfernen, en: Remove the rank }
+        icon: remove
+        run: [{ consoleCheck: { command: 'ips_rank {{ row.id }} user', success: '^ips_helper: done$', failure: '^ips_helper: failed: (?P<message>.+)$' } }]
 
 tables:
   - id: maps
@@ -107,6 +195,8 @@ tables:
       en: Turn on the helper addon in the settings for this.
 
 facts:
+  - { id: vyhub, name: VyHub, icon: link, from: moderation.vyhub }
+  - { id: adminMod, name: { de: Admin-Addon, en: Admin addon }, icon: shield, from: moderation.adminMod }
   - { id: map, name: { de: Karte, en: Map }, icon: map, from: [helper.map, status.map] }
   - { id: gamemode, name: { de: Spielmodus, en: Gamemode }, icon: game, from: helper.gamemode }
 
