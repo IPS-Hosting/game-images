@@ -72,12 +72,14 @@ worlds:
       name: { de: Kopieren, en: Copy }
       icon: copy
       permission: world
+      backup: none
       inputs: [{ id: name, name: { de: Neuer Name, en: New name }, pattern: '^[A-Za-z0-9_-][A-Za-z0-9_. -]{0,59}$' }]
-      run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip' } }]
+      run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip', new: true } }]
     - id: delete
       name: { de: Löschen, en: Delete }
       icon: delete
       permission: world
+      backup: optional
       confirm: { de: Dieser Spielstand wird gelöscht., en: This save is deleted. }
       run: [{ delete: 'saves/{{ row.id }}.zip' }]
 

@@ -3,6 +3,12 @@
     "Action": {
       "additionalProperties": false,
       "properties": {
+        "backup": {
+          "enum": [
+            "optional",
+            "none"
+          ]
+        },
         "confirm": {
           "$ref": "#/$defs/Text"
         },
@@ -410,6 +416,9 @@
         "from": {
           "maxLength": 4096,
           "type": "string"
+        },
+        "new": {
+          "type": "boolean"
         },
         "to": {
           "maxLength": 4096,

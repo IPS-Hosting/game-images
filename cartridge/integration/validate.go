@@ -694,6 +694,14 @@ func (c *checker) action(at string, action Action, row map[string]bool) {
 		return strings.HasPrefix(name, "setting.")
 	}
 	world := action.Permission == PermissionWorld
+	switch action.Backup {
+	case "", BackupOptional, BackupNone:
+		if action.Backup != "" && !action.Offline && !action.ChangesFiles() {
+			c.add(at+"/backup", "only for an action that is offline, deletes or copies files")
+		}
+	default:
+		c.add(at+"/backup", "must be optional or none")
+	}
 	for key, value := range action.Settings {
 		c.setting(at+"/settings/"+key, key)
 		c.template(at+"/settings/"+key, value, allowed)
@@ -786,6 +794,10 @@ func (c *checker) action(at string, action Action, row map[string]bool) {
 		}
 		if live && action.Offline {
 			c.add(stepAt, "an offline action cannot talk to the game")
+		}
+		// The backups of the game are copies: without one, the world is still there.
+		if action.Backup == BackupNone && (len(step.Delete) > 0 && !strings.HasPrefix(at, "/backups/") || step.Copy != nil && !step.Copy.New) {
+			c.add(at+"/backup", "none is not allowed for an action that deletes or replaces files")
 		}
 		if (len(step.Delete) > 0 || step.Copy != nil) && !world {
 			c.add(at+"/permission", "an action that deletes or copies files needs permission: world")

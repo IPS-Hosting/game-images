@@ -128,6 +128,7 @@
           "en": "This save is deleted."
         },
         "permission": "world",
+        "backup": "optional",
         "run": [
           {
             "delete": [

@@ -29,6 +29,7 @@ tables:
         name: { de: Löschen, en: Delete }
         icon: delete
         permission: world
+        backup: optional
         confirm: { de: Die Mission wird gelöscht. Wirklich fortfahren?, en: The mission is deleted. Really continue? }
         run: [{ delete: 'mpmissions/{{ row.id }}' }]
 
