@@ -263,10 +263,13 @@ func (e *Engine) consoleCheck(ctx context.Context, check ConsoleCheck, values ma
 		}
 		if failure != nil && failure.MatchString(l) {
 			line, refused = l, true
+			if n := failure.SubexpIndex("message"); n > 0 {
+				line = failure.FindStringSubmatch(l)[n]
+			}
 		} else if success != nil && success.MatchString(l) {
 			line = l
 		}
-		return line != ""
+		return line != "" || refused
 	}, checkTimeout)
 	if err != nil {
 		return "", err

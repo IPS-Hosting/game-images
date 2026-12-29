@@ -235,6 +235,12 @@ func (c *checker) walk() {
 			c.dataPath(at+"/path", p)
 		}
 	}
+	if i.Commands != nil {
+		if len(i.Commands.From) == 0 {
+			c.add("/commands/from", "is required")
+		}
+		c.refs("/commands/from", i.Commands.From)
+	}
 	if len(i.Overview) > 8 {
 		c.add("/overview", "at most 8")
 	}

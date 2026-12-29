@@ -30,6 +30,14 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?\\s+ARG [A-Z0-9_]+=(?<currentValue>\\S+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Addons that a script in games/<game>/files downloads with a pinned version and checksum: a comment \"# renovate: datasource=<datasource> depName=<name>\" right above version=<version>. The checksum next to it is changed by hand in the same pull request.",
+      "managerFilePatterns": ["/^games/[^/]+/files/[^/]+\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+version=(?<currentValue>\\S+)"
+      ]
     }
   ],
   "packageRules": [

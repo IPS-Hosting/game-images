@@ -655,8 +655,9 @@ atomically. `path` and `createFrom` are literals.
 - Applying the same values twice gives the same file.
 - A file is written only when its content changes. An existing file keeps its mode, a new file gets `0644`.
 - Missing parent directories are created.
-- Options: `onlyIfExists` skips a file that does not exist yet (the game creates it on the first start). `createFrom`
-  copies a template file first, only when the file is missing. `when` is a condition.
+- Options: `onlyIfExists` skips a file that does not exist yet (the game creates it on the first start). `optional`
+  only writes a warning when the file cannot be edited (e.g. it is no valid JSON any more), instead of failing the
+  start: for files of addons that the game can run without. `createFrom` copies a template file first, only when the file is missing. `when` is a condition.
 
 **Types in JSON and YAML.** `PlanConfigFile.types` gives each key the type `string`, `number` or `bool`. The type comes
 from the value template:
@@ -1226,6 +1227,11 @@ that touches files is worth one. `backup` of an action that is `offline`, delete
   never among the `worlds` (`dir.exclude`). Copies that can only be downloaded are an entry of `artifacts` with
   `backup: true`.
 - The panel shows both kinds on one page, and says which is which.
+
+**Commands.** `commands.from` refers to a list of the console commands that the running server knows, e.g. those of its
+addons: names, or objects with `name`, `args` and `help`. The panel only suggests them while the customer types; the
+commands of `console-commands.yaml` win. The names come from the server of a customer and are not trusted: at most 1500,
+up to three words of letters, digits and `_.:+-`. The file or answer should change rarely, so read it with a long `every`.
 
 **RCON is the last choice.** Many customers keep it off for security, and its port is a normal port of the server. An
 integration never enables RCON, never sets its password and never requires it: an `rcon` source needs `when` (the

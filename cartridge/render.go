@@ -46,6 +46,7 @@ type PlanConfigFile struct {
 	Content      string            `json:"content,omitempty"`
 	Delimiter    string            `json:"delimiter,omitempty"`
 	OnlyIfExists bool              `json:"onlyIfExists,omitempty"`
+	Optional     bool              `json:"optional,omitempty"`
 	CreateFrom   string            `json:"createFrom,omitempty"`
 	// Types holds the value type (TypeString, TypeNumber, TypeBool) of json and yaml keys whose
 	// type is known from the definition; other keys keep the type of the existing value.
@@ -409,7 +410,7 @@ func (r *renderer) args(items []ArgItem) ([]string, error) {
 
 func (r *renderer) configFile(index int, file ConfigFile) (PlanConfigFile, error) {
 	at := fmt.Sprintf("/config/%d", index)
-	rendered := PlanConfigFile{Path: path.Clean(file.Path), Format: file.Format, Delimiter: file.Delimiter, OnlyIfExists: file.OnlyIfExists}
+	rendered := PlanConfigFile{Path: path.Clean(file.Path), Format: file.Format, Delimiter: file.Delimiter, OnlyIfExists: file.OnlyIfExists, Optional: file.Optional}
 	if file.CreateFrom != "" {
 		rendered.CreateFrom = path.Clean(file.CreateFrom)
 	}

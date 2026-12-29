@@ -73,6 +73,12 @@ install:
       write_addon <<'EOF' || { rm -f "$file.tmp"; echo "Warning: the helper addon could not be written: $file"; }
       {% embed "files/ips_helper.lua" %}
       EOF
+  # The addon of VyHub (https://github.com/matbyte-com/vyhub-gmod), a fixed release with its checksum.
+  - kind: script
+    env:
+      VYHUB: '{{ if .SettingBool "vyhub" }}1{{ else }}0{{ end }}'
+    shell: |
+      {% embed "files/install-vyhub.sh" %}
   - kind: steamcmd
     appId: 4020
     beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
@@ -176,11 +182,43 @@ settings:
   - key: helperAddon
     name: { de: Helfer-Addon von IPS Hosting, en: IPS Hosting helper addon }
     description:
-      de: Installiert das Addon ips_helper. Es misst die Tickrate und schreibt sie mit der Spielerliste und den Workshop-Addons in garrysmod/data/ips_helper. So bleibt deine Konsole frei von Abfragen. Der Konsolenbefehl ips_status zeigt dieselben Werte. Es läuft nur auf dem Server und sendet nichts an die Spieler. Wenn du es ausschaltest, wird es beim nächsten Start entfernt.
-      en: Installs the addon ips_helper. It measures the tick rate and writes it with the player list and the Workshop addons to garrysmod/data/ips_helper, so that your console stays free of queries. The console command ips_status shows the same values. It runs only on the server and sends nothing to the players. If you turn it off, it is removed on the next start.
+      de: Installiert das Addon ips_helper. Es misst die Tickrate und schreibt sie mit der Spielerliste, den Workshop-Addons, den Konsolenbefehlen und den Banns und Rängen von ULX in garrysmod/data/ips_helper. So bleibt deine Konsole frei von Abfragen, und das Webinterface kickt, bannt und vergibt Ränge über dein Admin-Addon (ULX oder SAM). Der Konsolenbefehl ips_status zeigt die Tickrate. Es läuft nur auf dem Server und sendet nichts an die Spieler. Wenn du es ausschaltest, wird es beim nächsten Start entfernt.
+      en: Installs the addon ips_helper. It measures the tick rate and writes it with the player list, the Workshop addons, the console commands and the bans and ranks of ULX to garrysmod/data/ips_helper, so that your console stays free of queries, and the web interface kicks, bans and gives ranks through your admin addon (ULX or SAM). The console command ips_status shows the tick rate. It runs only on the server and sends nothing to the players. If you turn it off, it is removed on the next start.
     type: BOOLEAN
     default: '1'
     category: mods
+  - key: vyhub
+    name: { de: VyHub, en: VyHub }
+    description:
+      de: Verbindet deinen Server mit VyHub, einem Shop und einer Verwaltung für Communitys mit gemeinsamer Bannliste, Verwarnungen und Rängen. Das Addon wird beim nächsten Start installiert und entfernt, wenn du VyHub ausschaltest. Hast du es selbst installiert, bleibt deine Version.
+      en: Connects your server to VyHub, a shop and community management with a shared ban list, warnings and ranks. The addon is installed on the next start, and removed when you turn VyHub off. If you installed it yourself, your version stays.
+    type: BOOLEAN
+    default: '0'
+    category: mods
+  - key: vyhubApiUrl
+    name: { de: VyHub-API-Adresse, en: VyHub API address }
+    description:
+      de: 'Lege den Server in VyHub an und klicke dort auf „Setup“. Der angezeigte Befehl vh_setup enthält der Reihe nach den Schlüssel, die Adresse und die Server-ID.'
+      en: 'Add the server in VyHub and click "Setup" there. The command vh_setup that it shows contains the key, the address and the server ID, in this order.'
+    type: STRING
+    default: ''
+    category: mods
+    visibleWhen: { setting: vyhub, truthy: true }
+    validation: { maxLength: 200, pattern: '(https://[A-Za-z0-9.:/_-]+)?' }
+  - key: vyhubApiKey
+    name: { de: VyHub-API-Schlüssel, en: VyHub API key }
+    type: HIDDENSTRING
+    default: ''
+    category: mods
+    visibleWhen: { setting: vyhub, truthy: true }
+    validation: { maxLength: 500 }
+  - key: vyhubServerId
+    name: { de: VyHub-Server-ID, en: VyHub server ID }
+    type: STRING
+    default: ''
+    category: mods
+    visibleWhen: { setting: vyhub, truthy: true }
+    validation: { maxLength: 64, pattern: '[A-Za-z0-9-]*' }
   - key: insecure
     name: { de: Valve Anti-Cheat deaktivieren, en: Disable Valve Anti-Cheat }
     description: { de: Deaktiviert den Valve Anti-Cheat., en: Disables Valve Anti-Cheat. }
@@ -227,7 +265,35 @@ settings:
     type: HIDDENSTRING
     category: steamBeta
 
+# VyHub reads data/vyhub/config.json in the format of its cache files. What the customer sets with vh_config stays.
+config:
+  - path: garrysmod/data/vyhub/config.json
+    format: json
+    optional: true
+    when:
+      all:
+        - { setting: vyhub, truthy: true }
+        - { setting: vyhubApiUrl, notEquals: '' }
+        - { setting: vyhubApiKey, notEquals: '' }
+        - { setting: vyhubServerId, notEquals: '' }
+    values:
+      timestamp: '1'
+      data.api_url: '{{ .Setting "vyhubApiUrl" }}'
+      data.api_key: '{{ .Setting "vyhubApiKey" }}'
+      data.server_id: '{{ .Setting "vyhubServerId" }}'
+
 preconditions:
+  - check:
+      any:
+        - { not: { setting: vyhub, truthy: true } }
+        - all:
+            - { setting: vyhubApiUrl, notEquals: '' }
+            - { setting: vyhubApiKey, notEquals: '' }
+            - { setting: vyhubServerId, notEquals: '' }
+    severity: warning
+    message:
+      de: 'VyHub ist eingeschaltet, aber die Adresse, der Schlüssel oder die Server-ID fehlt. Du findest sie in VyHub beim Server unter „Setup“.'
+      en: 'VyHub is on, but the address, the key or the server ID is missing. You find them in VyHub, at the server under "Setup".'
   - check: { setting: gslt, notEquals: '' }
     severity: warning
     message:

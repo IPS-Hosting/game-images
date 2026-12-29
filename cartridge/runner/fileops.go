@@ -38,6 +38,11 @@ func Apply(root *os.Root, plan *Plan, log *slog.Logger) error {
 	}
 	for _, file := range plan.Config {
 		if err := applyConfigFile(root, file); err != nil {
+			if file.Optional {
+				log.Warn("a config file could not be edited, starting without its settings; rename or delete it to have it written again",
+					slog.String("path", file.Path), slog.Any("error", err))
+				continue
+			}
 			return fmt.Errorf("config file %s: %w", file.Path, err)
 		}
 	}

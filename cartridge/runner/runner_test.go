@@ -84,6 +84,31 @@ func TestApplyConfigCreateFrom(t *testing.T) {
 	}
 }
 
+// A file of an addon that cannot be edited does not stop the start, and stays as it is.
+func TestApplyOptionalConfig(t *testing.T) {
+	root, dir := openRoot(t)
+	for _, content := range []string{"{\"data\":", "{\"data\":[]}"} {
+		if err := os.WriteFile(filepath.Join(dir, "addon.json"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		file := cartridge.PlanConfigFile{Path: "addon.json", Format: "json", Values: map[string]string{"data.key": "a"}}
+		next := cartridge.PlanConfigFile{Path: "next.json", Format: "json", Values: map[string]string{"key": "a"}}
+		if err := Apply(root, &Plan{DataPath: "/data", Config: []cartridge.PlanConfigFile{file}}, discard); err == nil {
+			t.Fatalf("no error for %s", content)
+		}
+		file.Optional = true
+		if err := Apply(root, &Plan{DataPath: "/data", Config: []cartridge.PlanConfigFile{file, next}}, discard); err != nil {
+			t.Fatal(err)
+		}
+		if got := readFile(t, filepath.Join(dir, "addon.json")); got != content {
+			t.Errorf("content %s", got)
+		}
+		if got := readFile(t, filepath.Join(dir, "next.json")); got != `{"key":"a"}` {
+			t.Errorf("the next file: %s", got)
+		}
+	}
+}
+
 func TestApplyRefusesToEscapeTheDataDirectory(t *testing.T) {
 	root, dir := openRoot(t)
 	outside := t.TempDir()
