@@ -20,6 +20,19 @@ type Call struct {
 	// Row is the id of the row for an action of a row.
 	Row    string            `json:"row,omitempty"`
 	Inputs map[string]string `json:"inputs,omitempty"`
+	// SkipBackup is the choice of the customer against the backup before the action, see Action.NeedsBackup.
+	SkipBackup bool `json:"skipBackup,omitempty"`
+}
+
+// ChangesFiles reports whether a step deletes or copies files.
+func (a *Action) ChangesFiles() bool {
+	return slices.ContainsFunc(a.Run, func(step Step) bool { return len(step.Delete) > 0 || step.Copy != nil })
+}
+
+// NeedsBackup reports whether the platform backs up the server before the action. skip is the choice of the customer.
+// Nobody chooses for a cron job, so it also backs up before an optional one.
+func (a *Action) NeedsBackup(skip bool) bool {
+	return !skip && a.Backup != BackupNone && (a.Offline || a.ChangesFiles())
 }
 
 // Prepared is a checked call: its values are inserted by Run.
@@ -73,7 +86,39 @@ func (e *Engine) Prepare(ctx context.Context, call Call, running bool) (*Prepare
 		}
 		prepared.Settings[key] = value
 	}
+	for _, step := range action.Run {
+		// Before anything changes, so that the customer can choose another name.
+		if step.Copy != nil && step.Copy.New {
+			if _, _, err := e.copyPaths(*step.Copy, prepared.values); err != nil {
+				return nil, err
+			}
+		}
+	}
 	return prepared, nil
+}
+
+// copyPaths returns the paths of a copy.
+func (e *Engine) copyPaths(step CopyStep, values map[string]string) (from string, to string, err error) {
+	if from, err = expand(step.From, values, escapePath); err != nil {
+		return "", "", err
+	}
+	if to, err = expand(step.To, values, escapePath); err != nil {
+		return "", "", err
+	}
+	if step.New {
+		// Neither the path nor its values can be a pattern.
+		entries, err := e.host.Glob(to)
+		if err != nil {
+			return "", "", err
+		}
+		if len(entries) > 0 {
+			return "", "", ErrExists
+		}
+	}
+	if path.Clean(from) == path.Clean(to) {
+		return "", "", ErrInvalidInput
+	}
+	return from, to, nil
 }
 
 // prepareRow takes the values of the row from the game and never from the caller: a user can only act on a row that
@@ -181,16 +226,9 @@ func (e *Engine) step(ctx context.Context, step Step, prepared *Prepared, runnin
 		}
 		return "", nil
 	case step.Copy != nil:
-		from, err := expand(step.Copy.From, values, escapePath)
+		from, to, err := e.copyPaths(*step.Copy, values)
 		if err != nil {
 			return "", err
-		}
-		to, err := expand(step.Copy.To, values, escapePath)
-		if err != nil {
-			return "", err
-		}
-		if path.Clean(from) == path.Clean(to) {
-			return "", ErrInvalidInput
 		}
 		return "", e.host.Copy(from, to)
 	case step.Wait > 0:

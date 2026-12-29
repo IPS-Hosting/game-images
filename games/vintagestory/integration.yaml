@@ -124,6 +124,7 @@ backups:
       name: { de: Löschen, en: Delete }
       icon: delete
       permission: world
+      backup: none
       confirm: { de: Diese Sicherung wird gelöscht., en: This backup is deleted. }
       run: [{ delete: 'data/Backups/{{ row.id }}.vcdbs' }]
 

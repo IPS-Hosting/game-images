@@ -392,6 +392,7 @@
           "en": "This backup is deleted."
         },
         "permission": "world",
+        "backup": "none",
         "run": [
           {
             "delete": [

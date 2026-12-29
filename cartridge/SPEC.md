@@ -1211,8 +1211,15 @@ Details that the formats of games need:
 - `lines` and list files know `comment`, `section` (only the lines below this `[heading]`) and `prefix` (only the
   lines that start with it, for example `steamId=`).
 
-**Worlds and backups.** The platform backs up the whole server, and makes such a backup before every action that deletes
-or replaces files.
+**Worlds and backups.** The platform backs up the whole server. A running server is stopped for it, so not every action
+that touches files is worth one. `backup` of an action that is `offline`, deletes or copies files says which:
+
+- Without it, the customer gets a switch that is on. For everything that ends or replaces the current world.
+- `optional`: a switch that is off, for one save among others that somebody deletes on purpose.
+- `none`: no backup and no switch, for an action that cannot lose anything of the world: an entry in a config file, a copy
+  to a new name (`copy.new: true`, which refuses a name that exists) or deleting one of the `backups` of the game. Other
+  actions that delete or replace files cannot have it.
+- A cron job always makes the backup, except with `none`: nobody chooses there.
 
 - `worlds` are the saves that the game can load. `worlds.active.setting` is the setting with the name of the loaded one:
   the platform stores its value with every backup of the server, because settings are no part of a backup.
@@ -1240,14 +1247,13 @@ alternative has a value, for example the status file of a helper addon, no comma
   game, never from the caller. Values cannot end a command, add a second one, leave a directory or break JSON.
 - The value of a `HIDDENSTRING` setting is only allowed in a source.
 - Actions have the permission `moderate` (default), `world` or `console`.
-  - `world` is required for everything that deletes, copies or replaces files or changes settings; the platform makes a
-    backup first.
+  - `world` is required for everything that deletes, copies or replaces files or changes settings.
   - `console` is for every action that gives or takes a rank in the game (admin, operator, owner, moderator, …) or sets
     the admin password: add, remove, promote, demote. It needs the right to send console commands, in all games alike,
     because a rank can allow as much as the console. Kicks, bans, whitelists and messages stay `moderate`. A list with
     `file` has the field `file.permission` for it. `catalog check` refuses an action whose id or name has a word for a
     rank and another permission.
-  - `offline` (runs on a stopped server, with a backup) and `restart` need `world` or `console`.
+  - `offline` (runs on a stopped server) and `restart` need `world` or `console`.
 - Addresses of players are never read. `sensitive` columns (positions) are only sent to users who may moderate.
 
 ## 15. Validation

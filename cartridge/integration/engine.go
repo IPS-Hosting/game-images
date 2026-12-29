@@ -39,6 +39,8 @@ var (
 	// ErrUnknownAction and ErrUnknownRow are returned for a reference that does not exist (any more).
 	ErrUnknownAction = errors.New("unknown action")
 	ErrUnknownRow    = errors.New("the entry does not exist any more")
+	// ErrExists is a copy to a new name that already exists.
+	ErrExists = errors.New("an entry with this name already exists")
 )
 
 // ActionError is the answer of a game that refused an action. Message comes from the game and is shown to the customer.

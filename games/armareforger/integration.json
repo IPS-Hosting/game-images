@@ -51,6 +51,7 @@
         ],
         "permission": "console",
         "offline": true,
+        "backup": "none",
         "run": [
           {
             "jsonList": {
@@ -71,6 +72,7 @@
           "icon": "remove",
           "permission": "console",
           "offline": true,
+          "backup": "none",
           "run": [
             {
               "jsonList": {

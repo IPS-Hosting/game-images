@@ -23,6 +23,7 @@ lists:
       icon: add
       permission: console
       offline: true
+      backup: none
       inputs:
         - id: id
           name: { de: Steam-ID oder Identity-ID, en: Steam ID or identity ID }
@@ -35,6 +36,7 @@ lists:
         icon: remove
         permission: console
         offline: true
+        backup: none
         run: [{ jsonList: { path: config.json, at: game.admins, remove: '{{ row.id }}' } }]
 
 tables:
