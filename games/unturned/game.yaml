@@ -14,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/unturned:2026.12.09.6@sha256:80e862c9694ab7e3a7e9777a0e2ef6315606921c3b59c0f14db41fd83a16c1cd
+  image: ipshosting/unturned:2026.12.23@sha256:ffdc55cfa287aee312e112782a9b5343e42ba604dbbf7d12203f458a768c977b
   dataPath: /home/container
   env:
     LD_LIBRARY_PATH: ./Unturned_Headless_Data/Plugins/x86_64/
