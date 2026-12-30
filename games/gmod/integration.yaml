@@ -1,0 +1,162 @@
+# What the panel shows of a Garry's Mod server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The helper addon (setting helperAddon) writes players and the tick rate to a file. Without it, or while an empty server
+# sleeps, the players come from the console command status.
+apiVersion: 1
+
+overview: [facts.map, metrics.tickRate]
+
+reads:
+  helper: { file: { path: garrysmod/data/ips_helper/status.json, maxAge: 45 }, parse: { format: json }, every: 10, when: { setting: helperAddon, truthy: true } }
+  workshop: { file: { path: garrysmod/data/ips_helper/workshop.json }, parse: { format: json }, every: 60, when: { setting: helperAddon, truthy: true } }
+  status:
+    console: { command: status, output: '^(?:(?:hostname|version|udp/ip|steamid|account|map|uptime|tags|players|edicts|sourcetv|os|type|gotv\S*)\s*:|#\s*(?:userid|\d+|end))' }
+    parse: { format: source-status }
+    onDemand: true
+  bans: { file: { path: garrysmod/cfg/banned_user.cfg }, parse: { format: regex, each: true, pattern: '(?m)^banid \S+ (?P<id>\S+)' }, every: 30 }
+  maps: { dir: { path: garrysmod/maps/*.bsp, type: file, name: '^(.+)\.bsp$' }, every: 300 }
+
+players:
+  from: [helper.players, status.players]
+  fields: { id: id, name: name }
+  columns:
+    - { id: session, name: { de: Nummer, en: Number }, path: session }
+    - { id: ping, name: Ping, path: ping, type: number, unit: ms }
+    - { id: connected, name: { de: Verbunden seit, en: Connected for }, path: connected, type: duration }
+    - { id: team, name: Team, path: team }
+    - { id: group, name: { de: Gruppe, en: Group }, path: group }
+    - { id: kills, name: Kills, path: kills, type: number }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 120 }]
+      run: [{ console: 'kickid {{ row.session }} {{ input.reason }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs:
+        - id: minutes
+          name: { de: Dauer, en: Duration }
+          type: select
+          default: '0'
+          options:
+            - { value: '0', name: { de: Für immer, en: Forever } }
+            - { value: '60', name: { de: 1 Stunde, en: 1 hour } }
+            - { value: '1440', name: { de: 1 Tag, en: 1 day } }
+            - { value: '10080', name: { de: 1 Woche, en: 1 week } }
+      # writeid keeps only the bans without an end.
+      run: [{ console: 'banid {{ input.minutes }} {{ row.session }} kick' }, { console: writeid }]
+
+lists:
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    description:
+      de: Dauerhafte Banns aus cfg/banned_user.cfg.
+      en: Permanent bans of cfg/banned_user.cfg.
+    icon: ban
+    from: bans.list
+    fields: { id: id }
+    empty: { de: Niemand ist dauerhaft gebannt., en: Nobody is banned permanently. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs: [{ id: id, name: Steam-ID, placeholder: 'STEAM_0:1:23456789', pattern: '^(?:STEAM_[0-5]:[01]:\d{1,12}|\[U:1:\d{1,12}\])$' }]
+      run: [{ console: 'banid 0 {{ input.id }} kick' }, { console: writeid }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ console: 'removeid {{ row.id }}' }, { console: writeid }]
+
+tables:
+  - id: maps
+    name: { de: Karten, en: Maps }
+    description:
+      de: Die installierten Karten. Karten aus einer Workshop-Sammlung stehen hier nicht.
+      en: The installed maps. Maps of a Workshop collection are not listed.
+    icon: map
+    from: maps.entries
+    fields: { id: name }
+    active: { setting: map }
+    actions:
+      - id: change
+        name: { de: Jetzt wechseln, en: Change now }
+        icon: play
+        confirm: { de: Die laufende Karte wird für alle Spieler beendet., en: The running map ends for all players. }
+        run: [{ console: 'changelevel {{ row.id }}' }]
+      - id: start
+        name: { de: Als Startkarte setzen, en: Set as start map }
+        icon: flag
+        permission: world
+        settings: { map: '{{ row.id }}' }
+  - id: workshop
+    name: { de: Workshop-Addons, en: Workshop addons }
+    description:
+      de: Alle Addons, die der Server aus dem Workshop geladen hat. Große Addons verlängern das Laden für neue Spieler.
+      en: All addons that the server loaded from the Workshop. Large addons make new players load longer.
+    icon: plugin
+    from: workshop.addons
+    fields: { id: id, name: name }
+    columns:
+      - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+      - { id: mounted, name: { de: Geladen, en: Loaded }, path: mounted, type: boolean }
+    empty: { de: Der Server hat keine Workshop-Addons geladen., en: The server has not loaded any Workshop addons. }
+    when: { setting: helperAddon, truthy: true }
+    unavailable:
+      de: Schalte dafür in den Einstellungen das Helfer-Addon ein.
+      en: Turn on the helper addon in the settings for this.
+
+facts:
+  - { id: map, name: { de: Karte, en: Map }, icon: map, from: [helper.map, status.map] }
+  - { id: gamemode, name: { de: Spielmodus, en: Gamemode }, icon: game, from: helper.gamemode }
+
+metrics:
+  - id: tickRate
+    name: { de: Tickrate, en: Tick rate }
+    description:
+      de: So oft pro Sekunde rechnet der Server, gemessen solange Spieler online sind. Liegt sie unter der eingestellten Tickrate, ist der Server überlastet.
+      en: How often per second the server calculates, measured while players are online. Below the configured tick rate, the server is overloaded.
+    icon: speed
+    unit: Ticks/s
+    from: helper.tickRate
+    worse: lower
+    when: { setting: helperAddon, truthy: true }
+  - id: longestPause
+    name: { de: Längster Hänger, en: Longest freeze }
+    description:
+      de: Die längste Pause zwischen zwei Ticks in den letzten zwei Minuten. Oft ist ein Addon schuld.
+      en: The longest pause between two ticks in the last two minutes. An addon is often to blame.
+    icon: danger
+    unit: ms
+    from: helper.longestPause
+    worse: higher
+    when: { setting: helperAddon, truthy: true }
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 120 }]
+    run: [{ console: 'say {{ input.text }}' }]
+  - id: cleanup
+    name: { de: Karte aufräumen, en: Clean up the map }
+    description:
+      de: Entfernt alle gebauten Objekte. Nur in Spielmodi, die auf Sandbox aufbauen.
+      en: Removes all built objects. Only in gamemodes based on Sandbox.
+    icon: delete
+    confirm: { de: 'Alles, was die Spieler gebaut haben, wird entfernt.', en: Everything the players built is removed. }
+    run: [{ console: gmod_admin_cleanup }]
+
+setup:
+  - id: gslt
+    name: { de: Server-Token eintragen, en: Enter a server token }
+    description:
+      de: Ohne Token von Steam sehen viele Spieler deinen Server nicht in der Serverliste.
+      en: Without a token from Steam, many players do not see your server in the server list.
+    done: { setting: gslt, notEquals: '' }
+    link: https://steamcommunity.com/dev/managegameservers
+    setting: gslt
+
+events:
+  - { id: join, kind: join, pattern: '^(?:L \d\d/\d\d/\d{4} - \d\d:\d\d:\d\d: )?"(?P<name>.+)<\d+><[^>]*><[^>]*>" entered the game$', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '^Dropped (?P<name>.+) from server \((?P<reason>.*)\)$', text: { de: '{{ name }} hat den Server verlassen ({{ reason }})', en: '{{ name }} left ({{ reason }})' } }

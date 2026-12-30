@@ -1,0 +1,50 @@
+# What the panel shows of an s&box server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Everything works over the normal console. status also prints the network state, which nothing here shows.
+apiVersion: 1
+
+reads:
+  status:
+    console: { command: status, output: '^\d\d:\d\d:\d\d Generic\s+.* \([^()]*privacy\)\s*$|^\s{10,}\S.*|^\s{10,}$' }
+    parse:
+      format: regex
+      each: true
+      # The last id of a line is the one of the player: a name can look like an id.
+      pattern: '(?m)^[ \t]{10,}(?P<name>\S(?:.*\S)?)[ \t]+(?P<id>7656119\d{10})[ \t]+(?P<state>\S+)[ \t]+(?P<connected>\S+)'
+    onDemand: true
+
+players:
+  from: status.list
+  fields: { id: id, name: name }
+  columns:
+    - { id: connected, name: { de: Verbunden seit, en: Connected for }, path: connected }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [&reason { id: reason, name: { de: Grund, en: Reason }, maxLength: 120 }]
+      run: [{ console: 'kick {{ row.id }} "{{ input.reason }}"' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      confirm: { de: 's&box hat keinen Befehl, der einen Bann aufhebt. Wirklich bannen?', en: 's&box has no command that lifts a ban. Really ban?' }
+      inputs: [*reason]
+      run: [{ console: 'ban {{ row.id }} "{{ input.reason }}"' }]
+
+actions:
+  - id: say
+    name: { de: Nachricht an alle, en: Message to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'say {{ input.text }}' }]
+
+setup:
+  - id: admins
+    name: { de: Dich als Admin eintragen, en: Make yourself an admin }
+    description:
+      de: Mit deiner Steam-ID bekommst du im Spiel die Admin-Rechte.
+      en: With your Steam ID you get the admin rights in the game.
+    done: { setting: admins, notEquals: '[]' }
+    setting: admins
+
+artifacts:
+  - { id: logs, name: Logs, icon: file, path: logs/*.log }

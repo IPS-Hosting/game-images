@@ -1,0 +1,67 @@
+# What the panel shows of a tModLoader server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The addresses of the players in the answer of playing are left out.
+apiVersion: 1
+
+overview: [facts.time]
+
+reads:
+  online:
+    console: { command: playing, output: '^(?:: )?(?:.+ \([0-9a-fA-F.:\[\]]+\)|No players connected\.|\d+ players? connected\.)$', end: 'connected\.$' }
+    parse: { format: regex, each: true, pattern: '(?m)^(?:: )?(?P<name>.+) \([0-9a-fA-F.:\[\]]+\)$' }
+    onDemand: true
+  time:
+    console: { command: time, output: '^(?:: )?Time: ' }
+    parse: { format: regex, pattern: 'Time: (?P<time>[0-9:]+ [AP]M)' }
+    every: 30
+    onDemand: true
+  worlds: { dir: { path: worlds/*.wld, type: file, name: '^(.+)\.wld$' }, every: 60 }
+
+players:
+  from: online.list
+  fields: { name: name }
+  actions:
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      run: [{ console: 'kick {{ row.name }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      confirm: { de: Der Spieler kann nicht mehr beitreten., en: The player can no longer join. }
+      run: [{ console: 'ban {{ row.name }}' }]
+
+facts:
+  - id: time
+    name: { de: Uhrzeit im Spiel, en: Time in the game }
+    icon: clock
+    from: time.time
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'say {{ input.text }}' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: save }]
+  - id: time
+    name: { de: Tageszeit setzen, en: Set the time of day }
+    icon: day
+    inputs:
+      - id: time
+        name: { de: Tageszeit, en: Time of day }
+        type: select
+        default: dawn
+        options:
+          - { value: dawn, name: { de: Morgendämmerung, en: Dawn } }
+          - { value: noon, name: { de: Mittag, en: Noon } }
+          - { value: dusk, name: { de: Abenddämmerung, en: Dusk } }
+          - { value: midnight, name: { de: Mitternacht, en: Midnight } }
+    run: [{ console: '{{ input.time }}' }]
+
+events:
+  - { id: join, kind: join, pattern: '^(?:: )?(?P<name>.+) has joined\.$', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '^(?:: )?(?P<name>.+) has left\.$', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }
+  - { id: chat, kind: chat, pattern: '^(?:: )?<(?P<name>[^>]{1,40})> (?P<text>.+)$', text: '{{ name }}: {{ text }}' }

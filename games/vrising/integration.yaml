@@ -1,0 +1,49 @@
+# What the panel shows of a V Rising server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console; everything comes from its files. RCON only knows announcements and is not used.
+apiVersion: 1
+
+reads:
+  saves: { dir: { path: data/Saves/v4/*, type: dir, name: '^(?P<name>[^/]{1,100})$' }, every: 60 }
+
+lists:
+  - id: admins
+    name: { de: Admins, en: Admins }
+    description:
+      de: Admins öffnen im Spiel die Konsole und melden sich mit adminauth an.
+      en: Admins open the console in the game and log in with adminauth.
+    icon: owner
+    file:
+      path: data/Settings/adminlist.txt
+      permission: console
+      entry: &steam { name: Steam-ID, placeholder: '76561198000000000', pattern: '^7656119\d{10}$' }
+    empty: { de: Es gibt noch keinen Admin., en: There is no admin yet. }
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    file: { path: data/Settings/banlist.txt, entry: *steam }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+worlds:
+  name: { de: Spielstände, en: Saves }
+  description:
+    de: Der Spielstand mit der Markierung wird beim nächsten Start geladen.
+    en: The marked save is loaded on the next start.
+  from: saves.entries
+  fields: { id: name, name: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+  active: { setting: saveName, select: true }
+  empty: { de: Es gibt noch keinen Spielstand., en: There is no save yet. }
+  actions:
+    - id: wipe
+      name: { de: Zurücksetzen, en: Wipe }
+      description:
+        de: Löscht den Spielstand. Der Server beginnt mit einer neuen Welt.
+        en: Deletes the save. The server starts with a new world.
+      icon: delete
+      permission: world
+      offline: true
+      confirm:
+        de: Alle Burgen und Figuren dieses Spielstands werden gelöscht. Wirklich fortfahren?
+        en: All castles and characters of this save are deleted. Really continue?
+      run: [{ delete: 'data/Saves/v4/{{ row.id }}' }]

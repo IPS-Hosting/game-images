@@ -1,0 +1,135 @@
+# The admin console is the unauthenticated "echo" (telnet) port; it stays inside the container
+# (never published) and the start shell forwards the panel console to it.
+apiVersion: 1
+
+short: soulmask
+name: Soulmask
+steamAppId: 2646460
+tags: [survival, open-world, crafting, building, co-op]
+
+sources:
+  - kind: egg
+    ref: pelican-eggs/games-steamcmd@0547150ac32eceac7a1aefb2353aae36b5d2f321:soulmask/egg-soulmask.yaml
+    license: MIT
+
+run:
+  image: ipshosting/soulmask:2026.12.19@sha256:ecf0eb94b2985f4c5021feb50be3f046f23e2aa51d2e81b031e73d694fecfa71
+  dataPath: /home/container
+  env:
+    GAME_PORT: '{{ (.Port "game").Container }}'
+    QUERY_PORT: '{{ (.Port "query").Container }}'
+    MAP: '{{ .Setting "map" }}'
+    NAME: '{{ .Setting "name" }}'
+    PASSWORD: '{{ .Setting "password" }}'
+    ADMIN_PASSWORD: '{{ .Setting "adminPassword" }}'
+    MAX_PLAYERS: '{{ .Setting "maxPlayers" }}'
+    SAVE_INTERVAL: '{{ .Setting "saveInterval" }}'
+    BACKUP_INTERVAL: '{{ .Setting "backupInterval" }}'
+    MODE: '{{ ternary "-pvp" "-pve" (.SettingBool "pvp") }}'
+  shell: |
+    {% embed "files/start.sh" %}
+  console:
+    via: stdin
+  stop:
+    via: signal
+    signal: SIGINT
+    timeoutSeconds: 60
+  ready:
+    pattern: 'Create Dungeon Successed'
+
+install:
+  - kind: steamcmd
+    appId: 3017300
+    beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
+  # Steamworks SDK redistributable: linux64/steamclient.so.
+  - kind: steamcmd
+    appId: 1007
+    dir: steamworks
+    steamSdk: true
+
+hooks:
+  postInstall:
+    - ensureDir: { path: WS/Saved/Config/LinuxServer }
+
+query:
+  protocol: a2s
+  port: query
+
+ports:
+  - { identifier: game,  protocol: UDP, default: 8777,  group: 0 }
+  - { identifier: query, protocol: UDP, default: 27015, group: 1 }
+
+settings:
+  - key: name
+    name: { de: Servername, en: Server name }
+    type: STRING
+    default: Mein Soulmask Server
+    validation: { required: true, minLength: 3, maxLength: 64 }
+  - key: password
+    name: { de: Server-Passwort, en: Server password }
+    description: { de: Leer lassen für einen öffentlichen Server., en: Leave empty for a public server. }
+    type: HIDDENSTRING
+    validation: { maxLength: 32, pattern: '[^ ]*' }
+  - key: adminPassword
+    name: { de: Admin-Passwort, en: Admin password }
+    description: { de: Für die GM-Befehle im Spiel., en: For the GM commands in game. }
+    type: HIDDENSTRING
+    category: admin
+    generate: { length: 16 }
+    validation: { maxLength: 32, pattern: '[^ ]*' }
+  - key: maxPlayers
+    name: { de: Maximale Spieler, en: Max players }
+    type: NUMBER
+    default: '20'
+    validation: { integer: true, min: 1, max: 70 }
+  - key: map
+    name: { de: Karte, en: Map }
+    type: STRINGENUM
+    default: Level01_Main
+    category: world
+    values:
+      - { value: Level01_Main, label: { de: Hauptkarte, en: Main map } }
+      - { value: DLC_Level01_Main, label: { de: Shifting Sands (DLC), en: Shifting Sands (DLC) } }
+  - key: pvp
+    name: PvP
+    type: BOOLEAN
+    default: '0'
+    category: gameplay
+  - key: saveInterval
+    name: { de: Speicherintervall (Sekunden), en: Save interval (seconds) }
+    type: NUMBER
+    default: '600'
+    category: world
+    validation: { integer: true, min: 60, max: 3600 }
+  - key: backupInterval
+    name: { de: Backup-Intervall (Sekunden), en: Backup interval (seconds) }
+    type: NUMBER
+    default: '900'
+    category: world
+    validation: { integer: true, min: 300, max: 86400 }
+  - key: betaBranch
+    name: { de: Beta-Branch, en: Beta branch }
+    type: STRING
+    default: public
+    category: steamBeta
+  - key: betaPassword
+    name: { de: Beta-Passwort, en: Beta password }
+    type: HIDDENSTRING
+    category: steamBeta
+
+backupIgnore:
+  - WS/Binaries/**
+  - WS/Content/**
+  - Engine/**
+  - steamapps/**
+  - steamworks/**
+  - WS/Saved/Logs/**
+
+requirements:
+  minCpuThreads: 2
+  # Loading a save can take more than 9 GB of memory.
+  minRam: 12288
+  minDiskspace: 20
+
+build:
+  context: .

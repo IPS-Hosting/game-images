@@ -1,0 +1,432 @@
+{
+  "apiVersion": 1,
+  "overview": [
+    "facts.day"
+  ],
+  "reads": {
+    "allowlist": {
+      "file": {
+        "path": "allowlist.json"
+      },
+      "parse": {
+        "format": "json"
+      }
+    },
+    "day": {
+      "console": {
+        "command": "time query day",
+        "output": "Day is \\d+"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "Day is (?P<day>\\d+)"
+      },
+      "every": 60,
+      "onDemand": true
+    },
+    "online": {
+      "console": {
+        "command": "list",
+        "output": "(?:There are \\d+/\\d+ players online:|^$|^[^\\[#:]+$)"
+      },
+      "parse": {
+        "format": "minecraft-list"
+      },
+      "onDemand": true
+    },
+    "permissions": {
+      "file": {
+        "path": "permissions.json"
+      },
+      "parse": {
+        "format": "json"
+      }
+    },
+    "worlds": {
+      "dir": {
+        "path": "worlds/*/level.dat",
+        "type": "file",
+        "name": "^worlds/(.+)/level\\.dat$"
+      },
+      "every": 60
+    }
+  },
+  "players": {
+    "from": [
+      "online.players"
+    ],
+    "fields": {
+      "id": "name",
+      "name": "name"
+    },
+    "actions": [
+      {
+        "id": "message",
+        "name": {
+          "de": "Nachricht senden",
+          "en": "Send a message"
+        },
+        "icon": "message",
+        "inputs": [
+          {
+            "id": "text",
+            "name": {
+              "de": "Nachricht",
+              "en": "Message"
+            },
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "tell \"{{ row.name }}\" {{ input.text }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "op",
+        "name": {
+          "de": "Zum Operator machen",
+          "en": "Make operator"
+        },
+        "icon": "owner",
+        "confirm": {
+          "de": "Operatoren dürfen alle Befehle benutzen. Willst du das wirklich erlauben?",
+          "en": "Operators may use every command. Do you really want to allow that?"
+        },
+        "permission": "console",
+        "run": [
+          {
+            "console": "op \"{{ row.name }}\""
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 200
+          }
+        ],
+        "run": [
+          {
+            "console": "kick \"{{ row.name }}\" {{ input.reason }}"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "allowlist",
+      "name": {
+        "de": "Erlaubte Spieler",
+        "en": "Allowed players"
+      },
+      "description": {
+        "de": "Bei aktivierter Allowlist kommen nur diese Spieler auf den Server.",
+        "en": "With the allowlist enabled, only these players can join the server."
+      },
+      "icon": "allow",
+      "from": [
+        "allowlist"
+      ],
+      "fields": {
+        "id": "name",
+        "name": "name"
+      },
+      "add": {
+        "name": {
+          "de": "Spieler hinzufügen",
+          "en": "Add a player"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "name",
+            "name": {
+              "de": "Gamertag",
+              "en": "Gamertag"
+            },
+            "pattern": "^[^\"]{1,32}$"
+          }
+        ],
+        "run": [
+          {
+            "console": "allowlist add \"{{ input.name }}\""
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "console": "allowlist remove \"{{ row.name }}\""
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Noch niemand steht auf der Liste.",
+        "en": "Nobody is on the list yet."
+      }
+    },
+    {
+      "id": "permissions",
+      "name": {
+        "de": "Rollen",
+        "en": "Roles"
+      },
+      "description": {
+        "de": "Spieler mit einer eigenen Rolle. Alle anderen haben die Rolle aus den Einstellungen.",
+        "en": "Players with a role of their own. All others have the role of the settings."
+      },
+      "icon": "shield",
+      "from": [
+        "permissions"
+      ],
+      "fields": {
+        "id": "xuid"
+      },
+      "columns": [
+        {
+          "id": "role",
+          "name": {
+            "de": "Rolle",
+            "en": "Role"
+          },
+          "path": "permission",
+          "texts": {
+            "member": {
+              "de": "Mitglied",
+              "en": "Member"
+            },
+            "operator": {
+              "de": "Operator",
+              "en": "Operator"
+            },
+            "visitor": {
+              "de": "Besucher",
+              "en": "Visitor"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "worlds": {
+    "from": [
+      "worlds.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Zuletzt gespeichert",
+          "en": "Last saved"
+        },
+        "path": "modified",
+        "type": "date"
+      }
+    ],
+    "active": {
+      "setting": "worldName"
+    },
+    "actions": [
+      {
+        "id": "select",
+        "name": {
+          "de": "Verwenden",
+          "en": "Use"
+        },
+        "icon": "play",
+        "confirm": {
+          "de": "Der Server lädt danach diese Auswahl.",
+          "en": "The server loads this selection then."
+        },
+        "permission": "world",
+        "settings": {
+          "worldName": "{{ row.id }}"
+        },
+        "restart": true
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "day",
+      "name": {
+        "de": "Tag im Spiel",
+        "en": "Day in the game"
+      },
+      "icon": "day",
+      "type": "number",
+      "from": [
+        "day.day"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Ansage an alle",
+        "en": "Announce to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 200
+        }
+      ],
+      "run": [
+        {
+          "console": "say {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "time",
+      "name": {
+        "de": "Tageszeit setzen",
+        "en": "Set the time of day"
+      },
+      "icon": "day",
+      "inputs": [
+        {
+          "id": "time",
+          "name": {
+            "de": "Tageszeit",
+            "en": "Time of day"
+          },
+          "type": "select",
+          "default": "day",
+          "options": [
+            {
+              "value": "day",
+              "name": {
+                "de": "Morgen",
+                "en": "Morning"
+              }
+            },
+            {
+              "value": "noon",
+              "name": {
+                "de": "Mittag",
+                "en": "Noon"
+              }
+            },
+            {
+              "value": "night",
+              "name": {
+                "de": "Nacht",
+                "en": "Night"
+              }
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "console": "time set {{ input.time }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "newWorld",
+      "name": {
+        "de": "Neue Welt erstellen",
+        "en": "Create a new world"
+      },
+      "description": {
+        "de": "Löscht die aktuelle Welt. Beim Start entsteht eine neue mit dem Seed aus den Einstellungen.",
+        "en": "Deletes the current world. A new one with the seed of the settings is created on the start."
+      },
+      "icon": "delete",
+      "confirm": {
+        "de": "Die aktuelle Welt und der Fortschritt aller Spieler werden gelöscht. Wirklich fortfahren?",
+        "en": "The current world and the progress of all players are deleted. Really continue?"
+      },
+      "permission": "world",
+      "offline": true,
+      "run": [
+        {
+          "delete": [
+            "worlds/{{ setting.worldName }}"
+          ]
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "id": "eula",
+      "name": {
+        "de": "Minecraft EULA akzeptieren",
+        "en": "Accept the Minecraft EULA"
+      },
+      "description": {
+        "de": "Ohne deine Zustimmung zur EULA von Mojang startet der Server nicht.",
+        "en": "The server does not start without your consent to the EULA of Mojang."
+      },
+      "done": {
+        "setting": "eula",
+        "truthy": true
+      },
+      "link": "https://aka.ms/MinecraftEULA",
+      "setting": "eula"
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "^\\[[^\\]]+\\] Player connected: (?P<name>.+), xuid: \\d*",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "^\\[[^\\]]+\\] Player disconnected: (?P<name>.+), xuid: \\d*",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen",
+        "en": "{{ name }} left"
+      }
+    }
+  ]
+}

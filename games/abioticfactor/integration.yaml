@@ -1,0 +1,55 @@
+# What the panel shows of an Abiotic Factor server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console; everything comes from its log and its files.
+apiVersion: 1
+
+reads:
+  code:
+    log: { pattern: 'Session short code: (?P<code>[A-Z0-9]{4,8})' }
+  worlds:
+    dir: { path: AbioticFactor/Saved/SaveGames/Server/Worlds/*, type: dir, name: '^(?P<name>[A-Za-z0-9_-]{1,64})$' }
+    every: 60
+
+lists:
+  - id: moderators
+    name: { de: Moderatoren, en: Moderators }
+    description:
+      de: Moderatoren können im Spiel kicken und bannen. Änderungen gelten nach einem Neustart.
+      en: Moderators can kick and ban in the game. Changes apply after a restart.
+    icon: shield
+    file:
+      path: AbioticFactor/Saved/SaveGames/Server/Admin.ini
+      permission: console
+      section: Moderators
+      prefix: Moderator=
+      entry: &player { name: { de: Spieler-ID, en: Player ID }, description: { de: Bei Steam-Spielern die Steam-ID, en: The Steam ID for Steam players }, placeholder: '76561198000000000', pattern: '^[A-Za-z0-9_|-]{5,64}$' }
+    empty: { de: Es gibt noch keinen Moderator., en: There is no moderator yet. }
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    file: { path: AbioticFactor/Saved/SaveGames/Server/Admin.ini, section: BannedPlayers, prefix: BannedPlayer=, entry: *player }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+worlds:
+  description:
+    de: Die Welt mit der Markierung wird beim nächsten Start geladen.
+    en: The marked world is loaded on the next start.
+  from: worlds.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+  active: { setting: worldName, select: true }
+  empty: { de: Das Spiel hat noch keine Welt gespeichert., en: The game has not saved a world yet. }
+
+join:
+  - id: code
+    name: { de: Beitrittscode, en: Join code }
+    description:
+      de: Mit dem Code finden Spieler aller Plattformen deinen Server. Er ändert sich bei jedem Start.
+      en: Players of all platforms find your server with this code. It changes on every start.
+    icon: key
+    type: code
+    from: code.code
+
+events:
+  - { id: join, kind: join, pattern: 'CHAT LOG: (?P<name>.+) has entered the facility', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: 'CHAT LOG: (?P<name>.+) has exited the facility', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }

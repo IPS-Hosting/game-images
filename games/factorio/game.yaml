@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The install stage takes the version of the setting (LATEST: the newest stable one) from factorio.com. Space Age
 # content is available to players who own it.
 apiVersion: 1
@@ -201,7 +202,7 @@ settings:
       en: File in saves/. A new name creates a new map at start.
     type: STRING
     default: gamesave
-    validation: { required: true, minLength: 1, maxLength: 64, pattern: '[A-Za-z0-9_-]+' }
+    validation: { required: true, minLength: 1, maxLength: 64, pattern: '[A-Za-z0-9_-][A-Za-z0-9_. -]*' }
     category: world
   - key: autosaveInterval
     name: { de: Autosave-Intervall (Minuten), en: Autosave interval (minutes) }

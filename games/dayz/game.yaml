@@ -14,7 +14,7 @@ sources:
     license: MIT
 
 run:
-  image: ipshosting/dayz:2026.12.09.6@sha256:0772b96078019976af05638782996ecb294af8cd85de93ed2815047aebcd3d41
+  image: ipshosting/dayz:2026.12.23@sha256:36af3d5e751dd2545a193bf5fc65ba23fb44bf29273d4f7c234e8c38c404c492
   dataPath: /home/container
   exec:
     - ./DayZServer

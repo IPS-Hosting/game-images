@@ -1,0 +1,293 @@
+# What the panel shows of a Minecraft server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# Checked with Paper 26.3. Newer versions of Paper write "System chat: " in front of the answers.
+apiVersion: 1
+
+names:
+  worlds: { de: Welten, en: Worlds }
+
+overview: [facts.tickTime, facts.whitelisted]
+
+sources:
+  rcon:
+    kind: rcon
+    port: rcon
+    passwordSetting: rconPassword
+    when: { all: [{ setting: rconEnabled, truthy: true }, { setting: rconPassword, notEquals: '' }] }
+    unavailable:
+      de: Der Verlauf der Tickzeit braucht RCON. Du kannst es in den Einstellungen aktivieren.
+      en: The course of the tick time needs RCON. You can enable it in the settings.
+
+reads:
+  online:
+    console: { command: list uuids, output: 'There are \d+(?: of a max(?: of)? |/| out of maximum )\d+ players online' }
+    parse: { format: minecraft-list }
+    onDemand: true
+  tick:
+    console:
+      command: tick query
+      output: '(?:The game is (?:running|frozen|sprinting)|Target tick rate:|^Average time per tick:|Percentiles: P50)'
+      end: 'Percentiles: P50'
+    parse: { format: regex, pattern: 'Average time per tick: (?P<average>[0-9.]+)\s*ms' }
+    every: 30
+    onDemand: true
+  tickRcon:
+    rcon: { source: rcon, command: tick query }
+    parse: { format: regex, pattern: 'Average time per tick: (?P<average>[0-9.]+)\s*ms' }
+    every: 60
+  whitelist: { file: { path: whitelist.json }, parse: { format: json } }
+  operators: { file: { path: ops.json }, parse: { format: json } }
+  banned: { file: { path: banned-players.json }, parse: { format: json } }
+  worlds: { dir: { path: '*/level.dat', type: file, name: '^(.+)/level\.dat$' }, every: 60 }
+
+players:
+  from: online.players
+  fields: { id: name, name: name }
+  actions:
+    - id: message
+      name: { de: Nachricht senden, en: Send a message }
+      icon: message
+      inputs: [{ id: text, name: { de: Nachricht, en: Message }, maxLength: 200 }]
+      run: [{ console: 'tell {{ row.name }} {{ input.text }}' }]
+    - id: gamemode
+      name: { de: Spielmodus ändern, en: Change the game mode }
+      icon: game
+      inputs:
+        - id: mode
+          name: { de: Spielmodus, en: Game mode }
+          type: select
+          default: survival
+          options:
+            - { value: survival, name: { de: Überleben, en: Survival } }
+            - { value: creative, name: { de: Kreativ, en: Creative } }
+            - { value: adventure, name: { de: Abenteuer, en: Adventure } }
+            - { value: spectator, name: { de: Zuschauer, en: Spectator } }
+      run: [{ console: 'gamemode {{ input.mode }} {{ row.name }}' }]
+    - id: op
+      name: { de: Zum Operator machen, en: Make operator }
+      icon: owner
+      permission: console
+      confirm:
+        de: Operatoren dürfen alle Befehle benutzen. Willst du das wirklich erlauben?
+        en: Operators may use every command. Do you really want to allow that?
+      run: [{ console: 'op {{ row.name }}' }]
+    - id: kick
+      name: { de: Kicken, en: Kick }
+      icon: kick
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ console: 'kick {{ row.name }} {{ input.reason }}' }]
+    - id: ban
+      name: { de: Bannen, en: Ban }
+      icon: ban
+      inputs: [{ id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }]
+      run: [{ console: 'ban {{ row.name }} {{ input.reason }}' }]
+
+lists:
+  - id: whitelist
+    name: Whitelist
+    description:
+      de: Bei aktivierter Whitelist kommen nur diese Spieler auf den Server.
+      en: With the whitelist enabled, only these players can join the server.
+    icon: allow
+    from: whitelist
+    fields: { id: name, name: name }
+    empty: { de: Noch niemand steht auf der Whitelist., en: Nobody is on the whitelist yet. }
+    add:
+      name: { de: Spieler hinzufügen, en: Add a player }
+      icon: add
+      inputs: [{ id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_.*-]{1,32}$' }]
+      run:
+        - consoleCheck:
+            command: whitelist add {{ input.name }}
+            success: 'Added .+ to the whitelist'
+            failure: '(?:That player does not exist|Player is already whitelisted|already whitelisted|Unknown player).*'
+    actions:
+      - id: remove
+        name: { de: Entfernen, en: Remove }
+        icon: remove
+        run: [{ console: 'whitelist remove {{ row.name }}' }]
+  - id: operators
+    name: { de: Operatoren, en: Operators }
+    description:
+      de: Operatoren dürfen im Spiel alle Befehle benutzen.
+      en: Operators may use every command in the game.
+    icon: owner
+    from: operators
+    fields: { id: name, name: name }
+    columns:
+      - { id: level, name: { de: Stufe, en: Level }, path: level, type: number }
+    empty: { de: Es gibt noch keinen Operator., en: There is no operator yet. }
+    add:
+      name: { de: Operator hinzufügen, en: Add an operator }
+      icon: add
+      permission: console
+      inputs: [{ id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_.*-]{1,32}$' }]
+      run:
+        - consoleCheck:
+            command: op {{ input.name }}
+            success: 'Made .+ a server operator'
+            failure: '(?:That player does not exist|Nothing changed|Unknown player).*'
+    actions:
+      - id: remove
+        name: { de: Entfernen, en: Remove }
+        icon: remove
+        permission: console
+        run: [{ console: 'deop {{ row.name }}' }]
+  - id: bans
+    name: { de: Bannliste, en: Ban list }
+    icon: ban
+    from: banned
+    fields: { id: name, name: name }
+    columns:
+      - { id: reason, name: { de: Grund, en: Reason }, path: reason }
+      - { id: expires, name: { de: Endet, en: Expires }, path: expires, texts: { forever: { de: Nie, en: Never } } }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+    add:
+      name: { de: Spieler bannen, en: Ban a player }
+      icon: ban
+      inputs:
+        - { id: name, name: { de: Spielername, en: Player name }, pattern: '^[A-Za-z0-9_.*-]{1,32}$' }
+        - { id: reason, name: { de: Grund, en: Reason }, optional: true, maxLength: 200 }
+      run: [{ console: 'ban {{ input.name }} {{ input.reason }}' }]
+    actions:
+      - id: remove
+        name: { de: Bann aufheben, en: Lift the ban }
+        icon: unban
+        run: [{ console: 'pardon {{ row.name }}' }]
+
+worlds:
+  description:
+    de: Die Welt mit der Markierung wird beim nächsten Start geladen.
+    en: The marked world is loaded on the next start.
+  from: worlds.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Zuletzt gespeichert, en: Last saved }, path: modified, type: date }
+  active: { setting: level, select: true }
+
+facts:
+  - id: tickTime
+    name: { de: Tickzeit, en: Tick time }
+    description:
+      de: So lange rechnet der Server an einem Tick. Über 50 ms wird das Spiel langsamer.
+      en: How long the server needs for a tick. Above 50 ms, the game slows down.
+    icon: speed
+    type: number
+    unit: ms
+    from: tick.average
+  - id: whitelisted
+    name: { de: Spieler auf der Whitelist, en: Players on the whitelist }
+    icon: allow
+    type: number
+    from: whitelist
+    count: true
+    when: { setting: whitelist, truthy: true }
+
+metrics:
+  - id: tickTime
+    name: { de: Tickzeit, en: Tick time }
+    description:
+      de: So lange rechnet der Server an einem Tick. Über 50 ms wird das Spiel langsamer.
+      en: How long the server needs for a tick. Above 50 ms, the game slows down.
+    icon: speed
+    unit: ms
+    from: tickRcon.average
+    worse: higher
+    good: 50
+    when: { all: [{ setting: rconEnabled, truthy: true }, { setting: rconPassword, notEquals: '' }] }
+
+actions:
+  - id: say
+    name: { de: Ansage an alle, en: Announce to everyone }
+    icon: announce
+    inputs: [{ id: text, name: { de: Text, en: Text }, maxLength: 200 }]
+    run: [{ console: 'say {{ input.text }}' }]
+  - id: save
+    name: { de: Welt speichern, en: Save the world }
+    icon: save
+    run: [{ console: save-all }]
+  - id: time
+    name: { de: Tageszeit setzen, en: Set the time of day }
+    icon: day
+    inputs:
+      - id: time
+        name: { de: Tageszeit, en: Time of day }
+        type: select
+        default: day
+        options:
+          - { value: day, name: { de: Morgen, en: Morning } }
+          - { value: noon, name: { de: Mittag, en: Noon } }
+          - { value: night, name: { de: Nacht, en: Night } }
+    run: [{ console: 'time set {{ input.time }}' }]
+  - id: weather
+    name: { de: Wetter ändern, en: Change the weather }
+    icon: weather
+    inputs:
+      - id: weather
+        name: { de: Wetter, en: Weather }
+        type: select
+        default: clear
+        options:
+          - { value: clear, name: { de: Klar, en: Clear } }
+          - { value: rain, name: { de: Regen, en: Rain } }
+          - { value: thunder, name: { de: Gewitter, en: Thunderstorm } }
+    run: [{ console: 'weather {{ input.weather }}' }]
+  - id: difficulty
+    name: { de: Schwierigkeit ändern, en: Change the difficulty }
+    description:
+      de: Gilt sofort und auch nach einem Neustart.
+      en: Applies at once and also after a restart.
+    icon: danger
+    inputs:
+      - id: difficulty
+        name: { de: Schwierigkeit, en: Difficulty }
+        type: select
+        default: normal
+        options:
+          - { value: peaceful, name: { de: Friedlich, en: Peaceful } }
+          - { value: easy, name: { de: Einfach, en: Easy } }
+          - { value: normal, name: { de: Normal, en: Normal } }
+          - { value: hard, name: { de: Schwer, en: Hard } }
+    permission: world
+    settings: { difficulty: '{{ input.difficulty }}' }
+    run: [{ console: 'difficulty {{ input.difficulty }}' }]
+  - id: newWorld
+    name: { de: Neue Welt erstellen, en: Create a new world }
+    description:
+      de: Löscht die aktuelle Welt samt Nether und Ende. Beim Start entsteht eine neue.
+      en: Deletes the current world with the Nether and the End. A new one is created on the start.
+    icon: delete
+    confirm:
+      de: Die aktuelle Welt und der Fortschritt aller Spieler werden gelöscht. Wirklich fortfahren?
+      en: The current world and the progress of all players are deleted. Really continue?
+    permission: world
+    offline: true
+    run:
+      - delete: ['{{ setting.level }}', '{{ setting.level }}_nether', '{{ setting.level }}_the_end']
+
+setup:
+  - id: eula
+    name: { de: Minecraft EULA akzeptieren, en: Accept the Minecraft EULA }
+    description:
+      de: Ohne deine Zustimmung zur EULA von Mojang startet der Server nicht.
+      en: The server does not start without your consent to the EULA of Mojang.
+    done: { setting: eula, truthy: true }
+    link: https://aka.ms/MinecraftEULA
+    setting: eula
+
+events:
+  - { id: join, kind: join, pattern: '^\[[^\]]+\](?: \[[^\]]+\])?: (?:System chat: )?(?P<name>[A-Za-z0-9_.*-]{1,32}) joined the game$', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '^\[[^\]]+\](?: \[[^\]]+\])?: (?:System chat: )?(?P<name>[A-Za-z0-9_.*-]{1,32}) left the game$', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }
+  - { id: chat, kind: chat, pattern: '^\[[^\]]+\](?: \[[^\]]+\])?: (?:\[Not Secure\] )?<(?P<name>[^>]{1,40})> (?P<text>.+)$', text: '{{ name }}: {{ text }}' }
+  - { id: advancement, kind: info, pattern: '^\[[^\]]+\](?: \[[^\]]+\])?: (?:System chat: )?(?P<name>[A-Za-z0-9_.*-]{1,32}) has (?:made the advancement|completed the challenge|reached the goal) \[(?P<what>[^\]]+)\]$', text: { de: '{{ name }} hat „{{ what }}“ erreicht', en: '{{ name }} achieved "{{ what }}"' } }
+  - { id: death, kind: death, pattern: '^\[[^\]]+\](?: \[[^\]]+\])?: (?:System chat: )?(?P<text>[A-Za-z0-9_.*-]{1,32} (?:was (?:slain|shot|killed|blown|burn|squashed|pricked|stung|fireballed|impaled|skewered|frozen|obliterated|doomed|pummeled|poked|struck|roasted)|drowned|died|fell|hit the ground|burned to death|went up in flames|walked into|tried to swim|suffocated|starved|froze|withered away|blew up|experienced kinetic energy|discovered the floor|left the confines|didn.t want to live).*)$', text: '{{ text }}' }
+  - { id: overload, kind: warning, pattern: 'Can.t keep up! Is the server overloaded\? Running (?P<ms>\d+)ms', text: { de: 'Der Server war {{ ms }} ms im Rückstand', en: 'The server was {{ ms }} ms behind' } }
+
+artifacts:
+  - id: crashes
+    name: { de: Absturzberichte, en: Crash reports }
+    icon: bug
+    path: crash-reports/*.txt
+  - id: logs
+    name: Logs
+    icon: file
+    path: logs/*.log*

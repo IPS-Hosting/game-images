@@ -1,0 +1,499 @@
+{
+  "apiVersion": 1,
+  "overview": [
+    "facts.map",
+    "facts.fps"
+  ],
+  "sources": {
+    "rcon": {
+      "kind": "rcon",
+      "port": "rcon",
+      "passwordSetting": "rconPassword",
+      "when": {
+        "setting": "rconPassword",
+        "notEquals": ""
+      },
+      "unavailable": {
+        "de": "Der Verlauf der Server-FPS braucht ein RCON-Passwort in den Einstellungen.",
+        "en": "The course of the server FPS needs an RCON password in the settings."
+      }
+    }
+  },
+  "reads": {
+    "bans": {
+      "file": {
+        "path": "left4dead2/cfg/banned_user.cfg"
+      },
+      "parse": {
+        "format": "regex",
+        "pattern": "(?m)^banid \\S+ (?P<id>\\S+)",
+        "each": true
+      },
+      "every": 30
+    },
+    "maps": {
+      "dir": {
+        "path": "left4dead2/maps/*.bsp",
+        "type": "file",
+        "name": "^(.+)\\.bsp$"
+      },
+      "every": 300
+    },
+    "stats": {
+      "console": {
+        "command": "stats",
+        "output": "^(?:CPU\\s+In|\\s*[0-9.]+\\s+[0-9.]+\\s+[0-9.]+\\s+\\d+\\s+\\d+\\s+[0-9.]+)"
+      },
+      "parse": {
+        "format": "source-stats"
+      },
+      "every": 30,
+      "onDemand": true
+    },
+    "statsRcon": {
+      "rcon": {
+        "source": "rcon",
+        "command": "stats"
+      },
+      "parse": {
+        "format": "source-stats"
+      },
+      "every": 60
+    },
+    "status": {
+      "console": {
+        "command": "status",
+        "output": "^(?:(?:hostname|version|udp/ip|steamid|account|map|uptime|tags|players|edicts|sourcetv|os|type|gotv\\S*)\\s*:|#\\s*(?:userid|\\d+|end))"
+      },
+      "parse": {
+        "format": "source-status"
+      },
+      "onDemand": true
+    }
+  },
+  "players": {
+    "from": [
+      "status.players"
+    ],
+    "fields": {
+      "id": "id",
+      "name": "name"
+    },
+    "columns": [
+      {
+        "id": "session",
+        "name": {
+          "de": "Nummer",
+          "en": "Number"
+        },
+        "path": "session"
+      },
+      {
+        "id": "ping",
+        "name": {
+          "de": "Ping",
+          "en": "Ping"
+        },
+        "path": "ping",
+        "type": "number",
+        "unit": {
+          "de": "ms",
+          "en": "ms"
+        }
+      },
+      {
+        "id": "loss",
+        "name": {
+          "de": "Paketverlust",
+          "en": "Packet loss"
+        },
+        "path": "loss",
+        "type": "percent"
+      },
+      {
+        "id": "connected",
+        "name": {
+          "de": "Verbunden seit",
+          "en": "Connected for"
+        },
+        "path": "connected",
+        "type": "duration"
+      }
+    ],
+    "actions": [
+      {
+        "id": "kick",
+        "name": {
+          "de": "Kicken",
+          "en": "Kick"
+        },
+        "icon": "kick",
+        "inputs": [
+          {
+            "id": "reason",
+            "name": {
+              "de": "Grund",
+              "en": "Reason"
+            },
+            "optional": true,
+            "maxLength": 120
+          }
+        ],
+        "run": [
+          {
+            "console": "kickid {{ row.session }} {{ input.reason }}"
+          }
+        ],
+        "live": true
+      },
+      {
+        "id": "ban",
+        "name": {
+          "de": "Bannen",
+          "en": "Ban"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "minutes",
+            "name": {
+              "de": "Dauer",
+              "en": "Duration"
+            },
+            "type": "select",
+            "default": "0",
+            "options": [
+              {
+                "value": "0",
+                "name": {
+                  "de": "Für immer",
+                  "en": "Forever"
+                }
+              },
+              {
+                "value": "60",
+                "name": {
+                  "de": "1 Stunde",
+                  "en": "1 hour"
+                }
+              },
+              {
+                "value": "1440",
+                "name": {
+                  "de": "1 Tag",
+                  "en": "1 day"
+                }
+              },
+              {
+                "value": "10080",
+                "name": {
+                  "de": "1 Woche",
+                  "en": "1 week"
+                }
+              }
+            ]
+          }
+        ],
+        "run": [
+          {
+            "console": "banid {{ input.minutes }} {{ row.session }} kick"
+          },
+          {
+            "console": "writeid"
+          }
+        ],
+        "live": true
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "description": {
+        "de": "Dauerhafte Banns aus cfg/banned_user.cfg.",
+        "en": "Permanent bans of cfg/banned_user.cfg."
+      },
+      "icon": "ban",
+      "from": [
+        "bans.list"
+      ],
+      "fields": {
+        "id": "id"
+      },
+      "add": {
+        "name": {
+          "de": "Spieler bannen",
+          "en": "Ban a player"
+        },
+        "icon": "ban",
+        "inputs": [
+          {
+            "id": "id",
+            "name": {
+              "de": "Steam-ID",
+              "en": "Steam-ID"
+            },
+            "placeholder": "STEAM_0:1:23456789",
+            "pattern": "^(?:STEAM_[0-5]:[01]:\\d{1,12}|\\[U:1:\\d{1,12}\\])$"
+          }
+        ],
+        "run": [
+          {
+            "console": "banid 0 {{ input.id }} kick"
+          },
+          {
+            "console": "writeid"
+          }
+        ],
+        "live": true
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Bann aufheben",
+            "en": "Lift the ban"
+          },
+          "icon": "unban",
+          "run": [
+            {
+              "console": "removeid {{ row.id }}"
+            },
+            {
+              "console": "writeid"
+            }
+          ],
+          "live": true
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist dauerhaft gebannt.",
+        "en": "Nobody is banned permanently."
+      }
+    }
+  ],
+  "tables": [
+    {
+      "id": "maps",
+      "name": {
+        "de": "Karten",
+        "en": "Maps"
+      },
+      "description": {
+        "de": "Die installierten Karten. Karten aus einer Workshop-Sammlung stehen hier nicht.",
+        "en": "The installed maps. Maps of a Workshop collection are not listed."
+      },
+      "icon": "map",
+      "from": [
+        "maps.entries"
+      ],
+      "fields": {
+        "id": "name"
+      },
+      "active": {
+        "setting": "map"
+      },
+      "actions": [
+        {
+          "id": "change",
+          "name": {
+            "de": "Jetzt wechseln",
+            "en": "Change now"
+          },
+          "icon": "play",
+          "confirm": {
+            "de": "Die laufende Karte wird für alle Spieler beendet.",
+            "en": "The running map ends for all players."
+          },
+          "run": [
+            {
+              "console": "changelevel {{ row.id }}"
+            }
+          ],
+          "live": true
+        },
+        {
+          "id": "start",
+          "name": {
+            "de": "Als Startkarte setzen",
+            "en": "Set as start map"
+          },
+          "icon": "flag",
+          "permission": "world",
+          "settings": {
+            "map": "{{ row.id }}"
+          }
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "map",
+      "name": {
+        "de": "Karte",
+        "en": "Map"
+      },
+      "icon": "map",
+      "from": [
+        "status.map"
+      ]
+    },
+    {
+      "id": "fps",
+      "name": {
+        "de": "Server-FPS",
+        "en": "Server FPS"
+      },
+      "icon": "speed",
+      "type": "number",
+      "from": [
+        "stats.fps"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "fps",
+      "name": {
+        "de": "Server-FPS",
+        "en": "Server FPS"
+      },
+      "icon": "speed",
+      "unit": "FPS",
+      "from": [
+        "statsRcon.fps"
+      ],
+      "worse": "lower",
+      "when": {
+        "setting": "rconPassword",
+        "notEquals": ""
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "say",
+      "name": {
+        "de": "Nachricht an alle",
+        "en": "Message to everyone"
+      },
+      "icon": "announce",
+      "inputs": [
+        {
+          "id": "text",
+          "name": {
+            "de": "Text",
+            "en": "Text"
+          },
+          "maxLength": 120
+        }
+      ],
+      "run": [
+        {
+          "console": "say {{ input.text }}"
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "difficulty",
+      "name": {
+        "de": "Schwierigkeit ändern",
+        "en": "Change the difficulty"
+      },
+      "icon": "danger",
+      "inputs": [
+        {
+          "id": "difficulty",
+          "name": {
+            "de": "Schwierigkeit",
+            "en": "Difficulty"
+          },
+          "type": "select",
+          "default": "Normal",
+          "options": [
+            {
+              "value": "Easy",
+              "name": {
+                "de": "Leicht",
+                "en": "Easy"
+              }
+            },
+            {
+              "value": "Normal",
+              "name": {
+                "de": "Normal",
+                "en": "Normal"
+              }
+            },
+            {
+              "value": "Hard",
+              "name": {
+                "de": "Fortgeschritten",
+                "en": "Advanced"
+              }
+            },
+            {
+              "value": "Impossible",
+              "name": {
+                "de": "Experte",
+                "en": "Expert"
+              }
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "console": "z_difficulty {{ input.difficulty }}"
+        }
+      ],
+      "live": true
+    }
+  ],
+  "setup": [
+    {
+      "id": "gslt",
+      "name": {
+        "de": "Server-Token eintragen",
+        "en": "Enter a server token"
+      },
+      "description": {
+        "de": "Mit einem Token von Steam bleibt dein Server auch nach einem Umzug in den Favoriten der Spieler.",
+        "en": "With a token from Steam, your server stays in the favourites of the players even after a move."
+      },
+      "done": {
+        "setting": "gslt",
+        "notEquals": ""
+      },
+      "optional": true,
+      "link": "https://steamcommunity.com/dev/managegameservers",
+      "setting": "gslt"
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "^(?:L \\d\\d/\\d\\d/\\d{4} - \\d\\d:\\d\\d:\\d\\d: )?\"(?P<name>.+)<\\d+><[^>]*><[^>]*>\" entered the game$",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "^Dropped (?P<name>.+) from server \\((?P<reason>.*)\\)$",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen ({{ reason }})",
+        "en": "{{ name }} left ({{ reason }})"
+      }
+    }
+  ]
+}

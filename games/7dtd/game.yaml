@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 apiVersion: 1
 
 short: 7dtd
@@ -19,7 +20,8 @@ run:
   # reopen /dev/stdout, the pipe or terminal of the container that belongs to root ("Unable
   # to open log file, exiting."). The admin console is the telnet port 8081 inside the
   # container (bound to 127.0.0.1 because TelnetPassword is empty, never published).
-  # Panel console lines are forwarded there, so "shutdown" works as stop command.
+  # Panel console lines are forwarded there, so "shutdown" works as stop command. The port repeats the server log,
+  # whose lines start with a date; only the other lines, the answers of commands, are added to the console.
   shell: |
     ./7DaysToDieServer.x86_64 -configfile=sdtdserver.xml -quit -batchmode -nographics -dedicated \
       -logfile - &
@@ -30,7 +32,7 @@ run:
       kill -0 "$server" 2>/dev/null || break
       sleep 2
     done
-    nc 127.0.0.1 8081 <&3 >/dev/null 2>&1 &
+    nc 127.0.0.1 8081 <&3 2>/dev/null | sed -u -e 's/\r$//' -e '/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/d' -e '/^\*\*\*/d' -e '/^$/d' &
     status=0
     wait "$server" || status=$?
     while kill -0 "$server" 2>/dev/null; do wait "$server" || status=$?; done

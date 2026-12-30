@@ -1,0 +1,267 @@
+{
+  "apiVersion": 1,
+  "reads": {
+    "code": {
+      "log": {
+        "pattern": "Session short code: (?P<code>[A-Z0-9]{4,8})"
+      }
+    },
+    "fileBans": {
+      "file": {
+        "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini"
+      },
+      "parse": {
+        "format": "lines",
+        "section": "BannedPlayers",
+        "prefix": "BannedPlayer="
+      }
+    },
+    "fileModerators": {
+      "file": {
+        "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini"
+      },
+      "parse": {
+        "format": "lines",
+        "section": "Moderators",
+        "prefix": "Moderator="
+      }
+    },
+    "worlds": {
+      "dir": {
+        "path": "AbioticFactor/Saved/SaveGames/Server/Worlds/*",
+        "type": "dir",
+        "name": "^(?P<name>[A-Za-z0-9_-]{1,64})$"
+      },
+      "every": 60
+    }
+  },
+  "lists": [
+    {
+      "id": "moderators",
+      "name": {
+        "de": "Moderatoren",
+        "en": "Moderators"
+      },
+      "description": {
+        "de": "Moderatoren können im Spiel kicken und bannen. Änderungen gelten nach einem Neustart.",
+        "en": "Moderators can kick and ban in the game. Changes apply after a restart."
+      },
+      "icon": "shield",
+      "from": [
+        "fileModerators.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Spieler-ID",
+              "en": "Player ID"
+            },
+            "description": {
+              "de": "Bei Steam-Spielern die Steam-ID",
+              "en": "The Steam ID for Steam players"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^[A-Za-z0-9_|-]{5,64}$"
+          }
+        ],
+        "permission": "console",
+        "run": [
+          {
+            "listFile": {
+              "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini",
+              "section": "Moderators",
+              "prefix": "Moderator=",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "permission": "console",
+          "run": [
+            {
+              "listFile": {
+                "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini",
+                "section": "Moderators",
+                "prefix": "Moderator=",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Es gibt noch keinen Moderator.",
+        "en": "There is no moderator yet."
+      }
+    },
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "fileBans.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Spieler-ID",
+              "en": "Player ID"
+            },
+            "description": {
+              "de": "Bei Steam-Spielern die Steam-ID",
+              "en": "The Steam ID for Steam players"
+            },
+            "placeholder": "76561198000000000",
+            "pattern": "^[A-Za-z0-9_|-]{5,64}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini",
+              "section": "BannedPlayers",
+              "prefix": "BannedPlayer=",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "AbioticFactor/Saved/SaveGames/Server/Admin.ini",
+                "section": "BannedPlayers",
+                "prefix": "BannedPlayer=",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    }
+  ],
+  "worlds": {
+    "description": {
+      "de": "Die Welt mit der Markierung wird beim nächsten Start geladen.",
+      "en": "The marked world is loaded on the next start."
+    },
+    "from": [
+      "worlds.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Gespeichert",
+          "en": "Saved"
+        },
+        "path": "modified",
+        "type": "date"
+      }
+    ],
+    "active": {
+      "setting": "worldName"
+    },
+    "actions": [
+      {
+        "id": "select",
+        "name": {
+          "de": "Verwenden",
+          "en": "Use"
+        },
+        "icon": "play",
+        "confirm": {
+          "de": "Der Server lädt danach diese Auswahl.",
+          "en": "The server loads this selection then."
+        },
+        "permission": "world",
+        "settings": {
+          "worldName": "{{ row.id }}"
+        },
+        "restart": true
+      }
+    ],
+    "empty": {
+      "de": "Das Spiel hat noch keine Welt gespeichert.",
+      "en": "The game has not saved a world yet."
+    }
+  },
+  "join": [
+    {
+      "id": "code",
+      "name": {
+        "de": "Beitrittscode",
+        "en": "Join code"
+      },
+      "description": {
+        "de": "Mit dem Code finden Spieler aller Plattformen deinen Server. Er ändert sich bei jedem Start.",
+        "en": "Players of all platforms find your server with this code. It changes on every start."
+      },
+      "icon": "key",
+      "type": "code",
+      "from": [
+        "code.code"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "pattern": "CHAT LOG: (?P<name>.+) has entered the facility",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "pattern": "CHAT LOG: (?P<name>.+) has exited the facility",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen",
+        "en": "{{ name }} left"
+      }
+    }
+  ]
+}

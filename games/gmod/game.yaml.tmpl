@@ -1,0 +1,262 @@
+# server.cfg is not managed: hostname, passwords and rcon_password stay in garrysmod/cfg/server.cfg, which belongs
+# to the server owner.
+apiVersion: 1
+
+short: gmod
+name: Garry's Mod
+steamAppId: 4000
+tags: [sandbox, multiplayer, moddable, roleplay]
+
+sources:
+  - kind: manual
+
+run:
+  # The image provides the 32-bit runtime libraries srcds needs.
+  image: ipshosting/gmod:2026.12.19@sha256:a8cf5853ffea6b93a4c665ae242c934c01c7650d7ee845254ab436a4e83e4717
+  dataPath: /home/ips-hosting
+  # Empty optional values drop their flag.
+  exec:
+    - '{{ if .SettingBool "useX64" }}./srcds_run_x64{{ else }}./srcds_run{{ end }}'
+    - -game
+    - garrysmod
+    - -ip
+    - 0.0.0.0
+    - -port
+    - '{{ (.Port "game").Container }}'
+    - -clientport
+    - '{{ (.Port "client").Container }}'
+    - -strictportbind
+    - +maxplayers
+    - '{{ .Setting "slots" }}'
+    - -tickrate
+    - '{{ .Setting "tickrate" }}'
+    - +map
+    - '{{ .Setting "map" }}'
+    - +gamemode
+    - '{{ .Setting "gamemode" }}'
+    # srcds downloads and mounts the collection itself; no engine workshop download is needed.
+    - arg: +host_workshop_collection
+      value: '{{ .Setting "host_workshop_collection" }}'
+    - arg: +sv_setsteamaccount
+      value: '{{ .Setting "gslt" }}'
+    - -nohltv
+    - -norestart
+    - arg: -insecure
+      when: { setting: insecure, truthy: true }
+    - arg: -nobots
+      when: { setting: nobots, truthy: true }
+    - arg: -noworkshop
+      when: { setting: noworkshop, truthy: true }
+    - arg: -noaddons
+      when: { setting: noaddons, truthy: true }
+    - arg: -disableluarefresh
+      when: { setting: disableluarefresh, truthy: true }
+  console:
+    via: stdin
+  stop:
+    via: command
+    commands: [quit]
+    timeoutSeconds: 10
+  ready:
+    pattern: 'Connection to Steam servers successful'
+
+install:
+  # The helper addon of IPS Hosting: one Lua file that runs only on the server and adds the console command ips_status.
+  # - It is the first stage, so that turning it off also works while an update from Steam fails.
+  # - Only this file is written or removed, never another file in garrysmod/addons. A problem with it is a warning.
+  - kind: script
+    env:
+      HELPER_ADDON: '{{ if .SettingBool "helperAddon" }}1{{ else }}0{{ end }}'
+    shell: |
+      {% embed "files/install-helper.sh" %}
+
+      write_addon <<'EOF' || { rm -f "$file.tmp"; echo "Warning: the helper addon could not be written: $file"; }
+      {% embed "files/ips_helper.lua" %}
+      EOF
+  - kind: steamcmd
+    appId: 4020
+    beta: { branchSetting: betaBranch, passwordSetting: betaPassword }
+  # - The Steam client libraries are copied from steamcmd once (the server's own linux32
+  #   directory does not ship them).
+  # - Counter-Strike: Source content (app 232330) is mounted because many maps use its props.
+  #   Only the .vpk archives are kept in .ips-hosting/content/cstrike; they are downloaded only
+  #   when missing.
+  # - mount.cfg is written only when it is missing.
+  - kind: script
+    shell: |
+      {% embed "files/install-content.sh" %}
+
+      if [ ! -f garrysmod/cfg/mount.cfg ]; then
+        mkdir -p garrysmod/cfg
+        cat > garrysmod/cfg/mount.cfg <<'EOF'
+      {% embed "files/mount.cfg" %}
+      EOF
+      fi
+
+query:
+  protocol: a2s
+  port: game
+
+ports:
+  - { identifier: game,   protocol: UDP, default: 27015, group: 0 }
+  - { identifier: rcon,   protocol: TCP, default: 27015, group: 0 }
+  - { identifier: client, protocol: TCP, default: 27005, group: 1 }
+
+settings:
+  - key: slots
+    name: Slots
+    description:
+      de: Die Slots bestimmen, wie viele Spieler gleichzeitig auf dem Server spielen können.
+      en: The number of players that can play on the server at the same time.
+    type: NUMBER
+    default: '20'
+    validation: { required: true, integer: true, min: 1, max: 128 }
+  - key: tickrate
+    name: { de: Tickrate, en: Tick rate }
+    description:
+      de: Die Tickrate bestimmt, wie oft der Server pro Sekunde Daten berechnet. Ein höherer Wert sorgt für ein flüssigeres Spielerlebnis, braucht aber auch mehr Leistung.
+      en: How many times per second the server updates the game. A higher value makes the game smoother but needs more performance.
+    type: NUMBERENUM
+    default: '66'
+    values:
+      - { value: '8' }
+      - { value: '16' }
+      - { value: '33' }
+      - { value: '66' }
+      - { value: '128' }
+  - key: gslt
+    name: Game Server Login Token
+    description:
+      de: Ein Game Server Login Token identifiziert einen Server. Dadurch bleibt der Server auch nach einem IP-Wechsel in den Favoriten der Spieler. Er kann unter https://steamcommunity.com/dev/managegameservers (App-ID 4000) erstellt werden.
+      en: 'A Game Server Login Token identifies a server, so it stays in the players'' favorites after an IP change. Create one at https://steamcommunity.com/dev/managegameservers (app ID 4000).'
+    type: HIDDENSTRING
+    validation: { pattern: '[A-Za-z0-9]{32}' }
+  - key: gamemode
+    name: { de: Spielmodus, en: Game mode }
+    description:
+      de: Der Spielmodus, der beim Serverstart geladen wird (z. B. sandbox, terrortown, darkrp).
+      en: 'The game mode loaded when the server starts (e.g. sandbox, terrortown, darkrp).'
+    type: STRING
+    default: sandbox
+    category: gameplay
+    validation: { required: true, minLength: 1, maxLength: 255 }
+  - key: map
+    name: { de: Startkarte, en: Start map }
+    description:
+      de: Wenn der Server startet, lädt er diese Karte (z. B. gm_construct, gm_flatgrass).
+      en: 'The map the server loads when it starts (e.g. gm_construct, gm_flatgrass).'
+    type: STRING
+    default: gm_construct
+    category: gameplay
+    validation: { required: true, minLength: 1, maxLength: 255 }
+  - key: host_workshop_collection
+    name: { de: Steam-Kollektion, en: Steam collection }
+    description:
+      de: Die ID der Steam-Workshop-Kollektion, die der Server herunterlädt und lädt.
+      en: The ID of the Steam Workshop collection the server downloads and loads.
+    type: NUMBER
+    category: mods
+    validation: { integer: true, min: 1 }
+  - key: noworkshop
+    name: { de: Workshop deaktivieren, en: Disable Workshop }
+    description:
+      de: Deaktiviert das Workshop-Addon-System. Es werden keine Addons mehr aus dem Workshop geladen.
+      en: Disables the Workshop addon system. No addons are loaded from the Workshop.
+    type: BOOLEAN
+    default: '0'
+    category: mods
+  - key: noaddons
+    name: { de: Addons deaktivieren, en: Disable addons }
+    description:
+      de: Deaktiviert das Addon-System. Es werden keine Addons mehr aus dem Dateisystem geladen.
+      en: Disables the addon system. No addons are loaded from the file system.
+    type: BOOLEAN
+    default: '0'
+    category: mods
+  - key: helperAddon
+    name: { de: Helfer-Addon von IPS Hosting, en: IPS Hosting helper addon }
+    description:
+      de: Installiert das Addon ips_helper. Es misst die Tickrate und schreibt sie mit der Spielerliste und den Workshop-Addons in garrysmod/data/ips_helper. So bleibt deine Konsole frei von Abfragen. Der Konsolenbefehl ips_status zeigt dieselben Werte. Es läuft nur auf dem Server und sendet nichts an die Spieler. Wenn du es ausschaltest, wird es beim nächsten Start entfernt.
+      en: Installs the addon ips_helper. It measures the tick rate and writes it with the player list and the Workshop addons to garrysmod/data/ips_helper, so that your console stays free of queries. The console command ips_status shows the same values. It runs only on the server and sends nothing to the players. If you turn it off, it is removed on the next start.
+    type: BOOLEAN
+    default: '1'
+    category: mods
+  - key: insecure
+    name: { de: Valve Anti-Cheat deaktivieren, en: Disable Valve Anti-Cheat }
+    description: { de: Deaktiviert den Valve Anti-Cheat., en: Disables Valve Anti-Cheat. }
+    type: BOOLEAN
+    default: '0'
+    category: advanced
+  - key: disableluarefresh
+    name: { de: Lua-Refresh deaktivieren, en: Disable Lua refresh }
+    description:
+      de: Deaktiviert den Lua Auto Refresh. Geänderte Dateien werden erst nach einem Kartenwechsel geladen. Empfohlen für alle Server außer Entwicklungsserver.
+      en: Disables the Lua auto refresh. Changed files are only loaded after a map change. Recommended for all servers except development servers.
+    type: BOOLEAN
+    default: '1'
+    category: advanced
+  - key: nobots
+    name: { de: Bots deaktivieren, en: Disable bots }
+    description:
+      de: Deaktiviert die Möglichkeit, Bots zu spawnen.
+      en: Disables spawning bots.
+    type: BOOLEAN
+    default: '0'
+    category: advanced
+  - key: useX64
+    name: { de: 64-Bit-Version nutzen, en: Use the 64-bit version }
+    description:
+      de: Startet die 64-Bit-Version des Servers (srcds_run_x64). Sie ist nicht in allen Branches vorhanden, z. B. in der Branch x86-64.
+      en: Starts the 64-bit version of the server (srcds_run_x64). It is not available on every branch; the x86-64 branch has it.
+    type: BOOLEAN
+    default: '0'
+    category: advanced
+  - key: betaBranch
+    name: { de: Beta-Branch, en: Beta branch }
+    description:
+      de: Falls der Server auf einer Beta Branch laufen soll, trage hier ihren Namen ein (Liste unter https://steamdb.info/app/4020/depots/). Beim Wechsel können Server-Dateien überschrieben werden, und eventuell können nur Spieler derselben Branch beitreten.
+      en: 'If the server should run on a beta branch, enter its name here (list at https://steamdb.info/app/4020/depots/). Switching branches can overwrite server files, and only players on the same branch may be able to join.'
+    type: STRING
+    default: public
+    category: steamBeta
+  - key: betaPassword
+    name: { de: Beta-Passwort, en: Beta password }
+    description:
+      de: Manche Beta Branches sind durch ein Passwort geschützt, welches hier angegeben werden kann.
+      en: 'Some beta branches are protected by a password, which can be entered here.'
+    type: HIDDENSTRING
+    category: steamBeta
+
+preconditions:
+  - check: { setting: gslt, notEquals: '' }
+    severity: warning
+    message:
+      de: Ohne Game Server Login Token wird der Server in der Serverliste weit unten angezeigt und verschwindet nach einem IP-Wechsel aus den Favoriten der Spieler.
+      en: 'Without a Game Server Login Token, the server is listed far down in the server list and disappears from the players'' favorites after an IP change.'
+
+# Binaries and downloadable content.
+backupIgnore:
+  - /.ips-hosting/content
+  - /.steam
+  - /bin
+  - /linux64
+  - /platform
+  - /sourceengine
+  - /Steam
+  - /steamapps
+  - /steam_cache
+  - /steamclient.so
+  - /garrysmod/bin
+  - /garrysmod/cache
+  - /garrysmod/*.vpk
+  - /garrysmod/maps/gm_construct.*
+  - /garrysmod/maps/gm_flatgrass.*
+  - /srcds*
+
+requirements:
+  minCpuThreads: 1
+  minRam: 2048
+  minDiskspace: 15
+
+build:
+  context: .

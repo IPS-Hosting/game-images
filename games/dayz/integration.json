@@ -1,0 +1,329 @@
+{
+  "apiVersion": 1,
+  "names": {
+    "worlds": {
+      "de": "Missionen",
+      "en": "Missions"
+    }
+  },
+  "reads": {
+    "fileBans": {
+      "file": {
+        "path": "ban.txt"
+      },
+      "parse": {
+        "format": "lines",
+        "comment": "//"
+      }
+    },
+    "fileWhitelist": {
+      "file": {
+        "path": "whitelist.txt"
+      },
+      "parse": {
+        "format": "lines",
+        "comment": "//"
+      }
+    },
+    "missions": {
+      "dir": {
+        "path": "mpmissions/*",
+        "type": "dir",
+        "name": "^(?P<name>[A-Za-z0-9_.-]{1,100})$"
+      },
+      "every": 60
+    }
+  },
+  "lists": [
+    {
+      "id": "bans",
+      "name": {
+        "de": "Bannliste",
+        "en": "Ban list"
+      },
+      "icon": "ban",
+      "from": [
+        "fileBans.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Spieler-ID",
+              "en": "Player ID"
+            },
+            "description": {
+              "de": "Die 44 Zeichen lange ID aus dem Admin-Log",
+              "en": "The ID with 44 characters of the admin log"
+            },
+            "pattern": "^[A-Za-z0-9_=-]{44}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "ban.txt",
+              "comment": "//",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "ban.txt",
+                "comment": "//",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Niemand ist gebannt.",
+        "en": "Nobody is banned."
+      }
+    },
+    {
+      "id": "whitelist",
+      "name": {
+        "de": "Whitelist",
+        "en": "Whitelist"
+      },
+      "description": {
+        "de": "Gilt nur, wenn enableWhitelist in der Serverdatei eingeschaltet ist.",
+        "en": "Only applies when enableWhitelist is on in the server file."
+      },
+      "icon": "allow",
+      "from": [
+        "fileWhitelist.list"
+      ],
+      "add": {
+        "name": {
+          "de": "Hinzufügen",
+          "en": "Add"
+        },
+        "icon": "add",
+        "inputs": [
+          {
+            "id": "entry",
+            "name": {
+              "de": "Spieler-ID",
+              "en": "Player ID"
+            },
+            "description": {
+              "de": "Die 44 Zeichen lange ID aus dem Admin-Log",
+              "en": "The ID with 44 characters of the admin log"
+            },
+            "pattern": "^[A-Za-z0-9_=-]{44}$"
+          }
+        ],
+        "run": [
+          {
+            "listFile": {
+              "path": "whitelist.txt",
+              "comment": "//",
+              "add": "{{ input.entry }}"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "remove",
+          "name": {
+            "de": "Entfernen",
+            "en": "Remove"
+          },
+          "icon": "remove",
+          "run": [
+            {
+              "listFile": {
+                "path": "whitelist.txt",
+                "comment": "//",
+                "remove": "{{ row.id }}"
+              }
+            }
+          ]
+        }
+      ],
+      "empty": {
+        "de": "Die Whitelist ist leer.",
+        "en": "The whitelist is empty."
+      }
+    }
+  ],
+  "worlds": {
+    "name": {
+      "de": "Missionen",
+      "en": "Missions"
+    },
+    "description": {
+      "de": "Eine Mission ist eine Karte mit ihren Einstellungen. Die mit der Markierung läuft auf deinem Server.",
+      "en": "A mission is a map with its settings. The marked one runs on your server."
+    },
+    "from": [
+      "missions.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "modified",
+        "name": {
+          "de": "Geändert",
+          "en": "Changed"
+        },
+        "path": "modified",
+        "type": "date"
+      }
+    ],
+    "active": {
+      "setting": "mission"
+    },
+    "actions": [
+      {
+        "id": "select",
+        "name": {
+          "de": "Verwenden",
+          "en": "Use"
+        },
+        "icon": "play",
+        "confirm": {
+          "de": "Der Server lädt danach diese Auswahl.",
+          "en": "The server loads this selection then."
+        },
+        "permission": "world",
+        "settings": {
+          "mission": "{{ row.id }}"
+        },
+        "restart": true
+      }
+    ],
+    "empty": {
+      "de": "Die Missionen fehlen noch. Sie kommen mit der Installation.",
+      "en": "The missions are still missing. They come with the installation."
+    }
+  },
+  "actions": [
+    {
+      "id": "wipe",
+      "name": {
+        "de": "Welt zurücksetzen",
+        "en": "Wipe the world"
+      },
+      "description": {
+        "de": "Löscht Basen, Zelte, Fahrzeuge und Figuren der laufenden Mission.",
+        "en": "Deletes bases, tents, vehicles and characters of the running mission."
+      },
+      "icon": "delete",
+      "confirm": {
+        "de": "Alles Gebaute und alle Figuren werden gelöscht. Wirklich fortfahren?",
+        "en": "Everything built and all characters are deleted. Really continue?"
+      },
+      "permission": "world",
+      "offline": true,
+      "run": [
+        {
+          "delete": [
+            "mpmissions/{{ setting.mission }}/storage_{{ setting.instanceId }}"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "kind": "join",
+      "file": "profiles/*.ADM",
+      "pattern": "\\| Player \"(?P<name>[^\"]+)\"\\s?\\(id=[^)]*\\) is connected",
+      "text": {
+        "de": "{{ name }} ist beigetreten",
+        "en": "{{ name }} joined"
+      }
+    },
+    {
+      "id": "leave",
+      "kind": "leave",
+      "file": "profiles/*.ADM",
+      "pattern": "\\| Player \"(?P<name>[^\"]+)\"\\s?\\(id=[^)]*\\) has been disconnected",
+      "text": {
+        "de": "{{ name }} hat den Server verlassen",
+        "en": "{{ name }} left"
+      }
+    },
+    {
+      "id": "kill",
+      "kind": "kill",
+      "file": "profiles/*.ADM",
+      "pattern": "\\| Player \"(?P<name>[^\"]+)\" \\(DEAD\\) .*killed by Player \"(?P<killer>[^\"]+)\" \\(id=[^)]*\\)(?: with (?P<weapon>.+?) from (?P<meters>[0-9.]+) meters)?",
+      "text": {
+        "de": "{{ killer }} hat {{ name }} getötet ({{ weapon }}, {{ meters }} m)",
+        "en": "{{ killer }} killed {{ name }} ({{ weapon }}, {{ meters }} m)"
+      }
+    },
+    {
+      "id": "suicide",
+      "kind": "death",
+      "file": "profiles/*.ADM",
+      "pattern": "\\| Player \"(?P<name>[^\"]+)\" .*committed suicide",
+      "text": {
+        "de": "{{ name }} hat sich umgebracht",
+        "en": "{{ name }} committed suicide"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "admin",
+      "name": {
+        "de": "Admin-Logs",
+        "en": "Admin logs"
+      },
+      "icon": "file",
+      "path": [
+        "profiles/*.ADM"
+      ]
+    },
+    {
+      "id": "crash",
+      "name": {
+        "de": "Absturzberichte",
+        "en": "Crash reports"
+      },
+      "icon": "bug",
+      "path": [
+        "profiles/*.mdmp",
+        "profiles/crash*.log"
+      ]
+    },
+    {
+      "id": "logs",
+      "name": {
+        "de": "Logs",
+        "en": "Logs"
+      },
+      "icon": "file",
+      "path": [
+        "profiles/*.RPT"
+      ]
+    }
+  ]
+}

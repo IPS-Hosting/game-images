@@ -63,8 +63,9 @@ provider. Feel free to use them for your own servers. PRs are welcome!
 ## How it works
 
 Every game is one file, `games/<short>/game.yaml`, in the **Cartridge** format: image, install stages, start command,
-config files, ports, settings, query and requirements. Adding a game means adding one definition, without changes to
-the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
+config files, ports, settings, query and requirements. A game with longer scripts or files of its own, such as the
+helper addon of Garry's Mod, keeps them in `files/`; its `game.yaml` is then generated from the Go template `game.yaml.tmpl`. Adding a game means adding one definition, without changes
+to the platform. Next to it, a game directory can hold `cover.webp` (the picture of the game in the catalog of the
 platform), `config-schemas/<file>.schema.yaml` (the known keys of a config file, for the form editor of the panel),
 `console-commands.yaml` (suggestions for the console of the panel, which can include shared catalogs from
 `catalogs/console-commands/`; `cartridge catalog generate` writes the resolved `console-commands.json`) and
@@ -86,7 +87,7 @@ cartridge render games/valheim    # start plan as JSON (-set key=value, -install
 cartridge build games/valheim     # build ipshosting/valheim:dev with docker or podman, print how to run it
 cartridge test games/valheim      # build it and boot-test it: install, ready, query, stop, restart (-set, -keep, -json)
 cartridge import egg egg.json    # draft games/<short>/game.yaml from a Pelican egg, with TODO(import) comments
-cartridge catalog generate        # regenerate the READMEs and console-commands.json after a change
+cartridge catalog generate        # regenerate the generated files after a change
 cartridge catalog check           # definitions, build contexts, covers, config schemas, console commands, generated files
 cartridge catalog images check    # every pinned image exists in its registry (without pulling)
 ```

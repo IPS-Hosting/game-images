@@ -1,0 +1,28 @@
+{
+  "bindAddress": "0.0.0.0",
+  "bindPort": 2001,
+  "publicAddress": "",
+  "publicPort": 2001,
+  "a2s": { "address": "0.0.0.0", "port": 17777 },
+  "game": {
+    "name": "",
+    "password": "",
+    "passwordAdmin": "",
+    "admins": [],
+    "scenarioId": "",
+    "maxPlayers": 32,
+    "visible": true,
+    "crossPlatform": true,
+    "gameProperties": {
+      "serverMaxViewDistance": 1600,
+      "serverMinGrassDistance": 50,
+      "networkViewDistance": 1500,
+      "disableThirdPerson": false,
+      "fastValidation": true,
+      "battlEye": true,
+      "VONDisableUI": false,
+      "VONDisableDirectSpeechUI": false
+    },
+    "mods": []
+  }
+}

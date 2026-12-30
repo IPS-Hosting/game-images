@@ -1,3 +1,4 @@
+# Generated from game.yaml.tmpl and files/ by `cartridge catalog generate`. Do not edit.
 # The dedicated server runs on .NET 10. The install stage takes the version of the setting (LATEST: the newest stable
 # one) from api.vintagestory.at. Players need their own game licence.
 apiVersion: 1

@@ -1,0 +1,49 @@
+# What the panel shows of an Enshrouded server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console and no API; everything comes from its log and its files.
+apiVersion: 1
+
+overview: [facts.tick]
+
+reads:
+  tick:
+    log: { pattern: '\[ecss\] Stats:.*\((?P<interval>[0-9.]+)ms\).*Avg:(?P<average>[0-9.]+)ms' }
+  saves:
+    dir: { path: savegame/backup/*, type: file, name: '^(?P<name>world0\.ksd\.backup-\d+)$' }
+    every: 60
+
+worlds:
+  name: { de: Spielstände, en: Saves }
+  description:
+    de: Das Spiel hebt ältere Stände der Welt auf. Du kannst zu einem davon zurückkehren.
+    en: The game keeps older states of the world. You can go back to one of them.
+  from: saves.entries
+  fields: { id: name }
+  columns:
+    - { id: modified, name: { de: Gespeichert, en: Saved }, path: modified, type: date }
+    - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+  empty: { de: Es gibt noch keine älteren Stände., en: There are no older states yet. }
+  actions:
+    - id: load
+      name: { de: Zu diesem Stand zurück, en: Go back to this state }
+      icon: undo
+      permission: world
+      offline: true
+      confirm:
+        de: Alles, was danach passiert ist, geht verloren. Wirklich fortfahren?
+        en: Everything that happened afterwards is lost. Really continue?
+      run: [{ copy: { from: 'savegame/backup/{{ row.id }}', to: savegame/world0.ksd } }]
+
+facts:
+  - id: tick
+    name: { de: Rechenzeit pro Tick, en: Computing time per tick }
+    description:
+      de: Bis 50 ms läuft das Spiel flüssig.
+      en: The game runs smoothly up to 50 ms.
+    icon: speed
+    type: number
+    unit: ms
+    from: tick.average
+
+events:
+  - { id: join, kind: join, pattern: "\\[server\\] Player '(?P<name>.+)' logged in with Permissions", text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: "\\[server\\] Remove Player '(?P<name>.+)'", text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }

@@ -1,0 +1,50 @@
+# What the panel shows of an Arma 3 server and what it can do in it (cartridge/SPEC.md, section 14.4).
+# The game has no console. Kicks need BattlEye RCON, which customers set up themselves, and are left to their tool.
+apiVersion: 1
+
+names:
+  tables: { de: Missionen, en: Missions }
+
+reads:
+  missions:
+    dir: { path: mpmissions/*.pbo, type: file, name: '^(?P<file>(?P<name>.+)\.(?P<map>[^.]+)\.pbo)$' }
+    every: 60
+
+tables:
+  - id: missions
+    name: { de: Missionen, en: Missions }
+    description:
+      de: Neue Missionen lädst du in den Ordner mpmissions hoch. Welche läuft, steht in deiner Serverdatei.
+      en: Upload new missions to the folder mpmissions. Your server file says which one runs.
+    icon: flag
+    from: missions.entries
+    fields: { id: file, name: name }
+    columns:
+      - { id: map, name: { de: Karte, en: Map }, path: map }
+      - { id: size, name: { de: Größe, en: Size }, path: size, type: bytes }
+      - { id: modified, name: { de: Hochgeladen, en: Uploaded }, path: modified, type: date }
+    empty: { de: Es gibt noch keine eigenen Missionen., en: There are no missions of your own yet. }
+    actions:
+      - id: delete
+        name: { de: Löschen, en: Delete }
+        icon: delete
+        permission: world
+        confirm: { de: Die Mission wird gelöscht. Wirklich fortfahren?, en: The mission is deleted. Really continue? }
+        run: [{ delete: 'mpmissions/{{ row.id }}' }]
+
+lists:
+  - id: bans
+    name: { de: Bannliste von BattlEye, en: BattlEye ban list }
+    description:
+      de: Eine Zeile ist die BattlEye-GUID, die Dauer in Minuten (-1 für immer) und der Grund. Änderungen gelten nach einem Neustart.
+      en: A line is the BattlEye GUID, the duration in minutes (-1 for ever) and the reason. Changes apply after a restart.
+    icon: ban
+    file:
+      path: battleye/bans.txt
+      entry: { name: { de: Eintrag, en: Entry }, placeholder: '0123456789abcdef0123456789abcdef -1 Cheating', pattern: '^[0-9a-f]{32} -?\d+ .{1,100}$' }
+    empty: { de: Niemand ist gebannt., en: Nobody is banned. }
+
+events:
+  - { id: join, kind: join, pattern: '(?:^|\s)Player (?P<name>.+) connected \(id=\d+\)', text: { de: '{{ name }} ist beigetreten', en: '{{ name }} joined' } }
+  - { id: leave, kind: leave, pattern: '(?:^|\s)Player (?P<name>.+) disconnected\.', text: { de: '{{ name }} hat den Server verlassen', en: '{{ name }} left' } }
+  - { id: kicked, kind: warning, pattern: '(?:^|\s)Player (?P<name>.+) kicked off(?:: (?P<reason>.+))?', text: { de: '{{ name }} wurde gekickt ({{ reason }})', en: '{{ name }} was kicked ({{ reason }})' } }
