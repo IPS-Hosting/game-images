@@ -399,7 +399,8 @@
       "icon": "download",
       "path": [
         "Zomboid/backups/*/*.zip"
-      ]
+      ],
+      "backup": true
     }
   ]
 }

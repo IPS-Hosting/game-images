@@ -38,6 +38,9 @@ type Integration struct {
 	Lists []Table `json:"lists,omitempty"`
 	// Worlds are the saves of the game.
 	Worlds *Table `json:"worlds,omitempty"`
+	// Backups are copies of the world that the game itself made. The panel shows them next to its own backups of the
+	// whole server, so they are never among the worlds.
+	Backups *Table `json:"backups,omitempty"`
 	// Tables are further tables of the game, e.g. guilds.
 	Tables []Table `json:"tables,omitempty"`
 
@@ -204,6 +207,8 @@ type DirRead struct {
 	// the pattern has a slash (worlds that are directories: path */level.dat, name ^(.+)/level\.dat$). Named
 	// groups are further fields of the entry. Others are left out.
 	Name string `json:"name,omitempty"`
+	// Exclude leaves out the entries whose file name (or path, like Name) matches, e.g. the backups among the worlds.
+	Exclude string `json:"exclude,omitempty"`
 }
 
 // LogRead keeps the last console line since the start of the server that matches Pattern. The document has its groups.
@@ -367,6 +372,12 @@ const (
 	PermissionConsole  = "console"
 )
 
+// Values of Action.Backup.
+const (
+	BackupOptional = "optional"
+	BackupNone     = "none"
+)
+
 // Action is something the customer can do in the game.
 type Action struct {
 	ID          string `json:"id,omitempty"`
@@ -376,12 +387,15 @@ type Action struct {
 	// Confirm is the question before the action runs.
 	Confirm *Text   `json:"confirm,omitempty"`
 	Inputs  []Input `json:"inputs,omitempty"`
-	// Permission is moderate (default), world or console. An action with world changes or deletes the world: the
-	// platform makes a backup first. An action with console gives or takes a rank in the game (admin, operator,
+	// Permission is moderate (default), world or console. An action with world changes or deletes the world. An action with console gives or takes a rank in the game (admin, operator,
 	// moderator, …): it needs the right to send console commands, because a rank can allow as much.
 	Permission string `json:"permission,omitempty"`
 	// Offline actions run while the server is stopped: a running server is stopped before and started again.
 	Offline bool `json:"offline,omitempty"`
+	// Backup says whether the platform backs up the server before an action that is offline, deletes or copies files. It
+	// stops a running server for it. Without a value it does unless the customer switches it off. BackupOptional: only when the
+	// customer wants it. BackupNone: never, for an action that cannot lose anything of the world.
+	Backup string `json:"backup,omitempty"`
 	// Settings are written before the steps. Restart restarts a running server afterwards.
 	Settings map[string]string `json:"settings,omitempty"`
 	Restart  bool              `json:"restart,omitempty"`
@@ -431,7 +445,7 @@ type Step struct {
 	ListFile *ListFileStep `json:"listFile,omitempty"`
 	// JSONList changes a list in a JSON file.
 	JSONList *JSONListStep `json:"jsonList,omitempty"`
-	// Delete removes files and directories, Copy copies a file or a directory and replaces the target.
+	// Delete removes files and directories, Copy copies a file or a directory and replaces the target, unless it is new.
 	Delete Strings   `json:"delete,omitempty"`
 	Copy   *CopyStep `json:"copy,omitempty"`
 	// Wait waits so many seconds.
@@ -470,6 +484,8 @@ type JSONListStep struct {
 type CopyStep struct {
 	From string `json:"from"`
 	To   string `json:"to"`
+	// New refuses the action when the target exists.
+	New bool `json:"new,omitempty"`
 }
 
 // Web is a web interface of the game on one of its ports.
@@ -551,4 +567,7 @@ type Artifact struct {
 	Description *Text   `json:"description,omitempty"`
 	Icon        string  `json:"icon,omitempty"`
 	Path        Strings `json:"path"`
+	// Backup marks copies of the world that the game made and that can only be downloaded. The panel shows them with
+	// the backups.
+	Backup bool `json:"backup,omitempty"`
 }

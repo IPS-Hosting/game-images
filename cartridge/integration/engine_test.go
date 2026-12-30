@@ -363,6 +363,48 @@ actions: [{ id: say, name: Say, inputs: [{ id: text, name: Text }], run: [{ rcon
 	}
 }
 
+func TestBackupsOfTheGameAreNotAmongTheWorlds(t *testing.T) {
+	i := mustParse(t, `
+reads:
+  worlds: { dir: { path: 'worlds/*', name: '^([^.]+)\.db$', exclude: '_backup_' } }
+  backups: { dir: { path: 'worlds/*', name: '^(?P<name>(?P<world>[^.]+)_backup_[^.]+)\.db$' } }
+worlds: { from: worlds.entries, fields: { id: name }, active: { setting: world, select: true } }
+backups:
+  from: backups.entries
+  fields: { id: name }
+  columns: [{ id: world, name: World, path: world }]
+  actions:
+    - { id: restore, name: Restore, permission: world, offline: true, run: [{ copy: { from: 'worlds/{{ row.id }}.db', to: 'worlds/{{ row.world }}.db' } }] }
+`)
+	host := &fakeHost{files: map[string]string{"worlds/a.db": "now", "worlds/a_backup_auto-1.db": "old"}, settings: map[string]string{"world": "a"}}
+	e := New(i, host)
+	state := e.State(t.Context(), false)
+	if rows := state.Tables["worlds"].Rows; len(rows) != 1 || rows[0].ID != "a" || !rows[0].Active {
+		t.Errorf("worlds %+v", rows)
+	}
+	if rows := state.Tables["backups"].Rows; len(rows) != 1 || rows[0].ID != "a_backup_auto-1" || rows[0].Cells["world"] != "a" {
+		t.Errorf("backups %+v", rows)
+	}
+	prepared, err := e.Prepare(t.Context(), Call{Action: "backups.restore", Row: "a_backup_auto-1"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.Run(t.Context(), prepared, false); err != nil || !slices.Equal(host.copied, []string{"worlds/a_backup_auto-1.db>worlds/a.db"}) {
+		t.Errorf("%v, %v", err, host.copied)
+	}
+}
+
+func TestBackupsAreNotAdded(t *testing.T) {
+	_, err := Parse([]byte(`
+apiVersion: 1
+reads: { saves: { dir: { path: 'saves/*' } } }
+backups: { from: saves.entries, fields: { id: name }, add: { name: Add, permission: world, run: [{ console: save }] } }
+`))
+	if err == nil || !strings.Contains(err.Error(), "the game makes its backups itself") {
+		t.Errorf("err = %v", err)
+	}
+}
+
 func TestWorldPathsStayInTheirDirectory(t *testing.T) {
 	i := mustParse(t, `
 reads:
@@ -373,7 +415,7 @@ worlds:
   active: { setting: save, select: true }
   actions:
     - { id: delete, name: Delete, permission: world, offline: true, run: [{ delete: 'saves/{{ row.id }}.zip' }] }
-    - { id: copy, name: Copy, permission: world, inputs: [{ id: name, name: Name }], run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip' } }] }
+    - { id: copy, name: Copy, permission: world, backup: none, inputs: [{ id: name, name: Name }], run: [{ copy: { from: 'saves/{{ row.id }}.zip', to: 'saves/{{ input.name }}.zip', new: true } }] }
 `)
 	host := &fakeHost{files: map[string]string{"saves/a.zip": "x", "saves/b.zip": "x"}, settings: map[string]string{"save": "b"}}
 	e := New(i, host)
@@ -394,8 +436,28 @@ worlds:
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+	// A name that exists is refused before anything runs, and again when it appears meanwhile.
+	copyTo := func(name string) (*Prepared, error) {
+		return e.Prepare(t.Context(), Call{Action: "worlds.copy", Row: "a", Inputs: map[string]string{"name": name}}, false)
+	}
+	for _, name := range []string{"a", "b"} {
+		if _, err := copyTo(name); !errors.Is(err, ErrExists) {
+			t.Errorf("copy to %s: %v", name, err)
+		}
+	}
+	if prepared, err = copyTo("c"); err != nil {
+		t.Fatal(err)
+	}
+	host.files["saves/c.zip"] = "x"
+	if _, err := e.Run(t.Context(), prepared, false); !errors.Is(err, ErrExists) {
+		t.Errorf("copy to a new file: %v", err)
+	}
 	if len(host.copied) != 0 {
 		t.Fatalf("copied %v", host.copied)
+	}
+	delete(host.files, "saves/c.zip")
+	if _, err := e.Run(t.Context(), prepared, false); err != nil || strings.Join(host.copied, ",") != "saves/a.zip>saves/c.zip" {
+		t.Fatalf("copied %v, %v", host.copied, err)
 	}
 	if prepared, err = e.Prepare(t.Context(), Call{Action: "worlds.delete", Row: "a"}, false); err != nil {
 		t.Fatal(err)
@@ -528,6 +590,10 @@ func TestParseRejects(t *testing.T) {
 		"delete with console":        "actions: [{ id: a, name: A, permission: console, run: [{ delete: x }] }]",
 		"offline without permission": "actions: [{ id: a, name: A, offline: true, run: [{ listFile: { path: x, add: y } }] }]",
 		"unknown permission":         "actions: [{ id: a, name: A, permission: owner, run: [{ console: save }] }]",
+		"backup value":               "actions: [{ id: a, name: A, permission: world, backup: always, run: [{ delete: a }] }]",
+		"backup of a command":        "actions: [{ id: a, name: A, backup: optional, run: [{ console: save }] }]",
+		"delete without backup":      "actions: [{ id: a, name: A, permission: world, backup: none, run: [{ delete: a }] }]",
+		"replace without backup":     "actions: [{ id: a, name: A, permission: world, backup: none, run: [{ copy: { from: a, to: b } }] }]",
 		"offline console":            "actions: [{ id: a, name: A, permission: world, offline: true, run: [{ console: save }] }]",
 		"unknown input":              "actions: [{ id: a, name: A, run: [{ console: 'say {{ input.x }}' }] }]",
 		"template logic":             "actions: [{ id: a, name: A, run: [{ console: 'say {{ if x }}' }] }]",
@@ -641,5 +707,24 @@ func TestViewersGetNoSetupCode(t *testing.T) {
 	state := &State{Setup: map[string]SetupState{"login": {Code: "ABCD"}}}
 	if viewer := state.ForViewer(&Integration{}); viewer.Setup["login"].Code != "" || state.Setup["login"].Code != "ABCD" {
 		t.Fatalf("viewer %+v, state %+v", viewer.Setup, state.Setup)
+	}
+}
+
+func TestNeedsBackup(t *testing.T) {
+	remove := []Step{{Delete: Strings{"world"}}}
+	for name, tc := range map[string]struct {
+		action     Action
+		want, skip bool
+	}{
+		"command":            {Action{Run: []Step{{Console: "save"}}}, false, false},
+		"settings":           {Action{Restart: true}, false, false},
+		"delete":             {Action{Run: remove}, true, false},
+		"offline":            {Action{Offline: true}, true, false},
+		"optional":           {Action{Run: remove, Backup: BackupOptional}, true, false},
+		"none, also offline": {Action{Offline: true, Run: remove, Backup: BackupNone}, false, false},
+	} {
+		if tc.action.NeedsBackup(false) != tc.want || tc.action.NeedsBackup(true) != tc.skip {
+			t.Errorf("%s: %v, skipped %v", name, tc.action.NeedsBackup(false), tc.action.NeedsBackup(true))
+		}
 	}
 }

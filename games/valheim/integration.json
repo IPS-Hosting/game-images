@@ -1,6 +1,13 @@
 {
   "apiVersion": 1,
   "reads": {
+    "backups": {
+      "dir": {
+        "path": "data/worlds_local/*_backup_*",
+        "name": "^(?P<name>(?P<world>[^.]+)_backup_[^.]+)(?:\\.fwl)?$"
+      },
+      "every": 60
+    },
     "code": {
       "log": {
         "pattern": "Session \"[^\"]*\" (?:registered )?with join code (?P<code>\\d{4,8})",
@@ -37,7 +44,8 @@
     "worlds": {
       "dir": {
         "path": "data/worlds_local/*",
-        "name": "^(?P<name>[^.]+)(?:\\.fwl)?$"
+        "name": "^(?P<name>[^.]+)(?:\\.fwl)?$",
+        "exclude": "_backup_"
       },
       "every": 60
     }
@@ -255,8 +263,8 @@
   ],
   "worlds": {
     "description": {
-      "de": "Die Welt mit der Markierung wird beim nächsten Start geladen. Valheim legt selbst Sicherungen an, die du hier auswählen kannst.",
-      "en": "The marked world is loaded on the next start. Valheim makes backups itself, which you can choose here."
+      "de": "Die Welt mit der Markierung wird beim nächsten Start geladen.",
+      "en": "The marked world is loaded on the next start."
     },
     "from": [
       "worlds.entries"
@@ -297,6 +305,63 @@
         "restart": true
       }
     ]
+  },
+  "backups": {
+    "description": {
+      "de": "Valheim sichert die Welt regelmäßig selbst. Wie oft, steht in den Einstellungen.",
+      "en": "Valheim regularly backs up the world itself. The settings say how often."
+    },
+    "from": [
+      "backups.entries"
+    ],
+    "fields": {
+      "id": "name"
+    },
+    "columns": [
+      {
+        "id": "world",
+        "name": {
+          "de": "Welt",
+          "en": "World"
+        },
+        "path": "world"
+      },
+      {
+        "id": "modified",
+        "name": {
+          "de": "Gesichert",
+          "en": "Saved"
+        },
+        "path": "modified",
+        "type": "date"
+      }
+    ],
+    "active": {
+      "setting": "world"
+    },
+    "actions": [
+      {
+        "id": "load",
+        "name": {
+          "de": "Diesen Stand laden",
+          "en": "Load this state"
+        },
+        "icon": "undo",
+        "confirm": {
+          "de": "Der Server startet mit dieser Sicherung neu. Die bisherige Welt bleibt erhalten, du kannst jederzeit zu ihr zurückwechseln.",
+          "en": "The server restarts with this backup. The current world is kept, and you can switch back to it at any time."
+        },
+        "permission": "world",
+        "settings": {
+          "world": "{{ row.id }}"
+        },
+        "restart": true
+      }
+    ],
+    "empty": {
+      "de": "Das Spiel hat noch keine Sicherung angelegt.",
+      "en": "The game has not made a backup yet."
+    }
   },
   "join": [
     {

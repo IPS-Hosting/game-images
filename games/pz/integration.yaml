@@ -117,4 +117,5 @@ artifacts:
   - id: backups
     name: { de: Sicherungen des Spiels, en: Backups of the game }
     icon: download
+    backup: true
     path: Zomboid/backups/*/*.zip

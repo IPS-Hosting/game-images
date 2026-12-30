@@ -85,6 +85,7 @@ worlds:
       name: { de: Löschen, en: Delete }
       icon: delete
       permission: world
+      backup: optional
       confirm: { de: Dieser Spielstand wird gelöscht., en: This save is deleted. }
       run: [{ delete: '.config/Epic/FactoryGame/Saved/SaveGames/server/{{ row.id }}.sav' }]
 

@@ -264,11 +264,7 @@
       }
     }
   ],
-  "worlds": {
-    "name": {
-      "de": "Sicherungen",
-      "en": "Backups"
-    },
+  "backups": {
     "description": {
       "de": "Das Spiel sichert die Welt regelmäßig selbst. Du kannst zu einem dieser Stände zurückkehren.",
       "en": "The game regularly backs up the world itself. You can go back to one of these states."

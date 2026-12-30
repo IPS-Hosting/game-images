@@ -65,6 +65,7 @@
         },
         "permission": "world",
         "offline": true,
+        "backup": "optional",
         "run": [
           {
             "delete": [

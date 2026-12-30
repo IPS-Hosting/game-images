@@ -149,6 +149,7 @@
             "en": "The mission is deleted. Really continue?"
           },
           "permission": "world",
+          "backup": "optional",
           "run": [
             {
               "delete": [

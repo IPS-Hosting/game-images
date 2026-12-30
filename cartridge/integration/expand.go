@@ -76,7 +76,7 @@ func (s Step) live() bool {
 	return s.Console != "" && !s.OnlyRunning || s.ConsoleCheck != nil || s.HTTP != nil || s.Rcon != nil
 }
 
-// eachTable calls f for every table with its reference: players, worlds, lists.<id>, tables.<id>.
+// eachTable calls f for every table with its reference: players, worlds, backups, lists.<id>, tables.<id>.
 func (i *Integration) eachTable(f func(ref string, table *Table)) {
 	if i.Players != nil {
 		f("players", i.Players)
@@ -86,6 +86,9 @@ func (i *Integration) eachTable(f func(ref string, table *Table)) {
 	}
 	if i.Worlds != nil {
 		f("worlds", i.Worlds)
+	}
+	if i.Backups != nil {
+		f("backups", i.Backups)
 	}
 	for n := range i.Tables {
 		f("tables."+i.Tables[n].ID, &i.Tables[n])

@@ -27,6 +27,7 @@ worlds:
       icon: delete
       permission: world
       offline: true
+      backup: optional
       confirm: { de: Der Prospect wird mit allen Gebäuden gelöscht. Wirklich fortfahren?, en: The prospect is deleted with all buildings. Really continue? }
       run: [{ delete: 'Icarus/Saved/PlayerData/DedicatedServer/Prospects/{{ row.id }}.json' }]
 
